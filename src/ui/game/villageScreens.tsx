@@ -1,3 +1,4 @@
+import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
 import { CloudCard } from './cloudScreens'
 import { PostPicker } from './posts'
@@ -596,7 +597,7 @@ export function RewardPicker({ save, onPick, onClose }: { save: GameState; onPic
       case 'xp':
         return { title: t('reward.xp'), detail: t('reward.xpDetail', { xp: option.amount, count: choice.heroIds.length }), icon: <UiIcon name="roster" size={28} /> }
       case 'potion':
-        return { title: t('reward.potion', { potion: t(`potion.${option.potionId}`) }), detail: `×${option.count}`, icon: <UiIcon name="alchemy" size={28} /> }
+        return { title: t('reward.potion', { potion: t(`potion.${option.potionId}`) }), detail: `×${option.count} · ${t(`potion.hint.${option.potionId}`)}`, icon: <UiIcon name="alchemy" size={28} /> }
       case 'gear':
         return { title: t('reward.gear'), detail: itemLabel(t, option.gear, 'warrior'), icon: <UiIcon name="smith" size={28} /> }
       case 'valor':
@@ -873,13 +874,14 @@ export function Alchemy({ save, onAction }: { save: GameState; onAction: Act }) 
       <div className="split wide-right">
         <div>
           <h3 className="section-title">{t('alchemy.brew')}</h3>
+          <p className="muted">{t('potion.rules', { max: alchemyRules.potionsPerTrip })}</p>
           <div className="grid">
             {alchemyRules.potions.map((potion) => {
               const locked = level < potion.alchemyLevel
               return (
                 <article key={potion.id} className={locked ? 'card locked' : 'card'}>
                   <strong className="name">{t(`potion.${potion.id}`)}</strong>
-                  <p className="muted">{t(`potion.hint.${potion.id}`)}</p>
+                  <p>{potionDetail(t, potion.id as Parameters<typeof potionDetail>[1])}</p>
                   <p className="muted">{t('alchemy.batch', { count: alchemyRules.batch, time: waitLabel(brewTime(save, potion.id)) })}</p>
                   <CostList cost={potion} save={save} />
                   <button

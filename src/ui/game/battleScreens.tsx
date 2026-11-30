@@ -1,3 +1,4 @@
+import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
 import { TitleAwards } from './titleBadges'
 import { ChevronLeft, Clock, Lock } from 'lucide-react'
@@ -957,12 +958,19 @@ function SuppliesPicker({ save, preset, onAction }: { save: GameState; preset: P
     onAction({ type: 'supplies', potionId: id, count, presetId: preset.id })
   }
   return (
-    <div className="card supplies">
-      <strong>{t('battle.supplies')}</strong>
-      <span className="muted">{t('battle.carry', { count: carried, max: alchemyRules.potionsPerTrip })}</span>
+    <div className="card column supplies-picker">
+      <div className="row">
+        <strong>{t('battle.supplies')}</strong>
+        <span className="muted">{t('battle.carry', { count: carried, max: alchemyRules.potionsPerTrip })}</span>
+      </div>
+      <span className="muted">{t('potion.rules', { max: alchemyRules.potionsPerTrip })}</span>
       {POTION_IDS.map((id) => (
         <span key={id} className="supply-row">
-          <span className="grow">{t(`potion.${id}`)}</span>
+          {/* What each potion does, right where it is chosen (2026-11-30). */}
+          <span className="grow column supply-name">
+            <strong>{t(`potion.${id}`)}</strong>
+            <span className="muted">{potionDetail(t, id, preset.tactics.potionBelow ?? alchemyRules.potionBelow)}</span>
+          </span>
           <span className="muted">{t('battle.inStock', { count: save.potions[id] ?? 0 })}</span>
           <button type="button" className="btn tiny" onClick={() => setCount(id, (wanted[id] ?? 0) - 1)}>
             −

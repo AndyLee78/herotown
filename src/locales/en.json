@@ -1740,6 +1740,13 @@
     }
   },
   "potion": {
+    "detail": {
+      "heal": "Drunk when health falls below {{below}}%: restores {{heal}}% of maximum health.",
+      "antidote": "Drunk at {{stacks}} or more poison stacks: clears the poison and wards it off for the next {{turns}} actions.",
+      "tonic": "Drunk when paralysed or slowed: cures it at once and wards it off for the next {{turns}} actions.",
+      "clarity": "Drunk when a healer or support hero is silenced: lifts it so they can heal and help again."
+    },
+    "rules": "Heroes drink on their own, instead of acting that turn (cures before healing). A trip carries up to {{max}}; what is left comes back to storage.",
     "heal": "Healing potion",
     "antidote": "Antidote",
     "tonic": "Tonic",
