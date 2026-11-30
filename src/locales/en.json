@@ -1969,6 +1969,8 @@
     "cleanse": "{{target}} is cleansed of poison"
   },
   "sound": {
+    "background": "Sound in the background",
+    "backgroundHint": "When off, no sound plays while the game is not the active window (another tab or app, or minimised).",
     "title": "Sound",
     "volume": "Volume",
     "mute": "Mute",

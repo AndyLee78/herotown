@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { play, soundBlocked, SOUND_NAMES } from './sound'
+import { play, soundAllowed, soundBlocked, SOUND_NAMES } from './sound'
 
 describe('sound', () => {
   it('names sixteen effects and blocks a second hit inside the gap', () => {
@@ -13,5 +13,14 @@ describe('sound', () => {
 
   it('does nothing when the platform has no audio context', () => {
     expect(() => play('tap')).not.toThrow()
+  })
+
+  it('stays quiet in the background unless allowed there', () => {
+    const prefs = { volume: 60, muted: false, background: false }
+    expect(soundAllowed(prefs, false)).toBe(true)
+    expect(soundAllowed(prefs, true)).toBe(false)
+    expect(soundAllowed({ ...prefs, background: true }, true)).toBe(true)
+    expect(soundAllowed({ ...prefs, muted: true }, false)).toBe(false)
+    expect(soundAllowed({ ...prefs, volume: 0 }, false)).toBe(false)
   })
 })

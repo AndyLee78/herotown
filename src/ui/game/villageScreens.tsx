@@ -1517,6 +1517,12 @@ export function Settings({
           {sound.muted ? t('sound.unmute') : t('sound.mute')}
         </button>
       </div>
+      <div className="row">
+        <span>{t('sound.background')}</span>
+        <button type="button" className={sound.background ? 'btn small gold' : 'btn small'} onClick={() => { const next = { ...sound, background: true }; setSound(next); saveSoundPrefs(next) }}>{t('chatter.on')}</button>
+        <button type="button" className={sound.background ? 'btn small' : 'btn small gold'} onClick={() => { const next = { ...sound, background: false }; setSound(next); saveSoundPrefs(next) }}>{t('chatter.off')}</button>
+      </div>
+      <p className="muted">{t('sound.backgroundHint')}</p>
       <h3 className="section-title">{t('notifications.title')}</h3>
       <label className="field">
         <span>{t('notifications.enable')}</span>

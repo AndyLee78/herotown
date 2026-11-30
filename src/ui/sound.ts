@@ -29,7 +29,9 @@ const STORAGE_KEY = 'herotown.sound'
 const FRAME_MS = 16
 const HIT_GAP_MS = 90
 
-export type SoundPrefs = { volume: number; muted: boolean }
+// background: whether sounds play while the game is not the active window
+// (another tab or app, minimised). Off by default (2026-11-30).
+export type SoundPrefs = { volume: number; muted: boolean; background: boolean }
 
 let audio: AudioContext | null = null
 let master: GainNode | null = null
@@ -47,18 +49,18 @@ export function loadSoundPrefs(): SoundPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      return { volume: 60, muted: false }
+      return { volume: 60, muted: false, background: false }
     }
-    const parsed = JSON.parse(raw) as { volume?: unknown; muted?: unknown }
+    const parsed = JSON.parse(raw) as { volume?: unknown; muted?: unknown; background?: unknown }
     const volume = typeof parsed.volume === 'number' ? parsed.volume : 60
-    return { volume: Math.min(100, Math.max(0, volume)), muted: parsed.muted === true }
+    return { volume: Math.min(100, Math.max(0, volume)), muted: parsed.muted === true, background: parsed.background === true }
   } catch {
-    return { volume: 60, muted: false }
+    return { volume: 60, muted: false, background: false }
   }
 }
 
 export function saveSoundPrefs(prefs: SoundPrefs) {
-  const next = { volume: Math.min(100, Math.max(0, prefs.volume)), muted: prefs.muted }
+  const next = { volume: Math.min(100, Math.max(0, prefs.volume)), muted: prefs.muted, background: prefs.background }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch {
@@ -74,9 +76,20 @@ export function unlockSound() {
   }
 }
 
+// The game is not the window in use: a hidden tab, or another window focused.
+export function inBackground(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus())
+}
+
+// Whether a sound may play now, given the settings and where the game is.
+export function soundAllowed(prefs: SoundPrefs, background: boolean): boolean {
+  return !prefs.muted && prefs.volume > 0 && (prefs.background || !background)
+}
+
 export function play(name: SoundName, scale = 1) {
   const prefs = loadSoundPrefs()
-  if (prefs.muted || prefs.volume <= 0) {
+  if (!soundAllowed(prefs, inBackground())) {
     return
   }
   const context = ensure()
@@ -117,7 +130,16 @@ function applyGain(prefs: SoundPrefs) {
   if (!master || !audio) {
     return
   }
-  master.gain.setValueAtTime(prefs.muted ? 0 : prefs.volume / 100, audio.currentTime)
+  // Sounds already playing fall silent too when the game goes to the background.
+  const silent = prefs.muted || (!prefs.background && inBackground())
+  master.gain.setValueAtTime(silent ? 0 : prefs.volume / 100, audio.currentTime)
+}
+
+if (typeof window !== 'undefined') {
+  const follow = () => applyGain(loadSoundPrefs())
+  window.addEventListener('blur', follow)
+  window.addEventListener('focus', follow)
+  document.addEventListener('visibilitychange', follow)
 }
 
 function voice(context: AudioContext, output: GainNode, name: SoundName, start: number) {

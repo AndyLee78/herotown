@@ -1969,6 +1969,8 @@
     "cleanse": "{{target}}, 중독 정화"
   },
   "sound": {
+    "background": "다른 창을 볼 때도 소리",
+    "backgroundHint": "끄면 게임 창이 비활성일 때(다른 탭·다른 프로그램을 보거나 창을 내렸을 때) 소리가 나지 않는다.",
     "title": "효과음",
     "volume": "음량",
     "mute": "음소거",
