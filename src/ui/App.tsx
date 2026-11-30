@@ -17,6 +17,7 @@ import {
   residents,
   timeRules,
   townLevelOf,
+  rewardRules,
   townLevel,
   warned,
   villageRules,
@@ -42,7 +43,7 @@ import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
-import { Absence, Alchemy, ComingOfAge, FirstHero, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
+import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { loadGame, storeGame } from './storage'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -117,6 +118,7 @@ export function App() {
   const saveRef = useRef<GameState | null>(null)
   // Cards for a new town level and for heroes who can learn a skill (2026-11-30).
   const [news, setNews] = useState<NewsItem[]>([])
+  const [picking, setPicking] = useState(false)
   const seen = useRef<{ level: number; points: Record<string, number> } | null>(null)
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
@@ -582,6 +584,18 @@ export function App() {
 
       <WishButton save={save} coins={coins} onWish={() => apply({ type: 'wish', now: gameNow() })} />
 
+      {(save.rewardChoices ?? []).length > 0 && !covered ? (
+        <button type="button" className={save.incident ? 'btn gold reward-badge stacked' : 'btn gold reward-badge'} onClick={() => { play('open'); setPicking(true) }}>
+          {t('reward.badge', { count: (save.rewardChoices ?? []).length, cap: rewardRules.maxPending })}
+        </button>
+      ) : null}
+      {picking && (save.rewardChoices ?? []).length > 0 ? (
+        <RewardPicker
+          save={save}
+          onPick={(id, index) => { play('coin'); apply({ type: 'claimReward', id, index }) }}
+          onClose={() => { play('close'); setPicking(false) }}
+        />
+      ) : null}
       {save.incident && !covered ? (
         <button type="button" className="btn incident-badge" onClick={() => open('incident')}>
           <MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}

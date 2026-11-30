@@ -85,3 +85,4 @@ export type {
   TargetPriority,
   TraitId,
 } from './types'
+export { rewardRules, type RewardChoice, type RewardOption } from './rewards'

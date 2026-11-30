@@ -26,6 +26,7 @@ import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, ty
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, type AlchemyJob } from './alchemy'
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules } from './data'
 import { passOn } from './mentor'
+import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
 import { canWield, forgeGear, normalizeGear, orderId, recipeById, rerollOption, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
@@ -316,6 +317,9 @@ export type GameState = {
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
   firstHero?: string | null
+  // Reward choices from won trips sent by hand, and a counter for their seeds (2026-11-30).
+  rewardChoices?: RewardChoice[]
+  rewardNonce?: number
   fountain: FountainState
   alchemy: AlchemyJob | null
   potions: Supplies
@@ -425,6 +429,7 @@ export type GameAction =
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
+  | { type: 'claimReward'; id: string; index: number }
   | { type: 'scout'; heroId: string; now: number }
   | { type: 'buyIntel' }
   | { type: 'drill'; heroId: string; now: number }
@@ -947,6 +952,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
+  }
+  if (action.type === 'claimReward') {
+    return claimReward(state, action.id, action.index)
   }
   if (action.type === 'acceptProposal') {
     return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
@@ -2155,7 +2163,9 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const raided = expedition.raid ? settleRaid(special, expedition.raid.week, expedition.raid.start, expedition.raid.left, expedition.raid.max, expedition.returnAt, expedition.raid.tier ?? 1, expedition.id) : special
   const rewarded = dungeonById(dungeonId).special === 'event' ? settleEvent(raided, report.victory) : raided
   const cleared = dropFromPresets(report.victory || raided.raidKills > state.raidKills ? recordDungeonClear(rewarded, dungeonId) : rewarded)
-  const next = recordTripTitles(cleared, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
+  const titled = recordTripTitles(cleared, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
+  // A win sent by hand leaves a reward to pick (2026-11-30).
+  const next = report.victory ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
   const materials: Partial<Materials> = {}
   for (const key of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const diff = next.materials[key] - state.materials[key]
@@ -2656,6 +2666,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     raid: readRaid(record.raid),
     raidKills: numberOr(record.raidKills, 0),
     loot: readLoot(record.loot),
+    rewardChoices: readRewardChoices(record.rewardChoices),
+    rewardNonce: numberOr(record.rewardNonce, 0),
     invasion: readInvasion(record.invasion),
     event: readEvent(record.event),
     monuments: readMonuments(record.monuments),

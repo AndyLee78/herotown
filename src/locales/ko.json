@@ -2264,5 +2264,18 @@
     "maxLevel": "건물을 Lv{{level}}까지 올릴 수 있다",
     "skill": "{{name}}이(가) 새 기술을 배울 수 있다",
     "skillHint": "눌러서 세 갈래 중 하나를 고르자"
+  },
+  "reward": {
+    "badge": "받을 보상 {{count}}/{{cap}}",
+    "title": "원정 보상 고르기 ({{left}}/{{cap}})",
+    "lead": "{{dungeon}}에서 이기고 돌아왔다. 하나를 골라 가져가자.",
+    "later": "창을 닫아도 보상은 남아 있다. {{cap}}개가 넘으면 가장 오래된 보상은 첫 카드로 받는다.",
+    "gold": "골드 주머니",
+    "material": "{{material}} 꾸러미",
+    "xp": "파티 경험치",
+    "xpDetail": "원정 간 영웅 {{count}}명에게 +{{xp}}",
+    "potion": "{{potion}}",
+    "gear": "장비 상자",
+    "valor": "용맹 훈장"
   }
 }

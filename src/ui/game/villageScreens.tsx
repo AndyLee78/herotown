@@ -2,9 +2,11 @@ import { TitleBadges, TitleAwards } from './titleBadges'
 import { Lock } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { IconSheet, UiIcon } from './icons'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  rewardRules,
+  type RewardOption,
   personalityOf,
   POTION_IDS,
   PROMOTION_FREE,
@@ -563,6 +565,50 @@ function parentNames(save: GameState, hero: Hero): string {
 }
 
 // Children who just came of age join the hero lists with a welcome (Docs/tasks.md 50).
+// Picking a reward for a won trip, one waiting choice at a time (2026-11-30).
+export function RewardPicker({ save, onPick, onClose }: { save: GameState; onPick: (id: string, index: number) => void; onClose: () => void }) {
+  const { t } = useTranslation()
+  const queue = save.rewardChoices ?? []
+  const choice = queue[0]
+  if (!choice) {
+    return null
+  }
+  const label = (option: RewardOption): { title: string; detail: string; icon: ReactNode } => {
+    switch (option.kind) {
+      case 'gold':
+        return { title: t('reward.gold'), detail: `+${option.amount}`, icon: <Res kind="gold" amount={option.amount} /> }
+      case 'material':
+        return { title: t('reward.material', { material: t(`material.${option.material}`) }), detail: `+${option.amount}`, icon: <Res kind={option.material} amount={option.amount} /> }
+      case 'xp':
+        return { title: t('reward.xp'), detail: t('reward.xpDetail', { xp: option.amount, count: choice.heroIds.length }), icon: <UiIcon name="roster" size={28} /> }
+      case 'potion':
+        return { title: t('reward.potion', { potion: t(`potion.${option.potionId}`) }), detail: `×${option.count}`, icon: <UiIcon name="alchemy" size={28} /> }
+      case 'gear':
+        return { title: t('reward.gear'), detail: itemLabel(t, option.gear, 'warrior'), icon: <UiIcon name="smith" size={28} /> }
+      case 'valor':
+        return { title: t('reward.valor'), detail: `+${option.amount}`, icon: <UiIcon name="town" size={28} /> }
+    }
+  }
+  return (
+    <Window title={t('reward.title', { left: queue.length, cap: rewardRules.maxPending })} onClose={onClose} small>
+      <p className="muted">{t('reward.lead', { dungeon: t(`dungeon.${choice.dungeonId}.name`) })}</p>
+      <div className="reward-cards">
+        {choice.options.map((option, index) => {
+          const shown = label(option)
+          return (
+            <button key={index} type="button" className={option.kind === 'valor' ? 'card reward-card rare' : 'card reward-card'} onClick={() => onPick(choice.id, index)}>
+              <span className="reward-icon">{shown.icon}</span>
+              <strong>{shown.title}</strong>
+              <span className="muted">{shown.detail}</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="muted">{t('reward.later', { cap: rewardRules.maxPending })}</p>
+    </Window>
+  )
+}
+
 // The village's first hero, introduced once (2026-11-30).
 export function FirstHero({ save, onView, onClose }: { save: GameState; onView: (id: string) => void; onClose: () => void }) {
   const { t, i18n } = useTranslation()

@@ -1,0 +1,12 @@
+{
+  "maxPending": 5,
+  "choices": 3,
+  "seedStride": 524287,
+  "goldShare": 0.5,
+  "materialShare": 0.6,
+  "xpShare": 0.3,
+  "potionCount": 2,
+  "gearTierOffset": 1,
+  "rare": { "minTier": 4, "chance": 0.15, "valor": 3 },
+  "weights": { "gold": 3, "material": 4, "xp": 3, "potion": 2, "gear": 1 }
+}

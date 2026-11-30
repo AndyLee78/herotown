@@ -2264,5 +2264,18 @@
     "maxLevel": "Buildings can rise to Lv{{level}}",
     "skill": "{{name}} can learn a new skill",
     "skillHint": "Tap to pick one of three branches"
+  },
+  "reward": {
+    "badge": "Rewards to pick {{count}}/{{cap}}",
+    "title": "Pick a reward ({{left}}/{{cap}})",
+    "lead": "Back from {{dungeon}} with a win. Take one.",
+    "later": "Closing keeps the rewards. Past {{cap}}, the oldest is taken as its first card.",
+    "gold": "Gold pouch",
+    "material": "{{material}} bundle",
+    "xp": "Party experience",
+    "xpDetail": "+{{xp}} for each of the {{count}} heroes who went",
+    "potion": "{{potion}}",
+    "gear": "Gear chest",
+    "valor": "Valour medals"
   }
 }

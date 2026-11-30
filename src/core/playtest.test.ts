@@ -3,6 +3,7 @@ import { adRules, classById, villageRules } from './data'
 import { guideStatus, guideSteps } from './guide'
 import { drillGold } from './drill'
 import { passOnXp, totalXp } from './mentor'
+import { offerReward, rewardRules } from './rewards'
 import { autoStatus, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, Hero } from './types'
@@ -177,5 +178,58 @@ describe('the first half hour', () => {
     expect(state.nextIncidentAt).toBe(Math.min(late, now + 600_000))
     const later = reduce(state, { type: 'catchUp', now: now + 600_001 })
     expect(later.incident?.id).toBe('oldTraveler')
+  })
+})
+
+describe('reward choices after a win sent by hand', () => {
+  it('offers three different cards, kept until claimed, capped at five', () => {
+    let state = village()
+    const heroIds = state.roster.map((entry) => entry.id)
+    for (let trip = 0; trip < 7; trip += 1) {
+      state = offerReward(state, 'hill_cave', heroIds, now)
+    }
+    expect(state.rewardChoices).toHaveLength(rewardRules.maxPending)
+    const first = state.rewardChoices![0]!
+    expect(first.options).toHaveLength(3)
+    expect(new Set(first.options.map((option) => option.kind)).size).toBe(3)
+  })
+
+  it('gives the picked card and nothing else', () => {
+    const state = offerReward(village(), 'hill_cave', ['a', 'b'], now)
+    const choice = state.rewardChoices![0]!
+    const gold = choice.options.findIndex((option) => option.kind === 'gold')
+    const index = gold >= 0 ? gold : 0
+    const picked = reduce(state, { type: 'claimReward', id: choice.id, index })
+    expect(picked.rewardChoices).toHaveLength(0)
+    if (gold >= 0) {
+      const option = choice.options[gold] as { amount: number }
+      expect(picked.gold).toBe(state.gold + option.amount)
+    }
+    expect(reduce(picked, { type: 'claimReward', id: choice.id, index }).notice).toBe('missing')
+  })
+
+  it('pays the oldest choice\'s first card when the queue overflows', () => {
+    let state = village()
+    for (let trip = 0; trip < rewardRules.maxPending; trip += 1) {
+      state = offerReward(state, 'hill_cave', ['a'], now)
+    }
+    const oldest = state.rewardChoices![0]!
+    const before = state
+    state = offerReward(state, 'hill_cave', ['a'], now)
+    expect(state.rewardChoices!.some((entry) => entry.id === oldest.id)).toBe(false)
+    const changed = state.gold !== before.gold || JSON.stringify(state.materials) !== JSON.stringify(before.materials) || JSON.stringify(state.potions) !== JSON.stringify(before.potions) || state.stash.length !== before.stash.length || JSON.stringify(state.roster) !== JSON.stringify(before.roster)
+    expect(changed).toBe(true)
+  })
+
+  it('comes from a real won expedition, not from auto runs, and survives a save', () => {
+    const start = freshState(8, now)
+    const tank = createHero({ id: 'tank', name: 'Tank', gender: 'male', classId: 'warrior', age: 28, potentials: { str: 18, agi: 12, vit: 18, int: 6, wil: 8, wis: 6 }, gear: [] })
+    const healer = createHero({ id: 'heal', name: 'Heal', gender: 'female', classId: 'cleric', age: 28, potentials: { str: 6, agi: 8, vit: 12, int: 8, wil: 12, wis: 18 }, gear: [] })
+    const ready = { ...start, roster: [tank, healer], presets: start.presets.map((preset, index) => (index === 0 ? { ...preset, slots: [{ id: 'tank', row: 'front' as const }, { id: 'heal', row: 'back' as const }] } : preset)) }
+    const sent = reduce(ready, { type: 'depart' })
+    const back = reduce(sent, { type: 'catchUp', now: Math.max(sent.lastTickAt + 1, ...sent.expeditions.map((expedition) => expedition.returnAt)) })
+    expect(back.history[0]?.victory).toBe(true)
+    expect(back.rewardChoices).toHaveLength(1)
+    expect(migrate(JSON.parse(JSON.stringify(back)), now).rewardChoices).toEqual(back.rewardChoices)
   })
 })
