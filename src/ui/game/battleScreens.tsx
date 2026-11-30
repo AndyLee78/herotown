@@ -1,3 +1,4 @@
+import { CaptainPicker } from './posts'
 import { TitleAwards } from './titleBadges'
 import { ChevronLeft, Clock, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -803,6 +804,7 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
   return (
     <div className="column">
       <PartyNotes heroes={members} />
+      <CaptainPicker save={save} presetId={preset.id} onAction={onAction} />
       <div className="split wide-right editor">
       <div className="column">
         <div className="row">

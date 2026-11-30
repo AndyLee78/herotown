@@ -113,5 +113,22 @@
         "daily": 1
       }
     ]
+  },
+  "posts": {
+    "captain": {
+      "minLevel": 10,
+      "partyAttack": 0.03,
+      "partyGuard": 0.02
+    },
+    "coach": {
+      "minLevel": 15,
+      "xp": 0.3,
+      "time": 0.2
+    },
+    "talent": {
+      "minLevel": 15,
+      "extraVisitors": 1,
+      "talentScale": 2
+    }
   }
 }

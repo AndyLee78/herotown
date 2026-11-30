@@ -1,3 +1,4 @@
+import { PostPicker } from './posts'
 import { TitleBadges, TitleAwards } from './titleBadges'
 import { Lock } from 'lucide-react'
 import type { TFunction } from 'i18next'
@@ -945,6 +946,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
         {t('training.partyLevel', { level: Math.round(partyLevel(save) * 10) / 10 })}
       </p>
       <p className="muted">{t('training.time', { time: waitLabel(drillTime(save)) })}</p>
+      <PostPicker save={save} post="coach" onAction={onAction} />
       <label className="toggle">
         <input type="checkbox" role="switch" checked={save.automation.drill} onChange={(event) => onAction({ type: 'automation', drill: event.currentTarget.checked })} />
         {t('automation.drill')}

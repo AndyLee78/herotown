@@ -348,6 +348,8 @@ export type PartyMember = {
   blessing?: number
   // The party's classes, for skills that answer to who comes along (Docs/identity.md 5a).
   allies?: ClassId[]
+  // The party's captain (Docs/growth.md): a small lift for everyone.
+  captain?: boolean
 }
 
 export type LogEntry = {

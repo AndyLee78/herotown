@@ -11,10 +11,10 @@ export const growthRules = rules
 
 // Visitor potential: low is common, high is rare, a few are gifted far beyond.
 // Town level plays no part.
-export function rollPotential(rng: Rng): number {
+export function rollPotential(rng: Rng, talentScale = 1): number {
   const { base, spread, curve, talentChance, talentMin, talentMax } = rules.potential
   const potential = base + spread * Math.pow(rng.next(), curve)
-  const talent = rng.next() < talentChance ? talentMin + rng.next() * (talentMax - talentMin) : 0
+  const talent = rng.next() < talentChance * talentScale ? talentMin + rng.next() * (talentMax - talentMin) : 0
   return Math.round(potential + talent)
 }
 
@@ -126,4 +126,14 @@ export function refreshPrice(adults: number): RefreshPrice {
   const tier = rules.inn.refresh.find((entry) => adults <= entry.maxAdults) ?? rules.inn.refresh[rules.inn.refresh.length - 1]!
   const extra = 'perAdult' in tier && tier.perAdult && 'fromAdults' in tier ? Math.max(0, adults - (tier.fromAdults as number)) * tier.perAdult : 0
   return { gold: ('gold' in tier ? (tier.gold as number) : 0) + extra, ad: 'ad' in tier && tier.ad === true, daily: tier.daily }
+}
+
+// Village posts for seasoned heroes (Docs/growth.md): a captain for each
+// party, a coach at the training ground, a talent manager at the inn. A post
+// does not keep a hero home; it only pauses while the hero is away.
+export type Post = 'coach' | 'talent'
+export const postRules = rules.posts
+
+export function canHoldPost(hero: Pick<Hero, 'level' | 'condition'>, post: Post | 'captain'): boolean {
+  return hero.condition !== 'dead' && hero.level >= rules.posts[post].minLevel
 }

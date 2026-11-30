@@ -2644,3 +2644,6 @@ button.chip {
 .nickname-form input { width: 9rem; max-width: 100%; }
 .chronicle-line { display: flex; gap: 8px; font-size: 0.85rem; padding: 2px 0; }
 .chronicle-line .muted { min-width: 6.5rem; }
+
+/* Village posts (Docs/growth.md). */
+.post-picker { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }

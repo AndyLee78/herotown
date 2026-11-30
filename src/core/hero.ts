@@ -253,7 +253,7 @@ export function restHero(hero: Hero, bonus = 0): Hero {
 
 // `forced` sets the class (the inn sending what the village lacks); the
 // draws stay the same so other visitors from the seed are unchanged.
-export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false): Hero {
+export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false, talentScale = 1): Hero {
   const drawn: Gender = rng.next() < 1 - femaleChance ? 'male' : 'female'
   const gender: Gender = forced && classById(forced).femaleOnly ? 'female' : drawn
   const pool = classList.filter((klass) => gender === 'female' || !klass.femaleOnly)
@@ -265,7 +265,7 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   // A prospect is young (Docs/growth.md); the draw above still happens so other rolls keep their place.
   const age = prospect ? growthRules.prospect.ageMin + (drawnAge % (growthRules.prospect.ageMax - growthRules.prospect.ageMin + 1)) : drawnAge
   // Potential does not follow the town level any more: only player-earned bonuses add.
-  const potential = rollPotential(rng) + potentialBonus
+  const potential = rollPotential(rng, talentScale) + potentialBonus
   const scale = 0.75 + potential / 200
   const potentials = {} as Stats
   for (const key of STAT_KEYS) {
@@ -301,9 +301,10 @@ export function generateVisitors(
   forced: ClassId[] = [],
   giftBonus = 0,
   fresh = false,
+  talentScale = 1,
 ): Hero[] {
   const rng = createRng(seed)
-  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh))
+  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh, talentScale))
 }
 
 function clampAge(age: number): number {

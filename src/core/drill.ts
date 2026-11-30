@@ -1,3 +1,4 @@
+import { canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
 import { automationRules, progression, retirementRules, trainingRules } from './data'
 import { gainXp } from './dungeon'
@@ -20,7 +21,15 @@ export function partyLevel(state: GameState): number {
 export function drillXp(state: GameState, hero: Hero): number {
   const gap = partyLevel(state) - hero.level
   const share = trainingRules.shares.find((entry) => gap >= entry.gap)?.share ?? 0
-  return Math.round(hero.level * progression.xpPerLevel * share)
+  return Math.round(hero.level * progression.xpPerLevel * share * (1 + coaching(state, hero.id) * postRules.coach.xp))
+}
+
+// A coach at home, not the one training, helps the others (Docs/growth.md).
+function coaching(state: GameState, heroId?: string): number {
+  const id = state.posts?.coach
+  const coach = id ? state.roster.find((entry) => entry.id === id) : undefined
+  const away = coach != null && state.expeditions.some((trip) => trip.heroIds.includes(coach.id))
+  return coach && coach.id !== heroId && !away && canHoldPost(coach, 'coach') ? 1 : 0
 }
 
 export function drillGold(hero: Hero): number {
@@ -30,7 +39,7 @@ export function drillGold(hero: Hero): number {
 export function drillTime(state: GameState): number {
   const level = Math.max(1, Math.min(trainingRules.sessionMs.length, state.buildings.training))
   const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'training')
-  return Math.round((trainingRules.sessionMs[level - 1] ?? 0) * (1 - (kept ? retirementRules.bonus.training : 0)))
+  return Math.round((trainingRules.sessionMs[level - 1] ?? 0) * (1 - (kept ? retirementRules.bonus.training : 0)) * (1 - coaching(state) * postRules.coach.time))
 }
 
 // Calling a hero back from training returns the gold paid (2026-11-30).

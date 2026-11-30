@@ -1,5 +1,5 @@
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
-import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice } from './growth'
+import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
@@ -138,6 +138,8 @@ export type PartyPreset = {
   tactics: Tactics
   // Potions this party asks to carry (Docs/depth.md 3a).
   supplies?: Supplies
+  // The party's captain, a seasoned hero in it (Docs/growth.md).
+  captainId?: string
 }
 
 // A party out of town. The fight is decided when it leaves; rewards and
@@ -320,6 +322,8 @@ export type GameState = {
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
   firstHero?: string | null
+  // Village posts held by seasoned heroes (Docs/growth.md).
+  posts?: { coach?: string; talent?: string }
   // The inn's day of the current visitors, and paid refreshes that day (Docs/growth.md).
   innDay?: string
   innRefreshes?: { day: string; count: number }
@@ -436,6 +440,8 @@ export type GameAction =
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
   | { type: 'promoteHero'; heroId: string }
+  | { type: 'setCaptain'; presetId: string; heroId: string | null }
+  | { type: 'setPost'; post: Post; heroId: string | null }
   | { type: 'favorite'; heroId: string; on: boolean }
   | { type: 'nickname'; heroId: string; nickname: string }
   | { type: 'claimReward'; id: string; index: number }
@@ -986,6 +992,42 @@ function apply(state: GameState, action: GameAction): GameState {
     }
     return { ...state, notice: null, roster: state.roster.map((hero) => (hero.id === action.heroId ? mark(hero) : hero)) }
   }
+  if (action.type === 'setCaptain') {
+    const preset = presetById(state, action.presetId)
+    const hero = action.heroId ? state.roster.find((entry) => entry.id === action.heroId) : null
+    if (!preset || (action.heroId && (!hero || !preset.slots.some((slot) => slot.id === action.heroId)))) {
+      return { ...state, notice: 'missing' }
+    }
+    if (hero && !canHoldPost(hero, 'captain')) {
+      return { ...state, notice: 'locked' }
+    }
+    return {
+      ...state,
+      notice: null,
+      presets: state.presets.map((entry) => {
+        if (entry.id !== preset.id) return entry
+        const { captainId: _old, ...rest } = entry
+        return action.heroId ? { ...rest, captainId: action.heroId } : rest
+      }),
+    }
+  }
+  if (action.type === 'setPost') {
+    const hero = action.heroId ? state.roster.find((entry) => entry.id === action.heroId) : null
+    if (action.heroId && !hero) {
+      return { ...state, notice: 'missing' }
+    }
+    if (hero && !canHoldPost(hero, action.post)) {
+      return { ...state, notice: 'locked' }
+    }
+    const posts = { ...(state.posts ?? {}) }
+    // One post per hero.
+    for (const key of ['coach', 'talent'] as const) {
+      if (posts[key] === action.heroId) delete posts[key]
+    }
+    if (action.heroId) posts[action.post] = action.heroId
+    else delete posts[action.post]
+    return { ...state, notice: null, posts }
+  }
   if (action.type === 'promoteHero') {
     return promoteHero(state, action.heroId)
   }
@@ -1405,7 +1447,10 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   const nonce = state.visitorNonce + 1
   const seed = state.seed + nonce * progression.visitorNonceStride
   const bonus = retireeBonus(state, 'inn') + lighthousePotential(state)
-  const drawn = generateVisitors(seed, visitorCap(state.buildings.inn), bonus, femaleChance(state), neededClasses(state, []), giftBonus(state))
+  // A talent manager at the inn brings one more and doubles the gifted chance (Docs/growth.md).
+  const scout = postHolder(state, 'talent')
+  const count = visitorCap(state.buildings.inn) + (scout ? postRules.talent.extraVisitors : 0)
+  const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1)
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
   const visitors = markProspect(seed, scouted, now)
@@ -1539,7 +1584,20 @@ function autoMembers(state: GameState, presetId = state.presetId, details?: Abse
   if (members.length === 0 || front > combatRules.frontRowSize || members.length - front > combatRules.backRowSize) {
     return []
   }
-  return withBonds(state, members)
+  return withCaptain(withBonds(state, members), presetById(state, presetId)?.captainId)
+}
+
+// The captain, if in the party, lifts everyone a little (Docs/growth.md).
+function withCaptain(members: PartyMember[], captainId: string | undefined): PartyMember[] {
+  if (!captainId) return members
+  return members.map((member) => (member.hero.id === captainId && canHoldPost(member.hero, 'captain') ? { ...member, captain: true } : member))
+}
+
+// The hero holding a post, if home and still fit for it.
+export function postHolder(state: GameState, post: Post): Hero | undefined {
+  const id = state.posts?.[post]
+  const hero = id ? state.roster.find((entry) => entry.id === id) : undefined
+  return hero && canHoldPost(hero, post) && !busyHeroIds(state).has(hero.id) ? hero : undefined
 }
 
 // Friends and lovers fight better side by side.
@@ -2123,12 +2181,15 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
     return { ...state, notice: 'slotsFull' }
   }
   // Heroes who cannot go (dead, too young) stay home; the rest of the party still leaves.
-  const party = withBonds(
-    state,
-    preset.slots.flatMap((slot) => {
-      const hero = state.roster.find((entry) => entry.id === slot.id)
-      return hero && canDeploy(hero) ? [{ hero, row: slot.row }] : []
-    }),
+  const party = withCaptain(
+    withBonds(
+      state,
+      preset.slots.flatMap((slot) => {
+        const hero = state.roster.find((entry) => entry.id === slot.id)
+        return hero && canDeploy(hero) ? [{ hero, row: slot.row }] : []
+      }),
+    ),
+    preset.captainId,
   )
   const dungeon = dungeonById(state.dungeonId)
   const worn = party.some((member) => needsWarning(member.hero))

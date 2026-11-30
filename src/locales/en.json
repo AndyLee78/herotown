@@ -2326,5 +2326,21 @@
     "married": "Married {{spouse}}",
     "child": "Child {{name}} was born",
     "born": "Born in the village"
+  },
+  "posts": {
+    "none": "Nobody",
+    "rule": "Lv{{level}}+, rests while away",
+    "captain": {
+      "name": "Captain",
+      "effect": "Party attack +3% · damage taken −2%"
+    },
+    "coach": {
+      "name": "Coach",
+      "effect": "Others train +30% XP in 20% less time"
+    },
+    "talent": {
+      "name": "Talent manager",
+      "effect": "One more visitor a day · twice the chance of a gifted one"
+    }
   }
 }

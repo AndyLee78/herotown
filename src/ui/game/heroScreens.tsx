@@ -1,3 +1,4 @@
+import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
 import { TitleBadges, TitleChips, DeedProgress } from './titleBadges'
@@ -285,6 +286,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
         {t('inn.beds', { taken: bedsTaken(save), beds: bedCount(save.buildings.house), free: Math.max(0, bedCount(save.buildings.house) - bedsTaken(save)) })}
         {bedsTaken(save) >= bedCount(save.buildings.house) ? ` ${t('inn.fullHint')}` : ''}
       </p>
+      <PostPicker save={save} post="talent" onAction={onAction} />
       <div className="card column">
         {refresh.ad ? (
           <button type="button" className="btn ad" disabled={busy || !onWatch || adsRemaining(save, 'inn', gameNow()) <= 0} onClick={onWatch}>

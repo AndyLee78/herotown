@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { classById } from './data'
 import { gainXp } from './dungeon'
 import { freshState, migrate, reduce, type GameState } from './game'
-import { arrivalLevel, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
+import { createHeroUnit } from './combat'
+import { drillTime, drillXp } from './drill'
+import { arrivalLevel, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
 import { createHero, generateHero } from './hero'
 import { createRng } from './rng'
 import { heroSkillEffects } from './skills'
@@ -142,5 +144,50 @@ describe('an older save at the inn', () => {
     const loaded = reduce(migrate(saved, now), { type: 'catchUp', now: now + 1000 })
     expect(loaded.innDay).toBeDefined()
     expect(loaded.visitors.some((visitor) => !state.visitors.some(({ id }) => id === visitor.id))).toBe(true)
+  })
+})
+
+describe('village posts', () => {
+  const vet = (id: string, classId: ClassId, level: number) => hero(id, classId, level)
+
+  it('lets a captain in the party lift everyone a little', () => {
+    const base = freshState(5, now)
+    const captain = vet('c', 'warrior', 12)
+    const mate = vet('m', 'cleric', 12)
+    const state: GameState = { ...base, roster: [captain, mate], presets: base.presets.map((preset, index) => (index === 0 ? { ...preset, slots: [{ id: 'c', row: 'front' as const }, { id: 'm', row: 'back' as const }] } : preset)) }
+    const preset = state.presets[0]!.id
+    const named = reduce(state, { type: 'setCaptain', presetId: preset, heroId: 'c' })
+    expect(named.presets[0]!.captainId).toBe('c')
+    expect(reduce(state, { type: 'setCaptain', presetId: preset, heroId: 'nobody' }).notice).toBe('missing')
+    const young = { ...state, roster: [vet('c', 'warrior', 5), mate] }
+    expect(reduce(young, { type: 'setCaptain', presetId: preset, heroId: 'c' }).notice).toBe('locked')
+    const unit = createHeroUnit({ hero: captain, row: 'front', captain: true }, 0)
+    const plain = createHeroUnit({ hero: captain, row: 'front' }, 0)
+    expect(unit.partyAttack - plain.partyAttack).toBeCloseTo(postRules.captain.partyAttack)
+  })
+
+  it('lets a coach at home speed training for the others', () => {
+    const base = freshState(5, now)
+    const coach = vet('k', 'warrior', 16)
+    const pupil = vet('p', 'mage', 2)
+    const state: GameState = { ...base, buildings: { ...base.buildings, training: 1 }, roster: [coach, pupil, vet('x', 'cleric', 9)] }
+    const plainXp = drillXp(state, pupil)
+    const plainTime = drillTime(state)
+    const coached = reduce(state, { type: 'setPost', post: 'coach', heroId: 'k' })
+    expect(coached.posts?.coach).toBe('k')
+    expect(drillXp(coached, pupil)).toBeGreaterThan(plainXp)
+    expect(drillTime(coached)).toBeLessThan(plainTime)
+    // One post per hero.
+    const moved = reduce(coached, { type: 'setPost', post: 'talent', heroId: 'k' })
+    expect(moved.posts).toEqual({ talent: 'k' })
+  })
+
+  it('lets a talent manager bring one more visitor a day', () => {
+    const base = freshState(5, now)
+    const scout = vet('s', 'bard', 16)
+    const state: GameState = { ...base, roster: [scout], innDay: undefined }
+    const plain = reduce(state, { type: 'catchUp', now: now + 1000 })
+    const managed = reduce(reduce(state, { type: 'setPost', post: 'talent', heroId: 's' }), { type: 'catchUp', now: now + 1000 })
+    expect(managed.visitors.length).toBe(plain.visitors.length + postRules.talent.extraVisitors)
   })
 })

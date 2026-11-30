@@ -1,3 +1,4 @@
+import { postRules } from './growth'
 import { alchemyRules, classById, combatRules, giftRules, lifeRules, magicRules, monsterById, nestRules, potionById, smithRules, trainingRules } from './data'
 import { heroGearMods } from './gear'
 import { heroTrinkets } from './magic'
@@ -328,8 +329,8 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     weaken: learned.weaken * (1 + learned.weakenPower),
     cleanse: learned.cleanse,
     regen: learned.regen,
-    partyGuard: learned.partyGuard,
-    partyAttack: learned.partyAttack,
+    partyGuard: learned.partyGuard + (member.captain ? postRules.captain.partyGuard : 0),
+    partyAttack: learned.partyAttack + (member.captain ? postRules.captain.partyAttack : 0),
     crit: learned.crit,
     critDamage: learned.critDamage,
     pierce: Math.min(1, learned.pierce),
