@@ -1670,11 +1670,9 @@ function recoverRoster(state: GameState, elapsed: number, now: number): GameStat
       if (until == null) {
         return recoverHero(hero, hours, rate, now)
       }
-      // Away heroes still shake off fatigue on the road (Docs/fatigue.md), but
-      // an existing wound's recovery clock pauses for the part spent away.
-      const awayHours = Math.max(0, until - state.lastTickAt) / 3_600_000
-      const rested = { ...hero, fatigue: Math.max(0, hero.fatigue - rate * awayHours) }
-      return hero.recoverAt == null ? rested : { ...rested, recoverAt: hero.recoverAt + Math.max(0, until - state.lastTickAt) }
+      // Away heroes do not rest: fatigue and a wound's recovery clock both
+      // wait for the part spent away (Docs/fatigue.md, 2026-11-30).
+      return hero.recoverAt == null ? hero : { ...hero, recoverAt: hero.recoverAt + Math.max(0, until - state.lastTickAt) }
     }),
   }
 }
