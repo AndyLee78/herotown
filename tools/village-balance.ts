@@ -57,6 +57,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   let offlineMs = 0
   let manualRuns = 0
   let autoRuns = 0
+  const simParties = Number(process.env.SIM_PARTIES ?? 0)
   let queued = 0
   let bought = 0
   let gatherings = 0
@@ -276,6 +277,26 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     for (const slot of current) state = reduce(state, { type: 'remove', id: slot.id })
     for (const hero of ordered) state = reduce(state, { type: 'add', id: hero.id })
   }
+  // SIM_PARTIES=n (2026-11-30): a player who keeps n parties hires enough for
+  // them and fills the other presets, so the guild's extra auto parties run.
+  function fillAutoParties() {
+    if (simParties < 2 || state.invasion || state.expeditions.length) return
+    const busy = busyHeroIds(state)
+    const main = presetById(state, state.presetId)
+    const taken = new Set(main?.slots.map(({ id }) => id))
+    const others = state.presets.filter(({ id }) => id !== state.presetId).slice(0, simParties - 1)
+    let free = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && !taken.has(hero.id)).sort((a, b) => b.level - a.level)
+    for (const preset of others) {
+      const tank = free.find((hero) => roleRank(hero) === 0)
+      const healer = free.find((hero) => roleRank(hero) === 1)
+      const heroes = [...new Set([tank, healer, ...free])].filter((hero): hero is Hero => hero != null).slice(0, combatRules.maxParty)
+      if (heroes.length < 3) break
+      free = free.filter((hero) => !heroes.includes(hero))
+      if (preset.slots.length === heroes.length && preset.slots.every(({ id }) => heroes.some((hero) => hero.id === id))) continue
+      for (const slot of preset.slots) state = reduce(state, { type: 'remove', id: slot.id, presetId: preset.id })
+      for (const hero of heroes) state = reduce(state, { type: 'add', id: hero.id, presetId: preset.id })
+    }
+  }
   function party() {
     const ids = new Set(presetById(state, state.presetId)?.slots.map(({ id }) => id))
     return state.roster.filter((hero) => ids.has(hero.id) && canDeploy(hero))
@@ -284,7 +305,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     while (fountainWishes(state, now) > 0) if (!cast({ type: 'wish', now })) break
     for (const proposal of state.proposals) cast({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now })
     const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
-    const goal = Math.min(state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
+    const goal = Math.min(simParties > 1 && state.buildings.guild >= 3 ? simParties * combatRules.maxParty : state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
     // Best potential first within a role; a veteran only when gold allows.
     const hireable = (hero: Hero) => state.gold >= hireCost(hero) + (state.roster.length >= 3 ? 60 : 0)
     for (const hero of [...state.visitors].sort((a, b) => roleRank(a) - roleRank(b) || b.potential - a.potential)) {
@@ -576,6 +597,11 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       blocks.delete('fatigue')
       return
     }
+    // Late game with the campaign cleared, the main party is kept for trials,
+    // the abyss and raids: a tired party rests rather than farming by hand,
+    // which auto runs already do (2026-11-30; without this, small shifts in
+    // farming left the party too tired for trials and the town stalled at 8).
+    if (lateGame && state.cleared.length >= route.length && members.some(({ fatigue }) => fatigue >= lifeRules.fatigue.tiredAt)) return
     const contract = board.find((entry) => entry?.kind === 'clear' && entry.dungeonId && viable.some(({ id }) => id === entry.dungeonId))
     const fallback = [...viable].reverse().find(({ id, tier }) => state.cleared.includes(id) && tier <= 3)?.id ?? 'hill_cave'
     const gather = shortage && dungeonUnlocked(state, sources[shortage]) ? sources[shortage] : undefined
@@ -624,6 +650,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       const blocks = new Set<Block>()
       upkeep()
       prepareParty()
+      fillAutoParties()
       if (raidAndInvasion) prepareDefenders()
       if (lateGame) tryPromotion(step)
       if (postTownDays > 0 && lateStart == null && townLevelOf(state).level >= 10) {
