@@ -23,6 +23,9 @@ create table public.saves (
   device_id text not null,
   updated_at timestamptz not null default now()
 );
+-- Lets signed-in players reach the table through the Data API (needed when
+-- "Grant API access to new tables automatically" was left off).
+grant select, insert, update, delete on public.saves to authenticated;
 alter table public.saves enable row level security;
 create policy "own save: read" on public.saves for select using (auth.uid() = user_id);
 create policy "own save: insert" on public.saves for insert with check (auth.uid() = user_id);
