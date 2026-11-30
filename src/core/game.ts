@@ -1683,8 +1683,9 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
   const gained = Math.max(1, Math.floor(drop.amount * applied))
   const material = drop.material as MaterialName
   const materials = { ...state.materials, [material]: state.materials[material] + gained }
-  // Some dungeons also leave a little of a second material.
-  for (const extra of ['iron', 'herb', 'crystal'] as const) {
+  // Dungeons also leave a little of other materials; deeper ones some wood,
+  // stone and iron too, so building does not stall (2026-11-30).
+  for (const extra of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const amount = (drop as Record<string, unknown>)[extra]
     if (typeof amount === 'number' && material !== extra) {
       materials[extra] += Math.max(1, Math.floor(amount * applied))

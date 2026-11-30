@@ -13,13 +13,18 @@ export type GuideGoal =
   | { type: 'auto' }
   | { type: 'building'; building: BuildingId; target: number }
   | { type: 'wish' }
+  // 2026-11-30: gear, skills, contracts and hero level.
+  | { type: 'equip' }
+  | { type: 'skill' }
+  | { type: 'contract'; target: number }
+  | { type: 'heroLevel'; target: number }
 
 export type GuideReward = Partial<Record<'gold' | MaterialName, number>>
 
 export type GuideStep = {
   id: string
   goal: GuideGoal
-  screen: 'inn' | 'battle' | 'town'
+  screen: 'inn' | 'battle' | 'town' | 'roster' | 'guild'
   reward: GuideReward
 }
 
@@ -68,6 +73,14 @@ function progress(state: GameState, goal: GuideGoal): { current: number; target:
       return { current: Math.min(state.buildings[goal.building], goal.target), target: goal.target }
     case 'wish':
       return { current: Math.min(1, state.fountain?.made ?? 0), target: 1 }
+    case 'equip':
+      return { current: state.roster.some((hero) => hero.gear.some((item) => item.recipeId !== 'starter')) ? 1 : 0, target: 1 }
+    case 'skill':
+      return { current: state.roster.some((hero) => hero.learned.length >= 2) ? 1 : 0, target: 1 }
+    case 'contract':
+      return { current: Math.min(state.guild?.record ?? 0, goal.target), target: goal.target }
+    case 'heroLevel':
+      return { current: Math.min(Math.max(0, ...state.roster.map((hero) => hero.level)), goal.target), target: goal.target }
   }
 }
 

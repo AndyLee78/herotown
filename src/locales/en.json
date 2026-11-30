@@ -2018,7 +2018,19 @@
       "auto": "Turn on auto trips in Party",
       "guild": "Build the guild at village level 2",
       "mine": "Bring a tank and a healer to Abandoned Mine",
-      "wish": "Tap the lucky fountain in the square and make a wish"
+      "wish": "Tap the lucky fountain in the square and make a wish",
+      "smith": "Build a smith to make gear",
+      "equip": "Give a hero new gear",
+      "skill": "Teach a Lv3 hero a skill",
+      "house": "Raise the house to level 2 for more heroes",
+      "barrow": "Clear the barrow",
+      "contract": "Finish a guild contract",
+      "training": "Build a training ground for heroes who fall behind",
+      "level10": "Raise a hero to Lv10",
+      "crypt": "Clear the sunken crypt",
+      "market": "Build a market to sell spare materials and buy what you lack",
+      "alchemy": "Build an alchemy workshop for potions",
+      "marsh": "Clear the venom marsh"
     }
   },
   "expedition": {

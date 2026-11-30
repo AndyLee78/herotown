@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { adRules, classById } from './data'
+import { adRules, classById, villageRules } from './data'
+import { guideStatus, guideSteps } from './guide'
 import { drillGold } from './drill'
 import { passOnXp, totalXp } from './mentor'
 import { autoStatus, freshState, migrate, reduce, type GameState } from './game'
@@ -123,5 +124,28 @@ describe('passing on experience', () => {
     const tooYoung = reduce(state, { type: 'retire', id: 'y', heirId: 'e' })
     expect(tooYoung.notice).not.toBeNull()
     expect(totalXp(tooYoung.roster.find((entry) => entry.id === 'e')!)).toBe(totalXp(elder))
+  })
+})
+
+describe('early resources and the longer guide', () => {
+  it('pays wood, stone and iron from deeper dungeons too', () => {
+    for (const id of ['barrow', 'sunken_crypt', 'venom_marsh', 'bandit_fort']) {
+      const drop = villageRules.drops[id as keyof typeof villageRules.drops] as Record<string, unknown>
+      expect(['wood', 'stone', 'iron'].some((key) => typeof drop[key] === 'number' || drop.material === key)).toBe(true)
+    }
+  })
+
+  it('tracks the new goals: gear, a skill, a contract and a hero level', () => {
+    const steps = Object.fromEntries(guideSteps.map((step, index) => [step.id, index]))
+    expect(guideSteps.length).toBeGreaterThanOrEqual(20)
+    const base = village()
+    const at = (id: string, state: GameState) => guideStatus({ ...state, guideStep: steps[id]! })
+    expect(at('equip', base).done).toBe(false)
+    const geared = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: 'g', recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
+    expect(at('equip', geared).done).toBe(true)
+    const skilled = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, learned: [...entry.learned, 'x'] } : entry)) }
+    expect(at('skill', skilled).done).toBe(true)
+    expect(at('contract', { ...base, guild: { season: '', seasonal: [], repeat: null, record: 1, repeatNonce: 0 } }).done).toBe(true)
+    expect(at('level10', base).current).toBe(9)
   })
 })
