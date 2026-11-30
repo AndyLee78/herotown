@@ -753,24 +753,28 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
                 ))}
               </select>
             </label>
-          ) : (
-            <label className="field">
-              <span>{t('label.autoDungeon')}</span>
-              <select value={save.auto.dungeonId} onChange={(event) => onAction({ type: 'autoDungeon', id: event.target.value })}>
-                {dungeons
-                  .filter((entry) => save.cleared.includes(entry.id))
-                  .map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {t(`dungeon.${entry.id}.name`)}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
+          ) : null}
+          {/* One choice of dungeon: where this party goes on auto runs (2026-11-30). */}
+          <label className="field">
+            <span>{t('label.autoDungeon')}</span>
+            <select
+              value={save.auto.targets?.[save.presetId] ?? (save.auto.policy === 'material' ? '' : save.auto.dungeonId)}
+              onChange={(event) => onAction({ type: 'autoTarget', presetId: save.presetId, dungeonId: event.target.value || null })}
+            >
+              {save.auto.policy === 'material' ? <option value="">{t('autoStatus.byMaterial')}</option> : null}
+              {dungeons
+                .filter((entry) => save.cleared.includes(entry.id) && !entry.special)
+                .map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {t(`dungeon.${entry.id}.name`)}
+                  </option>
+                ))}
+            </select>
+          </label>
           <button type="button" className="btn small" onClick={() => onAction({ type: 'autoParty' })}>
             {t('action.autoParty')}
           </button>
-          <AutoParties save={save} onAction={onAction} />
+          <AutoParties save={save} />
           <p className="muted">{t('hint.auto')}</p>
           {autoParties >= 2 ? <p className="muted">{t('guild.autoPartiesHint')}</p> : null}
         </>
@@ -780,7 +784,7 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
 }
 
 // Which parties go on auto runs, where, and why one waits (2026-11-30).
-function AutoParties({ save, onAction }: { save: GameState; onAction: Act }) {
+function AutoParties({ save }: { save: GameState }) {
   const { t } = useTranslation()
   const status = autoStatus(save)
   const chosen = save.auto.presets ?? []
@@ -794,16 +798,6 @@ function AutoParties({ save, onAction }: { save: GameState; onAction: Act }) {
         return (
           <div key={preset.id} className="card auto-party">
             <strong>{t('battle.preset', { number: index + 1 })}</strong>
-            <select value={save.auto.targets?.[preset.id] ?? ''} onChange={(event) => onAction({ type: 'autoTarget', presetId: preset.id, dungeonId: event.target.value || null })}>
-              <option value="">{t('autoStatus.defaultDungeon')}</option>
-              {dungeons
-                .filter((dungeon) => save.cleared.includes(dungeon.id) && !dungeon.special)
-                .map((dungeon) => (
-                  <option key={dungeon.id} value={dungeon.id}>
-                    {t(`dungeon.${dungeon.id}.name`)}
-                  </option>
-                ))}
-            </select>
             <span className={save.auto.enabled && entry?.state === 'ready' ? 'auto-state ready' : 'muted auto-state'}>
               {!save.auto.enabled ? t('autoStatus.off') : entry ? t(`autoStatus.state.${entry.state}`, { names: names(entry.waiting) }) : t('autoStatus.notChosen')}
               {save.auto.enabled && entry?.dungeonId ? ` · ${t(`dungeon.${entry.dungeonId}.name`)}` : ''}
