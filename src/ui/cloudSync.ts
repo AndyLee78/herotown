@@ -16,6 +16,7 @@ export type CloudBackend = {
   signIn(email: string, redirectTo: string): Promise<void>
   verify(email: string, code: string): Promise<void>
   google(redirectTo: string): Promise<void>
+  remove(): Promise<void>
   signOut(): Promise<void>
   head(): Promise<CloudHead | null>
   pull(): Promise<{ text: string; head: CloudHead } | null>

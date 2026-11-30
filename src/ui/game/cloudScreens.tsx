@@ -11,6 +11,7 @@ function when(at: number, language: string): string {
 // Cloud save in the settings (Docs/cloud-save.md).
 export function CloudCard({ cloud }: { cloud: CloudStatus }) {
   const { t, i18n } = useTranslation()
+  const [removing, setRemoving] = useState(false)
   const [address, setAddress] = useState('')
   const [code, setCode] = useState('')
   if (!cloud.configured) {
@@ -41,6 +42,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
             {t('cloud.signIn')}
           </button>
         </div>
+        <a className="muted" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
         {cloud.error ? <span className="muted">{/rate limit/i.test(cloud.error) ? t('cloud.rateLimit') : t('cloud.error', { message: cloud.error })}</span> : null}
       </div>
     )
@@ -53,8 +55,19 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
       <div className="row">
         <button type="button" className="btn small" disabled={cloud.busy || cloud.conflict != null} onClick={cloud.syncNow}>{t('cloud.syncNow')}</button>
         <button type="button" className="btn small" onClick={cloud.signOut}>{t('cloud.signOut')}</button>
+        <button type="button" className="btn small" disabled={cloud.busy} onClick={() => setRemoving(true)}>{t('cloud.remove')}</button>
       </div>
+      {removing ? (
+        <div className="column">
+          <span className="banner warn">{t('cloud.removeWarn')}</span>
+          <div className="row">
+            <button type="button" className="btn small" disabled={cloud.busy} onClick={() => { setRemoving(false); cloud.remove() }}>{t('cloud.removeConfirm')}</button>
+            <button type="button" className="btn small" onClick={() => setRemoving(false)}>{t('cloud.back')}</button>
+          </div>
+        </div>
+      ) : null}
       <span className="muted">{t('cloud.auto')}</span>
+      <a className="muted" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
     </div>
   )
 }

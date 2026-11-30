@@ -17,6 +17,7 @@ export type CloudStatus = {
   signIn: (email: string) => void
   verify: (email: string, code: string) => void
   google: () => void
+  remove: () => void
   signOut: () => void
   syncNow: () => void
   resolve: (keep: 'local' | 'cloud') => void
@@ -157,6 +158,19 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
         setError(failure instanceof Error ? failure.message : 'failed')
         setBusy(false)
       })
+    },
+    // Deletes the cloud copy and signs out, so nothing uploads it again.
+    remove: () => {
+      const client = backend.current
+      if (!client) return
+      setBusy(true)
+      void client.remove().then(() => client.signOut()).then(() => {
+        saveMeta({ deviceId: loadMeta().deviceId })
+        setEmail(null)
+        setSent(false)
+        setLastSyncAt(null)
+        setError(null)
+      }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
     },
     signOut: () => {
       void backend.current?.signOut().then(() => {

@@ -53,6 +53,11 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
 4. 만든 클라이언트 ID와 보안 비밀을 Supabase → Authentication → Sign In / Providers → Google에 넣고 켠다. 보안 비밀은 Supabase에만 둔다(저장소·대화에 넣지 않는다).
 5. `src/data/cloud.json`의 `googleLogin`을 `true`로 바꾸면 설정 카드에 "Google로 로그인" 버튼이 나온다.
 
+## 개인정보처리방침과 삭제
+
+- `public/privacy.html` → `https://andylee78.github.io/herotown/privacy.html`. Google OAuth 앱 게시에 필요한 개인정보처리방침 URL이다. 홈페이지 URL은 `https://andylee78.github.io/herotown/`.
+- 설정 → 클라우드 저장 → "클라우드 세이브 삭제": 클라우드 세이브를 지우고 로그아웃한다(이 기기 세이브는 남는다). 로그인 계정 자체의 삭제는 GitHub 이슈로 요청받아 Supabase → Authentication → Users에서 지운다.
+
 ## 코드
 
 - `src/ui/cloudSync.ts`: 업로드/충돌 판단(`decide`), 세이브 요약, 기기 id(localStorage `herotown.cloud`).

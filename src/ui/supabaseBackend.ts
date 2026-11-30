@@ -37,6 +37,11 @@ export async function supabaseBackend(url: string, anonKey: string): Promise<Clo
       const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (error) throw new Error(error.message)
     },
+    async remove() {
+      const id = await userId()
+      const { error } = await client.from('saves').delete().eq('user_id', id)
+      if (error) throw new Error(error.message)
+    },
     async signOut() {
       await client.auth.signOut()
     },
