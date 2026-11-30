@@ -47,6 +47,7 @@ import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, 
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
 import { pickLine } from './chatter'
+import { autoStatus, expeditionSlots } from '../core/game'
 import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
 import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
@@ -55,6 +56,8 @@ import { isSoundName, play, unlockSound } from './sound'
 
 const ExpeditionPanel = lazy(() => import('./ExpeditionPanel').then((mod) => ({ default: mod.ExpeditionPanel })))
 const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default: mod.VillageView })))
+
+const IDLE_MS = 3 * 60_000
 
 type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
@@ -130,6 +133,32 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [battleView, setBattleView] = useState<BattleView>('dungeons')
   const [readingLore, setReadingLore] = useState(false)
+  // Idle mode (Docs/idle.md): after a few minutes without input, parties the
+  // auto rules would send go out as trips to watch, again as soon as they are back.
+  const [idleOn, setIdleOn] = useState(() => {
+    try {
+      return localStorage.getItem('herotown.idle') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const [idle, setIdle] = useState(false)
+  const idleRef = useRef(false)
+  const lastInput = useRef(Date.now())
+  useEffect(() => {
+    const mark = () => {
+      lastInput.current = Date.now()
+      if (idleRef.current) {
+        idleRef.current = false
+        setIdle(false)
+      }
+    }
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    for (const name of events) window.addEventListener(name, mark, { passive: true })
+    return () => {
+      for (const name of events) window.removeEventListener(name, mark)
+    }
+  }, [])
   const notifications = useGameNotifications(save)
   const [fileNotice, setFileNotice] = useState<string | null>(null)
   const [adBusy, setAdBusy] = useState(false)
@@ -373,6 +402,31 @@ export function App() {
     return next
   }
 
+  const applyRef = useRef(apply)
+  applyRef.current = apply
+  useEffect(() => {
+    if (!idleOn) {
+      idleRef.current = false
+      setIdle(false)
+      return
+    }
+    const timer = window.setInterval(() => {
+      const current = saveRef.current
+      if (!current || document.visibilityState !== 'visible' || Date.now() - lastInput.current < IDLE_MS) return
+      if (!idleRef.current) {
+        idleRef.current = true
+        setIdle(true)
+      }
+      let state = current
+      for (const entry of autoStatus(state).statuses) {
+        if (entry.state !== 'ready' || state.expeditions.length >= expeditionSlots(state.buildings.guild)) continue
+        applyRef.current({ type: 'idleDepart', presetId: entry.presetId, now: gameNow() })
+        state = saveRef.current ?? state
+      }
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [idleOn])
+
   const lastTitles = useRef<GameState['titleLog'] | null>(null)
   useEffect(() => {
     if (!save) return
@@ -576,6 +630,12 @@ export function App() {
       </Suspense>
 
       <Hud save={save} onOpen={open} />
+      {idle ? (
+        <button type="button" className="idle-banner" onClick={() => { lastInput.current = Date.now(); idleRef.current = false; setIdle(false) }}>
+          <strong>{t('idle.on')}</strong>
+          <span>{t('idle.hint')}</span>
+        </button>
+      ) : null}
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         <ContractsCard save={save} onOpen={() => open('guild')} />
@@ -702,6 +762,15 @@ export function App() {
               notice={fileNotice}
               cloud={cloud}
               chatter={chatterOn}
+              idle={idleOn}
+              onIdle={(on) => {
+                setIdleOn(on)
+                try {
+                  localStorage.setItem('herotown.idle', on ? 'on' : 'off')
+                } catch {
+                  // Storage may be blocked; the choice lasts this visit.
+                }
+              }}
               onChatter={(on) => {
                 setChatterOn(on)
                 try {

@@ -21,6 +21,9 @@ export type BattleBackdrop = {
   raid?: { start: number | null; left?: number; max?: number }
   // Worn gear by hero id so weapon/armour types show in the replay (5b).
   gearByHero?: Record<string, Pick<Gear, 'grade' | 'slot' | 'type' | 'unique'>[]>
+  // A live expedition: the party stays on the field after the last blow and
+  // walks out only when told, over the trip's way home (2026-11-30).
+  holdExit?: boolean
 }
 
 type BattleTheme = {
@@ -258,6 +261,7 @@ export class BattleScene {
   private index = 0
   private wait = 0
   private speed = 1
+  private readonly holdExit: boolean
   private running = true
   private quiet = false
   private frame = 0
@@ -289,6 +293,7 @@ export class BattleScene {
     this.nest = report.dungeonId === 'dragon_nest'
     this.abyssFrom = backdrop.abyssFrom ?? 0
     this.gearByHero = backdrop.gearByHero ?? {}
+    this.holdExit = backdrop.holdExit ?? false
     this.raidSpecial = backdrop.special === 'raid'
     const fromReport = this.raidSpecial ? raidPoolFromReport(report) : null
     const bossId = backdrop.raidBossId ?? fromReport?.bossId
@@ -361,6 +366,17 @@ export class BattleScene {
 
   setSpeed(speed: number) {
     this.speed = speed
+  }
+
+  // A held party leaves now, taking `seconds` to walk off the field.
+  exit(seconds: number) {
+    const last = this.steps[this.steps.length - 1]
+    const fled = this.steps.some((step) => step.type === 'retreat')
+    if (last?.type !== 'end' || fled || [...this.fighters.values()].some((fighter) => fighter.anim?.type === 'exit')) {
+      return
+    }
+    this.running = true
+    this.walkOut(last.victory, seconds)
   }
 
   restart() {
@@ -441,6 +457,9 @@ export class BattleScene {
   // A jump to the end still lets the party walk out: the live view jumps there
   // the moment the fight's time is up, which used to cut the exit off.
   private exitAfterJump() {
+    if (this.holdExit) {
+      return
+    }
     const last = this.steps[this.steps.length - 1]
     const fled = this.steps.some((step) => step.type === 'retreat')
     if (last?.type === 'end' && !fled && ![...this.fighters.values()].some((fighter) => fighter.anim?.type === 'exit')) {
@@ -1084,7 +1103,7 @@ export class BattleScene {
             }
           }
         }
-        if (!instant) {
+        if (!instant && !this.holdExit) {
           this.walkOut(step.victory)
         }
         break
@@ -1094,17 +1113,24 @@ export class BattleScene {
 
   // After the fight the party walks back out the way it came: cheering first
   // after a win, limping after a loss, with downed friends on their shoulders.
-  private walkOut(victory: boolean) {
+  private walkOut(victory: boolean, seconds?: number) {
     const standing = [...this.fighters.values()].filter((fighter) => fighter.side === 'hero' && fighter.alive && fighter.root.visible)
     // A retreat already has them running off.
     if (standing.length === 0 || standing.some((fighter) => fighter.anim?.type === 'flee')) {
       return
     }
-    const hold = victory ? 1.6 : 0.5
-    const walk = victory ? 3 : 4.4
-    // The walk out plays at least at normal speed, so a slow replay does not
-    // run past the 5 seconds before the party is home (2026-11-30).
-    this.speed = Math.max(this.speed, 1.2)
+    let hold = victory ? 1.6 : 0.5
+    let walk = victory ? 3 : 4.4
+    if (seconds != null) {
+      // Told when to leave: the walk fills the way home at normal speed.
+      this.speed = 1
+      hold = Math.min(hold, seconds * 0.3)
+      walk = Math.max(0.6, seconds - hold)
+    } else {
+      // The walk out plays at least at normal speed, so a slow replay does not
+      // run past the 5 seconds before the party is home (2026-11-30).
+      this.speed = Math.max(this.speed, 1.2)
+    }
     for (const fighter of standing) {
       fighter.anim = { type: 'exit', t: 0, dur: hold + walk, hold, limp: !victory }
     }

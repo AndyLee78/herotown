@@ -1436,6 +1436,8 @@ export function Settings({
   cloud,
   chatter,
   onChatter,
+  idle,
+  onIdle,
   onLanguage,
   onExport,
   onImport,
@@ -1449,6 +1451,8 @@ export function Settings({
   cloud: CloudStatus
   chatter: boolean
   onChatter: (on: boolean) => void
+  idle: boolean
+  onIdle: (on: boolean) => void
   onLanguage: (lng: 'en' | 'ko') => void
   onExport: () => void
   onImport: (text: string) => void
@@ -1475,6 +1479,12 @@ export function Settings({
       <div className="row">
         <button type="button" className={chatter ? 'btn gold' : 'btn'} onClick={() => onChatter(true)}>{t('chatter.on')}</button>
         <button type="button" className={chatter ? 'btn' : 'btn gold'} onClick={() => onChatter(false)}>{t('chatter.off')}</button>
+      </div>
+      <h3 className="section-title">{t('idle.title')}</h3>
+      <p className="muted">{t('idle.lead')}</p>
+      <div className="row">
+        <button type="button" className={idle ? 'btn gold' : 'btn'} onClick={() => onIdle(true)}>{t('chatter.on')}</button>
+        <button type="button" className={idle ? 'btn' : 'btn gold'} onClick={() => onIdle(false)}>{t('chatter.off')}</button>
       </div>
       <h3 className="section-title">{t('cloud.title')}</h3>
       <CloudCard cloud={cloud} />

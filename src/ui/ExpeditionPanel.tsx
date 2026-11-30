@@ -166,6 +166,7 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
           ? { start: fromReport.start, left: fromReport.left, max: fromReport.max }
           : undefined,
       gearByHero,
+      holdExit: true,
     })
     sceneRef.current = scene
     // Play the whole replay in exactly the time the fight takes on the clock.
@@ -177,6 +178,7 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
       scene.setPlaying(false)
     } else if (phaseRef.current === 'back') {
       scene.skip()
+      scene.exit(Math.max(0.6, (trip.returnAt - gameNow()) / 1000))
     } else {
       scene.seek(((gameNow() - trip.battleAt) / 1000) * speed)
     }
@@ -198,8 +200,11 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
     } else if (phase === 'battle') {
       scene.setPlaying(true)
     } else {
+      // The fight is over on the clock: the party walks home over the way back.
       scene.skip()
+      scene.exit(Math.max(0.6, (trip.returnAt - gameNow()) / 1000))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
 
   const fightSeconds = Math.max(1, (trip.battleEndAt - trip.battleAt) / 1000)

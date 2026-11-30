@@ -171,6 +171,8 @@ export type Expedition = {
   // A joint expedition's week, or a challenge's id (Docs/squad.md).
   joint?: string
   challenge?: string
+  // Sent by idle mode: settles like an auto run (Docs/idle.md).
+  idle?: true
 }
 
 // A hero who has hung up their sword. They stay in town, cost no wages,
@@ -415,6 +417,7 @@ export type GameAction =
   | { type: 'dismiss'; id: string; heirId?: string }
   | { type: 'craft'; recipeId: string; gearType?: GearType; forHeroId?: string; now: number }
   | { type: 'salvage'; gearId: string }
+  | { type: 'idleDepart'; presetId: string; now: number }
   | { type: 'enhance'; gearId: string; now: number }
   | { type: 'equip'; heroId: string; gearId: string }
   | { type: 'unequip'; heroId: string; slot: GearSlot; gearId?: string }
@@ -725,6 +728,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'salvage') {
     return salvage(state, action.gearId)
+  }
+  if (action.type === 'idleDepart') {
+    return idleDepart(state, action.presetId, action.now)
   }
   if (action.type === 'enhance') {
     return startEnhance(state, action.gearId, action.now)
@@ -2352,15 +2358,18 @@ function returnExpeditions(state: GameState, now: number, returned: AbsenceRepor
 // Applies an expedition's result when the party walks back in.
 function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const { dungeonId } = expedition
-  // Training grounds: a fatal blow in a low-tier dungeon leaves a hero critical, not dead.
+  // Training grounds: a fatal blow in a low-tier dungeon leaves a hero critical,
+  // not dead; nobody dies on an idle-mode trip either, as on auto runs.
   const report =
-    dungeonById(dungeonId).tier <= lifeRules.safeTier
+    dungeonById(dungeonId).tier <= lifeRules.safeTier || expedition.idle
       ? { ...expedition.report, conditions: expedition.report.conditions.map((entry) => (entry.condition === 'dead' ? { ...entry, condition: 'critical' as const } : entry)) }
       : expedition.report
+  // An idle-mode trip earns what an auto run does (Docs/idle.md).
+  const idleScale = expedition.idle ? villageRules.repeatReward * villageRules.auto.rewardScale * (1 + retireeBonus(state, 'guild')) : undefined
   const settled = settleParty(state, report, expedition.seed, expedition.returnAt, expedition.heroIds, dungeonId)
   const repeat = !dungeonById(dungeonId).special && state.cleared.includes(dungeonId)
   // The arch and prosperity add to what comes home (Docs/endgame.md 4d).
-  const goldGain = Math.floor((repeat ? report.gold * villageRules.repeatReward : report.gold) * (1 + rewardBonus(state)))
+  const goldGain = Math.floor((idleScale != null ? report.gold * idleScale : repeat ? report.gold * villageRules.repeatReward : report.gold) * (1 + rewardBonus(state)))
   const home: GameState = bondParty(
     {
       ...state,
@@ -2372,14 +2381,14 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     expedition.heroIds,
     report.victory,
   )
-  const special = settleSpecial(grantVictoryRewards(afterTrip(home, expedition.heroIds, report.victory), report, dungeonId, undefined, { at: expedition.returnAt, trip: expedition.id }), dungeonId, report.floorsCleared, report.victory, expedition.abyssFrom)
+  const special = settleSpecial(grantVictoryRewards(afterTrip(home, expedition.heroIds, report.victory), report, dungeonId, idleScale, { at: expedition.returnAt, trip: expedition.id }), dungeonId, report.floorsCleared, report.victory, expedition.abyssFrom)
   const raided = expedition.raid ? settleRaid(special, expedition.raid.week, expedition.raid.start, expedition.raid.left, expedition.raid.max, expedition.returnAt, expedition.raid.tier ?? 1, expedition.id) : special
   const rewarded = dungeonById(dungeonId).special === 'event' ? settleEvent(raided, report.victory) : raided
   const cleared = dropFromPresets(report.victory || raided.raidKills > state.raidKills ? recordDungeonClear(rewarded, dungeonId) : rewarded)
   const squadded = settleSquad(cleared, expedition, report.victory)
   const titled = recordTripTitles(squadded, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
   // A win sent by hand leaves a reward to pick (2026-11-30).
-  const next = report.victory ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
+  const next = report.victory && !expedition.idle ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
   const materials: Partial<Materials> = {}
   for (const key of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const diff = next.materials[key] - state.materials[key]
@@ -3531,7 +3540,19 @@ function reunite(state: GameState, newId: string, now: number): GameState {
 }
 
 // Departs one preset to a set dungeon, tagging the trip (Docs/squad.md).
-function departTo(state: GameState, presetId: string, dungeonId: string, now: number, tag: Pick<Expedition, 'joint' | 'challenge'>): GameState {
+// Idle mode sends a party the auto rules would send now, as a trip to watch (Docs/idle.md).
+function idleDepart(state: GameState, presetId: string, now: number): GameState {
+  const status = autoStatus(state).statuses.find((entry) => entry.presetId === presetId)
+  if (!status || status.state !== 'ready' || !status.dungeonId) {
+    return { ...state, notice: 'missing' }
+  }
+  if (state.expeditions.length >= expeditionSlots(state.buildings.guild)) {
+    return { ...state, notice: 'slotsFull' }
+  }
+  return departTo(state, presetId, status.dungeonId, now, { idle: true })
+}
+
+function departTo(state: GameState, presetId: string, dungeonId: string, now: number, tag: Pick<Expedition, 'joint' | 'challenge' | 'idle'>): GameState {
   const sent = startExpedition({ ...state, dungeonId }, presetId, true, now)
   if (sent.notice) {
     return { ...state, notice: sent.notice }

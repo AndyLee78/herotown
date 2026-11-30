@@ -2729,3 +2729,24 @@ button.chip {
 .lore-entry > summary { font-weight: 700; }
 .lore-entry .lore { margin-top: 8px; }
 .lore-index { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wood, #a0784c); color: #fff; font-size: 0.75rem; margin-right: 4px; }
+
+/* Idle mode banner (Docs/idle.md). */
+.idle-banner {
+  position: absolute;
+  z-index: 7;
+  top: calc(84px + var(--safe-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 16px;
+  border: 3px solid var(--gold-dark, #c99a2e);
+  border-radius: 14px;
+  background: var(--paper, #fffaf0);
+  box-shadow: 0 4px 0 var(--wood-dark, #6b4a2b);
+  color: var(--ink, #3b2e20);
+  animation: guide-pulse 2.4s ease-in-out infinite;
+}
+.idle-banner span { font-size: 0.78rem; opacity: 0.75; }
