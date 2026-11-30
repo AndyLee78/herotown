@@ -1,7 +1,7 @@
 import { CaptainPicker } from './posts'
 import { TitleAwards } from './titleBadges'
 import { ChevronLeft, Clock, Lock } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { autoStatus,
@@ -86,6 +86,25 @@ export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { sav
   useEffect(() => {
     setTab('dungeons')
   }, [view])
+  // The destination follows the foot tab: the regular tab never readies a
+  // party for the raid or a special dungeon, and the raid tab picks the raid.
+  const current = dungeonById(save.dungeonId)
+  const lastRegular = useRef<string | null>(null)
+  if (!current.special) lastRegular.current = current.id
+  useEffect(() => {
+    if (view === 'raid' && save.dungeonId !== 'raid' && dungeonUnlocked(save, 'raid')) {
+      onAction({ type: 'dungeon', id: 'raid' })
+    } else if (view === 'dungeons' && current.special) {
+      const regular = [...dungeons].filter((dungeon) => !dungeon.special && dungeonUnlocked(save, dungeon.id))
+        .sort((a, b) => Number(save.cleared.includes(a.id)) - Number(save.cleared.includes(b.id)) || b.tier - a.tier || b.recommendedLevel - a.recommendedLevel)
+      // The deepest one not yet cleared, else the deepest cleared.
+      const pick = regular.find((dungeon) => !save.cleared.includes(dungeon.id)) ?? [...regular].sort((a, b) => b.tier - a.tier || b.recommendedLevel - a.recommendedLevel)[0]
+      const back = lastRegular.current && dungeonUnlocked(save, lastRegular.current) ? lastRegular.current : pick?.id
+      if (back) onAction({ type: 'dungeon', id: back })
+    }
+    // Only when the tab changes or a special destination is left behind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, current.special])
   const choose = (id: string) => {
     onAction({ type: 'dungeon', id })
     setTab('prep')
