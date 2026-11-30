@@ -2,6 +2,6 @@
   "travelMs": 20000,
   "returnMs": 5000,
   "msPerTick": 450,
-  "presets": 3,
+  "presets": 5,
   "history": 10
 }

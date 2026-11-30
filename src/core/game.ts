@@ -1281,8 +1281,14 @@ export function visitorCap(innLevel: number): number {
   return villageRules.inn.visitorsByLevel[innLevel] ?? 0
 }
 
+// Beds by house level: room for five full parties and their children at the
+// top (2026-11-30); past the table, five more a level.
 export function bedCount(houseLevel: number): number {
-  return houseLevel * villageRules.house.bedsPerLevel
+  const table = (villageRules.house as { beds?: number[] }).beds
+  if (houseLevel <= 0) return 0
+  if (!table?.length) return houseLevel * villageRules.house.bedsPerLevel
+  const last = table[table.length - 1]!
+  return houseLevel <= table.length ? table[houseLevel - 1]! : last + (houseLevel - table.length) * villageRules.house.bedsPerLevel
 }
 
 export function expeditionSlots(level: number): number {
@@ -1607,7 +1613,8 @@ function promoteHero(state: GameState, heroId: string): GameState {
 // is never stuck waiting days for one (2026-11-30).
 function neededClasses(state: GameState, visitors: Hero[]): ClassId[] {
   const present = [...state.roster.filter((hero) => hero.condition !== 'dead' && !isChild(hero)), ...visitors]
-  const wanted = (progression as { neededPerRole?: number }).neededPerRole ?? 1
+  // One per party: at least three, or as many as the guild sends out at once.
+  const wanted = Math.max((progression as { neededPerRole?: number }).neededPerRole ?? 1, expeditionSlots(state.buildings.guild))
   return (progression.neededRoles as Role[])
     .filter((role) => present.filter((hero) => classById(hero.classId).role === role).length < wanted)
     .flatMap((role) => classList.find((klass) => klass.role === role && !klass.femaleOnly)?.id ?? [])

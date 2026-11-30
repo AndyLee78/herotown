@@ -88,6 +88,7 @@
   },
   "house": {
     "bedsPerLevel": 5,
+    "beds": [5, 10, 16, 22, 30, 38],
     "restBonusPerLevel": 15
   },
   "guild": {

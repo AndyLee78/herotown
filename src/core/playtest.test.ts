@@ -4,7 +4,7 @@ import { guideStatus, guideSteps } from './guide'
 import { drillGold } from './drill'
 import { passOnXp, totalXp } from './mentor'
 import { offerReward, rewardRules } from './rewards'
-import { autoStatus, freshState, migrate, reduce, type GameState } from './game'
+import { autoStatus, bedCount, expeditionSlots, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, Hero } from './types'
 
@@ -256,5 +256,24 @@ describe('a long absence (UX pass 2026-11-30)', () => {
     const closed = reduce(third, { type: 'dismissAbsence' })
     const again = reduce(closed, { type: 'catchUp', now: later + 7 * 3_600_000 })
     expect(again.absence?.elapsedMs).toBe(7 * 3_600_000)
+  })
+})
+
+describe('five parties (2026-11-30)', () => {
+  it('gives five presets, and fills an older save of three up to five', () => {
+    const start = 1_700_000_000_000
+    const base = freshState(4, start)
+    expect(base.presets.map((preset) => preset.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
+    const old = JSON.parse(JSON.stringify({ ...base, presets: base.presets.slice(0, 3).map((preset, index) => index === 0 ? { ...preset, slots: [{ id: 'x', row: 'front' }] } : preset), version: 34 }))
+    const loaded = migrate(old, start)
+    expect(loaded.presets).toHaveLength(5)
+    expect(loaded.presets[0]?.slots).toEqual([{ id: 'x', row: 'front' }])
+  })
+
+  it('lets the guild send five and the house hold five parties and their children', () => {
+    expect(expeditionSlots(5)).toBe(5)
+    expect(bedCount(1)).toBe(5)
+    expect(bedCount(6)).toBe(38)
+    expect(bedCount(6)).toBeGreaterThan(5 * 5)
   })
 })
