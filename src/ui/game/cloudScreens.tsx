@@ -35,7 +35,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
             {t('cloud.signIn')}
           </button>
         </div>
-        {cloud.error ? <span className="muted">{t('cloud.error', { message: cloud.error })}</span> : null}
+        {cloud.error ? <span className="muted">{/rate limit/i.test(cloud.error) ? t('cloud.rateLimit') : t('cloud.error', { message: cloud.error })}</span> : null}
       </div>
     )
   }

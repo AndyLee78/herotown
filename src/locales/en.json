@@ -2413,6 +2413,7 @@
     "signOut": "Sign out",
     "auto": "Saves every 5 minutes and when you leave the app.",
     "error": "Cloud error: {{message}}",
+    "rateLimit": "Too many emails asked for. Try again in a while (up to an hour).",
     "conflictTitle": "Which save?",
     "conflictLead": "The cloud holds a save from another device. Keeping one replaces the other.",
     "thisDevice": "This device",
