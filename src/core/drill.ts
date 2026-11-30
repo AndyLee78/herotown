@@ -33,6 +33,16 @@ export function drillTime(state: GameState): number {
   return Math.round((trainingRules.sessionMs[level - 1] ?? 0) * (1 - (kept ? retirementRules.bonus.training : 0)))
 }
 
+// Calling a hero back from training returns the gold paid (2026-11-30).
+export function cancelDrill(state: GameState, heroId: string): GameState {
+  const drill = state.drills.find((entry) => entry.heroId === heroId)
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!drill) {
+    return { ...state, notice: 'missing' }
+  }
+  return { ...state, notice: null, gold: state.gold + (hero ? drillGold(hero) : 0), drills: state.drills.filter((entry) => entry !== drill) }
+}
+
 export function startDrill(state: GameState, heroId: string, now: number, busy: Set<string>): GameState {
   if (state.buildings.training < 1) {
     return { ...state, notice: 'noTraining' }

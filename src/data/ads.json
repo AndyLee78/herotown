@@ -1,5 +1,18 @@
 {
-  "absence": { "daily": 3 },
-  "construction": { "daily": 5, "shortenRatio": 0.3, "shortenMinMs": 1800000 },
-  "temple": { "daily": 3 }
+  "absence": {
+    "daily": 3
+  },
+  "construction": {
+    "daily": 5,
+    "shortenRatio": 0.3,
+    "shortenMinMs": 1800000
+  },
+  "temple": {
+    "daily": 3
+  },
+  "training": {
+    "daily": 5,
+    "shortenRatio": 0.3,
+    "shortenMinMs": 120000
+  }
 }

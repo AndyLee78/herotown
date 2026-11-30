@@ -410,7 +410,7 @@ export function App() {
     setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow() }) : current))
   }
 
-  const watchAd = (placement: AdPlacement) => {
+  const watchAd = (placement: AdPlacement, heroId?: string) => {
     if (adBusy) {
       return
     }
@@ -418,7 +418,7 @@ export function App() {
     void rewardedAds.showRewarded(placement).then((result) => {
       setAdBusy(false)
       if (result === 'rewarded') {
-        apply({ type: 'adReward', placement, now: gameNow() })
+        apply({ type: 'adReward', placement, now: gameNow(), ...(heroId ? { heroId } : {}) })
       }
     })
   }
@@ -575,7 +575,7 @@ export function App() {
           {screen === 'smith' ? <Smith save={save} onAction={apply} /> : null}
           {screen === 'alchemy' ? <Alchemy save={save} onAction={apply} /> : null}
           {screen === 'magic' ? <Magic save={save} onAction={apply} /> : null}
-          {screen === 'training' ? <Training save={save} onAction={apply} /> : null}
+          {screen === 'training' ? <Training save={save} onAction={apply} busy={adBusy} onWatch={(heroId) => watchAd('training', heroId)} /> : null}
           {screen === 'school' ? <School save={save} onAction={apply} /> : null}
           {screen === 'guild' ? <Guild save={save} onAction={apply} /> : null}
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}

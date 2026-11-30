@@ -358,6 +358,8 @@
     "unequip": "{{name}} 해제",
     "adAbsence": "광고 보고 골드 한 번 더 (남은 횟수 {{left}}/{{cap}})",
     "adConstruction": "광고 보고 공사 단축 (남은 횟수 {{left}}/{{cap}})",
+    "adTraining": "광고 보고 훈련 단축 (남은 횟수 {{left}}/{{cap}})",
+    "cancelDrill": "훈련 취소 · 환불",
     "adTemple": "광고 보고 치료 완료 (남은 횟수 {{left}}/{{cap}})"
   },
   "label": {

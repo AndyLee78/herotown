@@ -358,6 +358,8 @@
     "unequip": "Unequip {{name}}",
     "adAbsence": "Ad: Double gold ({{left}}/{{cap}} left)",
     "adConstruction": "Ad: Speed up building ({{left}}/{{cap}} left)",
+    "adTraining": "Ad: Speed up training ({{left}}/{{cap}} left)",
+    "cancelDrill": "Cancel training · refund",
     "adTemple": "Ad: Finish treatment ({{left}}/{{cap}} left)"
   },
   "label": {

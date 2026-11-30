@@ -20,7 +20,7 @@ import { lighthousePotential, monumentStage, raiseMonument, statueXp, type Monum
 import { prosper } from './prosperity'
 import { buyOffer, freshMarket, sellGear, sellPotion, trade, updateMerchant, type Market, type MerchantOffer } from './market'
 import { autoFormation } from './formation'
-import { forgetSkill, readDrills, runDrills, startDrill, type Drill } from './drill'
+import { forgetSkill, readDrills, runDrills, startDrill, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, type AlchemyJob } from './alchemy'
@@ -364,7 +364,7 @@ export function freshAutomation(): Automation {
 
 export type Festival = { season: string; kind: SeasonId }
 
-export type AdPlacement = 'absence' | 'construction' | 'temple'
+export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training'
 
 export type AdUses = {
   date: string
@@ -406,7 +406,8 @@ export type GameAction =
   | { type: 'lockSeed'; locked: boolean }
   | { type: 'setSeed'; seed: number }
   | { type: 'reset'; now: number }
-  | { type: 'adReward'; placement: AdPlacement; now: number }
+  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string }
+  | { type: 'cancelDrill'; heroId: string }
   | { type: 'claimGuide' }
   | { type: 'resolveIncident'; choice: string }
   | { type: 'claimAchievement'; id: string }
@@ -896,6 +897,9 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'drill') {
     return startDrill(state, action.heroId, action.now, busyHeroIds(state))
   }
+  if (action.type === 'cancelDrill') {
+    return cancelDrill(state, action.heroId)
+  }
   if (action.type === 'forget') {
     return forgetSkill(state, action.heroId, action.skillId)
   }
@@ -909,7 +913,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return declineProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
   }
   if (action.type === 'adReward') {
-    return grantAdReward(state, action.placement, action.now)
+    return grantAdReward(state, action.placement, action.now, action.heroId)
   }
   return freshState(state.seed, action.now)
 }
@@ -1075,7 +1079,7 @@ export function localDateKey(now: number): string {
 }
 
 function emptyAds(now: number): AdUses {
-  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0 } }
+  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0 } }
 }
 
 export function adsRemaining(state: GameState, placement: AdPlacement, now: number): number {
@@ -1098,16 +1102,17 @@ function readAds(value: unknown, now: number): AdUses {
       absence: numberOr(counts.absence, 0),
       construction: numberOr(counts.construction, 0),
       temple: numberOr(counts.temple, 0),
+      training: numberOr(counts.training, 0),
     },
   }
 }
 
-function grantAdReward(state: GameState, placement: AdPlacement, now: number): GameState {
+function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
   const dated = state.ads.date === localDateKey(now) ? state : { ...state, ads: emptyAds(now) }
   if (dated.ads.counts[placement] >= adRules[placement].daily) {
     return { ...dated, notice: 'adLimit' }
   }
-  const rewarded = applyAdReward(dated, placement, now)
+  const rewarded = applyAdReward(dated, placement, now, heroId)
   if (rewarded.notice) {
     return rewarded
   }
@@ -1120,7 +1125,19 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number): G
   }
 }
 
-function applyAdReward(state: GameState, placement: AdPlacement, now: number): GameState {
+function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
+  // An ad shortens one training session like a building (2026-11-30).
+  if (placement === 'training') {
+    const drill = state.drills.find((entry) => entry.heroId === heroId && entry.finishAt > now)
+    if (!drill) {
+      return { ...state, notice: 'missing' }
+    }
+    const remaining = drill.finishAt - now
+    const cut = Math.round(Math.max(remaining * adRules.training.shortenRatio, adRules.training.shortenMinMs))
+    const finishAt = Math.max(now, drill.finishAt - cut)
+    const shortened = { ...state, notice: null, drills: state.drills.map((entry) => (entry === drill ? { ...entry, finishAt } : entry)) }
+    return finishAt <= now ? finishDrills(shortened, now) : shortened
+  }
   if (placement === 'absence') {
     if (!state.absence) {
       return { ...state, notice: 'missing' }

@@ -839,7 +839,7 @@ export function Alchemy({ save, onAction }: { save: GameState; onAction: Act }) 
   )
 }
 
-export function Training({ save, onAction }: { save: GameState; onAction: Act }) {
+export function Training({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: Act; busy?: boolean; onWatch?: (heroId: string) => void }) {
   const { t } = useTranslation()
   const level = save.buildings.training
   const active = save.drills.length > 0
@@ -882,6 +882,16 @@ export function Training({ save, onAction }: { save: GameState; onAction: Act })
                 <Chip>+{drill.xp} XP</Chip>
               </div>
               <Bar value={total - left} max={total} tone="info" />
+              <div className="row">
+                {onWatch ? (
+                  <button type="button" className="btn ad small" disabled={adBusy || adsRemaining(save, 'training', gameNow()) <= 0} onClick={() => onWatch(drill.heroId)}>
+                    {t('action.adTraining', { left: adsRemaining(save, 'training', gameNow()), cap: adRules.training.daily })}
+                  </button>
+                ) : null}
+                <button type="button" className="btn small" onClick={() => onAction({ type: 'cancelDrill', heroId: drill.heroId })}>
+                  {t('action.cancelDrill')} <Res kind="gold" amount={hero ? drillGold(hero) : 0} light />
+                </button>
+              </div>
             </div>
           )
         })}
