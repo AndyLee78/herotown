@@ -637,6 +637,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         if (!raid.killed && !raidTiers.has(key)) raidTiers.set(key, { tier: raid.tier, won: false })
         lateProjects()
         lateEnhance()
+      } else if (lateGame && process.env.SIM_SPEND_EARLY && townLevelOf(state).level >= 9) {
+        // Monuments open at town Lv9; a player spends there before Lv10 too.
+        lateProjects()
+        lateEnhance()
       }
       const short = projects(blocks)
       workshops()
