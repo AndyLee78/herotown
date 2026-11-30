@@ -212,12 +212,17 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
   const joined = useRef<string | null>(null)
   useEffect(() => {
     const scene = sceneRef.current
-    const key = `${trip.id}-${resync}`
-    if (!scene || joined.current === key || phase !== 'battle') {
+    if (!scene || phase !== 'battle') {
       return
     }
-    joined.current = key
-    scene.seek(((clockNow - trip.battleAt) / 1000) * speed)
+    const target = ((clockNow - trip.battleAt) / 1000) * speed
+    const key = `${trip.id}-${resync}`
+    // Join the fight on the clock once, then only catch up when the replay
+    // falls well behind (slow frames, waiting on a projectile); it never runs ahead.
+    if (joined.current !== key || target - scene.time > 1.5 * speed) {
+      joined.current = key
+      scene.seek(target)
+    }
   }, [clockNow, phase, resync, speed, trip])
 
   const lines = trip.report.log.slice(Math.max(0, logIndex - 3), logIndex + 1)

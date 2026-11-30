@@ -260,6 +260,9 @@ export class BattleScene {
   private readonly random = seeded(7)
   private index = 0
   private wait = 0
+  // Replay seconds (at 1x) at which the step at `index` starts, so a jump can
+  // pick up from where the replay already is (2026-11-30).
+  private at = 0
   private speed = 1
   private readonly holdExit: boolean
   private running = true
@@ -390,14 +393,26 @@ export class BattleScene {
     }
     this.index = 0
     this.wait = 0
+    this.at = 0
     this.running = true
+  }
+
+  // Where the replay stands, in replay seconds at 1x.
+  get time(): number {
+    return this.at - this.wait
   }
 
   // Jumps to `seconds` into the replay (at 1× speed) without animating the
   // part it skips, so a live view can join a fight already in progress.
   seek(seconds: number) {
+    // Already there or past it: a jump never goes back, and it counts from
+    // where the replay stands, not from the start (it used to run ahead by
+    // the part already played after every return to the tab).
+    if (seconds <= this.at - this.wait) {
+      return
+    }
     this.quiet = true
-    let start = 0
+    let start = this.at
     let last: ReplayStep | null = null
     while (this.index < this.steps.length) {
       const step = this.steps[this.index]
@@ -413,6 +428,7 @@ export class BattleScene {
       fighter.anim = null
     }
     this.quiet = false
+    this.at = start
     this.wait = Math.max(0, start - seconds)
     if (last) {
       this.callbacks.onStep(last.log)
@@ -440,8 +456,10 @@ export class BattleScene {
       this.index += 1
       if (step) {
         this.apply(step, true)
+        this.at += DURATION[step.type]
       }
     }
+    this.wait = 0
     for (const fighter of this.fighters.values()) {
       fighter.anim = null
     }
@@ -659,6 +677,7 @@ export class BattleScene {
           this.apply(step, false)
           this.callbacks.onStep(step.log)
           this.wait = DURATION[step.type]
+          this.at += DURATION[step.type]
         }
         if (this.index >= this.steps.length) {
           this.callbacks.onDone()
