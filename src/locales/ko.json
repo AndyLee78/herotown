@@ -54,11 +54,12 @@
     "onReturn": "이번 원정의 피해는 파티가 귀환할 때 보스에게 반영됩니다."
   },
   "invasion": {
-    "twoFronts": "적이 두 문으로 나뉘어 온다. 문마다 따로 막아야 한다.",
+    "twoFronts": "적이 두 문으로 나뉘어 옵니다. 문마다 따로 막아야 합니다.",
     "east": "동쪽 문 · ",
     "south": "남쪽 문 · ",
     "atEast": "동쪽 문 담당",
-    "southFallback": "정하지 않으면 집에 남은 강한 영웅이 막는다.",
+    "atSouth": "남쪽 문 담당",
+    "southFallback": "정하지 않으면 마을에 남은 강한 영웅이 막습니다.",
     "fronts": "동쪽 {{east}} · 남쪽 {{south}}",
     "held": "막음",
     "broken": "뚫림",

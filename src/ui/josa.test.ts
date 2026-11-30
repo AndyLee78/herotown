@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import names from '../data/names.json'
-import { josa } from './josa'
+import { josa, resolveParticles } from './josa'
 
 const BATCHIM = new Set([
   'Aileen', 'Aldon', 'Ansel', 'Anwen', 'Arlen', 'Baldwin', 'Bastian', 'Bertram', 'Bram', 'Brennan',
@@ -58,5 +58,15 @@ describe('Korean particles', () => {
       expect(josa(name, '이')).toBe(`${name}${particle}`)
     }
     for (const name of BATCHIM) expect(all).toContain(name)
+  })
+
+  it('settles particles written for any name', () => {
+    expect(resolveParticles('Lydia이(가) 새 기술을 배울 수 있다')).toBe('Lydia가 새 기술을 배울 수 있다')
+    expect(resolveParticles('Rowan이(가) 찾아왔다')).toBe('Rowan이 찾아왔다')
+    expect(resolveParticles('칭호 「불굴」을(를) 얻었다')).toBe('칭호 「불굴」을 얻었다')
+    expect(resolveParticles('칭호 「용사」을(를) 얻었다')).toBe('칭호 「용사」를 얻었다')
+    expect(resolveParticles('Kael와(과) 결혼했다')).toBe('Kael과 결혼했다')
+    expect(resolveParticles('도토리 숲을(를) 처음')).toBe('도토리 숲을 처음')
+    expect(resolveParticles('이미 정해진 문장')).toBe('이미 정해진 문장')
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freshState, reduce, visitorStay } from './game'
+import { freshState, reduce } from './game'
 import { upcomingEvents } from './upcomingEvents'
 
 describe('upcoming events', () => {
@@ -20,14 +20,15 @@ describe('upcoming events', () => {
     expect(events.at(-2)).toEqual({ kind: 'expedition', at: sent.expeditions[0]!.returnAt, refId: sent.expeditions[0]!.id })
   })
 
-  it('waits until a bed is freed when the inn is full and uses next Monday at local midnight', () => {
+  it('brings new guests at the next dawn and uses next Monday at local midnight', () => {
     const base = freshState(4, now)
     const state = { ...base, fame: 100_000, promoted: 10 }
+    // Guests stay the whole inn day (Docs/growth.md), so the next arrival is dawn.
     expect(upcomingEvents(state)).toEqual([
-      { kind: 'visitor', at: Math.min(...state.visitors.map(({ arrivedAt }) => arrivedAt ?? now)) + visitorStay(state.buildings.inn), refId: '1' },
       { kind: 'raid', at: new Date(2026, 10, 30).getTime(), refId: '2026-11-30' },
+      { kind: 'visitor', at: state.nextVisitorAt, refId: '1' },
       { kind: 'incident', at: state.nextIncidentAt, refId: '1' },
-    ])
+    ].sort((x, y) => x.at - y.at))
     expect(upcomingEvents({ ...state, lastTickAt: new Date(2026, 10, 30).getTime(), visitors: [], nextVisitorAt: now, nextIncidentAt: now })).toEqual([
       { kind: 'raid', at: new Date(2026, 11, 7).getTime(), refId: '2026-12-07' },
     ])

@@ -35,3 +35,19 @@ function latinBatchim(word: string): boolean {
   }
   return false
 }
+
+// Texts written as "{{name}}이(가)" get the right particle once the name is
+// filled in; applied to every Korean string (src/ui/i18n.ts).
+const WRITTEN = /(\S+?)(이\(가\)|을\(를\)|은\(는\)|와\(과\)|과\(와\))/g
+const FIRST: Record<string, JosaParticle> = { '이(가)': '이', '을(를)': '을', '은(는)': '은', '와(과)': '과', '과(와)': '과' }
+
+export function resolveParticles(text: string): string {
+  return text.replace(WRITTEN, (_match, word: string, written: string) => {
+    // Quotes and brackets close the word; the particle follows what is inside.
+    const core = word.replace(/[」』)\]"'’”]+$/, '')
+    if (!core) return word + written
+    const particle = FIRST[written]!
+    const ending = hasBatchim(core) ? particle : PAIRED[particle]
+    return word + ending
+  })
+}

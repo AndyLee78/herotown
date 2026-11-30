@@ -30,7 +30,7 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
         return <label className="invasion-party" key={preset.id}>
           <input type="checkbox" checked={checked} disabled={!checked && selected.length >= rules.maxDefenders}
             onChange={() => onAction({ type: 'defend', presetIds: checked ? selected.filter((id) => id !== preset.id) : [...selected, preset.id] })} />
-          <span>{t('battle.preset', { number: index + 1 })} · {t('invasion.home', { ready: home, total: preset.slots.length })}</span>
+          <span>{t('battle.preset', { number: index + 1 })} · {t('invasion.home', { ready: home, total: preset.slots.length })}{south.includes(preset.id) ? ` · ${t('invasion.atSouth')}` : ''}</span>
         </label>
       })}
     </div>
@@ -40,10 +40,11 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       <div className="invasion-parties">
         {save.presets.map((preset, index) => {
           const checked = south.includes(preset.id)
+          const home = preset.slots.filter(({ id }) => ready.has(id)).length
           return <label className="invasion-party" key={preset.id}>
             <input type="checkbox" checked={checked} disabled={!checked && south.length >= rules.maxDefenders}
               onChange={() => onAction({ type: 'defend', front: 'b', presetIds: checked ? south.filter((id) => id !== preset.id) : [...south, preset.id] })} />
-            <span>{t('battle.preset', { number: index + 1 })}{selected.includes(preset.id) ? ` · ${t('invasion.atEast')}` : ''}</span>
+            <span>{t('battle.preset', { number: index + 1 })} · {t('invasion.home', { ready: home, total: preset.slots.length })}{selected.includes(preset.id) ? ` · ${t('invasion.atEast')}` : ''}</span>
           </label>
         })}
       </div>

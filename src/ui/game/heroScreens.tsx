@@ -35,7 +35,6 @@ import { bedsTaken, bedCount,
   statRange,
   scoutingRules,
   topBonds,
-  visitorStay,
   type GameAction,
   type GameState,
   type Gear,
@@ -268,7 +267,6 @@ export function Temple({ save, onAction, busy, onWatch, onSelectHero }: { save: 
 
 export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState; onAction: Act; busy?: boolean; onWatch?: () => void }) {
   const { t, i18n } = useTranslation()
-  const stay = visitorStay(save.buildings.inn)
   const now = useNow(true)
   const korean = i18n.language.startsWith('ko')
   const free = interviewsLeft(save)
@@ -351,7 +349,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                 })}
               </dl>
               <p className="muted visitor-stay">
-                <Clock size={14} /> {t('hint.staying', { time: waitLabel((hero.arrivedAt ?? save.lastTickAt) + stay - now) })}
+                <Clock size={14} /> {t('hint.staying', { time: waitLabel(save.nextVisitorAt - now) })}
               </p>
               <div className="card-foot visitor-foot">
                 {(depth === 0 || deep) ? (

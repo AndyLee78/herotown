@@ -58,6 +58,7 @@
     "east": "East gate · ",
     "south": "South gate · ",
     "atEast": "holds the east gate",
+    "atSouth": "holds the south gate",
     "southFallback": "With none chosen, the strongest left at home hold it.",
     "fronts": "East {{east}} · South {{south}}",
     "held": "held",
