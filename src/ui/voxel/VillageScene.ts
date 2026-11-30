@@ -121,6 +121,8 @@ type Walker = {
   away: boolean
   fresh: boolean
   timer: number
+  // Seconds left to be out of the gate once a party sets out (2026-11-30).
+  departLeft?: number
   target: THREE.Vector3
   speed: number
   phase: number
@@ -1741,6 +1743,9 @@ export class VillageScene {
           walker.stuckZ = walker.root.position.z
         } else {
           walker.state = 'gather'
+          // A party hurries to the gate: the fight starts 20 seconds after setting out.
+          walker.speed = Math.max(walker.speed, 1.8)
+          walker.departLeft = 15
           walker.target.set(GATHER.x + ((order % 3) - 1) * 0.75, 0, GATHER.z + Math.floor(order / 3) * 0.75)
           this.ensureWalkTarget(walker)
           walker.stuck = 0
@@ -1951,6 +1956,17 @@ export class VillageScene {
     }
     if (walker.state === 'gone') {
       return
+    }
+    // Whoever has not reached the gate in time slips out of sight, so the
+    // village never shows a party at home while its fight has begun.
+    if (walker.departLeft != null && (walker.state === 'gather' || walker.state === 'pack' || walker.state === 'leave')) {
+      walker.departLeft -= delta
+      if (walker.departLeft <= 0) {
+        walker.departLeft = undefined
+        walker.state = 'gone'
+        walker.root.visible = false
+        return
+      }
     }
     if (walker.state === 'vow') {
       idlePose(walker.rig, time, walker.phase)

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dungeonById, type Expedition, type GameState } from '../core'
 import { Bar, formatEntry, useNow, waitLabel } from './game/kit'
+import { gameNow } from './clock'
 import { play } from './sound'
 import { BattleScene, raidBossIdOf, raidPoolFromReport, replayLength } from './voxel/BattleScene'
 import { buildSteps } from './voxel/replay'
@@ -102,6 +103,12 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<BattleScene | null>(null)
   const steps = useMemo(() => buildSteps(trip.report), [trip.report])
+  // Rebuilt only when the party's gear really changes, not on every roster
+  // update (fatigue, morale): a rebuilt scene used to start playing during
+  // the walk out (2026-11-30).
+  const gearKey = (trip.report.party ?? [])
+    .map((member) => `${member.id}:${(save.roster.find((entry) => entry.id === member.id)?.gear ?? []).map((item) => `${item.id}.${item.enhance}`).join(',')}`)
+    .join('|')
   const gearByHero = useMemo(() => {
     const map: Record<string, GameState['roster'][number]['gear']> = {}
     for (const member of trip.report.party ?? []) {
@@ -111,7 +118,9 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
       }
     }
     return map
-  }, [save.roster, trip.report.party])
+  }, [gearKey])
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
   const [logIndex, setLogIndex] = useState(-1)
   const [resync, setResync] = useState(0)
 
@@ -163,6 +172,14 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
     const fightSeconds = Math.max(1, (trip.battleEndAt - trip.battleAt) / 1000)
     const speed = replayLength(steps) / fightSeconds
     scene.setSpeed(speed)
+    // A new scene starts in the phase the trip is in now.
+    if (phaseRef.current === 'out') {
+      scene.setPlaying(false)
+    } else if (phaseRef.current === 'back') {
+      scene.skip()
+    } else {
+      scene.seek(((gameNow() - trip.battleAt) / 1000) * speed)
+    }
     return () => {
       scene.dispose()
       sceneRef.current = null

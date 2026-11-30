@@ -1102,6 +1102,9 @@ export class BattleScene {
     }
     const hold = victory ? 1.6 : 0.5
     const walk = victory ? 3 : 4.4
+    // The walk out plays at least at normal speed, so a slow replay does not
+    // run past the 5 seconds before the party is home (2026-11-30).
+    this.speed = Math.max(this.speed, 1.2)
     for (const fighter of standing) {
       fighter.anim = { type: 'exit', t: 0, dur: hold + walk, hold, limp: !victory }
     }
