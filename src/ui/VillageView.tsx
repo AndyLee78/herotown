@@ -3,8 +3,13 @@ import type { BuildingId, Hero } from '../core'
 import { portraitUrl } from './voxel/portrait'
 import { VillageScene } from './voxel/VillageScene'
 
+const CHAT_MIN_MS = 9_000
+const CHAT_SPREAD_MS = 7_000
+
 type Props = {
   roster: Hero[]
+  // Village chatter (Docs/chatter.md): a line for a hero, or null.
+  speak?: (heroId: string) => string | null
   visitors: Hero[]
   awayIds: string[]
   drillIds: string[]
@@ -36,7 +41,7 @@ type Props = {
   onWish: () => void
 }
 
-export function VillageView({ roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish }: Props) {
+export function VillageView({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<VillageScene | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -47,6 +52,10 @@ export function VillageView({ roster, visitors, awayIds, drillIds, retirees, par
   const seenWish = useRef<number | null | undefined>(undefined)
   const onWishRef = useRef(onWish)
   onWishRef.current = onWish
+  const speakRef = useRef(speak)
+  speakRef.current = speak
+  const activeRef = useRef(active)
+  activeRef.current = active
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -55,7 +64,14 @@ export function VillageView({ roster, visitors, awayIds, drillIds, retirees, par
     }
     const scene = new VillageScene(
       canvas,
-      (id) => onSelectRef.current(id),
+      (id) => {
+        onSelectRef.current(id)
+        // A tapped hero says something (Docs/chatter.md).
+        if (id) {
+          const text = speakRef.current?.(id)
+          if (text) sceneRef.current?.say(id, text)
+        }
+      },
       (id) => onPickBuildingRef.current(id),
       () => onWishRef.current(),
     )
@@ -121,6 +137,25 @@ export function VillageView({ roster, visitors, awayIds, drillIds, retirees, par
   useEffect(() => {
     sceneRef.current?.setActive(active)
   }, [active])
+
+  // Now and then someone in town says something (Docs/chatter.md).
+  useEffect(() => {
+    let timer = 0
+    const next = () => {
+      timer = window.setTimeout(() => {
+        const scene = sceneRef.current
+        if (scene && activeRef.current && speakRef.current && document.visibilityState === 'visible') {
+          const ids = scene.chatCandidates()
+          const id = ids[Math.floor(Math.random() * ids.length)]
+          const text = id ? speakRef.current(id) : null
+          if (id && text) scene.say(id, text)
+        }
+        next()
+      }, CHAT_MIN_MS + Math.random() * CHAT_SPREAD_MS)
+    }
+    next()
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return <canvas ref={canvasRef} className="village-canvas" aria-label={villageLabel} />
 }

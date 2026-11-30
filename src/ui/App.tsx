@@ -46,6 +46,7 @@ import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './g
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
+import { pickLine } from './chatter'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -408,6 +409,26 @@ export function App() {
   }, [merchantArrival])
 
   const knownGraves = useRef<Set<string> | null>(null)
+  // Hero chatter in the village (Docs/chatter.md), on unless turned off in the settings.
+  const [chatterOn, setChatterOn] = useState(() => {
+    try {
+      return localStorage.getItem('herotown.chatter') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const latestSave = useRef(save)
+  latestSave.current = save
+  const speak = useCallback((heroId: string) => {
+    const current = latestSave.current
+    if (!current) return null
+    const line = pickLine(current, heroId, gameNow(), Math.random)
+    if (!line) return null
+    const params: Record<string, string | number> = { ...(line.params ?? {}) }
+    if (typeof params.dungeon === 'string') params.dungeon = t(`dungeon.${params.dungeon}.name`)
+    if (typeof params.title === 'string') params.title = t(`deeds.names.${params.title}`)
+    return t(`chatter.${line.key}`, params)
+  }, [t])
   // Cloud save (Docs/cloud-save.md): a save brought down from the cloud replaces this one.
   const cloud = useCloudSync(save, useCallback((loaded: GameState) => {
     knownGraves.current = new Set(loaded.graveyard.map(({ id }) => id))
@@ -514,6 +535,7 @@ export function App() {
     <div className="game">
       <Suspense fallback={<div className="village-canvas" />}>
         <VillageView
+          speak={chatterOn ? speak : undefined}
           roster={save.roster}
           awayIds={[...away]}
           drillIds={save.drills.map((drill) => drill.heroId)}
@@ -675,6 +697,15 @@ export function App() {
               notifications={notifications}
               notice={fileNotice}
               cloud={cloud}
+              chatter={chatterOn}
+              onChatter={(on) => {
+                setChatterOn(on)
+                try {
+                  localStorage.setItem('herotown.chatter', on ? 'on' : 'off')
+                } catch {
+                  // Storage may be blocked; the choice lasts this visit.
+                }
+              }}
               onLanguage={(lng) => {
                 void i18n.changeLanguage(lng)
                 localStorage.setItem('locale', lng)

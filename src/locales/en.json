@@ -2436,5 +2436,150 @@
     "confirmLocal": "The cloud save is overwritten with this device's.",
     "confirm": "Confirm",
     "back": "Back"
+  },
+  "chatter": {
+    "hurt": {
+      "0": "Ouch… I need rest.",
+      "1": "This wound still aches.",
+      "2": "Maybe I should see the temple…"
+    },
+    "tired": {
+      "0": "Yawn… so sleepy.",
+      "1": "I'd like a day off.",
+      "2": "My legs are lead."
+    },
+    "levelUp": {
+      "0": "Lv{{level}}! I feel lighter.",
+      "1": "I've gotten better, right?",
+      "2": "I can feel I'm getting stronger."
+    },
+    "firstClear": {
+      "0": "{{dungeon}} — we did it!",
+      "1": "Want to hear about {{dungeon}}?"
+    },
+    "title": {
+      "0": "\"{{title}}\"… still sinking in.",
+      "1": "A title, for me? Like a dream."
+    },
+    "promoted": {
+      "0": "A promotion. Heavy shoulders.",
+      "1": "Now I guard something bigger."
+    },
+    "married": {
+      "0": "With {{name}}, I can do anything.",
+      "1": "Thanks for coming to the wedding."
+    },
+    "child": {
+      "0": "{{name}} smiled today!",
+      "1": "One look at the baby and I'm fine."
+    },
+    "joined": {
+      "0": "So this is my new village.",
+      "1": "Nice to meet you all!",
+      "2": "I keep getting lost."
+    },
+    "reunion": {
+      "0": "{{name}}, I'm glad we met again.",
+      "1": "Didn't think {{name}} would be here."
+    },
+    "spouse": {
+      "0": "{{name}}, what shall we eat tonight?",
+      "1": "I keep thinking of {{name}}.",
+      "2": "I hope {{name}} stays safe."
+    },
+    "friend": {
+      "0": "Where did {{name}} go?",
+      "1": "Fancy a drink with {{name}}.",
+      "2": "I got through it thanks to {{name}}."
+    },
+    "low": {
+      "0": "No energy lately…",
+      "1": "Sigh, I don't know.",
+      "2": "I don't feel like doing anything."
+    },
+    "high": {
+      "0": "Best day ever!",
+      "1": "Bring it on!",
+      "2": "I love this village."
+    },
+    "invasion": {
+      "0": "Something stirs by the gate…",
+      "1": "Time to sharpen my blade.",
+      "2": "We'll hold them this time."
+    },
+    "prospect": {
+      "0": "I'll be the best one day.",
+      "1": "I want to be strong like the others."
+    },
+    "veteran": {
+      "0": "Back in my day…",
+      "1": "Seeing the young ones makes me smile."
+    },
+    "kid": {
+      "0": "I'll go adventuring when I grow up!",
+      "1": "Who wants to play tag?",
+      "2": "When are mum and dad back?"
+    },
+    "visitor": {
+      "0": "Any work around here?",
+      "1": "I heard the rumours.",
+      "2": "Nice village.",
+      "3": "Looking for a good hero?"
+    },
+    "spring": {
+      "0": "The flowers smell nice.",
+      "1": "Spring breeze."
+    },
+    "summer": {
+      "0": "Hot, so hot.",
+      "1": "I want to dip my feet in the fountain."
+    },
+    "autumn": {
+      "0": "I like the crunch of leaves.",
+      "1": "Harvest time, full belly."
+    },
+    "winter": {
+      "0": "My hands are frozen.",
+      "1": "I could use a warm soup."
+    },
+    "social": {
+      "0": "What's everyone up to? Let's hang out!",
+      "1": "Who shall I talk to today?",
+      "2": "New faces at the inn, I hear!",
+      "3": "Being alone is boring."
+    },
+    "loner": {
+      "0": "…I like it quiet.",
+      "1": "Leave me be.",
+      "2": "……",
+      "3": "Crowds aren't for me."
+    },
+    "ambitious": {
+      "0": "I want a deeper dungeon.",
+      "1": "I'll be a legend someday.",
+      "2": "No time to rest!",
+      "3": "Next goal: way up there."
+    },
+    "gentle": {
+      "0": "Don't get hurt, everyone.",
+      "1": "Glad we're all safe today.",
+      "2": "Cup of tea?",
+      "3": "Take it easy, it's fine."
+    },
+    "hotheaded": {
+      "0": "I need a fight!",
+      "1": "Let's go fight already!",
+      "2": "Who wants a round with me?",
+      "3": "Sitting still drives me mad!"
+    },
+    "timid": {
+      "0": "Um… will it be okay?",
+      "1": "I had a scary dream…",
+      "2": "Can't hurt to be careful.",
+      "3": "I'm not going out at night."
+    },
+    "toggle": "Hero chatter",
+    "on": "On",
+    "off": "Off"
   }
 }

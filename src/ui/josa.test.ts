@@ -68,5 +68,8 @@ describe('Korean particles', () => {
     expect(resolveParticles('Kael와(과) 결혼했다')).toBe('Kael과 결혼했다')
     expect(resolveParticles('도토리 숲을(를) 처음')).toBe('도토리 숲을 처음')
     expect(resolveParticles('이미 정해진 문장')).toBe('이미 정해진 문장')
+    expect(resolveParticles('수호기사(으)로 승급했다')).toBe('수호기사로 승급했다')
+    expect(resolveParticles('대사제단(으)로')).toBe('대사제단으로')
+    expect(resolveParticles('마을(으)로')).toBe('마을로')
   })
 })

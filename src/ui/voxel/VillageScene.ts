@@ -13,7 +13,7 @@ import {
   type PersonalityId,
 } from '../../core'
 import { buildBody, buildCharacter, idlePose, walkPose, type Rig } from './character'
-import { Builder, disposeTree, makeLabel } from './kit'
+import { Builder, disposeTree, makeLabel, makeSpeech } from './kit'
 import { gearStyleKey, gearStyleOf, hashString, lookFor, lookKey, seeded } from './look'
 import { buildMoodBubble, idleSeconds, strollPace, type MoodKind } from './mood'
 import {
@@ -251,6 +251,8 @@ export class VillageScene {
   private shrineRoot: THREE.Group | null = null
   private readonly childIds = new Set<string>()
   private readonly moodSlots: MoodSlot[] = []
+  // Village chatter (Docs/chatter.md): a few short lines over heads at once.
+  private readonly speeches: { walker: Walker; sprite: THREE.Sprite; life: number }[] = []
   private obstacleList: Obstacle[] = villageObstacles()
 
   constructor(
@@ -365,6 +367,9 @@ export class VillageScene {
     this.controls.dispose()
     for (const slot of this.moodSlots) {
       this.releaseMood(slot)
+    }
+    for (const entry of [...this.speeches]) {
+      this.dropSpeech(entry)
     }
     if (this.toastTable) {
       this.scene.remove(this.toastTable)
@@ -1534,6 +1539,61 @@ export class VillageScene {
     slot.group.position.set(host.root.position.x, host.rig.height + 0.75, host.root.position.z)
   }
 
+  // Heroes free to talk: in town, seen, and not busy with a scene.
+  chatCandidates(): string[] {
+    const talking = new Set(this.speeches.map((entry) => entry.walker.id))
+    return [...this.walkers.values()]
+      .filter((walker) => walker.kind !== 'retiree' && walker.root.visible && (walker.state === 'idle' || walker.state === 'walk' || walker.state === 'drill') && !talking.has(walker.id))
+      .map((walker) => walker.id)
+  }
+
+  // Shows a short line over a hero for a few seconds.
+  say(heroId: string, text: string) {
+    const walker = this.walkers.get(heroId)
+    if (!walker || !walker.root.visible || walker.state === 'gone') {
+      return
+    }
+    for (const entry of this.speeches.filter((speech) => speech.walker === walker)) {
+      this.dropSpeech(entry)
+    }
+    while (this.speeches.length >= 2) {
+      this.dropSpeech(this.speeches[0]!)
+    }
+    const sprite = makeSpeech(text)
+    this.scene.add(sprite)
+    const entry = { walker, sprite, life: 4.2 }
+    this.speeches.push(entry)
+    this.placeSpeech(entry)
+    if (!this.active) {
+      this.renderer.render(this.scene, this.camera)
+    }
+  }
+
+  private placeSpeech(entry: { walker: Walker; sprite: THREE.Sprite }) {
+    const { walker, sprite } = entry
+    const lift = walker.mood ? 1.35 : walker.marker ? 0.75 : 0.45
+    sprite.position.set(walker.root.position.x, walker.rig.height + lift, walker.root.position.z)
+  }
+
+  private dropSpeech(entry: { walker: Walker; sprite: THREE.Sprite; life: number }) {
+    const index = this.speeches.indexOf(entry)
+    if (index >= 0) this.speeches.splice(index, 1)
+    entry.sprite.removeFromParent()
+    disposeTree(entry.sprite)
+  }
+
+  private stepSpeeches(delta: number) {
+    for (const entry of [...this.speeches]) {
+      entry.life -= delta
+      if (entry.life <= 0 || entry.walker.state === 'gone' || !entry.walker.root.visible) {
+        this.dropSpeech(entry)
+        continue
+      }
+      this.placeSpeech(entry)
+      entry.sprite.material.opacity = Math.min(1, entry.life / 0.4, (4.2 - entry.life) / 0.2 + 0.2)
+    }
+  }
+
   private stepMoods(delta: number, time: number) {
     for (const slot of this.moodSlots) {
       if (!slot.host) {
@@ -1930,6 +1990,7 @@ export class VillageScene {
     }
     this.stepMerchant(delta, time)
     this.stepMoods(delta, time)
+    this.stepSpeeches(delta)
     this.bobFountain(time)
     this.bobSmoke(time)
     this.bobCrystals(time)

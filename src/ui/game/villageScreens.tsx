@@ -1417,6 +1417,8 @@ export function Settings({
   notifications,
   notice,
   cloud,
+  chatter,
+  onChatter,
   onLanguage,
   onExport,
   onImport,
@@ -1428,6 +1430,8 @@ export function Settings({
   notifications: ReturnType<typeof useGameNotifications>
   notice: string | null
   cloud: CloudStatus
+  chatter: boolean
+  onChatter: (on: boolean) => void
   onLanguage: (lng: 'en' | 'ko') => void
   onExport: () => void
   onImport: (text: string) => void
@@ -1449,6 +1453,11 @@ export function Settings({
         <button type="button" className={i18n.language === 'en' ? 'btn gold' : 'btn'} onClick={() => onLanguage('en')}>
           {t('action.en')}
         </button>
+      </div>
+      <h3 className="section-title">{t('chatter.toggle')}</h3>
+      <div className="row">
+        <button type="button" className={chatter ? 'btn gold' : 'btn'} onClick={() => onChatter(true)}>{t('chatter.on')}</button>
+        <button type="button" className={chatter ? 'btn' : 'btn gold'} onClick={() => onChatter(false)}>{t('chatter.off')}</button>
       </div>
       <h3 className="section-title">{t('cloud.title')}</h3>
       <CloudCard cloud={cloud} />

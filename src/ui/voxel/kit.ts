@@ -133,3 +133,43 @@ export function makeLabel(text: string, height = 0.32): THREE.Sprite {
   sprite.scale.set((width / 56) * height, height, 1)
   return sprite
 }
+
+// A speech bubble with a little tail, for village chatter (Docs/chatter.md).
+export function makeSpeech(text: string, height = 0.95): THREE.Sprite {
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  if (!context) {
+    throw new Error('Canvas 2D is not available')
+  }
+  const font = '600 32px system-ui, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
+  context.font = font
+  const width = Math.min(620, Math.ceil(context.measureText(text).width) + 44)
+  const box = 58
+  const tail = 14
+  canvas.width = width
+  canvas.height = box + tail
+  context.font = font
+  context.fillStyle = 'rgba(255, 252, 244, 0.96)'
+  context.strokeStyle = 'rgba(120, 92, 60, 0.55)'
+  context.lineWidth = 3
+  context.beginPath()
+  context.roundRect(2, 2, width - 4, box - 4, 22)
+  context.moveTo(width / 2 - 12, box - 3)
+  context.lineTo(width / 2, box + tail - 2)
+  context.lineTo(width / 2 + 12, box - 3)
+  context.fill()
+  context.stroke()
+  // Cover the stroke where the tail joins the box.
+  context.fillRect(width / 2 - 10, box - 6, 20, 6)
+  context.fillStyle = '#3b2e20'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(text, width / 2, box / 2 + 1, width - 30)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false, transparent: true }))
+  sprite.renderOrder = 12
+  sprite.center.set(0.5, 0)
+  sprite.scale.set((width / canvas.height) * height, height, 1)
+  return sprite
+}
