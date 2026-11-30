@@ -98,16 +98,16 @@
     "rewardGold": 25
   },
   "drops": {
-    "hill_cave": {"material": "wood", "amount": 10, "fame": 12, "iron": 2, "stone": 2},
-    "abandoned_mine": {"material": "iron", "amount": 6, "fame": 20, "wood": 6, "stone": 3},
-    "moss_path": {"material": "stone", "amount": 10, "fame": 8, "herb": 3, "wood": 8},
-    "deep_shaft": {"material": "stone", "amount": 12, "fame": 16, "wood": 6, "iron": 3},
-    "barrow": {"material": "bone", "amount": 8, "fame": 24, "wood": 12, "stone": 4},
-    "sunken_crypt": {"material": "bone", "amount": 12, "fame": 30, "crystal": 3, "wood": 10, "stone": 6},
-    "venom_marsh": {"material": "herb", "amount": 10, "fame": 36, "wood": 16, "iron": 4},
-    "bandit_fort": {"material": "crystal", "amount": 10, "fame": 44, "wood": 16, "iron": 6},
-    "haunted_citadel": {"material": "bone", "amount": 14, "fame": 52, "crystal": 4, "stone": 10, "iron": 6, "wood": 12},
-    "dragon_nest": {"material": "crystal", "amount": 12, "fame": 60, "iron": 6, "wood": 20, "stone": 10}
+    "hill_cave": {"material": "wood", "amount": 10, "fame": 12, "iron": 2, "stone": 4, "herb": 2},
+    "abandoned_mine": {"material": "iron", "amount": 6, "fame": 20, "wood": 6, "stone": 6},
+    "moss_path": {"material": "stone", "amount": 12, "fame": 8, "herb": 6, "wood": 8},
+    "deep_shaft": {"material": "stone", "amount": 16, "fame": 16, "wood": 6, "iron": 3},
+    "barrow": {"material": "bone", "amount": 8, "fame": 24, "wood": 12, "stone": 10, "herb": 3},
+    "sunken_crypt": {"material": "bone", "amount": 12, "fame": 30, "crystal": 3, "wood": 10, "stone": 10, "herb": 4},
+    "venom_marsh": {"material": "herb", "amount": 10, "fame": 36, "wood": 16, "iron": 4, "stone": 8},
+    "bandit_fort": {"material": "crystal", "amount": 10, "fame": 44, "wood": 16, "iron": 6, "stone": 10, "herb": 4},
+    "haunted_citadel": {"material": "bone", "amount": 14, "fame": 52, "crystal": 4, "stone": 14, "iron": 6, "wood": 12},
+    "dragon_nest": {"material": "crystal", "amount": 12, "fame": 60, "iron": 6, "wood": 20, "stone": 16}
   },
   "buildings": [
     {
