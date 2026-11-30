@@ -75,4 +75,21 @@ describe('automatic party formation', () => {
     expect(result.auto).toBe(sent.auto)
     expect(result.expeditions).toBe(sent.expeditions)
   })
+
+  it('leaves heroes already in another party out of an auto formation', () => {
+    const start = freshState(1, 0)
+    const roster = [hero('tank', 'warrior', 20), hero('mage', 'mage', 18), hero('healer', 'cleric', 16), hero('rogue', 'rogue', 12)]
+    const first = start.presets[0]!.id
+    const second = start.presets[1]!.id
+    const inFirst = reduce(reduce({ ...start, roster }, { type: 'add', id: 'tank', presetId: first }), { type: 'add', id: 'healer', presetId: first })
+    const filled = reduce(inFirst, { type: 'autoFill', presetId: second })
+    const ids = filled.presets[1]!.slots.map((slot) => slot.id)
+    expect(ids).toEqual(expect.arrayContaining(['mage', 'rogue']))
+    expect(ids).not.toContain('tank')
+    expect(ids).not.toContain('healer')
+    // Refilling a party may keep its own members.
+    const again = reduce(filled, { type: 'autoFill', presetId: first })
+    expect(again.presets[0]!.slots.map((slot) => slot.id)).toEqual(expect.arrayContaining(['tank', 'healer']))
+    expect(again.presets[0]!.slots.map((slot) => slot.id)).not.toContain('mage')
+  })
 })

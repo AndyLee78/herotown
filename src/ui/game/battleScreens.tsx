@@ -958,11 +958,15 @@ function SuppliesPicker({ save, preset, onAction }: { save: GameState; preset: P
     onAction({ type: 'supplies', potionId: id, count, presetId: preset.id })
   }
   return (
-    <div className="card column supplies-picker">
-      <div className="row">
+    // Folded by default; the line shows what goes along (2026-11-30).
+    <details className="fold supplies-picker">
+      <summary>
         <strong>{t('battle.supplies')}</strong>
         <span className="muted">{t('battle.carry', { count: carried, max: alchemyRules.potionsPerTrip })}</span>
-      </div>
+        {POTION_IDS.filter((id) => (wanted[id] ?? 0) > 0).map((id) => (
+          <Chip key={id}>{t(`potion.${id}`)} {wanted[id]}</Chip>
+        ))}
+      </summary>
       <span className="muted">{t('potion.rules', { max: alchemyRules.potionsPerTrip })}</span>
       {POTION_IDS.map((id) => (
         <span key={id} className="supply-row">
@@ -981,7 +985,7 @@ function SuppliesPicker({ save, preset, onAction }: { save: GameState; preset: P
           </button>
         </span>
       ))}
-    </div>
+    </details>
   )
 }
 

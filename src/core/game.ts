@@ -784,9 +784,11 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, auto: { ...state.auto, party: (preset?.slots ?? []).map((slot) => ({ ...slot })) } }
   }
   if (action.type === 'autoFill') {
+    // Heroes already in another party stay there (2026-11-30).
+    const elsewhere = state.presets.filter((preset) => preset.id !== action.presetId).flatMap((preset) => preset.slots.map((slot) => slot.id))
     return editPreset(state, action.presetId, (preset) => ({
       ...preset,
-      slots: autoFormation(state.roster, busyHeroIds(state), state.dungeonId),
+      slots: autoFormation(state.roster, new Set([...busyHeroIds(state), ...elsewhere]), state.dungeonId),
     }))
   }
   if (action.type === 'add') {

@@ -2706,7 +2706,9 @@ button.chip {
 
 /* Potions with what they do, in the departure prep (2026-11-30). */
 .supplies-picker { gap: 8px; }
-.supplies-picker .row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.supplies-picker > summary { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.supplies-picker[open] > summary { margin-bottom: 8px; }
+.supplies-picker > .muted, .supplies-picker .supply-row + .supply-row { margin-top: 6px; }
 .supplies-picker .supply-row { align-items: center; border-top: 1px dashed var(--line); padding-top: 6px; }
 .supplies-picker .supply-name { gap: 2px; min-width: 0; align-items: flex-start; text-align: left; }
 .supplies-picker .supply-name .muted { font-size: 0.82rem; }
