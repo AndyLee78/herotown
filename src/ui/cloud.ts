@@ -69,6 +69,13 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
   // Connect once and follow sign-in and sign-out.
   useEffect(() => {
     if (!config) return
+    // A sign-in that came back with an error says so in the card (and leaves the address clean).
+    const params = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''))
+    const failed = params.get('error_description') ?? params.get('error')
+    if (failed) {
+      setError(failed)
+      history.replaceState(null, '', location.pathname)
+    }
     let stop = () => {}
     let cancelled = false
     void import('./supabaseBackend').then(async ({ supabaseBackend }) => {
