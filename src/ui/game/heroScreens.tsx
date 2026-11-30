@@ -1,3 +1,5 @@
+import { gainXp } from '../../core/dungeon'
+import { passOnXp } from '../../core/mentor'
 import { TitleBadges, TitleChips, DeedProgress } from './titleBadges'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -97,6 +99,29 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
   )
 }
 
+// Who receives the experience a leaving hero passes on (2026-11-30).
+function HeirPicker({ save, hero, heir, onHeir }: { save: GameState; hero: Hero; heir: string; onHeir: (id: string) => void }) {
+  const { t } = useTranslation()
+  const amount = passOnXp(hero)
+  const choices = save.roster.filter((entry) => entry.id !== hero.id && !isChild(entry) && entry.condition !== 'dead')
+  if (amount <= 0 || choices.length === 0) {
+    return null
+  }
+  return (
+    <label className="field heir-picker">
+      <span>{t('passOn.label', { xp: amount })}</span>
+      <select value={heir} onChange={(event) => onHeir(event.target.value)}>
+        <option value="">{t('passOn.none')}</option>
+        {choices.map((entry) => (
+          <option key={entry.id} value={entry.id}>
+            {t('passOn.option', { name: entry.name, level: entry.level, after: gainXp(entry, amount, { gear: false }).level })}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 // The temple shows who needs care first, with treatment and revival under way (2026-11-30).
 export function Temple({ save, onAction, busy, onWatch, onSelectHero }: { save: GameState; onAction: Act; busy: boolean; onWatch: () => void; onSelectHero: (id: string) => void }) {
   const { t } = useTranslation()
@@ -178,6 +203,7 @@ export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
       {/* Room at home for new hires (2026-11-30). */}
       <p className={bedsTaken(save) >= bedCount(save.buildings.house) ? 'banner warn' : 'muted'}>
         {t('inn.beds', { taken: bedsTaken(save), beds: bedCount(save.buildings.house), free: Math.max(0, bedCount(save.buildings.house) - bedsTaken(save)) })}
+        {bedsTaken(save) >= bedCount(save.buildings.house) ? ` ${t('inn.fullHint')}` : ''}
       </p>
       <div className="card column">
         <button type="button" className="btn" disabled={save.gold < refreshCost} onClick={() => onAction({ type: 'innRefresh' })}>
@@ -366,6 +392,7 @@ function HeroDetail({
   const { t } = useTranslation()
   const [confirmDismiss, setConfirmDismiss] = useState(false)
   const [confirmRetire, setConfirmRetire] = useState(false)
+  const [heir, setHeir] = useState('')
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null
@@ -582,9 +609,12 @@ function HeroDetail({
         ) : null}
         {hero.age >= retirementRules.minAge && hero.condition !== 'dead' ? (
           confirmRetire ? (
-            <button type="button" className="btn gold" onClick={() => onAction({ type: 'retire', id: hero.id })}>
-              {t('retire.confirm', { name: hero.name })}
-            </button>
+            <>
+              <HeirPicker save={save} hero={hero} heir={heir} onHeir={setHeir} />
+              <button type="button" className="btn gold" onClick={() => onAction({ type: 'retire', id: hero.id, ...(heir ? { heirId: heir } : {}) })}>
+                {t('retire.confirm', { name: hero.name })}
+              </button>
+            </>
           ) : (
             <button type="button" className={retirementAdvised(hero) ? 'btn gold' : 'btn'} onClick={() => setConfirmRetire(true)}>
               {t('retire.action')}
@@ -592,9 +622,12 @@ function HeroDetail({
           )
         ) : null}
         {confirmDismiss ? (
-          <button type="button" className="btn danger" onClick={() => onAction({ type: 'dismiss', id: hero.id })}>
-            {t('action.confirmDismiss')}
-          </button>
+          <>
+            <HeirPicker save={save} hero={hero} heir={heir} onHeir={setHeir} />
+            <button type="button" className="btn danger" onClick={() => onAction({ type: 'dismiss', id: hero.id, ...(heir ? { heirId: heir } : {}) })}>
+              {t('action.confirmDismiss')}
+            </button>
+          </>
         ) : (
           <button type="button" className="btn" onClick={() => setConfirmDismiss(true)}>
             {t('action.dismiss')}

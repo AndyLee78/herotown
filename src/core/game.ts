@@ -25,6 +25,7 @@ import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startS
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, type AlchemyJob } from './alchemy'
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules } from './data'
+import { passOn } from './mentor'
 import { canWield, forgeGear, normalizeGear, orderId, recipeById, rerollOption, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
@@ -382,7 +383,7 @@ export type GameAction =
   | { type: 'learn'; id: string; skillId: string }
   | { type: 'treat'; id: string; now: number }
   | { type: 'revive'; id: string; now: number }
-  | { type: 'dismiss'; id: string }
+  | { type: 'dismiss'; id: string; heirId?: string }
   | { type: 'craft'; recipeId: string; gearType?: GearType; now: number }
   | { type: 'enhance'; gearId: string; now: number }
   | { type: 'equip'; heroId: string; gearId: string }
@@ -417,7 +418,7 @@ export type GameAction =
   | { type: 'claimGuide' }
   | { type: 'resolveIncident'; choice: string }
   | { type: 'claimAchievement'; id: string }
-  | { type: 'retire'; id: string }
+  | { type: 'retire'; id: string; heirId?: string }
   | { type: 'assignRetiree'; id: string; building: BuildingId | null }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'seenAdults' }
@@ -662,7 +663,9 @@ function apply(state: GameState, action: GameAction): GameState {
     if (busyHeroIds(state).has(action.id)) {
       return { ...state, notice: 'busyHero' }
     }
-    return dropFromPresets({ ...state, notice: null, roster: state.roster.filter((hero) => hero.id !== action.id) })
+    // Experience may be passed on first (Docs/inn.md, 2026-11-30).
+    const handed = action.heirId ? passOn(state, action.id, action.heirId) : state
+    return dropFromPresets({ ...handed, notice: null, roster: handed.roster.filter((hero) => hero.id !== action.id) })
   }
   if (action.type === 'craft') {
     const order = orderId(action.recipeId, action.gearType)
@@ -817,7 +820,9 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, seed: action.seed }
   }
   if (action.type === 'retire') {
-    return retireHero(state, action.id)
+    // Experience may be passed on (2026-11-30); a refused retirement passes nothing.
+    const retired = retireHero(action.heirId ? passOn(state, action.id, action.heirId) : state, action.id)
+    return retired.notice ? retireHero(state, action.id) : retired
   }
   if (action.type === 'assignRetiree') {
     return assignRetiree(state, action.id, action.building)

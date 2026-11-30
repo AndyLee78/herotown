@@ -10,6 +10,7 @@
   "wage": 6,
   "restFatigue": 40,
   "xpPerLevel": 20,
+  "passOnShare": 0.5,
   "debugGold": 100,
   "debugRestTimes": 4,
   "visitorNonceStride": 100000,

@@ -188,6 +188,7 @@
     "moraleShort": "사기"
   },
   "house": {
+    "fullHint": "침대가 가득 차서 새로 고용할 수 없고 아이도 태어나지 않는다. 집을 늘리거나, 영웅을 은퇴·해고할 때 경험치를 다른 영웅에게 물려줄 수 있다.",
     "beds": "침대 {{used}}/{{beds}}",
     "free": "빈 침대 {{count}}개",
     "roomCount": "{{room}} {{count}}개",
@@ -2214,7 +2215,7 @@
     "achievements": "받을 업적 {{count}}개",
     "incident": "마을 사건 1개"
   },
-  "inn": {"beds": "집 침대 {{taken}}/{{beds}} · 더 고용할 수 있는 영웅 {{free}}명"},
+  "inn": {"fullHint": "침대가 가득 찼다. 은퇴·해고할 때 경험치를 물려주고 새 인재로 바꿀 수 있다.", "beds": "집 침대 {{taken}}/{{beds}} · 더 고용할 수 있는 영웅 {{free}}명"},
   "temple": {
     "intro": "부상·중상은 {{treat}} 치료, 한 번 죽은 영웅은 {{revive}}에 되살린다.",
     "none": "치료가 필요한 영웅이 없다.",
@@ -2229,5 +2230,10 @@
       "healthy": "건강",
       "fatigued": "지침"
     }
+  },
+  "passOn": {
+    "label": "경험치 물려주기 (+{{xp}} XP)",
+    "none": "물려주지 않음",
+    "option": "{{name}} · Lv {{level}} → Lv {{after}}"
   }
 }

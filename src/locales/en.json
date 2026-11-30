@@ -188,6 +188,7 @@
     "moraleShort": "Morale"
   },
   "house": {
+    "fullHint": "The house is full: no new hires and no new children. Build up the house, or pass a leaving hero's experience on to another.",
     "beds": "Beds {{used}}/{{beds}}",
     "free": "Free beds {{count}}",
     "roomCount": "{{room}} · {{count}}",
@@ -2214,7 +2215,7 @@
     "achievements": "{{count}} achievements to claim",
     "incident": "1 village incident"
   },
-  "inn": {"beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
+  "inn": {"fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
   "temple": {
     "intro": "Wounds heal in {{treat}}; a hero who died once comes back in {{revive}}.",
     "none": "Nobody needs care.",
@@ -2229,5 +2230,10 @@
       "healthy": "Healthy",
       "fatigued": "Tired"
     }
+  },
+  "passOn": {
+    "label": "Pass on experience (+{{xp}} XP)",
+    "none": "Do not pass on",
+    "option": "{{name}} · Lv {{level}} → Lv {{after}}"
   }
 }

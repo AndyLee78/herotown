@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { adRules, classById } from './data'
 import { drillGold } from './drill'
+import { passOnXp, totalXp } from './mentor'
 import { autoStatus, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, Hero } from './types'
@@ -95,5 +96,32 @@ describe('auto runs per party', () => {
     const loaded = migrate(saved, now)
     expect(loaded.auto.presets).toEqual(['p2'])
     expect(loaded.auto.targets).toEqual({ p2: 'moss_path' })
+  })
+})
+
+describe('passing on experience', () => {
+  it('hands half of a dismissed hero\'s experience to the heir', () => {
+    const veteran = hero('v', 'warrior', 12)
+    const rookie = hero('r', 'mage', 2)
+    const state = village({ roster: [veteran, rookie, hero('x', 'cleric', 5)] })
+    const amount = passOnXp(veteran)
+    expect(amount).toBe(Math.round(totalXp(veteran) * 0.5))
+    const after = reduce(state, { type: 'dismiss', id: 'v', heirId: 'r' })
+    expect(after.roster.some((entry) => entry.id === 'v')).toBe(false)
+    expect(totalXp(after.roster.find((entry) => entry.id === 'r')!)).toBe(totalXp(rookie) + amount)
+    const plain = reduce(state, { type: 'dismiss', id: 'v' })
+    expect(totalXp(plain.roster.find((entry) => entry.id === 'r')!)).toBe(totalXp(rookie))
+  })
+
+  it('passes on when retiring, and nothing when the retirement is refused', () => {
+    const elder = { ...hero('e', 'warrior', 15), age: 45 }
+    const young = { ...hero('y', 'archer', 3), age: 20 }
+    const state = village({ roster: [elder, young] })
+    const retired = reduce(state, { type: 'retire', id: 'e', heirId: 'y' })
+    expect(retired.retirees.some(({ hero: entry }) => entry.id === 'e')).toBe(true)
+    expect(totalXp(retired.roster.find((entry) => entry.id === 'y')!)).toBe(totalXp(young) + passOnXp(elder))
+    const tooYoung = reduce(state, { type: 'retire', id: 'y', heirId: 'e' })
+    expect(tooYoung.notice).not.toBeNull()
+    expect(totalXp(tooYoung.roster.find((entry) => entry.id === 'e')!)).toBe(totalXp(elder))
   })
 })

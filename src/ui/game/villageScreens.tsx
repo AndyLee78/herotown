@@ -127,6 +127,8 @@ export function House({ save, onSelectHero }: { save: GameState; onSelectHero: (
           {groups.map(({ kind, rooms }) => <Chip key={kind}>{t('house.roomCount', { room: t(`house.${kind}`), count: rooms.length })}</Chip>)}
         </div>
         {view.overflow > 0 ? <p className="banner bad">{t('house.overflow', { count: view.overflow })}</p> : null}
+        {/* A full house stops new hires and births (2026-11-30). */}
+        {view.free <= 0 ? <p className="banner warn">{t('house.fullHint')}</p> : null}
       </div>
       <div className="house-rooms">
         {groups.flatMap(({ kind, rooms }) => rooms.map((room, index) => {
