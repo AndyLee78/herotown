@@ -348,9 +348,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                   )
                 })}
               </dl>
-              <p className="muted visitor-stay">
-                <Clock size={14} /> {t('hint.staying', { time: waitLabel(save.nextVisitorAt - now) })}
-              </p>
+              {/* When the guests leave is in the inn's header (UX pass 2026-11-30). */}
               <div className="card-foot visitor-foot">
                 {(depth === 0 || deep) ? (
                   <button type="button" className="btn" onClick={() => onAction({ type: 'interview', id: hero.id })} disabled={free === 0 && save.gold < scoutingRules.interviewGold}>
@@ -387,7 +385,11 @@ export function Roster({
 }) {
   const { t } = useTranslation()
   const [treeHouse, setTreeHouse] = useState<string | null>(null)
-  const selected = shownHero(save, selectedId)
+  // On a wide screen the first hero shows rather than an empty half (UX pass 2026-11-30).
+  const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches
+  const first = save.roster.filter((hero) => !isChild(hero)).sort((a, b) => Number(b.favorite ?? false) - Number(a.favorite ?? false))[0]
+  const shownId = selectedId ?? (wide ? first?.id ?? null : null)
+  const selected = shownHero(save, shownId)
   const inRoster = selected != null && save.roster.some((hero) => hero.id === selected.id)
   return (
     <div className={selected ? 'split has-detail' : 'split'}>
@@ -395,7 +397,7 @@ export function Roster({
         {save.roster.length === 0 ? <p className="empty">{t('hint.emptyRoster')}</p> : null}
         <div className="hero-list">
           {save.roster.filter((hero) => !isChild(hero)).sort((a, b) => Number(b.favorite ?? false) - Number(a.favorite ?? false)).map((hero) => (
-            <div key={hero.id} className="titled-hero-row"><button type="button" className={hero.id === selectedId ? 'hero-row selected' : 'hero-row'} onClick={() => onSelect(hero.id)}>
+            <div key={hero.id} className="titled-hero-row"><button type="button" className={hero.id === shownId ? 'hero-row selected' : 'hero-row'} onClick={() => onSelect(hero.id)}>
               <Portrait hero={hero} />
               <span className="hero-row-body">
                 <strong>{hero.favorite ? '★ ' : ''}{hero.name}{hero.nickname ? ` '${hero.nickname}'` : ''}</strong>

@@ -238,3 +238,23 @@ describe('reward choices after a win sent by hand', () => {
     expect(migrate(JSON.parse(JSON.stringify(back)), now).rewardChoices).toEqual(back.rewardChoices)
   })
 })
+
+describe('a long absence (UX pass 2026-11-30)', () => {
+  it('adds each 12-hour piece to one open report', () => {
+    const start = 1_700_000_000_000
+    const base = freshState(6, start)
+    const later = start + 30 * 3_600_000
+    const first = reduce(base, { type: 'catchUp', now: later })
+    expect(first.absence?.elapsedMs).toBe(12 * 3_600_000)
+    expect(first.absence?.capped).toBe(true)
+    const second = reduce(first, { type: 'catchUp', now: later })
+    const third = reduce(second, { type: 'catchUp', now: later })
+    expect(third.lastTickAt).toBe(later)
+    expect(third.absence?.elapsedMs).toBe(30 * 3_600_000)
+    expect(third.absence?.capped).toBe(false)
+    // Once read and closed, the next absence starts a fresh report.
+    const closed = reduce(third, { type: 'dismissAbsence' })
+    const again = reduce(closed, { type: 'catchUp', now: later + 7 * 3_600_000 })
+    expect(again.absence?.elapsedMs).toBe(7 * 3_600_000)
+  })
+})

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { Award, Crown, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ESSENCES, lifeRules, lowMorale, moraleOf, moraleRules, progression, type GameState, type Gear, type Hero, type LogEntry, type VaultKey } from '../../core'
 import { gameNow, subscribeGameClock } from '../clock'
@@ -61,6 +61,11 @@ export function SchoolInfo({ hero }: { hero: Hero }) {
 // A framed game window: wooden title bar, close button, scrolling body.
 export function Window({ title, icon, onClose, children, footer, small = false }: { title: string; icon?: ReactNode; onClose?: () => void; children: ReactNode; footer?: ReactNode; small?: boolean }) {
   const { t } = useTranslation()
+  // A new screen starts at its top, not where the last one was scrolled (UX pass 2026-11-30).
+  const body = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0
+  }, [title])
   useEffect(() => {
     if (!onClose) {
       return
@@ -85,7 +90,7 @@ export function Window({ title, icon, onClose, children, footer, small = false }
             </button>
           ) : null}
         </header>
-        <div className="window-body">{children}</div>
+        <div className="window-body" ref={body}>{children}</div>
         {/* Tabs that stay at the window's foot while the body scrolls. */}
         {footer ? <nav className="window-foot">{footer}</nav> : null}
       </section>

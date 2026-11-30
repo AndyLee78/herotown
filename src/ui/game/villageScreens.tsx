@@ -86,7 +86,7 @@ import { GraveFace, bonusValue } from './heroScreens'
 import { Bar, Chip, CostList, Portrait, Res, SchoolInfo, VaultAmount, Window, affordable, formatEntry, gearGradeClass, gearNameClass, itemLabel, recipeLabel, useNow, vaultKinds, waitLabel } from './kit'
 import { GearOptions, GearTypePicker } from './gearDetails'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
-import { Storage } from './storageScreen'
+import { STASH_PAGE, Storage } from './storageScreen'
 import { FitCard, SalvageButton } from './smithFit'
 import { josa } from '../josa'
 import { InvasionCard } from './invasion'
@@ -185,6 +185,15 @@ function WorkshopQueue({ save, building, onAction }: { save: GameState; building
   )
 }
 
+// Buildable now, then short of resources, then locked by town level, then full.
+function buildOrder(save: GameState, building: (typeof villageRules.buildings)[number], level: ReturnType<typeof townLevelOf>): number {
+  const current = save.buildings[building.id as BuildingId]
+  const cost = building.levels.find((entry) => entry.level === current + 1)
+  if (!cost || current >= level.maxBuildingLevel) return 3
+  if (level.level < Math.max(building.unlockLevel, cost.town ?? 0)) return 2
+  return affordable(cost, save) ? 0 : 1
+}
+
 export function Town({
   save,
   onAction,
@@ -229,12 +238,6 @@ export function Town({
   const total = save.construction ? villageRules.buildings.find((b) => b.id === save.construction?.id)?.levels.find((l) => l.level === save.buildings[save.construction!.id] + 1)?.ms ?? 1 : 1
   return (
     <>
-      {Object.values(save.vault).some((amount) => amount > 0) ? (
-        <div className="card column">
-          <strong>{t('special.vault')}</strong>
-          <div className="chips">{vaultKinds.map((kind) => <VaultAmount key={kind} kind={kind} amount={save.vault[kind]} />)}</div>
-        </div>
-      ) : null}
       <div className="card summary">
         <div>
           <strong className="name">{t('town.level', { level: level.level })}</strong>
@@ -270,10 +273,8 @@ export function Town({
         <button type="button" className="btn gold small" onClick={onFestival}>{t('morale.festival.open')}</button>
       </div>
 
-      {!next ? <Prosperity save={save} onAction={onAction} /> : level.level >= PROMOTION_FREE ? <Promotion save={save} onAction={onAction} /> : null}
-      <LootInbox save={save} onAction={onAction} />
       <InvasionCard save={save} now={now} onAction={onAction} />
-      <Monuments save={save} onAction={onAction} />
+      {!next ? <Prosperity save={save} onAction={onAction} /> : level.level >= PROMOTION_FREE ? <Promotion save={save} onAction={onAction} /> : null}
 
       {save.construction ? (
         <div className="card building-now">
@@ -295,8 +296,9 @@ export function Town({
         <p className="banner">{t('town.slotFree')}</p>
       )}
 
+      {/* What can be built comes first; full or locked buildings last (UX pass 2026-11-30). */}
       <div className="grid">
-        {villageRules.buildings.map((building) => {
+        {[...villageRules.buildings].sort((a, b) => buildOrder(save, a, level) - buildOrder(save, b, level)).map((building) => {
           const id = building.id as BuildingId
           const current = save.buildings[id]
           const cost = building.levels.find((entry) => entry.level === current + 1)
@@ -423,6 +425,14 @@ export function Town({
         </Window>
       ) : null}
       {hall ? <Hall save={save} onClose={() => setHall(false)} /> : null}
+      <Monuments save={save} onAction={onAction} />
+      <LootInbox save={save} onAction={onAction} />
+      {Object.values(save.vault).some((amount) => amount > 0) ? (
+        <div className="card column">
+          <strong>{t('special.vault')}</strong>
+          <div className="chips">{vaultKinds.map((kind) => <VaultAmount key={kind} kind={kind} amount={save.vault[kind]} />)}</div>
+        </div>
+      ) : null}
     </>
   )
 }
@@ -1224,6 +1234,7 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<'smith' | 'storage'>('smith')
   const [selected, setSelected] = useState<string | null>(null)
+  const [stashShown, setStashShown] = useState(STASH_PAGE)
   const working = save.smith != null
   const now = useNow(working)
   const recipes = smithRules.recipes.filter((recipe) => recipe.smithLevel < 99)
@@ -1285,8 +1296,8 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
         <div>
           <h3 className="section-title">{t('label.stash')}</h3>
           {save.stash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
-          <ul className="plain">
-            {save.stash.map((item) => {
+          <ul className="plain gear-grid narrow">
+            {[...save.stash].reverse().slice(0, stashShown).map((item) => {
               const cost = enhanceCostFor(item)
               const limit = enhanceLimit(item)
               const canEnhance = item.slot !== 'trinket' && item.enhance < limit
@@ -1310,6 +1321,7 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
               </li>
             })}
           </ul>
+          {save.stash.length > stashShown ? <button type="button" className="btn" onClick={() => setStashShown((count) => count + STASH_PAGE)}>{t('storage.more', { count: save.stash.length - stashShown })}</button> : null}
         </div>
       </div>
     </>

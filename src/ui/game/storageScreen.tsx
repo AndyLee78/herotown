@@ -4,6 +4,10 @@ import { busyHeroIds, canDeploy, classList, gearValue, smithRules, trinketOf, ty
 import { canWield, gearMods } from '../../core/gear'
 import { effectLine, GearOptions } from './gearDetails'
 import { Chip, gearNameClass, itemLabel } from './kit'
+import { SalvageButton } from './smithFit'
+
+// A long storage shows a page at a time (UX pass 2026-11-30).
+export const STASH_PAGE = 24
 
 const slots = ['weapon', 'armor', 'trinket'] as const
 const grades = ['common', 'fine', 'rare', 'epic', 'legend'] as const
@@ -17,7 +21,14 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
   const [kind, setKind] = useState('all')
   const [sort, setSort] = useState<string>('recent')
   const [choice, setChoice] = useState<{ id: string; action: 'equip' | 'sell' }>()
+  const [shown, setShown] = useState(STASH_PAGE)
   const busy = busyHeroIds(save)
+  const filterKey = `${slot}|${grade}|${kind}|${sort}`
+  const [pagedFor, setPagedFor] = useState(filterKey)
+  if (pagedFor !== filterKey) {
+    setPagedFor(filterKey)
+    setShown(STASH_PAGE)
+  }
   const items = [...save.stash].reverse()
     .filter((item) => (slot === 'all' || item.slot === slot) && (grade === 'all' || item.grade === grade)
       && (kind === 'all' || Boolean(item.unique) === (kind === 'unique')))
@@ -46,7 +57,7 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
     </div>
     {save.buildings.market < 1 ? <p className="muted">{t('result.noMarket')}</p> : null}
     {!items.length ? <p className="muted">{t('storage.empty')}</p> : null}
-    <ul className="plain column">{items.map((item) => {
+    <ul className="plain gear-grid">{items.slice(0, shown).map((item) => {
       const name = itemLabel(t, item, 'warrior')
       const value = gearValue(item)
       const allowed = classList.filter(({ id }) => canWield(id, item))
@@ -65,6 +76,7 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
         <div className="chips">
           <button type="button" className="btn small" onClick={() => setChoice({ id: item.id, action: 'equip' })}>{t('ui.equip')}</button>
           <button type="button" className="btn small" disabled={save.buildings.market < 1 || value <= 0} onClick={() => setChoice({ id: item.id, action: 'sell' })}>{t('market.sellGold', { gold: value })}</button>
+          {save.buildings.smith > 0 ? <SalvageButton save={save} item={item} onAction={onAction} /> : null}
         </div>
         {choice?.id === item.id && choice.action === 'equip' ? <div className="column">
           {eligible.length ? <span>{t('storage.selectHero')}</span> : <span className="muted">{t('storage.noHero')}</span>}
@@ -80,5 +92,6 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
         </div> : null}
       </li>
     })}</ul>
+    {items.length > shown ? <button type="button" className="btn" onClick={() => setShown((count) => count + STASH_PAGE)}>{t('storage.more', { count: items.length - shown })}</button> : null}
   </div>
 }

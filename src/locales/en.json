@@ -763,7 +763,7 @@
   "absence": {
     "title": "While you were away",
     "hours": "Time away · {{hours}} h",
-    "capped": "Caught up on the last 12 hours.",
+    "capped": "A long absence: catching up 12 hours at a time.",
     "season": "{{season}} · Year {{year}}",
     "gold": "Gold gained {{gold}}",
     "quiet": "No construction finished, and no new visitors arrived.",
@@ -1597,6 +1597,7 @@
     "elite": "Elite encountered"
   },
   "storage": {
+    "more": "Show more ({{count}} left)",
     "xpLabel": "Experience to next level",
     "xp": "XP {{xp}} / {{max}}",
     "xpPercent": "XP {{percent}}%",

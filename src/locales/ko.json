@@ -763,7 +763,7 @@
   "absence": {
     "title": "자리를 비운 동안",
     "hours": "{{hours}}시간이 지났습니다.",
-    "capped": "최근 12시간만 계산했습니다.",
+    "capped": "오래 비워서 12시간씩 나눠 계산하는 중입니다.",
     "season": "지금은 {{year}}년 {{season}}입니다.",
     "gold": "획득 골드 {{gold}}",
     "quiet": "끝난 건설은 없고, 새 방문자도 없습니다.",
@@ -1597,6 +1597,7 @@
     "elite": "정예 조우"
   },
   "storage": {
+    "more": "더 보기 (남은 {{count}}개)",
     "xpLabel": "다음 레벨까지 경험치",
     "xp": "경험치 {{xp}} / {{max}}",
     "xpPercent": "경험치 {{percent}}%",
@@ -1839,7 +1840,7 @@
     "skip": "결과로 건너뛰기",
     "speed": "{{speed}}배속",
     "view": {
-      "dungeons": "던전",
+      "dungeons": "일반 던전",
       "special": "특수 던전",
       "raid": "레이드"
     },

@@ -1192,7 +1192,59 @@ function advance(state: GameState, now: number): GameState {
     proposals: family.proposals,
     deaths: family.deaths,
   }
-  return { ...next, absence }
+  // A long absence is caught up 12 hours at a time; while the report is
+  // still open each piece adds to it instead of replacing it (UX pass 2026-11-30).
+  return { ...next, absence: state.absence ? mergeAbsence(state.absence, absence) : absence }
+}
+
+function mergeDungeons(a: NonNullable<AbsenceReport['autoDetails']>['dungeons'], b: NonNullable<AbsenceReport['autoDetails']>['dungeons']) {
+  const merged = a.map((entry) => ({ ...entry, materials: { ...entry.materials } }))
+  for (const entry of b) {
+    const same = merged.find((other) => other.dungeonId === entry.dungeonId)
+    if (!same) {
+      merged.push({ ...entry, materials: { ...entry.materials } })
+      continue
+    }
+    same.wins += entry.wins
+    same.losses += entry.losses
+    same.xp += entry.xp
+    for (const [key, amount] of Object.entries(entry.materials) as [MaterialName, number][]) same.materials[key] = (same.materials[key] ?? 0) + amount
+  }
+  return merged
+}
+
+export function mergeAbsence(before: AbsenceReport, after: AbsenceReport): AbsenceReport {
+  const details = before.autoDetails || after.autoDetails
+    ? {
+        dungeons: mergeDungeons(before.autoDetails?.dungeons ?? [], after.autoDetails?.dungeons ?? []),
+        gear: [...(before.autoDetails?.gear ?? []), ...(after.autoDetails?.gear ?? [])],
+        injured: [...(before.autoDetails?.injured ?? []), ...(after.autoDetails?.injured ?? [])].filter((entry, index, all) => all.findIndex((other) => other.id === entry.id) === index),
+      }
+    : undefined
+  const titles = [...(before.titlesEarned ?? []), ...(after.titlesEarned ?? [])]
+  return {
+    ...after,
+    ...(titles.length ? { titlesEarned: titles } : {}),
+    incidents: { ...(after.incidents?.pending ? { pending: after.incidents.pending } : {}), ignored: [...new Set([...(before.incidents?.ignored ?? []), ...(after.incidents?.ignored ?? [])])] },
+    elapsedMs: before.elapsedMs + after.elapsedMs,
+    capped: after.capped,
+    seasonsPassed: before.seasonsPassed + after.seasonsPassed,
+    goldGained: before.goldGained + after.goldGained,
+    wagesPaid: before.wagesPaid + after.wagesPaid,
+    injuries: [...before.injuries, ...after.injuries],
+    completed: [...before.completed, ...after.completed],
+    crafted: [...before.crafted, ...after.crafted],
+    visitors: [...before.visitors, ...after.visitors],
+    autoRuns: before.autoRuns + after.autoRuns,
+    autoGold: before.autoGold + after.autoGold,
+    ...(details ? { autoDetails: details } : {}),
+    adClaimed: before.adClaimed,
+    aged: [...before.aged, ...after.aged],
+    returned: [...before.returned, ...after.returned],
+    births: [...before.births, ...after.births],
+    proposals: before.proposals + after.proposals,
+    deaths: [...before.deaths, ...after.deaths],
+  }
 }
 
 // The town level fame reaches; past level 7 each level also needs its

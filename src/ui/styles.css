@@ -2664,3 +2664,35 @@ button.chip {
 .smith-fit { gap: 8px; margin-bottom: 10px; }
 .smith-fit-row { display: flex; gap: 8px; align-items: center; border-top: 1px dashed var(--line, #e5d8bd); padding-top: 8px; }
 .smith-fit-row .grow { flex: 1; min-width: 0; gap: 4px; }
+
+/* UX pass 2026-11-30: on wide screens the detail stays in view while the list scrolls. */
+@media (min-width: 761px) {
+  .window .split > .detail-pane {
+    position: sticky;
+    top: 0;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+  }
+}
+
+/* Gear lists fill the width in columns instead of one long line each. */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.gear-grid.narrow {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* UX pass 2026-11-30: on a phone the corner cards leave room for the wish
+   button and the village; guild contracts live in the guild screen. */
+@media (max-width: 600px) {
+  .corner-cards {
+    width: calc(100% - 92px);
+  }
+  .corner-cards .contracts-card {
+    display: none;
+  }
+}
