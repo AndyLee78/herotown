@@ -2636,3 +2636,11 @@ button.chip {
 
 /* Growth panel (Docs/growth.md). */
 .growth-panel { display: flex; flex-direction: column; gap: 6px; }
+
+/* Star, nickname and chronicle (2026-11-30). */
+.hero-marks { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; align-items: center; }
+.nickname { color: var(--muted); font-weight: normal; }
+.nickname-form { display: inline-flex; gap: 4px; }
+.nickname-form input { width: 9rem; max-width: 100%; }
+.chronicle-line { display: flex; gap: 8px; font-size: 0.85rem; padding: 2px 0; }
+.chronicle-line .muted { min-width: 6.5rem; }

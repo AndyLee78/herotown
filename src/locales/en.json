@@ -2306,5 +2306,25 @@
       "bard": "All potentials +3 · party attack +2%",
       "dancer": "All potentials +3 · dodge +5%"
     }
+  },
+  "marks": {
+    "favorite": "Favourite",
+    "nickname": "Add a nickname",
+    "rename": "Change nickname",
+    "nicknamePlaceholder": "Nickname (up to 12, empty clears)",
+    "save": "Save"
+  },
+  "chronicle": {
+    "heading": "Chronicle ({{count}})",
+    "title": "Earned the title \"{{title}}\"",
+    "empty": "No story together yet.",
+    "joined": "Came to the village at {{age}}, Lv{{level}}",
+    "firstClear": "First cleared {{dungeon}}",
+    "level": "Reached Lv{{level}}",
+    "fell": "Fell in {{dungeon}}",
+    "promoted": "Promoted to {{rank}}",
+    "married": "Married {{spouse}}",
+    "child": "Child {{name}} was born",
+    "born": "Born in the village"
   }
 }

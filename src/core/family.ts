@@ -1,3 +1,4 @@
+import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { createHero, rollGift, withGiftPotentials } from './hero'
@@ -355,7 +356,10 @@ export function deliverBirths(state: GameState, now: number, events: FamilyEvent
   }
   // New parents are glad (Docs/morale.md).
   const parents = born.flatMap((child) => child.parents ?? [])
-  return { ...state, roster: cheer([...roster, ...born], parents, moraleRules.joy.birth), retirees }
+  // Both enter the chronicle: the child's first line, and the parents' (2026-11-30).
+  const babies = born.map((child) => chronicle(child, 'born', now))
+  const marked = roster.map((hero) => born.filter((child) => child.parents?.includes(hero.id)).reduce((entry, child) => chronicle(entry, 'child', now, { name: child.name }), hero))
+  return { ...state, roster: cheer([...marked, ...babies], parents, moraleRules.joy.birth), retirees }
 }
 
 // A parent's gift passes down often; otherwise a child may be born with a
@@ -436,7 +440,7 @@ export function acceptProposal(state: GameState, a: string, b: string, now: numb
   }
   const wed = (hero: Hero): Hero =>
     hero.id === first.id || hero.id === second.id
-      ? feel({ ...hero, spouseId: hero.id === first.id ? second.id : first.id, widowedAt: undefined }, 'joy', moraleRules.joy.marriage)
+      ? chronicle(feel({ ...hero, spouseId: hero.id === first.id ? second.id : first.id, widowedAt: undefined }, 'joy', moraleRules.joy.marriage), 'married', now, { spouse: hero.id === first.id ? second.name : first.name })
       : hero
   return {
     ...state,

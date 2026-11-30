@@ -282,6 +282,10 @@ export type Hero = TitleHistory & {
   awakened?: number
   promoted?: true
   prospect?: true
+  // The player's own marks: a chronicle of moments, a star, a nickname (2026-11-30).
+  chronicle?: import('./chronicle').ChronicleEntry[]
+  favorite?: true
+  nickname?: string
   // Defeats in a row, and trips watched from home while friends went (Docs/personality.md).
   losses?: number
   benched?: number

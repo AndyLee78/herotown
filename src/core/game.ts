@@ -1,3 +1,4 @@
+import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
 import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
@@ -435,6 +436,8 @@ export type GameAction =
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
   | { type: 'promoteHero'; heroId: string }
+  | { type: 'favorite'; heroId: string; on: boolean }
+  | { type: 'nickname'; heroId: string; nickname: string }
   | { type: 'claimReward'; id: string; index: number }
   | { type: 'scout'; heroId: string; now: number }
   | { type: 'buyIntel' }
@@ -653,7 +656,7 @@ function apply(state: GameState, action: GameAction): GameState {
       notice: null,
       gold: state.gold - hireCost(hero),
       visitors: state.visitors.filter((entry) => entry.id !== hero.id),
-      roster: [...state.roster, hero],
+      roster: [...state.roster, chronicle(hero, 'joined', action.now ?? state.lastTickAt, { age: hero.age, level: hero.level })],
       ...(first ? { firstHero: hero.id } : {}),
     }
     return hurryFirstIncident(scheduleVisitor(hired, action.now ?? state.lastTickAt), action.now ?? state.lastTickAt)
@@ -967,6 +970,21 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
+  }
+  if (action.type === 'favorite' || action.type === 'nickname') {
+    if (!state.roster.some((hero) => hero.id === action.heroId)) {
+      return { ...state, notice: 'missing' }
+    }
+    const mark = (hero: Hero): Hero => {
+      if (action.type === 'favorite') {
+        const { favorite: _old, ...rest } = hero
+        return action.on ? { ...rest, favorite: true } : rest
+      }
+      const { nickname: _old, ...rest } = hero
+      const nickname = cleanNickname(action.nickname)
+      return nickname ? { ...rest, nickname } : rest
+    }
+    return { ...state, notice: null, roster: state.roster.map((hero) => (hero.id === action.heroId ? mark(hero) : hero)) }
   }
   if (action.type === 'promoteHero') {
     return promoteHero(state, action.heroId)
@@ -1439,7 +1457,7 @@ function promoteHero(state: GameState, heroId: string): GameState {
     notice: null,
     gold: state.gold - cost.gold,
     vault: { ...state.vault, valor: state.vault.valor - cost.valor },
-    roster: state.roster.map((entry) => (entry.id === heroId ? createHero({ ...promoted }) : entry)),
+    roster: state.roster.map((entry) => (entry.id === heroId ? chronicle(createHero({ ...promoted }), 'promoted', state.lastTickAt) : entry)),
   }
 }
 
@@ -1931,7 +1949,7 @@ function settleParty(
     }
     const outcome = applyCasualty(hero, report, dungeonId, alliesLived, rng, state.calendar.year)
     if (outcome.hero) {
-      roster.push(stampRecovery(hero, outcome.hero, now))
+      roster.push(chronicleTrip(hero, stampRecovery(hero, outcome.hero, now), dungeonId, now))
     }
     if (outcome.grave) {
       graveyard.push(recordGraveFriends(state, outcome.grave, now))

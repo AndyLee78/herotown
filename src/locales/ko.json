@@ -2306,5 +2306,25 @@
       "bard": "모든 잠재력 +3 · 파티 공격 +2%",
       "dancer": "모든 잠재력 +3 · 회피 +5%"
     }
+  },
+  "marks": {
+    "favorite": "아끼는 영웅",
+    "nickname": "별명 붙이기",
+    "rename": "별명 바꾸기",
+    "nicknamePlaceholder": "별명 (12자까지, 비우면 지움)",
+    "save": "저장"
+  },
+  "chronicle": {
+    "heading": "연대기 ({{count}})",
+    "title": "칭호 「{{title}}」을(를) 얻었다",
+    "empty": "아직 함께 쌓은 이야기가 없다.",
+    "joined": "{{age}}세, Lv{{level}}로 마을에 왔다",
+    "firstClear": "{{dungeon}}을(를) 처음 클리어했다",
+    "level": "Lv{{level}}이 되었다",
+    "fell": "{{dungeon}}에서 쓰러졌다",
+    "promoted": "{{rank}}(으)로 승급했다",
+    "married": "{{spouse}}와(과) 결혼했다",
+    "child": "아이 {{name}}이(가) 태어났다",
+    "born": "마을에서 태어났다"
   }
 }

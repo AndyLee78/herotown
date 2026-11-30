@@ -1,3 +1,4 @@
+import { cleanNickname, readChronicle } from './chronicle'
 import { arrivalLevel, growthRules, rollPotential } from './growth'
 import { readTitles } from './titles'
 import { ageBands, ageMultiplier, bandForAge, classById, classList, giftRules, maxAge, names, personalityRules, progression, traits } from './data'
@@ -43,6 +44,9 @@ export type HeroDraft = import('./types').TitleHistory & {
   awakened?: number
   promoted?: true
   prospect?: true
+  chronicle?: Hero['chronicle']
+  favorite?: true
+  nickname?: string
   losses?: number
   benched?: number
   gear?: Array<Partial<Gear>>
@@ -128,6 +132,9 @@ export function createHero(draft: HeroDraft): Hero {
     ...(draft.awakened ? { awakened: Math.max(0, Math.round(draft.awakened)) } : {}),
     ...(draft.promoted ? { promoted: true as const } : {}),
     ...(draft.prospect ? { prospect: true as const } : {}),
+    ...(readChronicle(draft.chronicle) ? { chronicle: readChronicle(draft.chronicle) } : {}),
+    ...(draft.favorite ? { favorite: true as const } : {}),
+    ...(cleanNickname(draft.nickname) ? { nickname: cleanNickname(draft.nickname) } : {}),
     ...(draft.losses ? { losses: draft.losses } : {}),
     ...(draft.benched ? { benched: draft.benched } : {}),
     gear: draft.gear ? draft.gear.map((item) => normalizeGear(item, draft.classId)) : [normalizeGear(undefined, draft.classId)],

@@ -1,3 +1,4 @@
+import { chronicle } from './chronicle'
 import { deriveStats } from './hero'
 import { awakenTitle } from './growth'
 import data from '../data/titles.json'
@@ -74,6 +75,7 @@ export function recordTripTitles(state: GameState, report: DungeonReport, ids: s
     // A title lifts every potential a little (Docs/growth.md).
     let lifted = next
     for (let index = 0; index < gained; index += 1) lifted = awakenTitle(lifted)
+    for (const title of (next.titles ?? []).slice(hero.titles?.length ?? 0)) lifted = chronicle(lifted, 'title', at, { title })
     return { ...lifted, stats: deriveStats(lifted.age, lifted.training, lifted.potentials) }
   })
   const graveyard = state.graveyard.map(grave => update(grave, false))

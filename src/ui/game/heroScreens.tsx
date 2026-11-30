@@ -52,6 +52,7 @@ import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
 import { innRefreshInfo } from '../../core/game'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
+import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
 import { portraitUrl } from '../voxel/portrait'
@@ -96,6 +97,56 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       {hero.deaths > 0 ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
       {retirementAdvised(hero) ? <Chip tone="warn">{t('retire.advised')}</Chip> : null}
     </span>
+  )
+}
+
+// A star and a nickname: the player's own marks (2026-11-30).
+function HeroMarks({ hero, onAction }: { hero: Hero; onAction: Act }) {
+  const { t } = useTranslation()
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(hero.nickname ?? '')
+  return (
+    <span className="hero-marks">
+      <button type="button" className={hero.favorite ? 'btn tiny gold' : 'btn tiny'} aria-pressed={hero.favorite ?? false} onClick={() => onAction({ type: 'favorite', heroId: hero.id, on: !hero.favorite })}>
+        {hero.favorite ? '★' : '☆'} {t('marks.favorite')}
+      </button>
+      {editing ? (
+        <form className="nickname-form" onSubmit={(event) => { event.preventDefault(); onAction({ type: 'nickname', heroId: hero.id, nickname: draft }); setEditing(false) }}>
+          <input value={draft} maxLength={NICKNAME_MAX} placeholder={t('marks.nicknamePlaceholder')} onChange={(event) => setDraft(event.target.value)} autoFocus />
+          <button type="submit" className="btn tiny primary">{t('marks.save')}</button>
+        </form>
+      ) : (
+        <button type="button" className="btn tiny" onClick={() => { setDraft(hero.nickname ?? ''); setEditing(true) }}>
+          {t(hero.nickname ? 'marks.rename' : 'marks.nickname')}
+        </button>
+      )}
+    </span>
+  )
+}
+
+// The moments lived with this hero, newest first (2026-11-30).
+function Chronicle({ hero }: { hero: Hero }) {
+  const { t, i18n } = useTranslation()
+  const entries = [...(hero.chronicle ?? [])].reverse()
+  const text = (entry: ChronicleEntry) => {
+    const params = { ...(entry.params ?? {}) } as Record<string, string | number>
+    if (typeof params.dungeon === 'string') params.dungeon = t(`dungeon.${params.dungeon}.name`)
+    if (typeof params.title === 'string') params.title = t(`deeds.names.${params.title}`)
+    return t(`chronicle.${entry.kind}`, { ...params, rank: t(`growth.rank.${hero.classId}`) })
+  }
+  return (
+    <details className="card chronicle" open={entries.length > 0 && entries.length <= 6}>
+      <summary>{t('chronicle.heading', { count: entries.length })}</summary>
+      {entries.length === 0 ? <p className="muted">{t('chronicle.empty')}</p> : null}
+      <ul className="plain">
+        {entries.map((entry, index) => (
+          <li key={`${entry.at}-${index}`} className="chronicle-line">
+            <span className="muted">{new Date(entry.at).toLocaleDateString(i18n.language)}</span>
+            <span>{text(entry)}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -337,11 +388,11 @@ export function Roster({
       <div className="list-pane">
         {save.roster.length === 0 ? <p className="empty">{t('hint.emptyRoster')}</p> : null}
         <div className="hero-list">
-          {save.roster.filter((hero) => !isChild(hero)).map((hero) => (
+          {save.roster.filter((hero) => !isChild(hero)).sort((a, b) => Number(b.favorite ?? false) - Number(a.favorite ?? false)).map((hero) => (
             <div key={hero.id} className="titled-hero-row"><button type="button" className={hero.id === selectedId ? 'hero-row selected' : 'hero-row'} onClick={() => onSelect(hero.id)}>
               <Portrait hero={hero} />
               <span className="hero-row-body">
-                <strong>{hero.name}</strong>
+                <strong>{hero.favorite ? '★ ' : ''}{hero.name}{hero.nickname ? ` '${hero.nickname}'` : ''}</strong>
                 <TitleChips hero={hero} />
                 <HeroChips
                   hero={hero}
@@ -450,7 +501,11 @@ function HeroDetail({
       <div className="card-top">
         <Portrait hero={hero} large />
         <div>
-          <strong className="name">{hero.family ? `${hero.name} · ${hero.family}` : hero.name}</strong>
+          <strong className="name">
+            {hero.family ? `${hero.name} · ${hero.family}` : hero.name}
+            {hero.nickname ? <span className="nickname"> '{hero.nickname}'</span> : null}
+          </strong>
+          {inRoster ? <HeroMarks hero={hero} onAction={onAction} /> : null}
           <HeroChips
             hero={hero}
             scouting={save.scout?.heroId === hero.id}
@@ -470,6 +525,7 @@ function HeroDetail({
       <TitleBadges hero={hero} />
       <DeedProgress hero={hero} />
       <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
+      <Chronicle hero={hero} />
       <div className="personality-detail">
         <span>{t(`personality.descriptions.${personality}`)}</span>
         {strongEmotions ? <span className="muted">{t('personality.strong', { emotions: strongEmotions })}</span> : null}
