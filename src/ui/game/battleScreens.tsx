@@ -246,9 +246,9 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
         <h3 className="section-title">{t('battle.rewards')}</h3>
         {open && drop && material ? (
           <>
-            <RewardRow label={t('battle.firstClear')} gold={dungeon.gold} material={material} amount={drop.amount} fame={drop.fame} />
-            <RewardRow label={t('battle.repeat')} gold={Math.floor(dungeon.gold * repeat)} material={material} amount={Math.max(1, Math.floor(drop.amount * repeat))} />
-            <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} material={material} amount={Math.max(1, Math.floor(drop.amount * auto))} />
+            <RewardRow label={t('battle.firstClear')} gold={dungeon.gold} drop={drop} scale={1} fame={drop.fame} />
+            <RewardRow label={t('battle.repeat')} gold={Math.floor(dungeon.gold * repeat)} drop={drop} scale={repeat} />
+            <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} drop={drop} scale={auto} />
           </>
         ) : (
           <p className="muted">???</p>
@@ -368,13 +368,20 @@ function MonsterFace({ refId, large = false }: { refId: string; large?: boolean 
   return <img className={large ? 'monster-face boss' : 'monster-face'} src={src} alt="" width={size} height={size} />
 }
 
-function RewardRow({ label, gold, material, amount, fame }: { label: string; gold: number; material: ResourceKind; amount: number; fame?: number }) {
+// Every material a win brings, as grantVictoryRewards gives it: the main one
+// and the smaller extras (2026-11-30: the extras used not to show).
+const DROP_MATERIALS = ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const
+function RewardRow({ label, gold, drop, scale, fame }: { label: string; gold: number; drop: { material: string; amount: number } & Partial<Record<(typeof DROP_MATERIALS)[number], number>>; scale: number; fame?: number }) {
+  const amounts = DROP_MATERIALS.flatMap((kind) => {
+    const base = kind === drop.material ? drop.amount : drop[kind]
+    return typeof base === 'number' ? [{ kind, amount: Math.max(1, Math.floor(base * scale)) }] : []
+  })
   return (
     <div className="reward-row">
       <span className="muted">{label}</span>
       <span className="cost">
         <Res kind="gold" amount={gold} light />
-        <Res kind={material} amount={amount} light />
+        {amounts.map(({ kind, amount }) => <Res key={kind} kind={kind as ResourceKind} amount={amount} light />)}
         {fame ? <Res kind="fame" amount={fame} light /> : null}
       </span>
     </div>
