@@ -2651,3 +2651,11 @@ button.chip {
 /* This week's operations (Docs/squad.md). */
 .squad-board { gap: 8px; margin-bottom: 8px; }
 .squad-board .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Cloud save (Docs/cloud-save.md). */
+.cloud-card { gap: 6px; }
+.cloud-card .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cloud-card input[type="email"] { flex: 1 1 180px; min-width: 0; }
+.cloud-conflict { gap: 8px; }
+.cloud-conflict .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud-side { gap: 2px; }

@@ -2394,5 +2394,34 @@
       "diverse": "All different personalities",
       "underLevel": "Everyone Lv{{level}} or below"
     }
+  },
+  "cloud": {
+    "title": "Cloud save",
+    "off": "Cloud save is not available yet.",
+    "lead": "Sign in with your email to keep the save in your account and carry on from other devices.",
+    "email": "Email address",
+    "signIn": "Email me a sign-in link",
+    "sent": "Sent. Open the link in the email on this device to sign in.",
+    "signedIn": "Signed in as {{email}}",
+    "syncing": "Saving…",
+    "last": "Last saved {{time}}",
+    "never": "Not saved yet",
+    "syncNow": "Save now",
+    "signOut": "Sign out",
+    "auto": "Saves every 5 minutes and when you leave the app.",
+    "error": "Cloud error: {{message}}",
+    "conflictTitle": "Which save?",
+    "conflictLead": "The cloud holds a save from another device. Keeping one replaces the other.",
+    "thisDevice": "This device",
+    "cloudSave": "Cloud",
+    "summary": "Town Lv{{town}} · {{heroes}} heroes · {{gold}} gold",
+    "savedOn": "Saved {{time}} on {{device}}",
+    "playing": "Playing now · {{device}}",
+    "keepCloud": "Continue from the cloud",
+    "keepLocal": "Keep this device's",
+    "confirmCloud": "This device's progress is replaced by the cloud save.",
+    "confirmLocal": "The cloud save is overwritten with this device's.",
+    "confirm": "Confirm",
+    "back": "Back"
   }
 }

@@ -1,3 +1,5 @@
+import type { CloudStatus } from '../cloud'
+import { CloudCard } from './cloudScreens'
 import { PostPicker } from './posts'
 import { TitleBadges, TitleAwards } from './titleBadges'
 import { Lock } from 'lucide-react'
@@ -1414,6 +1416,7 @@ export function Settings({
   save,
   notifications,
   notice,
+  cloud,
   onLanguage,
   onExport,
   onImport,
@@ -1424,6 +1427,7 @@ export function Settings({
   save: GameState
   notifications: ReturnType<typeof useGameNotifications>
   notice: string | null
+  cloud: CloudStatus
   onLanguage: (lng: 'en' | 'ko') => void
   onExport: () => void
   onImport: (text: string) => void
@@ -1446,6 +1450,8 @@ export function Settings({
           {t('action.en')}
         </button>
       </div>
+      <h3 className="section-title">{t('cloud.title')}</h3>
+      <CloudCard cloud={cloud} />
       <h3 className="section-title">{t('sound.title')}</h3>
       <div className="row">
         <label className="field">

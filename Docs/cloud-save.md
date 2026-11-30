@@ -1,0 +1,49 @@
+# 클라우드 저장 (2026-11-30)
+
+세이브를 Supabase 계정에 두고 여러 기기에서 이어서 한다. 서버 코드는 없다: 게임이 Supabase에 바로 읽고 쓰고, 행 수준 보안(RLS)이 자기 세이브만 보게 한다.
+
+## 플레이어가 보는 것
+
+- 설정 → "클라우드 저장": 이메일을 넣으면 로그인 링크가 온다. 링크를 그 기기에서 열면 로그인된다(비밀번호 없음).
+- 로그인하면 5분마다, 그리고 앱을 닫거나 다른 탭으로 갈 때 자동으로 올린다. "지금 저장" 버튼도 있다.
+- **충돌:** 다른 기기가 이 기기의 마지막 동기화 뒤에 저장했으면 창이 뜬다. 두 세이브의 마을 레벨·영웅 수·골드·저장 시각·기기를 보여 주고 "클라우드로 이어 하기 / 이 기기 것 유지" 중 하나를 고른다(한 번 더 확인). 고르기 전에는 올리지 않는다.
+- 처음 로그인한 두 번째 기기도 이 창을 본다. 그래서 새 기기에서 로그인했다고 기존 세이브가 덮이지 않는다.
+- 설정이 비어 있으면(아래 1–4 전) "준비 중"으로만 보이고 아무것도 하지 않는다.
+
+## 처음 한 번 설정 (직접)
+
+1. [supabase.com](https://supabase.com)에서 무료 프로젝트를 만든다.
+2. SQL Editor에서 아래를 실행한다.
+
+```sql
+create table public.saves (
+  user_id uuid primary key references auth.users on delete cascade,
+  data text not null,
+  summary jsonb not null,
+  device_id text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.saves enable row level security;
+create policy "own save: read" on public.saves for select using (auth.uid() = user_id);
+create policy "own save: insert" on public.saves for insert with check (auth.uid() = user_id);
+create policy "own save: update" on public.saves for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own save: delete" on public.saves for delete using (auth.uid() = user_id);
+```
+
+3. Authentication → URL Configuration
+   - Site URL: `https://andylee78.github.io/herotown/`
+   - Redirect URLs에 추가: `https://andylee78.github.io/herotown/`, `http://127.0.0.1:5175/`(테스트용)
+4. Project Settings → API에서 **Project URL**과 **anon(publishable) key**를 `src/data/cloud.json`의 `url`, `anonKey`에 넣는다. 이 키는 공개용이라 저장소에 올려도 된다(권한은 RLS가 막는다). service_role 키는 절대 넣지 않는다.
+
+## 코드
+
+- `src/ui/cloudSync.ts`: 업로드/충돌 판단(`decide`), 세이브 요약, 기기 id(localStorage `herotown.cloud`).
+- `src/ui/supabaseBackend.ts`: Supabase 호출. 설정이 있을 때만 불러온다(번들 분리).
+- `src/ui/cloud.ts`: `useCloudSync` 훅. 내려받은 세이브는 `importSave`(체크섬·버전 확인)를 거친다.
+- `src/ui/game/cloudScreens.tsx`: 설정 카드, 충돌 창.
+- 세이브는 내보내기 파일과 같은 형식(`exportSave`)으로 올린다.
+
+## 아직 없는 것
+
+- Google 로그인(Supabase에서 Google 공급자를 켜면 버튼만 붙이면 된다).
+- 모바일 앱의 플랫폼 저장(Play 게임즈·iCloud)은 앱 출시 때 따로.

@@ -12,6 +12,7 @@
     "sync:rules": "node tools/sync-rules.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
     "i18next": "^27.2.2",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",

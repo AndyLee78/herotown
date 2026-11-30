@@ -1,5 +1,5 @@
 import { Clock, MessageCircle } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   fountainLevel,
@@ -45,6 +45,8 @@ import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { loadGame, storeGame } from './storage'
+import { useCloudSync } from './cloud'
+import { CloudConflictWindow } from './game/cloudScreens'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -406,6 +408,11 @@ export function App() {
   }, [merchantArrival])
 
   const knownGraves = useRef<Set<string> | null>(null)
+  // Cloud save (Docs/cloud-save.md): a save brought down from the cloud replaces this one.
+  const cloud = useCloudSync(save, useCallback((loaded: GameState) => {
+    knownGraves.current = new Set(loaded.graveyard.map(({ id }) => id))
+    setSave(loaded)
+  }, []))
   const graveyard = save?.graveyard
   useEffect(() => {
     if (!graveyard) return
@@ -667,6 +674,7 @@ export function App() {
               save={save}
               notifications={notifications}
               notice={fileNotice}
+              cloud={cloud}
               onLanguage={(lng) => {
                 void i18n.changeLanguage(lng)
                 localStorage.setItem('locale', lng)
@@ -690,6 +698,7 @@ export function App() {
         </Window>
       ) : null}
 
+      <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} /> : null}
       {save.firstHero && save.absence == null && confirm == null ? (
         <FirstHero
