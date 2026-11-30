@@ -2216,6 +2216,12 @@
     }
   },
   "autoStatus": {
+    "off": "Auto runs are off",
+    "turnOn": "Send this party on auto runs",
+    "turnOff": "Stop auto runs for this party",
+    "mine": "{{state}} · next {{time}}",
+    "others": "{{count}} other parties are on auto runs too. Pick a party to see its settings.",
+    "stateShort": {"ready": "Ready", "away": "Away", "tired": "Tired", "injured": "Injured", "low": "Low spirits", "empty": "Empty", "locked": "Locked", "shared": "Giving way", "slots": "Waiting for a slot"},
     "title": "Auto runs by party",
     "rule": "Every {{time}}, up to {{parties}} parties go at once. Heroes at fatigue 50+, low morale or hurt (safe policy) rest; the rest go if the rows still fit.",
     "summary": "Ready {{ready}}/{{parties}} · next in {{time}}",

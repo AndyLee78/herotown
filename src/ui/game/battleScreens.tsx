@@ -668,22 +668,44 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
   const guildBuilt = save.buildings.guild >= 1
   const autoParties = guildLevel(save.buildings.guild).autoParties
   const status = autoStatus(save)
-  const ready = status.statuses.filter((entry) => entry.state === 'ready').length
+  // This screen is about the party being readied: its own auto runs only (2026-11-30).
+  const entry = status.statuses.find((item) => item.presetId === save.presetId)
+  // On when this party is in the auto rotation: picked, or every party while none is picked.
+  const mine = save.auto.enabled && entry != null
+  const chosen = save.auto.presets ?? []
+  const toggleMine = () => {
+    if (!mine) {
+      if (!save.auto.enabled) onAction({ type: 'auto', enabled: true })
+      if (chosen.length > 0 && !chosen.includes(save.presetId)) onAction({ type: 'autoPreset', presetId: save.presetId, enabled: true })
+      return
+    }
+    // Taking the last picked party off would send every party: pick the rest, or stop.
+    const others = (chosen.length > 0 ? chosen : save.presets.filter((preset) => preset.slots.length > 0).map((preset) => preset.id)).filter((id) => id !== save.presetId)
+    if (others.length === 0) {
+      onAction({ type: 'auto', enabled: false })
+      return
+    }
+    if (chosen.length === 0) {
+      for (const id of others) onAction({ type: 'autoPreset', presetId: id, enabled: true })
+    } else {
+      onAction({ type: 'autoPreset', presetId: save.presetId, enabled: false })
+    }
+  }
   return (
-    <details className="fold" open={save.auto.enabled || undefined}>
+    <details className="fold" open={!mine || undefined} key={`${save.presetId}-${mine}`}>
       <summary>
-        {t('label.auto')} {save.auto.enabled ? <Chip tone="good">ON</Chip> : <Chip>OFF</Chip>}
+        {t('label.auto')} {mine ? <Chip tone="good">ON</Chip> : <Chip>OFF</Chip>}
         {!guildBuilt ? <Chip tone="warn"><Lock size={12} /></Chip> : null}
-        {status.enabled ? (
-          <Chip tone={ready > 0 ? 'info' : 'warn'}>{t('autoStatus.summary', { ready, parties: status.parties, time: waitLabel(status.nextRunMs) })}</Chip>
+        {mine && entry ? (
+          <Chip tone={entry.state === 'ready' ? 'info' : 'warn'}>{t('autoStatus.mine', { state: t(`autoStatus.stateShort.${entry.state}`), time: waitLabel(status.nextRunMs) })}</Chip>
         ) : null}
       </summary>
       {!guildBuilt ? (
         <p className="banner">{t('guild.autoLocked')}</p>
       ) : (
         <>
-          <button type="button" className={save.auto.enabled ? 'btn primary' : 'btn'} onClick={() => onAction({ type: 'auto', enabled: !save.auto.enabled })}>
-            {t('action.auto')} {save.auto.enabled ? 'ON' : 'OFF'}
+          <button type="button" className={mine ? 'btn primary' : 'btn'} onClick={toggleMine}>
+            {t(mine ? 'autoStatus.turnOff' : 'autoStatus.turnOn')}
           </button>
           <label className="field">
             <span>{t('label.policy')}</span>
@@ -745,15 +767,11 @@ function AutoParties({ save, onAction }: { save: GameState; onAction: Act }) {
     <div className="auto-parties column">
       <strong>{t('autoStatus.title')}</strong>
       <p className="muted">{t('autoStatus.rule', { parties: status.parties, time: waitLabel(villageRules.auto.runMs) })}</p>
-      {save.presets.map((preset, index) => {
+      {save.presets.map((preset, index) => ({ preset, index })).filter(({ preset }) => preset.id === save.presetId).map(({ preset, index }) => {
         const entry = status.statuses.find((item) => item.presetId === preset.id)
-        const picked = chosen.includes(preset.id)
         return (
           <div key={preset.id} className="card auto-party">
-            <label className="toggle">
-              <input type="checkbox" checked={picked} onChange={(event) => onAction({ type: 'autoPreset', presetId: preset.id, enabled: event.currentTarget.checked })} />
-              {t('battle.preset', { number: index + 1 })}
-            </label>
+            <strong>{t('battle.preset', { number: index + 1 })}</strong>
             <select value={save.auto.targets?.[preset.id] ?? ''} onChange={(event) => onAction({ type: 'autoTarget', presetId: preset.id, dungeonId: event.target.value || null })}>
               <option value="">{t('autoStatus.defaultDungeon')}</option>
               {dungeons
@@ -764,14 +782,17 @@ function AutoParties({ save, onAction }: { save: GameState; onAction: Act }) {
                   </option>
                 ))}
             </select>
-            <span className={entry?.state === 'ready' ? 'auto-state ready' : 'muted auto-state'}>
-              {entry ? t(`autoStatus.state.${entry.state}`, { names: names(entry.waiting) }) : t('autoStatus.notChosen')}
-              {entry?.dungeonId ? ` · ${t(`dungeon.${entry.dungeonId}.name`)}` : ''}
+            <span className={save.auto.enabled && entry?.state === 'ready' ? 'auto-state ready' : 'muted auto-state'}>
+              {!save.auto.enabled ? t('autoStatus.off') : entry ? t(`autoStatus.state.${entry.state}`, { names: names(entry.waiting) }) : t('autoStatus.notChosen')}
+              {save.auto.enabled && entry?.dungeonId ? ` · ${t(`dungeon.${entry.dungeonId}.name`)}` : ''}
             </span>
           </div>
         )
       })}
       {chosen.length === 0 ? <p className="muted">{t('autoStatus.noneChosen')}</p> : null}
+      {chosen.filter((id) => id !== save.presetId).length > 0 ? (
+        <p className="muted">{t('autoStatus.others', { count: chosen.filter((id) => id !== save.presetId).length })}</p>
+      ) : null}
     </div>
   )
 }
