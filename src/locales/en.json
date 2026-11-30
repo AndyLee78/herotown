@@ -2416,6 +2416,8 @@
     "remove": "Delete cloud save",
     "removeWarn": "Deletes the save in the cloud and signs out. The save on this device stays.",
     "removeConfirm": "Delete",
+    "waiting": "Saving is paused: the cloud holds another device's save.",
+    "choose": "Choose a save",
     "privacy": "Privacy policy",
     "auto": "Saves every 5 minutes and when you leave the app.",
     "error": "Cloud error: {{message}}",

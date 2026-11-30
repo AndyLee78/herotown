@@ -50,6 +50,12 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
   return (
     <div className="card column cloud-card">
       <span>{t('cloud.signedIn', { email: cloud.email })}</span>
+      {cloud.conflict ? (
+        <div className="row">
+          <span className="banner warn">{t('cloud.waiting')}</span>
+          <button type="button" className="btn small primary" onClick={() => cloud.showConflict(true)}>{t('cloud.choose')}</button>
+        </div>
+      ) : null}
       <span className="muted">{cloud.busy ? t('cloud.syncing') : cloud.lastSyncAt ? t('cloud.last', { time: when(cloud.lastSyncAt, i18n.language) }) : t('cloud.never')}</span>
       {cloud.error ? <span className="muted">{t('cloud.error', { message: cloud.error })}</span> : null}
       <div className="row">
@@ -88,9 +94,9 @@ export function CloudConflictWindow({ cloud }: { cloud: CloudStatus }) {
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState<'local' | 'cloud' | null>(null)
   const conflict = cloud.conflict
-  if (!conflict) return null
+  if (!conflict || !cloud.conflictOpen) return null
   return (
-    <Window title={t('cloud.conflictTitle')} onClose={() => setConfirming(null)} small>
+    <Window title={t('cloud.conflictTitle')} onClose={() => { setConfirming(null); cloud.showConflict(false) }} small>
       <div className="column cloud-conflict">
         <p>{t('cloud.conflictLead')}</p>
         <Side label={t('cloud.thisDevice')} summary={conflict.local} now />

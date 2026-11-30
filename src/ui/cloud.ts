@@ -14,6 +14,9 @@ export type CloudStatus = {
   error: string | null
   sent: boolean
   conflict: CloudConflict | null
+  // The choice window can wait; nothing uploads until the player picks.
+  conflictOpen: boolean
+  showConflict: (open: boolean) => void
   signIn: (email: string) => void
   verify: (email: string, code: string) => void
   google: () => void
@@ -35,6 +38,7 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   const [conflict, setConflict] = useState<CloudConflict | null>(null)
+  const [conflictOpen, setConflictOpen] = useState(true)
   const conflicted = useRef(false)
   conflicted.current = conflict != null
   const running = useRef(false)
@@ -53,6 +57,7 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       const result = await syncOnce(client, meta, exportSave(state), local, force)
       if (result.kind === 'conflict') {
         setConflict({ cloud: result.head.summary, local, head: result.head })
+        setConflictOpen(true)
       } else {
         saveMeta({ ...meta, lastCloudAt: result.at })
         setLastSyncAt(now)
@@ -142,6 +147,8 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
     error,
     sent,
     conflict,
+    conflictOpen,
+    showConflict: setConflictOpen,
     signIn: (address) => {
       const client = backend.current
       if (!client) return
