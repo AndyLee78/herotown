@@ -1,4 +1,4 @@
-import { markLore, readLore, type LoreBeat } from './lore'
+import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
 import { awaken as awakenLevels, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
@@ -2912,7 +2912,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     raidKills: numberOr(record.raidKills, 0),
     loot: readLoot(record.loot),
     rewardChoices: readRewardChoices(record.rewardChoices),
-    lore: readLore(record.lore),
+    // Saves from before the story count their cleared dungeons as told (Docs/lore.md).
+    lore: readLore(record.lore) ?? loreFromCleared(Array.isArray(record.cleared) ? record.cleared.filter((id): id is string => typeof id === 'string') : []),
     squad: readSquad(record.squad),
     // A save from before daily visitors gets a fresh batch at once (Docs/growth.md).
     innDay: typeof record.innDay === 'string' ? record.innDay : undefined,

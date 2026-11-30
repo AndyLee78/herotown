@@ -2613,6 +2613,7 @@
     "salvage": "Melt down ({{iron}} · {{extra}})"
   },
   "lore": {
+    "ok": "Continue",
     "elder": "Village elder",
     "before": {
       "title": "Howls on the hill",
@@ -2632,22 +2633,124 @@
       "go": "To the cave",
       "later": "Later"
     },
-    "after": {
-      "title": "The cave falls quiet",
-      "lines": {
-        "0": "{{names}} brought the leader down? Everyone will sleep soundly tonight!",
-        "1": "Once word gets round there are heroes here, the inn will fill up. Thank you, truly."
+    "clear": {
+      "hill_cave": {
+        "title": "The cave falls quiet",
+        "rumor": "Something howls in the cave on the hill every night.",
+        "lines": {
+          "0": "{{names}} brought the leader down? Everyone will sleep soundly tonight!",
+          "1": "Odd, though. Those wolves used to live in the woods past the mossy path. Did something drive them out?"
+        }
       },
-      "reply": {
-        "social": "We did it together! This calls for a feast.",
-        "loner": "…Just did what was needed.",
-        "ambitious": "This is only the start. Deeper places are next.",
-        "gentle": "I'm glad no one got hurt.",
-        "hotheaded": "That was nothing! Who's next?",
-        "timid": "It was scary… but we made it, together."
+      "moss_path": {
+        "title": "Beasts that left the woods",
+        "rumor": "Beasts roam the mossy path in packs, they say.",
+        "lines": {
+          "0": "The mossy path is open again! The traders will be glad.",
+          "1": "The woodsfolk say the beasts fled a roar from the abandoned mine. That mine has been empty for years."
+        }
       },
-      "note": "Cleared the cave on the hill for the first time. Deeper dungeons open one by one.",
-      "ok": "Continue"
-    }
+      "abandoned_mine": {
+        "title": "The night the miners fled",
+        "rumor": "Picks ring in the abandoned mine every night.",
+        "lines": {
+          "0": "The mine is ours again. And you found out why the miners left?",
+          "1": "They dug something strange out of the deep and ran that very night. It still lies at the bottom of the deep shaft."
+        }
+      },
+      "deep_shaft": {
+        "title": "The black slab",
+        "rumor": "Cold air and whispers rise from the deep shaft.",
+        "lines": {
+          "0": "A black slab at the bottom of the shaft… covered in the names of the dead?",
+          "1": "The same names as on the barrow's gravestones. The graves stirring lately was no accident, then."
+        }
+      },
+      "barrow": {
+        "title": "Who woke the graves?",
+        "rumor": "The barrow's earth heaves at night.",
+        "lines": {
+          "0": "The risen dead sleep again. Well done.",
+          "1": "Someone woke them on purpose? Footprints leading to the sunken crypt… someone is behind all this."
+        }
+      },
+      "sunken_crypt": {
+        "title": "The drowned altar",
+        "rumor": "Candlelight leaks from the sunken crypt at night.",
+        "lines": {
+          "0": "A necromancer's altar deep in the crypt? He got away, but left a letter.",
+          "1": "\"Fetch venom from the bog queen\"… his crew must have gone to the venom marsh."
+        }
+      },
+      "venom_marsh": {
+        "title": "The bog queen",
+        "rumor": "The venom marsh grows darker by the day.",
+        "lines": {
+          "0": "The bog queen has fallen! The water should clear now.",
+          "1": "Bandit boats came and went by the marsh? The necromancer must be in league with the bandit fort."
+        }
+      },
+      "bandit_fort": {
+        "title": "The chief confesses",
+        "rumor": "Strange guests come and go at the bandit fort.",
+        "lines": {
+          "0": "You took the bandit chief! The roads will be safe now.",
+          "1": "He confessed: the lord of the haunted citadel paid him gold to torment this village. He was behind it all."
+        }
+      },
+      "haunted_citadel": {
+        "title": "The lord's last cry",
+        "rumor": "The haunted citadel's bell rings by itself.",
+        "lines": {
+          "0": "The citadel's lord has fallen! Who knew this village would grow so strong?",
+          "1": "But his last cry was \"When the dragon wakes, you are finished\"… smoke is rising over the southern peaks."
+        }
+      },
+      "dragon_nest": {
+        "title": "The elder dragon falls",
+        "rumor": "The southern sky burns red even at night.",
+        "lines": {
+          "0": "The elder dragon is down… {{names}}, you truly did it.",
+          "1": "It began with howls in the cave on the hill and ends here. This is a heroes' village anyone would be proud of."
+        }
+      }
+    },
+    "replies": {
+      "social": {
+        "0": "We did it together!",
+        "1": "Drinks on me when we're back!",
+        "2": "So glad everyone's safe."
+      },
+      "loner": {
+        "0": "…Just did what was needed.",
+        "1": "…Quiet is enough for me.",
+        "2": "…Leave the next one to me too."
+      },
+      "ambitious": {
+        "0": "This is only the start.",
+        "1": "Next, somewhere deeper.",
+        "2": "My name will be on every tongue."
+      },
+      "gentle": {
+        "0": "I'm glad no one got hurt.",
+        "1": "I hope folk can rest easy now.",
+        "2": "Let's rest well, then go again."
+      },
+      "hotheaded": {
+        "0": "That was nothing!",
+        "1": "Who's next?",
+        "2": "I'm only just warmed up!"
+      },
+      "timid": {
+        "0": "It was scary… but we did it.",
+        "1": "My hands are still shaking…",
+        "2": "You'll come with me next time… right?"
+      }
+    },
+    "archive": "Village tales",
+    "archiveLead": "What has happened to the village so far. Each first clear carries the story on.",
+    "archiveEmpty": "The story has not begun yet.",
+    "rumorLabel": "Rumour",
+    "next": "What comes next is not yet known."
   }
 }

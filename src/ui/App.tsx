@@ -48,7 +48,7 @@ import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
 import { pickLine } from './chatter'
 import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
-import { StoryWindow } from './game/storyScreens'
+import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -129,6 +129,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [battleView, setBattleView] = useState<BattleView>('dungeons')
+  const [readingLore, setReadingLore] = useState(false)
   const notifications = useGameNotifications(save)
   const [fileNotice, setFileNotice] = useState<string | null>(null)
   const [adBusy, setAdBusy] = useState(false)
@@ -671,6 +672,7 @@ export function App() {
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
               <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button>
               <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button>
+              <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button>
             </div>
             <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} />
             </>
@@ -740,8 +742,9 @@ export function App() {
           onClose={() => { play('close'); apply({ type: 'seenFirstHero' }) }}
         />
       ) : null}
+      {readingLore ? <LoreArchive save={save} onClose={() => { play('close'); setReadingLore(false) }} /> : null}
       {(() => {
-        // The cave boss story (Docs/lore.md), once nothing else is open.
+        // The village's story (Docs/lore.md), one beat at a time, once nothing else is open.
         const beat = loreDue(save)
         return beat && !save.firstHero && save.absence == null && confirm == null && screen == null ? (
           <StoryWindow

@@ -2,17 +2,44 @@ import type { GameState } from './game'
 import { isChild } from './hero'
 import type { Hero } from './types'
 
-// Short story beats (Docs/lore.md): the cave boss behind the village is the
-// first one told — a warning before the first trip, thanks after the win.
+// The village's story (Docs/lore.md): one thread told across the regular
+// dungeons. A warning before the first trip to the cave on the hill, then a
+// short scene after each dungeon's first clear, each pointing to the next.
 
-export type LoreBeat = 'cave.before' | 'cave.after'
-const BEATS: LoreBeat[] = ['cave.before', 'cave.after']
 export const FIRST_BOSS_DUNGEON = 'hill_cave'
+
+// The order the story runs in; each dungeon's scene follows its first clear.
+export const STORY_DUNGEONS = [
+  'hill_cave', 'moss_path', 'abandoned_mine', 'deep_shaft', 'barrow',
+  'sunken_crypt', 'venom_marsh', 'bandit_fort', 'haunted_citadel', 'dragon_nest',
+] as const
+export type StoryDungeon = (typeof STORY_DUNGEONS)[number]
+
+// The cave's scene keeps its first id so saves that saw it stay counted.
+export type LoreBeat = 'cave.before' | 'cave.after' | `clear.${Exclude<StoryDungeon, 'hill_cave'>}`
+
+export function beatFor(dungeonId: StoryDungeon): LoreBeat {
+  return dungeonId === FIRST_BOSS_DUNGEON ? 'cave.after' : (`clear.${dungeonId}` as LoreBeat)
+}
+
+export function dungeonOfBeat(beat: LoreBeat): StoryDungeon | null {
+  if (beat === 'cave.after') return FIRST_BOSS_DUNGEON
+  if (beat.startsWith('clear.')) return beat.slice('clear.'.length) as StoryDungeon
+  return null
+}
+
+const BEATS: LoreBeat[] = ['cave.before', ...STORY_DUNGEONS.map(beatFor)]
 
 export function readLore(value: unknown): LoreBeat[] | undefined {
   if (!Array.isArray(value)) return undefined
-  const seen = value.filter((entry): entry is LoreBeat => BEATS.includes(entry as LoreBeat))
-  return seen.length ? [...new Set(seen)] : undefined
+  return [...new Set(value.filter((entry): entry is LoreBeat => BEATS.includes(entry as LoreBeat)))]
+}
+
+// A save from before the story counts what it already cleared as told, so
+// only new clears bring a scene; the archive still lets it read them all.
+export function loreFromCleared(cleared: readonly string[]): LoreBeat[] {
+  const told = STORY_DUNGEONS.filter((id) => cleared.includes(id)).map(beatFor)
+  return told.length ? ['cave.before', ...told] : []
 }
 
 export function markLore(state: GameState, beat: string): GameState {
@@ -20,22 +47,33 @@ export function markLore(state: GameState, beat: string): GameState {
   return { ...state, lore: [...(state.lore ?? []), beat as LoreBeat] }
 }
 
-// The beat to tell now, if any. A save that cleared the cave before the story
-// existed hears neither; one that heard the warning hears the thanks.
+// The beat to tell now, one at a time, in story order.
 export function loreDue(state: GameState): LoreBeat | null {
   const seen = state.lore ?? []
-  const cleared = state.cleared.includes(FIRST_BOSS_DUNGEON)
   const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
   if (!seen.includes('cave.before')) {
-    return !cleared && adults.length > 0 && !state.firstHero && state.expeditions.length === 0 ? 'cave.before' : null
+    return !state.cleared.includes(FIRST_BOSS_DUNGEON) && adults.length > 0 && !state.firstHero && state.expeditions.length === 0 ? 'cave.before' : null
   }
-  if (!seen.includes('cave.after') && cleared) return 'cave.after'
+  for (const id of STORY_DUNGEONS) {
+    const beat = beatFor(id)
+    if (state.cleared.includes(id) && !seen.includes(beat)) return beat
+  }
   return null
 }
 
-// Who brought the boss down: the heroes whose chronicle holds the first clear.
-export function bossSlayers(state: GameState): Hero[] {
+// What can be read again: every beat told, plus every cleared dungeon's.
+export function loreArchive(state: GameState): LoreBeat[] {
+  const seen = new Set<LoreBeat>([...(state.lore ?? []), ...loreFromCleared(state.cleared)])
+  return BEATS.filter((beat) => seen.has(beat))
+}
+
+// Who cleared a dungeon first: the heroes whose chronicle holds that first clear.
+export function slayersOf(state: GameState, dungeonId: string): Hero[] {
   const slayers = state.roster.filter((hero) => hero.condition !== 'dead'
-    && (hero.chronicle ?? []).some((entry) => entry.kind === 'firstClear' && entry.params?.dungeon === FIRST_BOSS_DUNGEON))
+    && (hero.chronicle ?? []).some((entry) => entry.kind === 'firstClear' && entry.params?.dungeon === dungeonId))
   return slayers.length ? slayers : state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead').slice(0, 1)
+}
+
+export function bossSlayers(state: GameState): Hero[] {
+  return slayersOf(state, FIRST_BOSS_DUNGEON)
 }

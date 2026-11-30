@@ -1,3 +1,4 @@
+import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
 import { TitleAwards } from './titleBadges'
@@ -205,6 +206,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               </div>
             </div>
             <p>{t(`dungeon.${dungeon.id}.hint`)}</p>
+            <DungeonRumor dungeonId={dungeon.id} cleared={save.cleared.includes(dungeon.id)} />
             <DungeonLootHint id={dungeon.id} tier={dungeon.tier} />
             {isNest(dungeon.id) ? (
               <NestCard save={save} onAction={onAction} />
