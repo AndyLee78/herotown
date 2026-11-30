@@ -5,8 +5,10 @@ import { monumentStage, monumentCost, type MonumentId } from '../src/core/monume
 import { alchemyRules, classById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
 import { bedsTaken, isLegend } from '../src/core/family'
 import { fountainWishes } from '../src/core/fountain'
-import { bedCount, busyHeroIds, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
+import { bedCount, busyHeroIds, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
 import { gearMods, optionRange } from '../src/core/gear'
+import { canPromote, hireCost, levelLimit, growthRules } from '../src/core/growth'
+import { meetsRule } from '../src/core/squad'
 import { guideStatus } from '../src/core/guide'
 import { canDeploy, isChild } from '../src/core/hero'
 import { warned } from '../src/core/invasion'
@@ -77,6 +79,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const promotionWait: Record<number, { fame: number; depth: number; offering: number; raid: number; invasion: number } | undefined> = {}
   const specialRuns = { trials: 0, abyss: 0, raid: 0 }
   const raidWeeks = new Map<string, RaidWeekSample>()
+  // Growth systems (Docs/growth.md, Docs/squad.md).
+  const growth = { hires: [] as { day: number; level: number; potential: number; limit: number; cost: number; prospect: boolean }[], refreshes: 0, refreshGold: 0, promotions: [] as number[], rewards: 0, rewardKinds: {} as Record<string, number>, joint: { tried: 0, won: 0 }, challenges: { tried: 0, done: 0 }, flow: { tick: 0, byAction: {} as Record<string, number> }, postsAt: undefined as number | undefined, captainAt: undefined as number | undefined }
   const invasions: { round: number; won: boolean; waves: number; goldLost: number; materialsLost: Record<MaterialName, number>; valor: number }[] = []
   let abyssRetryAt = start
   let raidRetryAt = start
@@ -113,6 +117,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const cast = (action: GameAction) => {
     const next = reduce(state, action)
     if (next.notice) return false
+    growth.flow.byAction[action.type] = (growth.flow.byAction[action.type] ?? 0) + next.gold - state.gold
     if (lateGame && (action.type === 'promote' || action.type === 'build' || action.type === 'craft')) {
       for (const key of vaultKeys) spending[action.type][key] += state.vault[key] - next.vault[key]
     }
@@ -280,11 +285,41 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     for (const proposal of state.proposals) cast({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now })
     const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
     const goal = Math.min(state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
-    for (const hero of [...state.visitors].sort((a, b) => roleRank(a) - roleRank(b))) {
+    // Best potential first within a role; a veteran only when gold allows.
+    const hireable = (hero: Hero) => state.gold >= hireCost(hero) + (state.roster.length >= 3 ? 60 : 0)
+    for (const hero of [...state.visitors].sort((a, b) => roleRank(a) - roleRank(b) || b.potential - a.potential)) {
       const lackingRole = roleRank(hero) <= 1 && !state.roster.some((member) => canDeploy(member) && roleRank(member) === roleRank(hero))
       if ((!lackingRole && state.roster.filter(canDeploy).length >= goal) || bedsTaken(state) >= bedCount(state.buildings.house) - Number(state.buildings.house > 1)) continue
-      if (state.gold >= progression.hireCost) cast({ type: 'hire', id: hero.id, now })
+      if (!hireable(hero)) continue
+      const cost = hireCost(hero)
+      if (cast({ type: 'hire', id: hero.id, now })) growth.hires.push({ day: (now - start) / day, level: hero.level, potential: hero.potential, limit: levelLimit(hero.potential), cost, prospect: !!hero.prospect })
     }
+    // Call new visitors when none is worth hiring and the price is small.
+    const info = innRefreshInfo(state, now)
+    const wanted = state.roster.filter(canDeploy).length < goal && bedsTaken(state) < bedCount(state.buildings.house)
+    if (wanted && !info.ad && info.used < info.daily && info.gold <= Math.min(80, state.gold * 0.2) && !state.visitors.some(hireable)) {
+      const before = state.gold
+      if (cast({ type: 'innRefresh' })) { growth.refreshes += 1; growth.refreshGold += before - state.gold }
+    }
+    for (const hero of state.roster) {
+      const cost = growthRules.promotion.cost
+      if (canPromote(hero) && state.gold >= cost.gold + 200 && state.vault.valor >= cost.valor && cast({ type: 'promoteHero', heroId: hero.id })) growth.promotions.push((now - start) / day)
+    }
+    if (!process.env.SIM_NO_REWARDS) for (const choice of [...(state.rewardChoices ?? [])]) {
+      const pick = Math.max(0, choice.options.findIndex((option) => option.kind === 'gear' || option.kind === 'valor'))
+      if (cast({ type: 'claimReward', id: choice.id, index: pick })) {
+        growth.rewards += 1
+        const kind = choice.options[pick]!.kind
+        growth.rewardKinds[kind] = (growth.rewardKinds[kind] ?? 0) + 1
+      }
+    }
+    const main = presetById(state, state.presetId)
+    const lead = main && [...main.slots].map(({ id }) => state.roster.find((hero) => hero.id === id)).filter((hero): hero is Hero => !!hero && hero.level >= growthRules.posts.captain.minLevel).sort((a, b) => b.level - a.level)[0]
+    if (main && lead && main.captainId !== lead.id && cast({ type: 'setCaptain', presetId: main.id, heroId: lead.id })) growth.captainAt ??= (now - start) / day
+    const inMain = new Set(main?.slots.map(({ id }) => id))
+    const seniors = adults.filter((hero) => !inMain.has(hero.id) && hero.level >= growthRules.posts.coach.minLevel).sort((a, b) => b.level - a.level)
+    if (seniors[0] && state.buildings.training > 0 && state.posts?.coach !== seniors[0].id && cast({ type: 'setPost', post: 'coach', heroId: seniors[0].id })) growth.postsAt ??= (now - start) / day
+    if (seniors[1] && state.posts?.talent !== seniors[1].id) cast({ type: 'setPost', post: 'talent', heroId: seniors[1].id })
     const busy = busyHeroIds(state)
     for (const hero of state.roster) {
       if (hero.condition === 'dead' && hero.deaths === 1 && hero.resurrectAt == null) cast({ type: 'revive', id: hero.id, now })
@@ -430,6 +465,26 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     if (!fame && !depth && !offering && !raid && !invasion) cast({ type: 'promote' })
   }
 
+  function squadRuns() {
+    const squad = state.squad
+    if (process.env.SIM_NO_SQUAD || !squad || state.expeditions.length) return
+    const joint = squad.joint
+    if (joint && !joint.done && !joint.trips?.length && state.presets.length >= 2) {
+      const [a, b] = state.presets
+      if (a!.slots.length && b!.slots.length) {
+        growth.joint.tried += 1
+        if (cast({ type: 'jointDepart', presetIds: [a!.id, b!.id], now })) return
+        growth.joint.tried -= 1
+      }
+    }
+    for (const challenge of squad.challenges) {
+      if (challenge.done) continue
+      if (!meetsRule(challenge, party())) continue
+      growth.challenges.tried += 1
+      if (cast({ type: 'challengeDepart', challengeId: challenge.id, presetId: state.presetId, now })) return
+      growth.challenges.tried -= 1
+    }
+  }
   function prepareDefenders() {
     const invasion = state.invasion
     if (!invasion) return
@@ -586,6 +641,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       const short = projects(blocks)
       workshops()
       applyStudyOptions()
+      squadRuns()
       expedition(blocks, short)
       if (!acted) blocks.add('idle')
       if (acted && !substantive) blocks.add('routine only')
@@ -642,6 +698,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   }
   function trackSettlement(next: GameState) {
     trackLate(next)
+    growth.flow.tick += next.gold - state.gold
+    const was = state.squad, now2 = next.squad
+    if (now2?.joint?.done && now2.week === was?.week && !was?.joint?.done && (now2.joint.wins ?? 0) >= 2) growth.joint.won += 1
+    if (now2 && now2.week === was?.week) growth.challenges.done += now2.challenges.filter((entry) => entry.done).length - (was?.challenges.filter((entry) => entry.done).length ?? 0)
     if (lateGame) for (const key of vaultKeys) income[key] += next.vault[key] - state.vault[key]
     if (raidAndInvasion && next.raidKills > state.raidKills && next.raid) {
       const sample = raidWeeks.get(next.raid.week)
@@ -655,7 +715,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const sample = gear ? enhancements.get(gear.id) : undefined
     if (sample && gear) sample.best = Math.max(sample.best, next.stash.find(({ id }) => id === gear.id)?.enhance ?? 0)
   }
-  return { state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
+  return { growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
     startDay: (lateStart - start) / day, initial: lateInitial!, final: stock(state), income: lateIncome, spent: lateSpent,
     purchases, enhancements: [...enhancements.values()], tiers: [...raidTiers.values()], activity: lateActivity,
     studyLevels: [...studyStart].map(([id, initial]) => (studyLevels.get(id) ?? initial) - initial),

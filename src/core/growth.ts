@@ -71,8 +71,15 @@ function awakenAt(hero: Hero, level: number): Partial<Stats> {
   return gains
 }
 
-// Raises potentials for every level from `from` (exclusive) to `to`.
+// Awakening runs until the level the hero's potential reaches (Docs/growth.md):
+// past it a hero still levels, but the potential stays.
+export function awakenTop(hero: Pick<Hero, 'potential'>): number {
+  return levelLimit(hero.potential)
+}
+
+// Raises potentials for every level from `from` (exclusive) to `to`, up to the limit.
 export function awaken(hero: Hero, from: number, to: number): Hero {
+  to = Math.min(to, awakenTop(hero))
   if (to <= from) return hero
   const potentials = { ...hero.potentials }
   let added = 0
@@ -83,6 +90,22 @@ export function awaken(hero: Hero, from: number, to: number): Hero {
     }
   }
   return added ? { ...hero, potentials, awakened: (hero.awakened ?? 0) + added } : hero
+}
+
+// Takes back what a save from before the limit awakened past it (save 33).
+export function trimAwakening(hero: Hero): Hero {
+  const top = awakenTop(hero)
+  if (!hero.awakened || hero.level <= top) return hero
+  const potentials = { ...hero.potentials }
+  let removed = 0
+  for (let level = Math.max(top, 1) + 1; level <= hero.level; level += 1) {
+    for (const [key, amount] of Object.entries(awakenAt(hero, level)) as [StatKey, number][]) {
+      const taken = Math.min(amount, potentials[key] - 1)
+      potentials[key] -= taken
+      removed += taken
+    }
+  }
+  return removed ? { ...hero, potentials, awakened: Math.max(0, hero.awakened - removed) } : hero
 }
 
 // A title lifts every potential a little.

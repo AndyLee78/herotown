@@ -1,6 +1,6 @@
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
-import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
+import { awaken as awakenLevels, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
@@ -40,7 +40,7 @@ import type { Rng } from './rng'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 33
+export const SAVE_VERSION = 34
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -3377,8 +3377,12 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
 // Heroes from before growth (Docs/growth.md) get the awakening their levels
 // would have given, once, so long-raised heroes benefit at once.
 function awakenOldHeroes(state: GameState, version: unknown): GameState {
-  if (typeof version !== 'number' || version >= 33) {
+  if (typeof version !== 'number' || version >= 34) {
     return state
+  }
+  // Save 33 awakened past the level limit; trim it back (balance check 2026-11-30).
+  if (version === 33) {
+    return { ...state, roster: state.roster.map((hero) => { const trimmed = trimAwakening(hero); return trimmed === hero ? hero : createHero({ ...trimmed }) }) }
   }
   return { ...state, roster: state.roster.map((hero) => (hero.awakened ? hero : createHero({ ...awakenLevels(hero, 1, hero.level) }))) }
 }

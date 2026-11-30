@@ -4,7 +4,7 @@ import { gainXp } from './dungeon'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHeroUnit } from './combat'
 import { drillTime, drillXp } from './drill'
-import { arrivalLevel, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
+import { arrivalLevel, awaken, awakenTop, trimAwakening, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
 import { createHero, generateHero } from './hero'
 import { createRng } from './rng'
 import { heroSkillEffects } from './skills'
@@ -97,6 +97,31 @@ describe('awakening and promotion', () => {
     const old = gainXp(hero('o', 'mage', 1, { age: 33 }), many)
     const mid = gainXp(hero('m', 'mage', 1), many)
     expect(old.awakened ?? 0).toBeLessThan(mid.awakened ?? 0)
+  })
+
+  it('stops awakening at the level the potential reaches', () => {
+    const start = hero('c', 'warrior', 1, { potential: 50 })
+    const top = awakenTop(start)
+    expect(top).toBe(levelLimit(50))
+    const atTop = awaken(start, 1, top)
+    expect(awaken(start, 1, 150).potentials).toEqual(atTop.potentials)
+    expect(awaken(atTop, top, top + 40)).toBe(atTop)
+  })
+
+  it('takes back awakening a save-33 hero got past the limit', () => {
+    const start = hero('t', 'warrior', 1, { potential: 50 })
+    const [first] = mainStats('warrior')
+    const top = awakenTop(start)
+    let over = { ...start, level: 80, awakened: 0, potentials: { ...start.potentials } }
+    for (let level = 6; level <= 80; level += 1) { over.potentials[first!] += 1; over.awakened += 1 }
+    const trimmed = trimAwakening(over)
+    expect(trimmed.potentials[first!]).toBeLessThan(over.potentials[first!])
+    expect(trimmed.potentials[first!]).toBeGreaterThanOrEqual(start.potentials[first!])
+    expect(trimAwakening(hero('u', 'warrior', top, { potential: 50, awakened: 5 })).awakened).toBe(5)
+    const saved = JSON.parse(JSON.stringify({ ...freshState(2, now), roster: [over], version: 33 }))
+    const loaded = migrate(saved, now)
+    expect(loaded.roster[0]!.potentials[first!]).toBe(trimmed.potentials[first!])
+    expect(migrate(JSON.parse(JSON.stringify(loaded)), now).roster[0]!.potentials).toEqual(loaded.roster[0]!.potentials)
   })
 
   it('promotes a seasoned hero for valour and gold, once', () => {
