@@ -143,7 +143,23 @@ describe('review 1650b75 fixes', () => {
       settled.push(heroIds)
       return current
     })
-    expect(settled).toEqual([['w']])
+    // The east gate's presets all hold 'w', who stands once; the south gate (Docs/squad.md) takes others.
+    expect(settled[0]).toEqual(['w'])
+    expect(settled.flat().filter((id) => id === 'w')).toHaveLength(1)
+  })
+
+  it('splits later invasions over two gates, each held by its own parties', () => {
+    const base = town(9)
+    const presets = base.presets.map((preset, index) => ({ ...preset, slots: [{ id: index === 0 ? 'w' : 'c', row: 'front' as const }] }))
+    const state = { ...base, presets, invasion: { nextAt: monday, defenders: ['p1'], defendersB: ['p2'], count: 1, wins: 0 } }
+    const settled: string[][] = []
+    const after = resolveInvasion(state, (current, _report, heroIds) => {
+      settled.push(heroIds)
+      return current
+    })
+    expect(settled).toEqual([['w'], ['c']])
+    expect(after.invasion?.last?.fronts).toHaveLength(2)
+    expect(reduce(state, { type: 'defend', presetIds: ['p1'], front: 'b' }).invasion).toMatchObject({ defenders: [], defendersB: ['p1'] })
   })
 
   it('lets a party home just before an invasion defend', () => {

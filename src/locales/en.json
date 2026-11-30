@@ -54,6 +54,14 @@
     "onReturn": "This expedition’s damage counts when the party returns."
   },
   "invasion": {
+    "twoFronts": "The raiders split over two gates. Each needs its own defenders.",
+    "east": "East gate · ",
+    "south": "South gate · ",
+    "atEast": "holds the east gate",
+    "southFallback": "With none chosen, the strongest left at home hold it.",
+    "fronts": "East {{east}} · South {{south}}",
+    "held": "held",
+    "broken": "broken",
     "title": "Town invasion",
     "next": "Next invasion in {{time}}",
     "warning": "An invasion is approaching!",
@@ -527,6 +535,7 @@
     "enhanceFail": "Enhancement failed. You kept the gear and spent the materials.",
     "autoLocked": "Clear this dungeon to unlock auto trips.",
     "adOnly": "With this many heroes, new visitors come only for an ad.",
+    "challengeRule": "The party does not meet the challenge's rule.",
     "adLimit": "You’ve used today’s ad rewards.",
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
@@ -2363,6 +2372,27 @@
         "mentor": "Old teacher {{name}} turned up",
         "rival": "Rival {{name}} came to the village"
       }
+    }
+  },
+  "squad": {
+    "title": "This week's operations",
+    "locked": "A guild and a few cleared dungeons open joint expeditions and challenges.",
+    "joint": "Joint expedition",
+    "jointLead": "Two parties take {{a}} and {{b}} together. Both must win.",
+    "go": "Go",
+    "going": "Under way",
+    "won": "Success",
+    "failed": "Failed",
+    "challenge": "Challenge",
+    "done": "Done",
+    "notFit": "The party does not meet the rule",
+    "rule": {
+      "noHealer": "No healer",
+      "small": "{{size}} or fewer",
+      "twoOfClass": "Two or more {{class}}",
+      "young": "Everyone {{age}} or younger",
+      "diverse": "All different personalities",
+      "underLevel": "Everyone Lv{{level}} or below"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { MARKET_MATERIALS, busyHeroIds, canDeploy, endgameRules, warned, type GameAction, type GameState } from '../../core'
 import { Chip, Res, VaultAmount, waitLabel } from './kit'
+import { twoFronts } from '../../core/invasion'
 
 export function InvasionCard({ save, now, onAction }: { save: GameState; now: number; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
@@ -11,6 +12,8 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
   const busy = busyHeroIds(save)
   const ready = new Set(save.roster.filter((hero) => canDeploy(hero) && hero.condition !== 'critical' && !busy.has(hero.id)).map(({ id }) => id))
   const selected = invasion.defenders.filter((id) => save.presets.some((preset) => preset.id === id))
+  const south = (invasion.defendersB ?? []).filter((id) => save.presets.some((preset) => preset.id === id))
+  const split = twoFronts(invasion)
   const last = invasion.last
   return <section className={warning ? 'card column invasion-warning' : 'card column'}>
     <strong>{t('invasion.title')}</strong>
@@ -18,7 +21,8 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       <Chip tone={warning ? 'bad' : 'info'}>{t('invasion.next', { time: waitLabel(invasion.nextAt - now) })}</Chip>
       {warning ? <Chip tone="bad">{t('invasion.warning')}</Chip> : null}
     </div>
-    <strong>{t('invasion.defenders', { used: selected.length, max: rules.maxDefenders })}</strong>
+    {split ? <span className="banner warn">{t('invasion.twoFronts')}</span> : null}
+    <strong>{split ? t('invasion.east') : null}{t('invasion.defenders', { used: selected.length, max: rules.maxDefenders })}</strong>
     <div className="invasion-parties">
       {save.presets.map((preset, index) => {
         const checked = selected.includes(preset.id)
@@ -31,9 +35,24 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       })}
     </div>
     {selected.length === 0 ? <span className="muted">{t('invasion.fallback')}</span> : null}
+    {split ? <>
+      <strong>{t('invasion.south')}{t('invasion.defenders', { used: south.length, max: rules.maxDefenders })}</strong>
+      <div className="invasion-parties">
+        {save.presets.map((preset, index) => {
+          const checked = south.includes(preset.id)
+          return <label className="invasion-party" key={preset.id}>
+            <input type="checkbox" checked={checked} disabled={!checked && south.length >= rules.maxDefenders}
+              onChange={() => onAction({ type: 'defend', front: 'b', presetIds: checked ? south.filter((id) => id !== preset.id) : [...south, preset.id] })} />
+            <span>{t('battle.preset', { number: index + 1 })}{selected.includes(preset.id) ? ` · ${t('invasion.atEast')}` : ''}</span>
+          </label>
+        })}
+      </div>
+      {south.length === 0 ? <span className="muted">{t('invasion.southFallback')}</span> : null}
+    </> : null}
     {last ? <div className="column">
       <div className="chips">
         <Chip tone={last.won ? 'good' : 'bad'}>{t(last.won ? 'invasion.won' : 'invasion.lost', { waves: last.waves, total: rules.waves.length })}</Chip>
+        {last.fronts ? <Chip>{t('invasion.fronts', { east: t(last.fronts[0] ? 'invasion.held' : 'invasion.broken'), south: t(last.fronts[1] ? 'invasion.held' : 'invasion.broken') })}</Chip> : null}
         {last.won ? <VaultAmount kind="valor" amount={`+${rules.valor + rules.valorPer * Math.max(0, invasion.count - 1)}`} /> : null}
       </div>
       {last.lost ? <div className="chips">

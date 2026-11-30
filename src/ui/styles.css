@@ -2647,3 +2647,7 @@ button.chip {
 
 /* Village posts (Docs/growth.md). */
 .post-picker { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+
+/* This week's operations (Docs/squad.md). */
+.squad-board { gap: 8px; margin-bottom: 8px; }
+.squad-board .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

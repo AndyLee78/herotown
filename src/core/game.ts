@@ -1,3 +1,4 @@
+import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
 import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
@@ -164,6 +165,9 @@ export type Expedition = {
   // The raid week and the boss's health before and after this party (Docs/endgame.md 4c).
   // `tier`: the raid tier it fought; missing on trips from before tiers counts as 1 (review 1eeb27b).
   raid?: { week: string; tier?: number; start: number | null; left?: number; max?: number }
+  // A joint expedition's week, or a challenge's id (Docs/squad.md).
+  joint?: string
+  challenge?: string
 }
 
 // A hero who has hung up their sword. They stay in town, cost no wages,
@@ -233,6 +237,7 @@ export type GameNotice =
   | 'gatherSize'
   | 'notHeir'
   | 'adOnly'
+  | 'challengeRule'
   | 'wrongClass'
   | 'noLegends'
   | 'shrineFull'
@@ -324,6 +329,8 @@ export type GameState = {
   firstHero?: string | null
   // Village posts held by seasoned heroes (Docs/growth.md).
   posts?: { coach?: string; talent?: string }
+  // This week's joint expedition and challenges (Docs/squad.md).
+  squad?: Squad
   // The inn's day of the current visitors, and paid refreshes that day (Docs/growth.md).
   innDay?: string
   innRefreshes?: { day: string; count: number }
@@ -442,6 +449,8 @@ export type GameAction =
   | { type: 'promoteHero'; heroId: string }
   | { type: 'setCaptain'; presetId: string; heroId: string | null }
   | { type: 'setPost'; post: Post; heroId: string | null }
+  | { type: 'jointDepart'; presetIds: [string, string]; now?: number }
+  | { type: 'challengeDepart'; challengeId: string; presetId: string; now?: number }
   | { type: 'favorite'; heroId: string; on: boolean }
   | { type: 'nickname'; heroId: string; nickname: string }
   | { type: 'claimReward'; id: string; index: number }
@@ -464,7 +473,7 @@ export type GameAction =
   | { type: 'gather'; heroIds: string[] }
   | { type: 'bequeath'; retireeId: string; gearId: string; toId: string | null }
   | { type: 'promote' }
-  | { type: 'defend'; presetIds: string[] }
+  | { type: 'defend'; presetIds: string[]; front?: 'a' | 'b' }
   | { type: 'buyEvent'; itemId: string }
   | { type: 'raiseMonument'; id: MonumentId }
   | { type: 'prosper' }
@@ -909,7 +918,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, loot: [] }
   }
   if (action.type === 'defend') {
-    return setDefenders(state, action.presetIds)
+    return setDefenders(state, action.presetIds, action.front)
   }
   if (action.type === 'promote') {
     return promote(state)
@@ -1011,6 +1020,12 @@ function apply(state: GameState, action: GameAction): GameState {
       }),
     }
   }
+  if (action.type === 'jointDepart') {
+    return jointDepart(state, action.presetIds, action.now ?? state.lastTickAt)
+  }
+  if (action.type === 'challengeDepart') {
+    return challengeDepart(state, action.challengeId, action.presetId, action.now ?? state.lastTickAt)
+  }
   if (action.type === 'setPost') {
     const hero = action.heroId ? state.roster.find((entry) => entry.id === action.heroId) : null
     if (action.heroId && !hero) {
@@ -1094,6 +1109,8 @@ function advance(state: GameState, now: number): GameState {
     next = finishCare(next, until)
     next = recoverRoster(next, piece, until)
     next = updateVisitors(next, until, visitors)
+    // A new week brings a new joint expedition and challenges (Docs/squad.md).
+    next = refreshSquad(next, until, expeditionSlots(next.buildings.guild))
     // The wandering merchant comes and goes (Docs/market.md).
     next = updateMerchant(next, until)
     const out = next.expeditions
@@ -2288,7 +2305,8 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const raided = expedition.raid ? settleRaid(special, expedition.raid.week, expedition.raid.start, expedition.raid.left, expedition.raid.max, expedition.returnAt, expedition.raid.tier ?? 1, expedition.id) : special
   const rewarded = dungeonById(dungeonId).special === 'event' ? settleEvent(raided, report.victory) : raided
   const cleared = dropFromPresets(report.victory || raided.raidKills > state.raidKills ? recordDungeonClear(rewarded, dungeonId) : rewarded)
-  const titled = recordTripTitles(cleared, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
+  const squadded = settleSquad(cleared, expedition, report.victory)
+  const titled = recordTripTitles(squadded, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
   // A win sent by hand leaves a reward to pick (2026-11-30).
   const next = report.victory ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
   const materials: Partial<Materials> = {}
@@ -2792,6 +2810,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     raidKills: numberOr(record.raidKills, 0),
     loot: readLoot(record.loot),
     rewardChoices: readRewardChoices(record.rewardChoices),
+    squad: readSquad(record.squad),
     // A save from before daily visitors gets a fresh batch at once (Docs/growth.md).
     innDay: typeof record.innDay === 'string' ? record.innDay : undefined,
     rewardNonce: numberOr(record.rewardNonce, 0),
@@ -3401,4 +3420,51 @@ function reunite(state: GameState, newId: string, now: number): GameState {
     return hero
   })
   return { ...state, bonds, roster }
+}
+
+// Departs one preset to a set dungeon, tagging the trip (Docs/squad.md).
+function departTo(state: GameState, presetId: string, dungeonId: string, now: number, tag: Pick<Expedition, 'joint' | 'challenge'>): GameState {
+  const sent = startExpedition({ ...state, dungeonId }, presetId, true, now)
+  if (sent.notice) {
+    return { ...state, notice: sent.notice }
+  }
+  const trip = sent.expeditions[sent.expeditions.length - 1]!
+  return { ...sent, dungeonId: state.dungeonId, expeditions: sent.expeditions.map((entry) => (entry === trip ? { ...entry, ...tag } : entry)) }
+}
+
+function jointDepart(state: GameState, presetIds: [string, string], now: number): GameState {
+  const squad = state.squad
+  const joint = squad?.joint
+  if (!squad || !joint || joint.done || joint.trips?.length) {
+    return { ...state, notice: 'missing' }
+  }
+  const [a, b] = presetIds.map((id) => presetById(state, id))
+  if (!a || !b || a.id === b.id) {
+    return { ...state, notice: 'missing' }
+  }
+  if (a.slots.some((slot) => b.slots.some((other) => other.id === slot.id))) {
+    return { ...state, notice: 'busyHero' }
+  }
+  if (state.expeditions.length + 2 > expeditionSlots(state.buildings.guild)) {
+    return { ...state, notice: 'slotsFull' }
+  }
+  const first = departTo(state, a.id, joint.dungeons[0], now, { joint: squad.week })
+  if (first.notice) return { ...state, notice: first.notice }
+  const second = departTo(first, b.id, joint.dungeons[1], now, { joint: squad.week })
+  if (second.notice) return { ...state, notice: second.notice }
+  const trips = second.expeditions.slice(-2).map((trip) => trip.id)
+  return { ...second, notice: null, squad: { ...squad, joint: { ...joint, trips, wins: 0 } } }
+}
+
+function challengeDepart(state: GameState, challengeId: string, presetId: string, now: number): GameState {
+  const challenge = state.squad?.challenges.find((entry) => entry.id === challengeId)
+  const preset = presetById(state, presetId)
+  if (!challenge || challenge.done || !preset) {
+    return { ...state, notice: 'missing' }
+  }
+  const party = preset.slots.flatMap((slot) => state.roster.find((hero) => hero.id === slot.id && canDeploy(hero)) ?? [])
+  if (!meetsRule(challenge, party)) {
+    return { ...state, notice: 'challengeRule' }
+  }
+  return departTo(state, presetId, challenge.dungeonId, now, { challenge: challenge.id })
 }

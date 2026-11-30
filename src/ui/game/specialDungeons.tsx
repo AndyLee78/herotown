@@ -3,6 +3,7 @@ import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dung
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
+import { SquadBoard } from './squadScreens'
 
 type SpecialReward = { key: VaultKey; amount: number; best?: number }
 type SpecialReport = DungeonReport & { specialReward?: SpecialReward }
@@ -67,6 +68,7 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   const abyssLocked = specialBlock(save, 'abyss', now) === 'lockedDungeon'
   const abyss = dungeonById('abyss')
   return <section className="column">
+    <SquadBoard save={save} onAction={onAction} />
     <div className="card column">
       <strong>{t('special.weekday')}</strong>
       <span>{t('special.today', { element: element === 'choice' ? t('special.choice') : t(`vault.${element}`) })}</span>
