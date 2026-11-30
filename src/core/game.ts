@@ -1602,10 +1602,14 @@ function promoteHero(state: GameState, heroId: string): GameState {
 
 // Roles the village has nobody for, among living heroes at home or at the inn,
 // as the class the inn sends to fill each one.
+// A tank and a healer come with the day's visitors (and a call for new ones)
+// while the village has fewer than two grown heroes of that role, so a party
+// is never stuck waiting days for one (2026-11-30).
 function neededClasses(state: GameState, visitors: Hero[]): ClassId[] {
-  const present = [...state.roster.filter((hero) => hero.condition !== 'dead'), ...visitors]
+  const present = [...state.roster.filter((hero) => hero.condition !== 'dead' && !isChild(hero)), ...visitors]
+  const wanted = (progression as { neededPerRole?: number }).neededPerRole ?? 1
   return (progression.neededRoles as Role[])
-    .filter((role) => !present.some((hero) => classById(hero.classId).role === role))
+    .filter((role) => present.filter((hero) => classById(hero.classId).role === role).length < wanted)
     .flatMap((role) => classList.find((klass) => klass.role === role && !klass.femaleOnly)?.id ?? [])
 }
 
