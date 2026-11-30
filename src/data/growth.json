@@ -130,5 +130,18 @@
       "extraVisitors": 1,
       "talentScale": 2
     }
+  },
+  "story": {
+    "chance": 0.12,
+    "minRoster": 3,
+    "siblingAgeGap": 8,
+    "mentorAgeGap": 10,
+    "affinity": {
+      "sibling": 45,
+      "friend": 35,
+      "mentor": 30,
+      "rival": 0
+    },
+    "joy": 20
   }
 }

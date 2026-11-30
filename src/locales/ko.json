@@ -2342,5 +2342,27 @@
       "name": "인재 담당",
       "effect": "매일 손님 +1명 · 재능 있는 방문자 확률 2배"
     }
+  },
+  "story": {
+    "line": {
+      "sibling": "{{name}}의 형제라며 찾아왔다",
+      "friend": "{{name}}의 옛 친구라며 찾아왔다",
+      "mentor": "{{name}}의 옛 스승이라며 찾아왔다",
+      "rival": "{{name}}의 오랜 라이벌이라며 찾아왔다"
+    },
+    "chronicle": {
+      "guest": {
+        "sibling": "형제 {{name}}을(를) 찾아 마을에 왔다",
+        "friend": "옛 친구 {{name}}을(를) 다시 만났다",
+        "mentor": "제자 {{name}}을(를) 찾아 마을에 왔다",
+        "rival": "라이벌 {{name}}과(와) 같은 마을에 섰다"
+      },
+      "host": {
+        "sibling": "형제 {{name}}이(가) 마을로 찾아왔다",
+        "friend": "옛 친구 {{name}}이(가) 찾아왔다",
+        "mentor": "옛 스승 {{name}}이(가) 찾아왔다",
+        "rival": "라이벌 {{name}}이(가) 마을에 왔다"
+      }
+    }
   }
 }

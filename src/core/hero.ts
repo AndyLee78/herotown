@@ -47,6 +47,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   chronicle?: Hero['chronicle']
   favorite?: true
   nickname?: string
+  story?: Hero['story']
   losses?: number
   benched?: number
   gear?: Array<Partial<Gear>>
@@ -134,6 +135,7 @@ export function createHero(draft: HeroDraft): Hero {
     ...(draft.prospect ? { prospect: true as const } : {}),
     ...(readChronicle(draft.chronicle) ? { chronicle: readChronicle(draft.chronicle) } : {}),
     ...(draft.favorite ? { favorite: true as const } : {}),
+    ...(draft.story && typeof draft.story.heroId === 'string' && ['sibling', 'friend', 'mentor', 'rival'].includes(draft.story.kind) ? { story: { heroId: draft.story.heroId, kind: draft.story.kind } } : {}),
     ...(cleanNickname(draft.nickname) ? { nickname: cleanNickname(draft.nickname) } : {}),
     ...(draft.losses ? { losses: draft.losses } : {}),
     ...(draft.benched ? { benched: draft.benched } : {}),

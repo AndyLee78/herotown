@@ -133,6 +133,7 @@ function Chronicle({ hero }: { hero: Hero }) {
     const params = { ...(entry.params ?? {}) } as Record<string, string | number>
     if (typeof params.dungeon === 'string') params.dungeon = t(`dungeon.${params.dungeon}.name`)
     if (typeof params.title === 'string') params.title = t(`deeds.names.${params.title}`)
+    if (entry.kind === 'reunion') return t(`story.chronicle.${params.side === 'host' ? 'host' : 'guest'}.${params.kind}`, { name: params.name })
     return t(`chronicle.${entry.kind}`, { ...params, rank: t(`growth.rank.${hero.classId}`) })
   }
   return (
@@ -321,6 +322,11 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                     <Chip>{t(`gender.${hero.gender}`)}</Chip>
                     <Chip>{t('hero.age', { age: hero.age })}</Chip>
                     {hero.prospect ? <Chip tone="good">{t('growth.prospect')}</Chip> : null}
+                    {hero.story ? (
+                      <Chip tone="warn">
+                        {t(`story.line.${hero.story.kind}`, { name: save.roster.find((entry) => entry.id === hero.story!.heroId)?.name ?? '?' })}
+                      </Chip>
+                    ) : null}
                     <Chip>{t(`personality.names.${personalityOf(hero)}`)}</Chip>
                   </span>
                   <span className="muted">{korean ? t('hint.inn', { name: josa(hero.name, '이') }) : t('hint.inn', { name: hero.name })}</span>

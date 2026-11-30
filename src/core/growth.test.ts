@@ -191,3 +191,34 @@ describe('village posts', () => {
     expect(managed.visitors.length).toBe(plain.visitors.length + postRules.talent.extraVisitors)
   })
 })
+
+describe('visitors with a story', () => {
+  it('now and then brings someone who came for one of the heroes', () => {
+    const base = freshState(6, now)
+    const roster = [hero('a', 'warrior', 8), hero('b', 'cleric', 8), hero('c', 'mage', 8)]
+    let state: GameState = { ...base, roster }
+    let stories = 0
+    for (let day = 0; day < 200; day += 1) {
+      state = reduce({ ...state, innDay: undefined }, { type: 'catchUp', now: state.lastTickAt + 1000 })
+      const linked = state.visitors.filter((visitor) => visitor.story)
+      if (linked.length) {
+        stories += 1
+        expect(roster.some((entry) => entry.id === linked[0]!.story!.heroId)).toBe(true)
+      }
+    }
+    expect(stories / 200).toBeGreaterThan(0.05)
+    expect(stories / 200).toBeLessThan(0.2)
+  })
+
+  it('brings them together when hired: a bond, joy and a line in both chronicles', () => {
+    const base = freshState(6, now)
+    const host = hero('h', 'warrior', 8)
+    const visitor = { ...hero('v', 'cleric', 3), story: { heroId: 'h', kind: 'sibling' as const } }
+    const state: GameState = { ...base, gold: 1000, roster: [host], visitors: [visitor] }
+    const hired = reduce(state, { type: 'hire', id: 'v', now })
+    const bond = hired.bonds.find((entry) => [entry.a, entry.b].includes('h') && [entry.a, entry.b].includes('v'))
+    expect(bond?.affinity).toBe(growthRules.story.affinity.sibling)
+    expect(hired.roster.find((entry) => entry.id === 'h')!.chronicle?.at(-1)).toMatchObject({ kind: 'reunion' })
+    expect(hired.roster.find((entry) => entry.id === 'v')!.chronicle?.at(-1)).toMatchObject({ kind: 'reunion' })
+  })
+})

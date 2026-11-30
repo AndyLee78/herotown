@@ -33,7 +33,7 @@ import { canWield, forgeGear, normalizeGear, orderId, recipeById, rerollOption, 
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero } from './hero'
-import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents } from './family'
+import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import type { Genes } from './genes'
@@ -665,7 +665,7 @@ function apply(state: GameState, action: GameAction): GameState {
       roster: [...state.roster, chronicle(hero, 'joined', action.now ?? state.lastTickAt, { age: hero.age, level: hero.level })],
       ...(first ? { firstHero: hero.id } : {}),
     }
-    return hurryFirstIncident(scheduleVisitor(hired, action.now ?? state.lastTickAt), action.now ?? state.lastTickAt)
+    return hurryFirstIncident(scheduleVisitor(reunite(hired, hero.id, action.now ?? state.lastTickAt), action.now ?? state.lastTickAt), action.now ?? state.lastTickAt)
   }
   if (action.type === 'rest') {
     // Wages are paid once per season by the clock, so resting is free.
@@ -1453,7 +1453,7 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1)
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
-  const visitors = markProspect(seed, scouted, now)
+  const visitors = linkStory(state, seed, markProspect(seed, scouted, now))
   arrived.push(...visitors.map((hero) => hero.name))
   return { ...state, visitors, visitorNonce: nonce, innDay: day, nextVisitorAt: nextInnDay(now) }
 }
@@ -3362,4 +3362,43 @@ function awakenOldHeroes(state: GameState, version: unknown): GameState {
     return state
   }
   return { ...state, roster: state.roster.map((hero) => (hero.awakened ? hero : createHero({ ...awakenLevels(hero, 1, hero.level) }))) }
+}
+
+// Now and then a visitor comes looking for one of the village's heroes: a
+// sibling, an old friend, a mentor, a rival (Docs/growth.md). Their story
+// is their own, told on the card; how they get on is still found out later.
+function linkStory(state: GameState, seed: number, visitors: Hero[]): Hero[] {
+  const rules = growthRules.story
+  const rng = createRng(seed + 307)
+  const grown = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
+  if (visitors.length === 0 || grown.length < rules.minRoster || rng.next() >= rules.chance) {
+    return visitors
+  }
+  const index = rng.int(visitors.length)
+  const visitor = visitors[index]!
+  const hero = rng.pick(grown)!
+  const gap = visitor.age - hero.age
+  const kinds: NonNullable<Hero['story']>['kind'][] = ['friend', 'rival']
+  if (Math.abs(gap) <= rules.siblingAgeGap) kinds.push('sibling')
+  if (gap >= rules.mentorAgeGap) kinds.push('mentor')
+  const kind = rng.pick(kinds)!
+  return visitors.map((entry, at) => (at === index ? { ...entry, story: { heroId: hero.id, kind } } : entry))
+}
+
+// A hired visitor with a story meets the one they came for.
+function reunite(state: GameState, newId: string, now: number): GameState {
+  const newcomer = state.roster.find((hero) => hero.id === newId)
+  const story = newcomer?.story
+  const other = story ? state.roster.find((hero) => hero.id === story.heroId) : undefined
+  if (!newcomer || !story || !other) {
+    return state
+  }
+  const rules = growthRules.story
+  const bonds = addAffinity(state.bonds ?? [], newcomer.id, other.id, rules.affinity[story.kind])
+  const roster = state.roster.map((hero) => {
+    if (hero.id === newcomer.id) return chronicle(feel(hero, 'joy', rules.joy), 'reunion', now, { name: other.name, kind: story.kind })
+    if (hero.id === other.id) return chronicle(feel(hero, 'joy', rules.joy), 'reunion', now, { name: newcomer.name, kind: story.kind, side: 'host' })
+    return hero
+  })
+  return { ...state, bonds, roster }
 }

@@ -286,6 +286,8 @@ export type Hero = TitleHistory & {
   chronicle?: import('./chronicle').ChronicleEntry[]
   favorite?: true
   nickname?: string
+  // A visitor who came looking for one of the village's heroes (Docs/growth.md).
+  story?: { heroId: string; kind: 'sibling' | 'friend' | 'mentor' | 'rival' }
   // Defeats in a row, and trips watched from home while friends went (Docs/personality.md).
   losses?: number
   benched?: number

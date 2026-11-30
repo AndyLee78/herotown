@@ -2342,5 +2342,27 @@
       "name": "Talent manager",
       "effect": "One more visitor a day · twice the chance of a gifted one"
     }
+  },
+  "story": {
+    "line": {
+      "sibling": "Came looking for their sibling {{name}}",
+      "friend": "An old friend of {{name}}",
+      "mentor": "{{name}}'s old teacher",
+      "rival": "{{name}}'s old rival"
+    },
+    "chronicle": {
+      "guest": {
+        "sibling": "Came to the village to find their sibling {{name}}",
+        "friend": "Met old friend {{name}} again",
+        "mentor": "Came to find their pupil {{name}}",
+        "rival": "Joined the same village as rival {{name}}"
+      },
+      "host": {
+        "sibling": "Sibling {{name}} came to the village",
+        "friend": "Old friend {{name}} turned up",
+        "mentor": "Old teacher {{name}} turned up",
+        "rival": "Rival {{name}} came to the village"
+      }
+    }
   }
 }
