@@ -109,7 +109,8 @@ describe('town invasions', () => {
   it('makes level 9 wait for a raid kill and level 10 for an invasion held', () => {
     const fame9 = villageRules.levels.find((entry) => entry.level === 9)!.fame
     const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 0, crown: 0, core: 0, valor: 0, token: 0 }
-    const ready = { ...town(8), fame: fame9, promoted: 8, vault: rich, abyss: { best: 50, checkpoint: 50 } }
+    const plenty = { wood: 9999, stone: 9999, iron: 9999, bone: 9999, herb: 9999, crystal: 9999 }
+    const ready = { ...town(8), fame: fame9, promoted: 8, vault: rich, materials: plenty, abyss: { best: 50, checkpoint: 50 } }
     expect(reduce(ready, { type: 'promote' }).notice).toBe('promoteDeed')
     expect(reduce({ ...ready, raidKills: 1 }, { type: 'promote' }).promoted).toBe(9)
   })

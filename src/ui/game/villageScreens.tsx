@@ -78,7 +78,7 @@ import {
   type Hero,
   type StatKey,
 } from '../../core'
-import { festivalCost } from '../../core/game'
+import { festivalCost, promotionMaterials, type MaterialName } from '../../core/game'
 import { gameNow, gameOffset, offsetParts, subscribeGameClock } from '../clock'
 import { loadSoundPrefs, saveSoundPrefs, SOUND_NAMES } from '../sound'
 import { canReplay } from '../voxel/replay'
@@ -1211,7 +1211,8 @@ function Promotion({ save, onAction }: { save: GameState; onAction: Act }) {
     const need = (promotion.offering as Partial<GameState['vault']>)[kind] ?? 0
     return need > 0 ? [{ kind, have: save.vault[kind], need }] : []
   })
-  const enoughOffering = offerings.every(({ have, need }) => have >= need)
+  const materials = (Object.entries(promotionMaterials(promotion.level)) as [MaterialName, number][]).map(([kind, need]) => ({ kind, need, have: save.materials[kind] }))
+  const enoughOffering = offerings.every(({ have, need }) => have >= need) && materials.every(({ have, need }) => have >= need)
   return (
     <section className="card column">
       <strong>{t('promotion.target', { level: promotion.level })}</strong>
@@ -1224,6 +1225,7 @@ function Promotion({ save, onAction }: { save: GameState; onAction: Act }) {
       <strong>{t('promotion.offering')}</strong>
       <div className="chips">
         {offerings.map(({ kind, have, need }) => <Chip key={kind} tone={have >= need ? 'good' : 'bad'}><VaultAmount kind={kind} amount={`${have}/${need}`} /></Chip>)}
+        {materials.map(({ kind, have, need }) => <Chip key={kind} tone={have >= need ? 'good' : 'bad'}><Res kind={kind} amount={`${have}/${need}`} light /></Chip>)}
       </div>
       <button type="button" className="btn gold" disabled={!enoughFame || !deepEnough || !enoughOffering || save.raidKills < (raidKills ?? 0) || wins < (invasionWins ?? 0)} onClick={() => onAction({ type: 'promote' })}>
         {t('promotion.action')}

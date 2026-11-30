@@ -4,7 +4,7 @@ import { enhanceCostFor, enhanceLimit, freshState, migrate, reduce, type GameSta
 import { forgeGear, recipeById } from './gear'
 import { eventDungeonId, eventRunsLeft, eventShop, settleEvent } from './events'
 import { archBonus, lighthousePotential, monumentCost, statueXp, wallsCut } from './monuments'
-import { nextRankFame, prosperityBonus, rankOffering } from './prosperity'
+import { nextRankFame, prosperityBonus, rankMaterials, rankOffering } from './prosperity'
 import { rewardBonus } from './raid'
 
 // Docs/endgame.md 4d: seasonal events, monuments, late enhancement, options,
@@ -103,6 +103,9 @@ describe('prosperity', () => {
     const risen = reduce(ready, { type: 'prosper' })
     expect(risen.prosperity).toBe(1)
     expect(risen.vault.flame).toBe(rich.flame - (rankOffering(1).flame ?? 0))
+    expect(risen.materials.wood).toBe(plenty.wood - (rankMaterials(1).wood ?? 0))
+    expect(rankMaterials(2).wood).toBe(2 * (rankMaterials(1).wood ?? 0))
+    expect(reduce({ ...ready, materials: { ...plenty, wood: 0 } }, { type: 'prosper' }).notice).toBe('promoteOffering')
     expect(prosperityBonus(risen)).toBe(endgameRules.prosperity.bonusPerRank)
     expect(nextRankFame(risen)).toBeGreaterThan(nextRankFame(top))
   })

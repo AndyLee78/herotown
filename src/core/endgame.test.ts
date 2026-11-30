@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { endgameRules, smithRules, villageRules } from './data'
-import { freshState, migrate, reduce, townLevel, townLevelOf, type GameState } from './game'
+import { freshState, migrate, promotionMaterials, reduce, townLevel, townLevelOf, type GameState } from './game'
 import { forgeGear, gearMods } from './gear'
 import { gearValue, updateMerchant } from './market'
 
@@ -88,6 +88,10 @@ describe('promotion to town levels 8-10 (4b)', () => {
     expect(promoted.promoted).toBe(8)
     expect(townLevelOf(promoted).level).toBe(8)
     expect(promoted.vault.abyss).toBe(999 - rule8.offering.abyss)
+    // Materials as well (2026-11-30).
+    expect(reduce({ ...ready, materials: { ...plenty, stone: 0 } }, { type: 'promote' }).notice).toBe('promoteOffering')
+    expect(promoted.materials.stone).toBe(plenty.stone - (promotionMaterials(8).stone ?? 0))
+    expect(promotionMaterials(8).stone).toBeGreaterThan(0)
     // Heroes take pride in the town rising.
     expect(promoted.roster.every((hero) => (hero.morale ?? 60) >= (ready.roster.find((entry) => entry.id === hero.id)?.morale ?? 60))).toBe(true)
   })

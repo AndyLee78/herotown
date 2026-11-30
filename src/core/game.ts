@@ -2579,11 +2579,22 @@ function promote(state: GameState): GameState {
     return { ...state, notice: 'promoteDeed' }
   }
   const offering = rule.offering as Partial<Record<VaultKey, number>>
-  if ((Object.keys(state.vault) as VaultKey[]).some((key) => state.vault[key] < (offering[key] ?? 0))) {
+  // Materials too, so the late game has a use for what many parties bring home (2026-11-30).
+  const materials = promotionMaterials(target)
+  if ((Object.keys(state.vault) as VaultKey[]).some((key) => state.vault[key] < (offering[key] ?? 0))
+    || (Object.keys(materials) as MaterialName[]).some((key) => state.materials[key] < (materials[key] ?? 0))) {
     return { ...state, notice: 'promoteOffering' }
   }
   const vault = Object.fromEntries((Object.keys(state.vault) as VaultKey[]).map((key) => [key, state.vault[key] - (offering[key] ?? 0)])) as Vault
-  return { ...state, notice: null, vault, promoted: target }
+  const left = { ...state.materials }
+  for (const key of Object.keys(materials) as MaterialName[]) left[key] -= materials[key] ?? 0
+  return { ...state, notice: null, vault, materials: left, promoted: target }
+}
+
+// The materials a town promotion asks for (Docs/endgame.md).
+export function promotionMaterials(level: number): Partial<Record<MaterialName, number>> {
+  const rule = endgameRules.promotions.find((entry) => entry.level === level) as { materials?: Partial<Record<MaterialName, number>> } | undefined
+  return rule?.materials ?? {}
 }
 
 function startCraft(state: GameState, order: string, now: number): GameState {

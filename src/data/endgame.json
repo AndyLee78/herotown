@@ -78,6 +78,12 @@
   "promotions": [
     {
       "level": 8,
+      "materials": {
+        "wood": 200,
+        "stone": 200,
+        "bone": 200,
+        "crystal": 60
+      },
       "abyssBest": 10,
       "offering": {
         "flame": 15,
@@ -88,6 +94,14 @@
     },
     {
       "level": 9,
+      "materials": {
+        "wood": 3000,
+        "stone": 3000,
+        "iron": 150,
+        "bone": 2500,
+        "herb": 600,
+        "crystal": 800
+      },
       "abyssBest": 25,
       "offering": {
         "flame": 45,
@@ -99,6 +113,14 @@
     },
     {
       "level": 10,
+      "materials": {
+        "wood": 6000,
+        "stone": 6000,
+        "iron": 300,
+        "bone": 5000,
+        "herb": 1500,
+        "crystal": 1800
+      },
       "abyssBest": 40,
       "offering": {
         "flame": 100,
@@ -348,33 +370,33 @@
         "stages": [
           {
             "gold": 400,
-            "stone": 90,
+            "stone": 180,
             "flame": 20,
             "light": 20,
             "valor": 10,
-            "bone": 150,
-            "crystal": 60
-          },
-          {
-            "gold": 700,
-            "stone": 150,
-            "flame": 40,
-            "light": 40,
-            "valor": 25,
-            "crown": 1,
             "bone": 300,
             "crystal": 120
           },
           {
+            "gold": 700,
+            "stone": 300,
+            "flame": 40,
+            "light": 40,
+            "valor": 25,
+            "crown": 1,
+            "bone": 600,
+            "crystal": 240
+          },
+          {
             "gold": 1200,
-            "stone": 240,
+            "stone": 480,
             "flame": 70,
             "light": 70,
             "valor": 45,
             "crown": 2,
             "token": 40,
-            "bone": 600,
-            "crystal": 240
+            "bone": 1200,
+            "crystal": 480
           }
         ]
       },
@@ -388,33 +410,33 @@
         "stages": [
           {
             "gold": 400,
-            "wood": 150,
+            "wood": 300,
             "frost": 20,
             "abyss": 20,
             "valor": 10,
-            "bone": 150,
-            "crystal": 60
-          },
-          {
-            "gold": 700,
-            "wood": 250,
-            "frost": 40,
-            "abyss": 40,
-            "valor": 25,
-            "scale": 1,
             "bone": 300,
             "crystal": 120
           },
           {
+            "gold": 700,
+            "wood": 500,
+            "frost": 40,
+            "abyss": 40,
+            "valor": 25,
+            "scale": 1,
+            "bone": 600,
+            "crystal": 240
+          },
+          {
             "gold": 1200,
-            "wood": 400,
+            "wood": 800,
             "frost": 70,
             "abyss": 60,
             "valor": 45,
             "scale": 2,
             "token": 40,
-            "bone": 600,
-            "crystal": 240
+            "bone": 1200,
+            "crystal": 480
           }
         ]
       },
@@ -428,33 +450,33 @@
         "stages": [
           {
             "gold": 400,
-            "stone": 120,
+            "stone": 240,
             "iron": 60,
             "frost": 20,
             "valor": 15,
-            "bone": 150,
-            "crystal": 60
-          },
-          {
-            "gold": 700,
-            "stone": 180,
-            "iron": 100,
-            "frost": 40,
-            "valor": 30,
-            "core": 1,
             "bone": 300,
             "crystal": 120
           },
           {
+            "gold": 700,
+            "stone": 360,
+            "iron": 100,
+            "frost": 40,
+            "valor": 30,
+            "core": 1,
+            "bone": 600,
+            "crystal": 240
+          },
+          {
             "gold": 1200,
-            "stone": 270,
+            "stone": 540,
             "iron": 150,
             "frost": 70,
             "valor": 50,
             "core": 2,
             "token": 40,
-            "bone": 600,
-            "crystal": 240
+            "bone": 1200,
+            "crystal": 480
           }
         ]
       },
@@ -468,36 +490,36 @@
         "stages": [
           {
             "gold": 500,
-            "stone": 90,
-            "wood": 100,
+            "stone": 180,
+            "wood": 200,
             "flame": 20,
             "valor": 10,
-            "bone": 150,
-            "crystal": 60
-          },
-          {
-            "gold": 800,
-            "stone": 150,
-            "wood": 150,
-            "flame": 40,
-            "valor": 25,
-            "scale": 1,
-            "crown": 1,
             "bone": 300,
             "crystal": 120
           },
           {
+            "gold": 800,
+            "stone": 300,
+            "wood": 300,
+            "flame": 40,
+            "valor": 25,
+            "scale": 1,
+            "crown": 1,
+            "bone": 600,
+            "crystal": 240
+          },
+          {
             "gold": 1400,
-            "stone": 240,
-            "wood": 250,
+            "stone": 480,
+            "wood": 500,
             "flame": 70,
             "valor": 45,
             "scale": 1,
             "crown": 1,
             "core": 1,
             "token": 40,
-            "bone": 600,
-            "crystal": 240
+            "bone": 1200,
+            "crystal": 480
           }
         ]
       }
@@ -507,6 +529,14 @@
     "fameStep": 300,
     "bonusPerRank": 0.02,
     "maxRank": 30,
+    "materialsPerRank": {
+      "wood": 250,
+      "stone": 250,
+      "iron": 10,
+      "bone": 200,
+      "herb": 50,
+      "crystal": 80
+    },
     "offeringPerRank": {
       "flame": 15,
       "frost": 15,

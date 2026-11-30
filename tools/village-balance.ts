@@ -5,7 +5,7 @@ import { monumentStage, monumentCost, type MonumentId } from '../src/core/monume
 import { alchemyRules, classById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
 import { bedsTaken, isLegend } from '../src/core/family'
 import { fountainWishes } from '../src/core/fountain'
-import { bedCount, busyHeroIds, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
+import { bedCount, busyHeroIds, promotionMaterials, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
 import { gearMods, optionRange } from '../src/core/gear'
 import { canPromote, hireCost, levelLimit, growthRules } from '../src/core/growth'
 import { meetsRule } from '../src/core/squad'
@@ -475,7 +475,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const wait = promotionWait[rule.level] ??= { fame: 0, depth: 0, offering: 0, raid: 0, invasion: 0 }
     const fame = state.fame < villageRules.levels.find(({ level }) => level === rule.level)!.fame
     const depth = state.abyss.best < rule.abyssBest
-    const offering = vaultShort(rule.offering)
+    const needs = promotionMaterials(rule.level)
+    const offering = vaultShort(rule.offering) || (Object.keys(needs) as MaterialName[]).some((key) => state.materials[key] < (needs[key] ?? 0))
     const raid = state.raidKills < (rule.raidKills ?? 0)
     const invasion = (state.invasion?.wins ?? 0) < (rule.invasionWins ?? 0)
     if (fame) wait.fame += step

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { archBonus, endgameRules, lighthouseOffers, lighthousePotential, monumentCost, monumentStage, nextRankFame, prosperityBonus, prosperityRank, rankOffering, statueXp, townLevelOf, wallsCut, type GameAction, type GameState, type MonumentId } from '../../core'
-import { Chip, CostList, VaultAmount, affordable, vaultKinds } from './kit'
+import { archBonus, endgameRules, lighthouseOffers, lighthousePotential, monumentCost, monumentStage, nextRankFame, prosperityBonus, prosperityRank, rankMaterials, rankOffering, statueXp, townLevelOf, wallsCut, type GameAction, type GameState, type MonumentId } from '../../core'
+import { Chip, CostList, Res, VaultAmount, affordable, vaultKinds } from './kit'
 
 type Props = { save: GameState; onAction: (action: GameAction) => void }
 
@@ -47,6 +47,7 @@ export function Prosperity({ save, onAction }: Props) {
   const max = endgameRules.prosperity.maxRank
   const fame = nextRankFame(save)
   const offering = rankOffering(rank + 1)
+  const materials = rankMaterials(rank + 1)
   return <section className="card column">
     <strong>{t('prosperity.rank', { rank, max })}</strong>
     <span>{t('prosperity.bonus', { percent: Math.round(prosperityBonus(save) * 100) })}</span>
@@ -56,8 +57,8 @@ export function Prosperity({ save, onAction }: Props) {
       <div className="chips">{vaultKinds.map((kind) => {
         const need = offering[kind] ?? 0
         return need > 0 ? <Chip key={kind} tone={save.vault[kind] >= need ? 'good' : 'bad'}><VaultAmount kind={kind} amount={`${save.vault[kind]}/${need}`} /></Chip> : null
-      })}</div>
-      <button type="button" className="btn gold" disabled={save.fame < fame || !affordable(offering, save)} onClick={() => onAction({ type: 'prosper' })}>{t('prosperity.action')}</button>
+      })}{(Object.entries(materials) as [keyof GameState['materials'], number][]).map(([kind, need]) => need > 0 ? <Chip key={kind} tone={save.materials[kind] >= need ? 'good' : 'bad'}><Res kind={kind} amount={`${save.materials[kind]}/${need}`} light /></Chip> : null)}</div>
+      <button type="button" className="btn gold" disabled={save.fame < fame || !affordable({ ...offering, ...materials }, save)} onClick={() => onAction({ type: 'prosper' })}>{t('prosperity.action')}</button>
     </> : <Chip tone="good">{t('prosperity.max')}</Chip>}
   </section>
 }
