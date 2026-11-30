@@ -32,7 +32,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2,png,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // The privacy policy is its own page, not the game (Docs/cloud-save.md).
-        navigateFallbackDenylist: [/privacy.html$/],
+        navigateFallbackDenylist: [/privacy\.html$/],
       },
     }),
   ],
