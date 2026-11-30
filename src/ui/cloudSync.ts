@@ -21,6 +21,10 @@ export type CloudBackend = {
   push(text: string, summary: SaveSummary, deviceId: string): Promise<string>
 }
 
+// The emailed code needs an editable template, which Supabase allows only
+// with a custom SMTP sender (Docs/cloud-save.md).
+export const codeLogin = config.codeLogin === true
+
 export function cloudConfig(): { url: string; anonKey: string } | null {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
   const url = env.VITE_SUPABASE_URL || config.url

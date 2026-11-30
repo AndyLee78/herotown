@@ -4,7 +4,7 @@
 
 ## 플레이어가 보는 것
 
-- 설정 → "클라우드 저장": 이메일을 넣으면 로그인 메일이 온다. 링크를 그 기기에서 열거나 메일의 6자리 코드를 넣으면 로그인된다(비밀번호 없음). Supabase 기본 메일은 한 시간에 몇 통만 보낼 수 있다.
+- 설정 → "클라우드 저장": 이메일을 넣으면 로그인 메일이 온다. 링크를 그 기기에서 열면 로그인된다(코드 로그인은 아래 4번을 켜야 한다)(비밀번호 없음). Supabase 기본 메일은 한 시간에 몇 통만 보낼 수 있다.
 - 로그인하면 5분마다, 그리고 앱을 닫거나 다른 탭으로 갈 때 자동으로 올린다. "지금 저장" 버튼도 있다.
 - **충돌:** 다른 기기가 이 기기의 마지막 동기화 뒤에 저장했으면 창이 뜬다. 두 세이브의 마을 레벨·영웅 수·골드·저장 시각·기기를 보여 주고 "클라우드로 이어 하기 / 이 기기 것 유지" 중 하나를 고른다(한 번 더 확인). 고르기 전에는 올리지 않는다.
 - 처음 로그인한 두 번째 기기도 이 창을 본다. 그래서 새 기기에서 로그인했다고 기존 세이브가 덮이지 않는다.
@@ -36,7 +36,7 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
 3. Authentication → URL Configuration
    - Site URL: `https://andylee78.github.io/herotown/`
    - Redirect URLs에 추가: `https://andylee78.github.io/herotown/`, `http://127.0.0.1:5175/`(테스트용)
-4. Authentication → Emails(Email Templates)에서 **Magic Link**와 **Confirm signup** 두 템플릿에 코드 한 줄을 넣는다: `<p>코드: {{ .Token }}</p>`. 설치한 앱(특히 iOS)은 메일 링크가 브라우저로 열려 앱에 로그인되지 않으므로, 메일의 6자리 코드를 게임에 넣어 로그인한다.
+4. (선택) 코드 로그인: Supabase 기본 메일은 템플릿을 바꿀 수 없다. Custom SMTP(예: Resend)를 연결한 뒤 **Magic link or OTP**와 **Confirm signup** 템플릿에 `<p>코드: {{ .Token }}</p>`를 넣고 `src/data/cloud.json`의 `codeLogin`을 `true`로 바꾸면 게임에 코드 입력칸이 나온다. 설치한 앱(특히 iOS)은 메일 링크가 브라우저로 열려 앱에 로그인되지 않으므로 앱 출시 전에는 필요하다. 지금(2026-11-30)은 꺼 두고 링크로만 로그인한다.
 5. Project Settings → API Keys의 **Publishable key**와 Data API의 **Project URL**(`/rest/v1/` 없이)을 `src/data/cloud.json`에 넣는다(2026-11-30 설정됨).
 
 예전 안내(같은 내용): Project Settings → API에서 **Project URL**과 **anon(publishable) key**를 `src/data/cloud.json`의 `url`, `anonKey`에 넣는다. 이 키는 공개용이라 저장소에 올려도 된다(권한은 RLS가 막는다). service_role 키는 절대 넣지 않는다.

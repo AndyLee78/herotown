@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CloudStatus } from '../cloud'
-import type { SaveSummary } from '../cloudSync'
+import { codeLogin, type SaveSummary } from '../cloudSync'
 import { Window } from './kit'
 
 function when(at: number, language: string): string {
@@ -20,8 +20,8 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
     return (
       <div className="card column cloud-card">
         <span>{t('cloud.lead')}</span>
-        {cloud.sent ? <span className="banner">{t('cloud.sent')}</span> : null}
-        {cloud.sent ? (
+        {cloud.sent ? <span className="banner">{t(codeLogin ? 'cloud.sentCode' : 'cloud.sent')}</span> : null}
+        {cloud.sent && codeLogin ? (
           <div className="row">
             <input inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder={t('cloud.code')} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
             <button type="button" className="btn primary small" disabled={cloud.busy || code.length < 6} onClick={() => cloud.verify(address.trim(), code)}>
