@@ -1,3 +1,4 @@
+import { markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
 import { awaken as awakenLevels, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
@@ -330,6 +331,8 @@ export type GameState = {
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
   firstHero?: string | null
+  // Story beats already told (Docs/lore.md).
+  lore?: LoreBeat[]
   // Village posts held by seasoned heroes (Docs/growth.md).
   posts?: { coach?: string; talent?: string }
   // This week's joint expedition and challenges (Docs/squad.md).
@@ -450,6 +453,7 @@ export type GameAction =
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
+  | { type: 'lore'; id: string }
   | { type: 'promoteHero'; heroId: string }
   | { type: 'setCaptain'; presetId: string; heroId: string | null }
   | { type: 'setPost'; post: Post; heroId: string | null }
@@ -994,6 +998,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenAdults') {
     return { ...state, comingOfAge: [] }
+  }
+  if (action.type === 'lore') {
+    return markLore(state, action.id)
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
@@ -2905,6 +2912,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     raidKills: numberOr(record.raidKills, 0),
     loot: readLoot(record.loot),
     rewardChoices: readRewardChoices(record.rewardChoices),
+    lore: readLore(record.lore),
     squad: readSquad(record.squad),
     // A save from before daily visitors gets a fresh batch at once (Docs/growth.md).
     innDay: typeof record.innDay === 'string' ? record.innDay : undefined,

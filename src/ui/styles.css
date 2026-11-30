@@ -2712,3 +2712,14 @@ button.chip {
 .supplies-picker .supply-row { align-items: center; border-top: 1px dashed var(--line); padding-top: 6px; }
 .supplies-picker .supply-name { gap: 2px; min-width: 0; align-items: flex-start; text-align: left; }
 .supplies-picker .supply-name .muted { font-size: 0.82rem; }
+
+/* Story beats (Docs/lore.md): the elder and a hero speaking in turn. */
+.lore { gap: 10px; }
+.lore .row { display: flex; gap: 8px; justify-content: flex-end; }
+.lore-line { display: flex; gap: 10px; align-items: flex-start; }
+.lore-line.hero { flex-direction: row-reverse; }
+.lore-face { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--paper-dark, #efe2c6); overflow: hidden; }
+.lore-face .portrait { width: 44px; height: 44px; }
+.lore-bubble { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 14px; background: #fff; border: 2px solid var(--line); max-width: 85%; }
+.lore-line.hero .lore-bubble { background: #fff8e6; border-color: var(--gold-dark, #c99a2e); }
+.lore-bubble strong { font-size: 0.82rem; color: var(--wood-dark, #6b4a2b); }

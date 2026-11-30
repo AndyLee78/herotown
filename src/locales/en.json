@@ -2611,5 +2611,43 @@
     "wear": "Equip",
     "nobody": "No one here can use it",
     "salvage": "Melt down ({{iron}} · {{extra}})"
+  },
+  "lore": {
+    "elder": "Village elder",
+    "before": {
+      "title": "Howls on the hill",
+      "lines": {
+        "0": "These past nights something howls in the cave on the hill. Three sheep are gone already.",
+        "1": "They say a pack leader has made its den deep inside. Folk won't step out after dark."
+      },
+      "reply": {
+        "social": "We'll go together and be back in no time! You'll sleep well tonight.",
+        "loner": "…I'll see to it. Quiet would be nice.",
+        "ambitious": "The village's first deed. Leave it to me.",
+        "gentle": "I hope the sheep are all right. Don't worry, wait for us.",
+        "hotheaded": "A pack leader? I'll go teach it a lesson right now!",
+        "timid": "I-I'll try… if we all go together."
+      },
+      "hint": "The leader waits at the far end of the cave (floor 3). Send someone to hold the front and someone to heal.",
+      "go": "To the cave",
+      "later": "Later"
+    },
+    "after": {
+      "title": "The cave falls quiet",
+      "lines": {
+        "0": "{{names}} brought the leader down? Everyone will sleep soundly tonight!",
+        "1": "Once word gets round there are heroes here, the inn will fill up. Thank you, truly."
+      },
+      "reply": {
+        "social": "We did it together! This calls for a feast.",
+        "loner": "…Just did what was needed.",
+        "ambitious": "This is only the start. Deeper places are next.",
+        "gentle": "I'm glad no one got hurt.",
+        "hotheaded": "That was nothing! Who's next?",
+        "timid": "It was scary… but we made it, together."
+      },
+      "note": "Cleared the cave on the hill for the first time. Deeper dungeons open one by one.",
+      "ok": "Continue"
+    }
   }
 }

@@ -47,6 +47,8 @@ import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, 
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
 import { pickLine } from './chatter'
+import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
+import { StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -738,6 +740,26 @@ export function App() {
           onClose={() => { play('close'); apply({ type: 'seenFirstHero' }) }}
         />
       ) : null}
+      {(() => {
+        // The cave boss story (Docs/lore.md), once nothing else is open.
+        const beat = loreDue(save)
+        return beat && !save.firstHero && save.absence == null && confirm == null && screen == null ? (
+          <StoryWindow
+            save={save}
+            beat={beat}
+            onGo={() => {
+              apply({ type: 'lore', id: beat })
+              apply({ type: 'dungeon', id: FIRST_BOSS_DUNGEON })
+              // An empty party fills itself so the cave is one tap away.
+              const preset = save.presets.find((entry) => entry.id === save.presetId)
+              if (preset && preset.slots.length === 0) apply({ type: 'autoFill', presetId: preset.id })
+              setBattleView('dungeons')
+              open('battle')
+            }}
+            onClose={() => { play('close'); apply({ type: 'lore', id: beat }) }}
+          />
+        ) : null
+      })()}
       {welcoming ? (
         <ComingOfAge
           save={save}
