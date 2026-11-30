@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { adRules, classById } from './data'
 import { drillGold } from './drill'
-import { freshState, reduce, type GameState } from './game'
+import { autoStatus, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, Hero } from './types'
 
@@ -43,5 +43,57 @@ describe('training', () => {
     expect(late.drills).toHaveLength(0)
     expect(late.roster.find((entry) => entry.id === 'a')!.xp + late.roster.find((entry) => entry.id === 'a')!.level).toBeGreaterThan(started.roster[0]!.xp + started.roster[0]!.level)
     expect(reduce(started, { type: 'adReward', placement: 'training', now, heroId: 'b' }).notice).toBe('missing')
+  })
+})
+
+describe('auto runs per party', () => {
+  function guildTown(): GameState {
+    const roster = ['w1', 'c1', 'w2', 'c2'].map((id, index) => ({ ...hero(id, index % 2 ? 'cleric' : 'warrior', 9) }))
+    const base = village({ roster, buildings: { ...freshState(5, now).buildings, guild: 5 } })
+    return {
+      ...base,
+      cleared: ['hill_cave', 'moss_path'],
+      presets: base.presets.map((preset, index) =>
+        index === 0 ? { ...preset, slots: [{ id: 'w1', row: 'front' as const }, { id: 'c1', row: 'back' as const }] } : index === 1 ? { ...preset, slots: [{ id: 'w2', row: 'front' as const }, { id: 'c2', row: 'back' as const }] } : preset,
+      ),
+      auto: { ...base.auto, enabled: true, dungeonId: 'hill_cave' },
+    }
+  }
+
+  it('sends only the chosen parties, each to its own dungeon', () => {
+    let state = guildTown()
+    const second = state.presets[1]!.id
+    state = reduce(state, { type: 'autoPreset', presetId: second, enabled: true })
+    state = reduce(state, { type: 'autoTarget', presetId: second, dungeonId: 'moss_path' })
+    expect(state.auto.presets).toEqual([second])
+    const status = autoStatus(state)
+    expect(status.statuses.map((entry) => entry.presetId)).toEqual([second])
+    expect(status.statuses[0]).toMatchObject({ dungeonId: 'moss_path', state: 'ready' })
+    const later = reduce(state, { type: 'catchUp', now: now + 3 * 1_200_000 })
+    const xp = (target: GameState, id: string) => {
+      const entry = target.roster.find((member) => member.id === id)!
+      return entry.level * 1000 + entry.xp
+    }
+    expect(xp(later, 'w2')).toBeGreaterThan(xp(state, 'w2'))
+    expect(xp(later, 'w1')).toBe(xp(state, 'w1'))
+  })
+
+  it('refuses a dungeon not cleared, and says why a party waits', () => {
+    let state = guildTown()
+    const first = state.presets[0]!.id
+    expect(reduce(state, { type: 'autoTarget', presetId: first, dungeonId: 'dragon_nest' }).notice).toBe('autoLocked')
+    state = { ...state, roster: state.roster.map((entry) => (entry.id === 'w1' || entry.id === 'c1' ? { ...entry, fatigue: 90 } : entry)) }
+    const status = autoStatus(state).statuses.find((entry) => entry.presetId === first)!
+    expect(status.state).toBe('tired')
+    expect(status.waiting.sort()).toEqual(['c1', 'w1'])
+    expect(autoStatus(state).nextRunMs).toBeGreaterThan(0)
+  })
+
+  it('reads the choice from a save and drops junk', () => {
+    const state = guildTown()
+    const saved = JSON.parse(JSON.stringify({ ...state, auto: { ...state.auto, presets: ['p2', 7, 'p2'], targets: { p2: 'moss_path', p3: 5 } } }))
+    const loaded = migrate(saved, now)
+    expect(loaded.auto.presets).toEqual(['p2'])
+    expect(loaded.auto.targets).toEqual({ p2: 'moss_path' })
   })
 })

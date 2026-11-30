@@ -2186,5 +2186,24 @@
       "healerSaint": "Healing +5%",
       "abyssWalker": "Damage over time taken −15%"
     }
+  },
+  "autoStatus": {
+    "title": "Auto runs by party",
+    "rule": "Every {{time}}, up to {{parties}} parties go at once. Heroes at fatigue 50+, low morale or hurt (safe policy) rest; the rest go if the rows still fit.",
+    "summary": "Ready {{ready}}/{{parties}} · next in {{time}}",
+    "defaultDungeon": "Use the default dungeon",
+    "notChosen": "Not on auto runs",
+    "noneChosen": "With no party chosen, the selected party goes first, then the others.",
+    "state": {
+      "ready": "Goes on the next run",
+      "away": "Away: {{names}}",
+      "tired": "Resting, tired: {{names}}",
+      "injured": "Resting, hurt: {{names}}",
+      "low": "Resting, low morale: {{names}}",
+      "empty": "The party is empty",
+      "locked": "No dungeon to go to (pick a cleared one)",
+      "shared": "Shares a hero with another party; sits this one out",
+      "slots": "Waiting for a free guild slot"
+    }
   }
 }

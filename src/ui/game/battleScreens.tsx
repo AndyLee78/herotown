@@ -3,7 +3,7 @@ import { ChevronLeft, Clock, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import {
+import { autoStatus,
   POTION_IDS,
   alchemyRules,
   canDeploy,
@@ -666,11 +666,16 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
   const guildBuilt = save.buildings.guild >= 1
   const autoParties = guildLevel(save.buildings.guild).autoParties
+  const status = autoStatus(save)
+  const ready = status.statuses.filter((entry) => entry.state === 'ready').length
   return (
-    <details className="fold">
+    <details className="fold" open={save.auto.enabled || undefined}>
       <summary>
         {t('label.auto')} {save.auto.enabled ? <Chip tone="good">ON</Chip> : <Chip>OFF</Chip>}
         {!guildBuilt ? <Chip tone="warn"><Lock size={12} /></Chip> : null}
+        {status.enabled ? (
+          <Chip tone={ready > 0 ? 'info' : 'warn'}>{t('autoStatus.summary', { ready, parties: status.parties, time: waitLabel(status.nextRunMs) })}</Chip>
+        ) : null}
       </summary>
       {!guildBuilt ? (
         <p className="banner">{t('guild.autoLocked')}</p>
@@ -720,11 +725,53 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
           <button type="button" className="btn small" onClick={() => onAction({ type: 'autoParty' })}>
             {t('action.autoParty')}
           </button>
+          <AutoParties save={save} onAction={onAction} />
           <p className="muted">{t('hint.auto')}</p>
           {autoParties >= 2 ? <p className="muted">{t('guild.autoPartiesHint')}</p> : null}
         </>
       )}
     </details>
+  )
+}
+
+// Which parties go on auto runs, where, and why one waits (2026-11-30).
+function AutoParties({ save, onAction }: { save: GameState; onAction: Act }) {
+  const { t } = useTranslation()
+  const status = autoStatus(save)
+  const chosen = save.auto.presets ?? []
+  const names = (ids: string[]) => ids.map((id) => save.roster.find((hero) => hero.id === id)?.name ?? id).join(', ')
+  return (
+    <div className="auto-parties column">
+      <strong>{t('autoStatus.title')}</strong>
+      <p className="muted">{t('autoStatus.rule', { parties: status.parties, time: waitLabel(villageRules.auto.runMs) })}</p>
+      {save.presets.map((preset, index) => {
+        const entry = status.statuses.find((item) => item.presetId === preset.id)
+        const picked = chosen.includes(preset.id)
+        return (
+          <div key={preset.id} className="card auto-party">
+            <label className="toggle">
+              <input type="checkbox" checked={picked} onChange={(event) => onAction({ type: 'autoPreset', presetId: preset.id, enabled: event.currentTarget.checked })} />
+              {t('battle.preset', { number: index + 1 })}
+            </label>
+            <select value={save.auto.targets?.[preset.id] ?? ''} onChange={(event) => onAction({ type: 'autoTarget', presetId: preset.id, dungeonId: event.target.value || null })}>
+              <option value="">{t('autoStatus.defaultDungeon')}</option>
+              {dungeons
+                .filter((dungeon) => save.cleared.includes(dungeon.id) && !dungeon.special)
+                .map((dungeon) => (
+                  <option key={dungeon.id} value={dungeon.id}>
+                    {t(`dungeon.${dungeon.id}.name`)}
+                  </option>
+                ))}
+            </select>
+            <span className={entry?.state === 'ready' ? 'auto-state ready' : 'muted auto-state'}>
+              {entry ? t(`autoStatus.state.${entry.state}`, { names: names(entry.waiting) }) : t('autoStatus.notChosen')}
+              {entry?.dungeonId ? ` · ${t(`dungeon.${entry.dungeonId}.name`)}` : ''}
+            </span>
+          </div>
+        )
+      })}
+      {chosen.length === 0 ? <p className="muted">{t('autoStatus.noneChosen')}</p> : null}
+    </div>
   )
 }
 

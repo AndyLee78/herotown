@@ -2605,3 +2605,9 @@ button.chip {
 /* Earned titles on a roster card, beside the name. */
 .title-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
 .title-chip { padding: 1px 7px; border-radius: 8px; background: #d3efeb; color: #24545c; font-size: 0.75rem; font-weight: bold; }
+
+/* Auto runs by party (2026-11-30). */
+.auto-parties { gap: 6px; margin: 8px 0; }
+.auto-party { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; padding: 8px; }
+.auto-party .auto-state { grid-column: 1 / -1; font-size: 0.85rem; }
+.auto-party .auto-state.ready { color: #2f7a3a; font-weight: bold; }

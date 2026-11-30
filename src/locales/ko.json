@@ -2186,5 +2186,24 @@
       "healerSaint": "회복 +5%",
       "abyssWalker": "지속 피해 −15%"
     }
+  },
+  "autoStatus": {
+    "title": "파티별 자동 출정",
+    "rule": "{{time}}마다 한 번, 동시에 최대 {{parties}}파티가 갑니다. 피로 50 이상·사기가 낮은·다친 영웅(안전 방침)은 쉬고, 남은 인원이 대열에 맞으면 갑니다.",
+    "summary": "준비 {{ready}}/{{parties}} · 다음 {{time}}",
+    "defaultDungeon": "기본 던전 따르기",
+    "notChosen": "자동 출정에 보내지 않음",
+    "noneChosen": "고른 파티가 없으면 선택한 파티부터 차례로 갑니다.",
+    "state": {
+      "ready": "다음 출정에 갑니다",
+      "away": "원정 중: {{names}}",
+      "tired": "피로로 쉬는 중: {{names}}",
+      "injured": "부상으로 쉬는 중: {{names}}",
+      "low": "사기가 낮아 쉬는 중: {{names}}",
+      "empty": "파티가 비어 있습니다",
+      "locked": "갈 던전이 없습니다(클리어한 던전을 고르세요)",
+      "shared": "다른 파티와 영웅이 겹쳐 이번에는 쉽니다",
+      "slots": "길드 동시 출정 수가 차서 기다립니다"
+    }
   }
 }

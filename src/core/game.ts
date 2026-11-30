@@ -110,6 +110,10 @@ export type AutoPlan = {
   // splitting time into short ticks changes nothing (review 1208be3).
   carryMs?: number
   nonce?: number
+  // The parties chosen for auto runs, in order, and a dungeon for each
+  // (2026-11-30). With none chosen, every party may go, selected one first.
+  presets?: string[]
+  targets?: Record<string, string>
 }
 export type Materials = Record<MaterialName, number>
 
@@ -397,6 +401,8 @@ export type GameAction =
   | { type: 'autoPolicy'; policy: AutoPolicy }
   | { type: 'autoMaterial'; material: MaterialName }
   | { type: 'autoDungeon'; id: string }
+  | { type: 'autoPreset'; presetId: string; enabled: boolean }
+  | { type: 'autoTarget'; presetId: string; dungeonId: string | null }
   | { type: 'autoParty' }
   | { type: 'dismissAbsence' }
   | { type: 'catchUp'; now: number }
@@ -699,6 +705,28 @@ function apply(state: GameState, action: GameAction): GameState {
       return { ...state, notice: 'autoLocked' }
     }
     return { ...state, notice: null, auto: { ...state.auto, dungeonId: action.id } }
+  }
+  if (action.type === 'autoPreset') {
+    if (!presetById(state, action.presetId)) {
+      return { ...state, notice: 'missing' }
+    }
+    const chosen = (state.auto.presets ?? []).filter((id) => id !== action.presetId)
+    return { ...state, notice: null, auto: { ...state.auto, presets: action.enabled ? [...chosen, action.presetId] : chosen } }
+  }
+  if (action.type === 'autoTarget') {
+    if (!presetById(state, action.presetId)) {
+      return { ...state, notice: 'missing' }
+    }
+    const targets = { ...(state.auto.targets ?? {}) }
+    if (action.dungeonId == null) {
+      delete targets[action.presetId]
+    } else {
+      if (!state.cleared.includes(action.dungeonId) || specialDungeons.some((dungeon) => dungeon.id === action.dungeonId)) {
+        return { ...state, notice: 'autoLocked' }
+      }
+      targets[action.presetId] = action.dungeonId
+    }
+    return { ...state, notice: null, auto: { ...state.auto, targets } }
   }
   if (action.type === 'autoParty') {
     const preset = presetById(state, state.presetId)
@@ -1464,10 +1492,6 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
   const debt = new Map<string, number>()
   const rest = (fatigueRecoveryRate(state) * villageRules.auto.runMs) / 3_600_000
   while (budget >= villageRules.auto.runMs && tally.runs < 36 * parties) {
-    const dungeonId = next.auto.policy === 'material' ? dungeonForMaterial(next) : next.auto.dungeonId
-    if (!dungeonId || !next.cleared.includes(dungeonId)) {
-      break
-    }
     let ran = 0
     const used = new Set<string>()
     // Whole parties only: a preset that shares a hero with one already out
@@ -1475,6 +1499,11 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
     for (const presetId of autoPresetOrder(next)) {
       if (ran >= parties) {
         break
+      }
+      // Each party may have its own dungeon (2026-11-30).
+      const dungeonId = autoDungeonFor(next, presetId)
+      if (!dungeonId) {
+        continue
       }
       const members = autoMembers(next, presetId, tally.details)
       if (members.length === 0 || members.some((member) => used.has(member.hero.id))) {
@@ -1522,9 +1551,65 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
   return { ...next, auto: { ...next.auto, carryMs: Math.min(budget, villageRules.auto.runMs) } }
 }
 
-// The selected preset goes first, then the others in order.
+// The chosen parties in their order; with none chosen, the selected preset
+// goes first, then the others in order.
 function autoPresetOrder(state: GameState): string[] {
+  const chosen = (state.auto.presets ?? []).filter((id) => presetById(state, id))
+  if (chosen.length) {
+    return chosen
+  }
   return [state.presetId, ...state.presets.map((preset) => preset.id).filter((id) => id !== state.presetId)]
+}
+
+// Where a party's auto runs go: its own dungeon, else the plan's.
+function autoDungeonFor(state: GameState, presetId: string): string | null {
+  const own = state.auto.targets?.[presetId]
+  const dungeonId = own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
+  return dungeonId && state.cleared.includes(dungeonId) ? dungeonId : null
+}
+
+export type AutoPartyStatus = {
+  presetId: string
+  dungeonId: string | null
+  // ready: goes on the next run; the rest say why it waits.
+  state: 'ready' | 'away' | 'tired' | 'injured' | 'low' | 'empty' | 'locked' | 'shared' | 'slots'
+  members: number
+  waiting: string[]
+}
+
+// What each party will do on the next auto run, for screens (2026-11-30).
+export function autoStatus(state: GameState): { enabled: boolean; parties: number; nextRunMs: number; statuses: AutoPartyStatus[] } {
+  const parties = guildLevel(state.buildings.guild).autoParties
+  const nextRunMs = Math.max(0, villageRules.auto.runMs - (state.auto.carryMs ?? 0))
+  const away = busyHeroIds(state)
+  const used = new Set<string>()
+  let taken = 0
+  const statuses = autoPresetOrder(state).map((presetId): AutoPartyStatus => {
+    const dungeonId = autoDungeonFor(state, presetId)
+    const slots = (state.auto.policy === 'fixed' && presetId === state.presetId ? state.auto.party : presetById(state, presetId)?.slots) ?? []
+    const heroes = slots.map((slot) => state.roster.find((hero) => hero.id === slot.id)).filter((hero): hero is Hero => hero != null)
+    const waiting = (test: (hero: Hero) => boolean) => heroes.filter(test).map((hero) => hero.id)
+    const base = { presetId, dungeonId, members: heroes.length }
+    if (heroes.length === 0) return { ...base, state: 'empty', waiting: [] }
+    if (!dungeonId) return { ...base, state: 'locked', waiting: [] }
+    const members = autoMembers(state, presetId)
+    if (members.length === 0) {
+      const gone = waiting((hero) => away.has(hero.id))
+      if (gone.length) return { ...base, state: 'away', waiting: gone }
+      const hurt = waiting((hero) => hero.condition === 'critical' || (state.auto.policy === 'safe' && hero.condition === 'injured'))
+      if (hurt.length) return { ...base, state: 'injured', waiting: hurt }
+      const tired = waiting((hero) => hero.fatigue >= lifeRules.fatigue.tiredAt)
+      if (tired.length) return { ...base, state: 'tired', waiting: tired }
+      return { ...base, state: 'low', waiting: waiting((hero) => lowMorale(hero)) }
+    }
+    if (members.some((member) => used.has(member.hero.id))) return { ...base, state: 'shared', waiting: [] }
+    if (taken >= parties) return { ...base, state: 'slots', waiting: [] }
+    taken += 1
+    for (const member of members) used.add(member.hero.id)
+    const left = heroes.filter((hero) => !members.some((member) => member.hero.id === hero.id)).map((hero) => hero.id)
+    return { ...base, state: 'ready', waiting: left }
+  })
+  return { enabled: state.auto.enabled && parties > 0, parties, nextRunMs, statuses }
 }
 
 function autoRun(state: GameState, members: PartyMember[], presetId: string, dungeonId: string, tally: AutoTally, at: number): GameState {
@@ -2561,7 +2646,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     monuments: readMonuments(record.monuments),
     prosperity: Math.max(0, Math.min(endgameRules.prosperity.maxRank, Math.floor(numberOr(record.prosperity, 0)))),
     promoted: typeof record.promoted === 'number' && Number.isFinite(record.promoted) ? Math.max(PROMOTION_FREE, Math.min(10, Math.floor(record.promoted))) : PROMOTION_FREE,
-    auto: isAuto(record.auto) ? record.auto : base.auto,
+    auto: isAuto(record.auto) ? readAutoChoice(record.auto) : base.auto,
     notice: null,
   }
 }
@@ -3089,4 +3174,15 @@ function readLoot(value: unknown): LootEntry[] {
       ...(entry.gear && typeof entry.gear === 'object' ? { gear: normalizeGear(entry.gear, 'warrior') } : {}),
       ...(typeof entry.trip === 'string' ? { trip: entry.trip } : {}),
     }))
+}
+
+// Chosen auto parties and their dungeons from a save: strings only (2026-11-30).
+function readAutoChoice(plan: AutoPlan): AutoPlan {
+  const presets = Array.isArray(plan.presets) ? [...new Set(plan.presets.filter((id): id is string => typeof id === 'string'))] : undefined
+  const targets =
+    plan.targets && typeof plan.targets === 'object'
+      ? Object.fromEntries(Object.entries(plan.targets).filter(([key, value]) => typeof key === 'string' && typeof value === 'string'))
+      : undefined
+  const { presets: _p, targets: _t, ...rest } = plan
+  return { ...rest, ...(presets?.length ? { presets } : {}), ...(targets && Object.keys(targets).length ? { targets } : {}) }
 }
