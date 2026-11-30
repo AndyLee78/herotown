@@ -93,15 +93,16 @@
       },
       "screen": "town",
       "reward": {
-        "iron": 10
+        "iron": 10,
+        "wood": 6
       }
     },
     {
       "id": "equip",
       "goal": {
-        "type": "equip"
+        "type": "fitCraft"
       },
-      "screen": "roster",
+      "screen": "smith",
       "reward": {
         "gold": 40
       }

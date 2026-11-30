@@ -87,6 +87,7 @@ import { Bar, Chip, CostList, Portrait, Res, SchoolInfo, VaultAmount, Window, af
 import { GearOptions, GearTypePicker } from './gearDetails'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
 import { Storage } from './storageScreen'
+import { FitCard, SalvageButton } from './smithFit'
 import { josa } from '../josa'
 import { InvasionCard } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
@@ -1241,6 +1242,7 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
         {save.smith ? t('smith.working', { name: recipeLabel(t, save.smith.recipeId, save.smith.gearType ?? save.smith.gear?.type), time: waitLabel(save.smith.finishAt - now) }) : t('smith.idle')}
       </p>
       <WorkshopQueue save={save} building="smith" onAction={onAction} />
+      <FitCard save={save} onAction={onAction} />
       <GearExchange save={save} onAction={onAction} />
       <div className="split wide-right">
         <div>
@@ -1299,6 +1301,7 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
                   <button type="button" className="btn small" disabled={working || save.buildings.smith < 1 || !affordable(cost, save)}
                     onClick={() => onAction({ type: 'enhance', gearId: item.id, now: gameNow() })}>{t('lateSmith.enhance', { level: item.enhance + 1 })}</button>
                 </> : null}
+                <SalvageButton save={save} item={item} onAction={onAction} />
                 {canChange ? <div className="column">
                   <VaultAmount kind="valor" amount={smithRules.optionValor} short={save.vault.valor < smithRules.optionValor} />
                   <GearOptions item={item} disabled={save.vault.valor < smithRules.optionValor}

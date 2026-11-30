@@ -15,6 +15,8 @@ export type GuideGoal =
   | { type: 'wish' }
   // 2026-11-30: gear, skills, contracts and hero level.
   | { type: 'equip' }
+  // Docs/smith.md: an order for a hero, or a hero wearing a smith-made piece.
+  | { type: 'fitCraft' }
   | { type: 'skill' }
   | { type: 'contract'; target: number }
   | { type: 'heroLevel'; target: number }
@@ -75,6 +77,12 @@ function progress(state: GameState, goal: GuideGoal): { current: number; target:
       return { current: Math.min(1, state.fountain?.made ?? 0), target: 1 }
     case 'equip':
       return { current: state.roster.some((hero) => hero.gear.some((item) => item.recipeId !== 'starter')) ? 1 : 0, target: 1 }
+    case 'fitCraft': {
+      const ordered = state.smith?.forHeroId != null || state.automation.queues.smith.some((order) => order.includes('>'))
+      const made = new RegExp(`^${state.seed}-g\\d+$`)
+      const worn = state.roster.some((hero) => hero.gear.some((item) => made.test(item.id)))
+      return { current: ordered || worn ? 1 : 0, target: 1 }
+    }
     case 'skill':
       return { current: state.roster.some((hero) => hero.learned.length >= 2) ? 1 : 0, target: 1 }
     case 'contract':

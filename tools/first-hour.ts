@@ -5,7 +5,7 @@ import { fountainWishes } from '../src/core/fountain'
 import { busyHeroIds, dungeonUnlocked, festivalCost, freshState, presetById, reduce, townLevel, type BuildingId, type GameState } from '../src/core/game'
 import { guideStatus } from '../src/core/guide'
 import { guildLevel, type Contract } from '../src/core/guild'
-import { canWield, gearMods, weaponTypes } from '../src/core/gear'
+import { canWield, fitType, gearMods, weaponTypes } from '../src/core/gear'
 import { canDeploy, isChild } from '../src/core/hero'
 import { heroTrinkets, trinketOf } from '../src/core/magic'
 import { driftMorale, lowMorale, moraleOf } from '../src/core/morale'
@@ -219,6 +219,14 @@ function prepareStudyGear(state: GameState, now: number, mode: StageFive) {
       }
     }
   }
+  // FIT=1: the made-to-fit smith (Docs/smith.md): melt down what the party cannot
+  // use, then order gear for a hero, put on when done.
+  if (process.env.FIT) {
+    const party = selectedHeroes(state)
+    for (const item of [...state.stash]) {
+      if (item.slot === 'weapon' && !item.unique && !party.some((member) => canWield(member.classId, item))) state = reduce(state, { type: 'salvage', gearId: item.id })
+    }
+  }
   if (!state.buildings.smith || state.smith) return state
   for (const recipe of smithRules.recipes.filter(({ smithLevel }) => smithLevel <= state.buildings.smith).reverse()) {
     const hero = selectedHeroes(state).find((member) => {
@@ -226,8 +234,11 @@ function prepareStudyGear(state: GameState, now: number, mode: StageFive) {
       return canDeploy(member) && (!old || recipe.attack + recipe.defense > gearScore(old))
     })
     if (!hero) continue
-    const crafted = reduce(state, { type: 'craft', recipeId: recipe.id, now,
-      gearType: recipe.slot === 'weapon' ? weaponTypes(hero.classId)[0] : undefined })
+    const crafted = process.env.FIT
+      ? reduce(state, { type: 'craft', recipeId: recipe.id, now, forHeroId: hero.id,
+        gearType: fitType(hero.classId, classById(hero.classId).role, recipe.slot === 'armor' ? 'armor' : 'weapon') })
+      : reduce(state, { type: 'craft', recipeId: recipe.id, now,
+        gearType: recipe.slot === 'weapon' ? weaponTypes(hero.classId)[0] : undefined })
     if (crafted.smith) return crafted
   }
   return state
@@ -602,6 +613,9 @@ function simulate(minutes: number, seed: number, fountain: FountainMode, keepFou
             .map((grade) => [grade, items.filter((item) => isDrop(item) && item.grade === grade).length])),
           unique: items.filter((item) => item.unique).length, crafted: items.filter(isCraft).length,
           wornCrafted: party.flatMap(({ gear }) => gear).filter(isCraft).length, smithAt, skillsLearned,
+          // Mean wieldable weapon attack plus armour defence across the party.
+          gearPower: party.length ? Math.round(10 * party.reduce((sum, member) => sum + member.gear.filter((item) => item.slot !== 'trinket' && canWield(member.classId, item))
+            .reduce((total, item) => total + gearMods(item).attack + gearMods(item).defense, 0), 0) / party.length) / 10 : 0,
           giftsSeen: giftsSeen.size, giftsHired: giftsHired.size,
           injuryMinutes: injuryMs / 60_000, fatigueAtHomeMinutes: fatigueMs / 60_000,
           lowGoldMinutes: maxLowGoldMs / 60_000,

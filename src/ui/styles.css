@@ -2659,3 +2659,8 @@ button.chip {
 .cloud-conflict { gap: 8px; }
 .cloud-conflict .row { display: flex; flex-wrap: wrap; gap: 6px; }
 .cloud-side { gap: 2px; }
+
+/* Made-to-fit gear at the smith (Docs/smith.md). */
+.smith-fit { gap: 8px; margin-bottom: 10px; }
+.smith-fit-row { display: flex; gap: 8px; align-items: center; border-top: 1px dashed var(--line, #e5d8bd); padding-top: 8px; }
+.smith-fit-row .grow { flex: 1; min-width: 0; gap: 4px; }

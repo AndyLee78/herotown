@@ -276,17 +276,38 @@ export function setBonuses(gear: Gear[]): SkillEffect[] {
 }
 
 // A smith order is a recipe id, with "@type" when a type was chosen
-// (Docs/identity.md 5b), so queued orders keep their type.
-export function splitOrder(order: string): { recipeId: string; type?: GearType } {
-  const [recipeId = '', type] = order.split('@')
+// (Docs/identity.md 5b), so queued orders keep their type, and ">hero" when
+// it was made for a hero to wear (Docs/smith.md).
+export function splitOrder(order: string): { recipeId: string; type?: GearType; heroId?: string } {
+  const [main = '', heroId] = order.split('>')
+  const [recipeId = '', type] = main.split('@')
   const recipe = recipeById(recipeId)
   const slot: GearSlot = recipe?.slot === 'armor' ? 'armor' : 'weapon'
   const kind = readType(type, slot)
-  return kind ? { recipeId, type: kind } : { recipeId }
+  return { recipeId, ...(kind ? { type: kind } : {}), ...(heroId ? { heroId } : {}) }
 }
 
-export function orderId(recipeId: string, type?: GearType): string {
-  return type ? `${recipeId}@${type}` : recipeId
+export function orderId(recipeId: string, type?: GearType, heroId?: string): string {
+  return `${type ? `${recipeId}@${type}` : recipeId}${heroId ? `>${heroId}` : ''}`
+}
+
+// The plain type a class takes: its first weapon without a trade-off, and
+// armour by role (Docs/smith.md).
+export function fitType(classId: ClassId, role: string, slot: 'weapon' | 'armor'): GearType {
+  if (slot === 'armor') {
+    const fit = smithRules.fitArmor as Record<string, string>
+    return (fit[classId === 'mage' ? 'mage' : role] ?? 'leather') as ArmorType
+  }
+  const own = smithRules.weaponTypes.filter((entry) => (entry.classes as string[]).includes(classId))
+  return (own.find((entry) => Object.keys(entry.effect).length === 0) ?? own[0])!.id as WeaponType
+}
+
+// What melting a piece down gives back: iron by grade, and wood for a weapon
+// or stone for armour at half that (Docs/smith.md).
+export function salvageYield(item: Gear): { iron: number; wood: number; stone: number } {
+  const iron = (smithRules.salvage as Record<string, number>)[item.grade] ?? 0
+  const half = Math.ceil(iron / 2)
+  return { iron, wood: item.slot === 'weapon' ? half : 0, stone: item.slot === 'armor' ? half : 0 }
 }
 
 // Rerolls one option of a piece: a new option the piece does not have, at a new value.

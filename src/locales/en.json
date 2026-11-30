@@ -535,6 +535,7 @@
     "recipe": "You can’t craft or enhance this gear right now.",
     "enhanceFail": "Enhancement failed. You kept the gear and spent the materials.",
     "autoLocked": "Clear this dungeon to unlock auto trips.",
+    "keepGear": "Unique pieces and heirlooms cannot be melted down.",
     "adOnly": "With this many heroes, new visitors come only for an ad.",
     "challengeRule": "The party does not meet the challenge's rule.",
     "adLimit": "You’ve used today’s ad rewards.",
@@ -2031,7 +2032,7 @@
       "mine": "Bring a tank and a healer to Abandoned Mine",
       "wish": "Tap the lucky fountain in the square and make a wish",
       "smith": "Build a smith to make gear",
-      "equip": "Give a hero new gear",
+      "equip": "Have the smith make gear for a hero",
       "skill": "Teach a Lv3 hero a skill",
       "house": "Raise the house to level 2 for more heroes",
       "barrow": "Clear the barrow",
@@ -2581,5 +2582,20 @@
     "toggle": "Hero chatter",
     "on": "On",
     "off": "Off"
+  },
+  "smithFit": {
+    "title": "Made to fit",
+    "lead": "Heroes without a usable weapon or armour. The smith makes the kind they use and puts it on them when done.",
+    "none": "Everyone wears better than the smith can make yet.",
+    "row": "{{item}} for {{name}}",
+    "attack": "Attack {{from}} → {{to}}",
+    "defense": "Defence {{from}} → {{to}}",
+    "away": "Away · equip it from storage later",
+    "make": "Make it",
+    "making": "In the works",
+    "inStash": "In storage",
+    "wear": "Equip",
+    "nobody": "No one here can use it",
+    "salvage": "Melt down ({{iron}} · {{extra}})"
   }
 }

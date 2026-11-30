@@ -30,7 +30,7 @@ import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnS
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
-import { canWield, forgeGear, normalizeGear, orderId, recipeById, rerollOption, splitOrder } from './gear'
+import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero } from './hero'
@@ -96,6 +96,8 @@ export type SmithJob = {
   recipeId: string
   // The weapon or armour type chosen for a craft (Docs/identity.md 5b).
   gearType?: GearType
+  // A craft made for a hero goes straight onto them if it suits (Docs/smith.md).
+  forHeroId?: string
   gear: Gear | null
   finishAt: number
 }
@@ -237,6 +239,7 @@ export type GameNotice =
   | 'gatherSize'
   | 'notHeir'
   | 'adOnly'
+  | 'keepGear'
   | 'challengeRule'
   | 'wrongClass'
   | 'noLegends'
@@ -407,7 +410,8 @@ export type GameAction =
   | { type: 'treat'; id: string; now: number }
   | { type: 'revive'; id: string; now: number }
   | { type: 'dismiss'; id: string; heirId?: string }
-  | { type: 'craft'; recipeId: string; gearType?: GearType; now: number }
+  | { type: 'craft'; recipeId: string; gearType?: GearType; forHeroId?: string; now: number }
+  | { type: 'salvage'; gearId: string }
   | { type: 'enhance'; gearId: string; now: number }
   | { type: 'equip'; heroId: string; gearId: string }
   | { type: 'unequip'; heroId: string; slot: GearSlot; gearId?: string }
@@ -706,11 +710,17 @@ function apply(state: GameState, action: GameAction): GameState {
     return dropFromPresets({ ...handed, notice: null, roster: handed.roster.filter((hero) => hero.id !== action.id) })
   }
   if (action.type === 'craft') {
-    const order = orderId(action.recipeId, action.gearType)
+    const order = orderId(action.recipeId, action.gearType, action.forHeroId)
     if (action.gearType && splitOrder(order).type !== action.gearType) {
       return { ...state, notice: 'recipe' }
     }
+    if (action.forHeroId && !state.roster.some((hero) => hero.id === action.forHeroId)) {
+      return { ...state, notice: 'missing' }
+    }
     return state.smith ? enqueue(state, 'smith', order) : startCraft(state, order, action.now)
+  }
+  if (action.type === 'salvage') {
+    return salvage(state, action.gearId)
   }
   if (action.type === 'enhance') {
     return startEnhance(state, action.gearId, action.now)
@@ -2496,7 +2506,7 @@ function promote(state: GameState): GameState {
 }
 
 function startCraft(state: GameState, order: string, now: number): GameState {
-  const { recipeId, type: gearType } = splitOrder(order)
+  const { recipeId, type: gearType, heroId } = splitOrder(order)
   if (state.buildings.smith < 1) {
     return { ...state, notice: 'noSmith' }
   }
@@ -2515,7 +2525,25 @@ function startCraft(state: GameState, order: string, now: number): GameState {
   }
   return {
     ...pay(state, recipe),
-    smith: { kind: 'craft', recipeId, ...(gearType ? { gearType } : {}), gear: null, finishAt: now + recipe.ms },
+    smith: { kind: 'craft', recipeId, ...(gearType ? { gearType } : {}), ...(heroId ? { forHeroId: heroId } : {}), gear: null, finishAt: now + recipe.ms },
+  }
+}
+
+// Melts a stored piece down for iron and wood or stone (Docs/smith.md).
+function salvage(state: GameState, gearId: string): GameState {
+  const item = state.stash.find((gear) => gear.id === gearId)
+  if (!item || item.slot === 'trinket') {
+    return { ...state, notice: 'missing' }
+  }
+  if (item.unique || item.heirloom) {
+    return { ...state, notice: 'keepGear' }
+  }
+  const back = salvageYield(item)
+  return {
+    ...state,
+    notice: null,
+    stash: state.stash.filter((gear) => gear.id !== gearId),
+    materials: { ...state.materials, iron: state.materials.iron + back.iron, wood: state.materials.wood + back.wood, stone: state.materials.stone + back.stone },
   }
 }
 
@@ -2531,7 +2559,7 @@ export function enhanceCostFor(gear: Gear): Cost & { ms: number } {
   const late = smithRules.lateEnhance
   const step = gear.enhance - smithRules.enhanceMax + 1
   const essence = gear.slot === 'armor' ? 'frost' : 'flame'
-  return { gold: late.gold * step, wood: 0, stone: 0, iron: late.iron * step, bone: late.bonePerStep * step, crystal: late.crystalPerStep * step, [essence]: late.essencePerStep * step, abyss: late.abyssPerStep * step, ms: smithRules.enhanceCost.ms }
+  return { gold: late.gold * step, wood: 0, stone: 0, iron: late.iron * step, bone: late.bonePerStep * step, crystal: late.crystalPerStep * step, [essence]: late.essencePerStep * step, abyss: late.abyssPerStep * step, ms: late.ms }
 }
 
 // Valour (and a raid unique's spoils) buys a unique (Docs/identity.md 5c).
@@ -2598,7 +2626,7 @@ function startEnhance(state: GameState, gearId: string, now: number): GameState 
   return {
     ...pay(state, cost),
     stash: state.stash.filter((item) => item.id !== gearId),
-    smith: { kind: 'enhance', recipeId: gear.recipeId, gear, finishAt: now + smithRules.enhanceCost.ms },
+    smith: { kind: 'enhance', recipeId: gear.recipeId, gear, finishAt: now + enhanceCostFor(gear).ms },
   }
 }
 
@@ -2616,7 +2644,8 @@ function finishSmith(state: GameState, now: number, crafted: string[]): GameStat
     }
     const gear = forgeGear(recipe, `${state.seed}-g${craftNonce}`, rng.int(2 ** 31), job.gearType)
     crafted.push(recipe.id)
-    return { ...state, smith: null, craftNonce, stash: [...state.stash, gear] }
+    const made = { ...state, smith: null, craftNonce, stash: [...state.stash, gear] }
+    return job.forHeroId ? fitMade(made, job.forHeroId, gear) : made
   }
   if (!job.gear) {
     return { ...state, smith: null, craftNonce }
@@ -2635,6 +2664,18 @@ function finishSmith(state: GameState, now: number, crafted: string[]): GameStat
     stash: [...state.stash, gear],
     notice: success ? state.notice : 'enhanceFail',
   }
+}
+
+// A piece made for a hero goes onto them when it beats what they wear and
+// they are home; otherwise it waits in storage (Docs/smith.md).
+function fitMade(state: GameState, heroId: string, gear: Gear): GameState {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero || hero.condition === 'dead') return state
+  const worn = hero.gear.find((item) => item.slot === gear.slot)
+  const power = (item: Gear) => gearMods(item).attack + gearMods(item).defense
+  if (worn && power(worn) >= power(gear)) return state
+  const fitted = equipGear(state, heroId, gear.id)
+  return fitted.notice ? state : fitted
 }
 
 function equipGear(state: GameState, heroId: string, gearId: string): GameState {
@@ -3066,8 +3107,8 @@ function startNext(state: GameState, building: QueueBuilding, at: number): GameS
     const queues = { ...state.automation.queues, [building]: rest }
     const automation = { ...state.automation, queues }
     if (building === 'smith') {
-      const { recipeId, type: gearType } = splitOrder(id)
-      return { ...state, automation, smith: { kind: 'craft', recipeId, ...(gearType ? { gearType } : {}), gear: null, finishAt: at + (recipeById(recipeId)?.ms ?? 0) } }
+      const { recipeId, type: gearType, heroId } = splitOrder(id)
+      return { ...state, automation, smith: { kind: 'craft', recipeId, ...(gearType ? { gearType } : {}), ...(heroId ? { forHeroId: heroId } : {}), gear: null, finishAt: at + (recipeById(recipeId)?.ms ?? 0) } }
     }
     if (building === 'alchemy') {
       return { ...state, automation, alchemy: { potionId: id as PotionId, finishAt: at + brewTime(state, id as PotionId) } }

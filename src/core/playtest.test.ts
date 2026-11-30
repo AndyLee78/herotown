@@ -142,8 +142,13 @@ describe('early resources and the longer guide', () => {
     const base = village()
     const at = (id: string, state: GameState) => guideStatus({ ...state, guideStep: steps[id]! })
     expect(at('equip', base).done).toBe(false)
-    const geared = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: 'g', recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
+    // A dropped piece no longer counts; a smith-made one for a hero does (Docs/smith.md).
+    const dropped = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: 'g', recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
+    expect(at('equip', dropped).done).toBe(false)
+    const geared = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: `${base.seed}-g1`, recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
     expect(at('equip', geared).done).toBe(true)
+    const ordering = { ...base, smith: { kind: 'craft' as const, recipeId: 'iron.blade', forHeroId: base.roster[0]?.id ?? 'x', gear: null, finishAt: base.lastTickAt + 1 } }
+    expect(at('equip', ordering).done).toBe(true)
     const skilled = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, learned: [...entry.learned, 'x'] } : entry)) }
     expect(at('skill', skilled).done).toBe(true)
     expect(at('contract', { ...base, guild: { season: '', seasonal: [], repeat: null, record: 1, repeatNonce: 0 } }).done).toBe(true)

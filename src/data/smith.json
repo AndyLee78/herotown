@@ -16,7 +16,7 @@
     "wood": 0,
     "stone": 0,
     "iron": 3,
-    "ms": 1800000
+    "ms": 300000
   },
   "weaponTypes": [
     {
@@ -255,7 +255,6 @@
     }
   ],
   "blastGuardCap": 0.5,
-
   "recipes": [
     {
       "id": "starter",
@@ -282,7 +281,7 @@
       "wood": 4,
       "stone": 0,
       "iron": 4,
-      "ms": 1800000,
+      "ms": 300000,
       "smithLevel": 1
     },
     {
@@ -296,7 +295,7 @@
       "wood": 0,
       "stone": 4,
       "iron": 4,
-      "ms": 1800000,
+      "ms": 300000,
       "smithLevel": 1
     },
     {
@@ -310,7 +309,7 @@
       "wood": 8,
       "stone": 0,
       "iron": 8,
-      "ms": 3600000,
+      "ms": 900000,
       "smithLevel": 2
     },
     {
@@ -324,7 +323,7 @@
       "wood": 0,
       "stone": 8,
       "iron": 8,
-      "ms": 3600000,
+      "ms": 900000,
       "smithLevel": 2
     },
     {
@@ -450,7 +449,22 @@
     "essencePerStep": 6,
     "abyssPerStep": 4,
     "bonePerStep": 40,
-    "crystalPerStep": 20
+    "crystalPerStep": 20,
+    "ms": 1800000
   },
-  "optionValor": 8
+  "optionValor": 8,
+  "salvage": {
+    "common": 2,
+    "fine": 4,
+    "rare": 6,
+    "epic": 10,
+    "legend": 16
+  },
+  "fitArmor": {
+    "tank": "plate",
+    "healer": "robe",
+    "dps": "leather",
+    "support": "leather",
+    "mage": "robe"
+  }
 }
