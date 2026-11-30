@@ -252,8 +252,8 @@ describe('a tank and a healer at the inn (2026-11-30)', () => {
   const day = (state: GameState) => reduce({ ...state, innDay: undefined }, { type: 'catchUp', now: state.lastTickAt + 1000 })
   const classes = (state: GameState) => state.visitors.map((visitor) => visitor.classId)
 
-  it('come with every day while the village has fewer than two of each', () => {
-    let state: GameState = { ...freshState(11, now), roster: [hero('w', 'warrior', 3), hero('c', 'cleric', 3), hero('m', 'mage', 3)] }
+  it('come with every day while the village has fewer than three of each', () => {
+    let state: GameState = { ...freshState(11, now), roster: [hero('w', 'warrior', 3), hero('w2', 'warrior', 3), hero('c', 'cleric', 3), hero('c2', 'cleric', 3), hero('m', 'mage', 3)] }
     for (let index = 0; index < 5; index += 1) {
       state = day(state)
       expect(classes(state)).toEqual(expect.arrayContaining(['warrior', 'cleric']))
@@ -264,8 +264,8 @@ describe('a tank and a healer at the inn (2026-11-30)', () => {
     expect(classes(called)).toEqual(expect.arrayContaining(['warrior', 'cleric']))
   })
 
-  it('leave the day to chance once there are two of each', () => {
-    const roster = [hero('w1', 'warrior', 3), hero('w2', 'warrior', 3), hero('c1', 'cleric', 3), hero('c2', 'cleric', 3)]
+  it('leave the day to chance once there are three of each', () => {
+    const roster = [hero('w1', 'warrior', 3), hero('w2', 'warrior', 3), hero('w3', 'warrior', 3), hero('c1', 'cleric', 3), hero('c2', 'cleric', 3), hero('c3', 'cleric', 3)]
     let state: GameState = { ...freshState(11, now), roster }
     let without = 0
     for (let index = 0; index < 12; index += 1) {
