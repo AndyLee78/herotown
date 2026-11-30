@@ -295,6 +295,7 @@
     "reload": "새로고침"
   },
   "screen": {
+    "temple": "신전",
     "codex": "도감",
     "achievements": "업적",
     "legends": "명예의 전당",
@@ -468,6 +469,7 @@
     "contracts": "의뢰 {{done}}/{{count}}"
   },
   "guild": {
+    "boardTitle": "길드 의뢰",
     "open": "길드 열기",
     "level": "길드 레벨 {{level}}",
     "unbuilt": "길드가 아직 없다.",
@@ -2204,6 +2206,28 @@
       "locked": "갈 던전이 없습니다(클리어한 던전을 고르세요)",
       "shared": "다른 파티와 영웅이 겹쳐 이번에는 쉽니다",
       "slots": "길드 동시 출정 수가 차서 기다립니다"
+    }
+  },
+  "townBadge": {
+    "heading": "알림: {{items}}",
+    "loot": "새 장비 {{count}}개",
+    "achievements": "받을 업적 {{count}}개",
+    "incident": "마을 사건 1개"
+  },
+  "inn": {"beds": "집 침대 {{taken}}/{{beds}} · 더 고용할 수 있는 영웅 {{free}}명"},
+  "temple": {
+    "intro": "부상·중상은 {{treat}} 치료, 한 번 죽은 영웅은 {{revive}}에 되살린다.",
+    "none": "치료가 필요한 영웅이 없다.",
+    "left": "{{time}} 남음",
+    "state": {
+      "injured": "부상",
+      "critical": "중상",
+      "dead": "사망 · 한 번 되살릴 수 있다",
+      "lost": "영원히 떠났다",
+      "treating": "치료 중",
+      "reviving": "되살리는 중",
+      "healthy": "건강",
+      "fatigued": "지침"
     }
   }
 }

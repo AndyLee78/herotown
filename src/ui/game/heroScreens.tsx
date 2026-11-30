@@ -2,7 +2,7 @@ import { TitleBadges, TitleChips, DeedProgress } from './titleBadges'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
+import { bedsTaken, bedCount,
   STAT_KEYS,
   adRules,
   affinityScale,
@@ -97,6 +97,66 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
   )
 }
 
+// The temple shows who needs care first, with treatment and revival under way (2026-11-30).
+export function Temple({ save, onAction, busy, onWatch, onSelectHero }: { save: GameState; onAction: Act; busy: boolean; onWatch: () => void; onSelectHero: (id: string) => void }) {
+  const { t } = useTranslation()
+  const now = useNow(true)
+  const care = save.roster.filter(
+    (hero) => hero.condition === 'injured' || hero.condition === 'critical' || hero.condition === 'dead' || (hero.treatAt != null && hero.treatAt > now) || (hero.resurrectAt != null && hero.resurrectAt > now),
+  )
+  return (
+    <>
+      <p className="banner">{t('temple.intro', { treat: waitLabel(lifeRules.treatMs), revive: waitLabel(lifeRules.reviveMs) })}</p>
+      {care.length === 0 ? <p className="empty">{t('temple.none')}</p> : null}
+      <div className="column">
+        {care.map((hero) => {
+          const treating = hero.treatAt != null && hero.treatAt > now
+          const reviving = hero.resurrectAt != null && hero.resurrectAt > now
+          const lost = hero.condition === 'dead' && !reviving && hero.deaths > 1
+          return (
+            <div key={hero.id} className="card temple-row">
+              <div className="card-top">
+                <button type="button" className="portrait-button" onClick={() => onSelectHero(hero.id)}>
+                  <Portrait hero={hero} />
+                </button>
+                <div className="grow">
+                  <strong>{hero.name}</strong>
+                  <span className="muted">{t(`temple.state.${reviving ? 'reviving' : treating ? 'treating' : lost ? 'lost' : hero.condition}`)}</span>
+                </div>
+              </div>
+              {treating ? (
+                <>
+                  <Bar value={lifeRules.treatMs - (hero.treatAt! - now)} max={lifeRules.treatMs} tone="info" />
+                  <span className="muted">{t('temple.left', { time: waitLabel(hero.treatAt! - now) })}</span>
+                  <button type="button" className="btn ad small" disabled={busy} onClick={onWatch}>
+                    {t('action.adTemple', { left: adsRemaining(save, 'temple', gameNow()), cap: adRules.temple.daily })}
+                  </button>
+                </>
+              ) : null}
+              {reviving ? (
+                <>
+                  <Bar value={lifeRules.reviveMs - (hero.resurrectAt! - now)} max={lifeRules.reviveMs} tone="info" />
+                  <span className="muted">{t('temple.left', { time: waitLabel(hero.resurrectAt! - now) })}</span>
+                </>
+              ) : null}
+              {!treating && (hero.condition === 'injured' || hero.condition === 'critical') ? (
+                <button type="button" className="btn" onClick={() => onAction({ type: 'treat', id: hero.id, now: gameNow() })}>
+                  {t('action.treat')}
+                </button>
+              ) : null}
+              {!reviving && hero.condition === 'dead' && hero.deaths === 1 ? (
+                <button type="button" className="btn gold" disabled={save.gold < lifeRules.reviveCost} onClick={() => onAction({ type: 'revive', id: hero.id, now: gameNow() })}>
+                  {t('ui.revive')} <Res kind="gold" amount={lifeRules.reviveCost} light />
+                </button>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
 export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t, i18n } = useTranslation()
   const cap = visitorCap(save.buildings.inn)
@@ -115,6 +175,10 @@ export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
         {waiting ? t('hint.nextVisitor', { time: waitLabel(save.nextVisitorAt - now) }) : t('hint.innFull', { count: cap, time: waitLabel(nextLeave - now) })}
       </p>
       <p className="muted">{t('interview.allowance', { free, total })}</p>
+      {/* Room at home for new hires (2026-11-30). */}
+      <p className={bedsTaken(save) >= bedCount(save.buildings.house) ? 'banner warn' : 'muted'}>
+        {t('inn.beds', { taken: bedsTaken(save), beds: bedCount(save.buildings.house), free: Math.max(0, bedCount(save.buildings.house) - bedsTaken(save)) })}
+      </p>
       <div className="card column">
         <button type="button" className="btn" disabled={save.gold < refreshCost} onClick={() => onAction({ type: 'innRefresh' })}>
           {t('interview.refresh', { gold: refreshCost })}

@@ -38,7 +38,7 @@ import { applyWithVaultHistory } from './game/specialDungeons'
 import { Market } from './game/marketScreens'
 import { Tavern } from './game/tavernScreens'
 import { IncidentScreen } from './game/incidentScreen'
-import { Inn, Roster } from './game/heroScreens'
+import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
@@ -49,7 +49,7 @@ import { isSoundName, play, unlockSound } from './sound'
 const ExpeditionPanel = lazy(() => import('./ExpeditionPanel').then((mod) => ({ default: mod.ExpeditionPanel })))
 const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default: mod.VillageView })))
 
-type Screen = 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'settings' | 'festival' | 'codex' | 'achievements'
+type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
 
 const DOCK: { screen: Screen; icon: ReactNode }[] = [
@@ -67,7 +67,7 @@ const BUILDING_SCREEN: Record<BuildingId, Screen> = {
   house: 'house',
   guild: 'guild',
   smith: 'smith',
-  temple: 'roster',
+  temple: 'temple',
   fountain: 'town',
   alchemy: 'alchemy',
   magic: 'magic',
@@ -454,6 +454,14 @@ export function App() {
     away.add(save.scout.heroId)
   }
   const readyAchievements = achievementProgress(save, townLevelOf(save).level).filter(({ ready }) => ready).length
+  // What the town badge counts, said in words (2026-11-30).
+  const townBadgeLabel = [
+    save.loot.length ? t('townBadge.loot', { count: save.loot.length }) : '',
+    readyAchievements ? t('townBadge.achievements', { count: readyAchievements }) : '',
+    save.incident ? t('townBadge.incident') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const badges: Partial<Record<Screen, number | boolean>> = {
     town: save.loot.length + readyAchievements + Number(!!save.incident),
     inn: save.visitors.length,
@@ -497,13 +505,14 @@ export function App() {
           invasion={save.invasion ? { warned: warned(save, gameNow()), at: save.invasion.nextAt, last: save.invasion.last ? { at: save.invasion.last.at, won: save.invasion.last.won } : null } : null}
           festival={save.festival && save.festival.season === `${save.calendar.year}-${save.calendar.season}` ? save.festival.kind : null}
           onWish={() => apply({ type: 'wish', now: gameNow() })}
-          active={!covered}
+          active
         />
       </Suspense>
 
       <Hud save={save} onOpen={open} />
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
+        <ContractsCard save={save} onOpen={() => open('guild')} />
         <ProposalCards
           save={save}
           later={proposalLater}
@@ -533,7 +542,11 @@ export function App() {
           <button key={item.screen} type="button" aria-pressed={screen === item.screen || (screen === 'festival' && item.screen === 'town')} onClick={() => { play('tap'); open(item.screen) }}>
               {item.icon}
               <span>{t(`screen.${item.screen}`)}</span>
-              {typeof badge === 'number' && badge > 0 ? <span className="badge">{badge}</span> : badge === true ? <span className="badge dot" /> : null}
+              {typeof badge === 'number' && badge > 0 ? (
+                <span className="badge" title={item.screen === 'town' ? townBadgeLabel : undefined} aria-label={item.screen === 'town' ? townBadgeLabel : undefined}>
+                  {badge}
+                </span>
+              ) : badge === true ? <span className="badge dot" /> : null}
             </button>
           )
         })}
@@ -550,13 +563,13 @@ export function App() {
         <Window
           title={t(`screen.${screen}`)}
           icon={
-            screen === 'alchemy' ? <UiIcon name="alchemy" size={24} /> : screen === 'magic' ? <UiIcon name="magic" size={24} /> : screen === 'training' || screen === 'school' ? <UiIcon name="roster" size={24} /> : screen === 'guild' ? <UiIcon name="party" size={24} /> : screen === 'house' ? <UiIcon name="town" size={24} /> : DOCK.find((item) => item.screen === screen)?.icon ?? <UiIcon name="settings" size={24} />
+            screen === 'alchemy' ? <UiIcon name="alchemy" size={24} /> : screen === 'magic' ? <UiIcon name="magic" size={24} /> : screen === 'training' || screen === 'school' || screen === 'temple' ? <UiIcon name="roster" size={24} /> : screen === 'guild' ? <UiIcon name="party" size={24} /> : screen === 'house' ? <UiIcon name="town" size={24} /> : DOCK.find((item) => item.screen === screen)?.icon ?? <UiIcon name="settings" size={24} />
           }
           onClose={() => { play('close'); setScreen(null) }}
           footer={screen === 'battle' ? <BattleViewTabs view={battleView} onView={setBattleView} /> : undefined}
         >
           {screen === 'town' ? (
-            <><div className="chips">
+            <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
               <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button>
               <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button>
@@ -568,6 +581,7 @@ export function App() {
           {screen === 'achievements' ? <AchievementsScreen save={save} onAction={apply} /> : null}
           {screen === 'inn' ? <Inn save={save} onAction={apply} /> : null}
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
+          {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (
             <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} />
           ) : null}
@@ -690,6 +704,42 @@ function downloadSave(contents: string) {
 
 // The first-play guide: current goal, progress and reward under the HUD.
 // Tapping it opens the screen where the goal is done.
+// Guild contracts at a glance on the village screen (2026-11-30).
+function ContractsCard({ save, onOpen }: { save: GameState; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const board = save.guild
+  if (!board || save.buildings.guild < 1) {
+    return null
+  }
+  const open = [...board.seasonal, ...(board.repeat ? [board.repeat] : [])].filter((contract) => !contract.done).slice(0, 3)
+  if (open.length === 0) {
+    return null
+  }
+  return (
+    <aside className="guide contracts-card">
+      <button type="button" className="guide-body" onClick={onOpen}>
+        <span className="guide-tag">{t('guild.boardTitle')}</span>
+        {open.map((contract) => (
+          <span key={contract.id} className="contract-line">
+            <span>
+              {contract.kind === 'clear'
+                ? t('guild.clear', { dungeon: t(`dungeon.${contract.dungeonId}.name`), need: contract.need })
+                : t('guild.deliver', { material: t(`material.${contract.material}`), need: contract.need })}
+              {contract === board.repeat ? ` · ${t('guild.repeat')}` : ''}
+            </span>
+            <span className="guide-progress">
+              <Bar value={contract.progress} max={contract.need} tone={contract.progress >= contract.need ? 'good' : 'info'} />
+              <span>
+                {Math.min(contract.progress, contract.need)}/{contract.need}
+              </span>
+            </span>
+          </span>
+        ))}
+      </button>
+    </aside>
+  )
+}
+
 function GuideCard({ save, onOpen, onClaim }: { save: GameState; onOpen: (screen: Screen) => void; onClaim: () => void }) {
   const { t } = useTranslation()
   const status = guideStatus(save)

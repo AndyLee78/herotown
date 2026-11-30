@@ -295,6 +295,7 @@
     "reload": "Reload"
   },
   "screen": {
+    "temple": "Temple",
     "codex": "Codex",
     "achievements": "Achievements",
     "legends": "Hall of Fame",
@@ -468,6 +469,7 @@
     "contracts": "Contracts {{done}}/{{count}}"
   },
   "guild": {
+    "boardTitle": "Guild contracts",
     "open": "Open guild",
     "level": "Guild level {{level}}",
     "unbuilt": "The guild is not built yet.",
@@ -2204,6 +2206,28 @@
       "locked": "No dungeon to go to (pick a cleared one)",
       "shared": "Shares a hero with another party; sits this one out",
       "slots": "Waiting for a free guild slot"
+    }
+  },
+  "townBadge": {
+    "heading": "Alerts: {{items}}",
+    "loot": "{{count}} new gear",
+    "achievements": "{{count}} achievements to claim",
+    "incident": "1 village incident"
+  },
+  "inn": {"beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
+  "temple": {
+    "intro": "Wounds heal in {{treat}}; a hero who died once comes back in {{revive}}.",
+    "none": "Nobody needs care.",
+    "left": "{{time}} left",
+    "state": {
+      "injured": "Injured",
+      "critical": "Critical",
+      "dead": "Dead · can be revived once",
+      "lost": "Gone for good",
+      "treating": "Being treated",
+      "reviving": "Being revived",
+      "healthy": "Healthy",
+      "fatigued": "Tired"
     }
   }
 }
