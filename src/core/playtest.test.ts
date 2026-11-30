@@ -149,3 +149,33 @@ describe('early resources and the longer guide', () => {
     expect(at('level10', base).current).toBe(9)
   })
 })
+
+describe('the first half hour', () => {
+  it('always has a gifted visitor in a new village', () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      expect(freshState(seed, now).visitors.some((visitor) => visitor.gift)).toBe(true)
+    }
+  })
+
+  it('marks the first hero for a welcome, once', () => {
+    let state = { ...freshState(3, now), gold: 1000 }
+    const [first, second] = state.visitors
+    state = reduce(state, { type: 'hire', id: first!.id, now })
+    expect(state.firstHero).toBe(first!.id)
+    state = reduce(state, { type: 'seenFirstHero' })
+    expect(state.firstHero).toBeNull()
+    state = reduce(state, { type: 'hire', id: second!.id, now })
+    expect(state.firstHero).toBeNull()
+  })
+
+  it('brings the first incident ten minutes after two heroes, and makes it gentle', () => {
+    let state = { ...freshState(3, now), gold: 1000 }
+    const [first, second] = state.visitors
+    state = reduce(state, { type: 'hire', id: first!.id, now })
+    const late = state.nextIncidentAt
+    state = reduce(state, { type: 'hire', id: second!.id, now })
+    expect(state.nextIncidentAt).toBe(Math.min(late, now + 600_000))
+    const later = reduce(state, { type: 'catchUp', now: now + 600_001 })
+    expect(later.incident?.id).toBe('oldTraveler')
+  })
+})

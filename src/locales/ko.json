@@ -2247,5 +2247,22 @@
     "label": "경험치 물려주기 (+{{xp}} XP)",
     "none": "물려주지 않음",
     "option": "{{name}} · Lv {{level}} → Lv {{after}}"
+  },
+  "firstHero": {
+    "title": "마을의 첫 영웅",
+    "lead": "{{name}} 이 마을의 첫 영웅이 되었다!",
+    "gift": "타고난 재능 「{{gift}}」: {{description}}",
+    "hint": "영웅마다 성격과 재능이 다르다. 여관에서 동료를 더 모아 파티를 꾸려 보자.",
+    "view": "자세히 보기",
+    "ok": "함께 가자"
+  },
+  "news": {
+    "townTag": "마을 성장",
+    "skillTag": "새 기술",
+    "town": "마을 레벨 {{level}}!",
+    "unlocks": "새로 지을 수 있다: {{names}}",
+    "maxLevel": "건물을 Lv{{level}}까지 올릴 수 있다",
+    "skill": "{{name}}이(가) 새 기술을 배울 수 있다",
+    "skillHint": "눌러서 세 갈래 중 하나를 고르자"
   }
 }

@@ -1,7 +1,7 @@
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
-import { advanceIncident, nextIncidentTime, readIncidentState, resolveIncident, type Incident, type IncidentLog } from './incidents'
+import { advanceIncident, hurryFirstIncident, nextIncidentTime, readIncidentState, resolveIncident, type Incident, type IncidentLog } from './incidents'
 import { claimAchievement, codexDungeons, readAchievements, readCodex, recordCollection, recordDungeonClear, recordEncounter, restoreCollection, type Codex } from './codex'
 import { canLearn, skillPicks } from './skills'
 import { deliver, ensureBoard, expeditionSlotsFor, guildLevel, progressClear, readBoard, type GuildBoard } from './guild'
@@ -34,7 +34,7 @@ import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, f
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import type { Genes } from './genes'
-import type { Bond, ClassId, CombatError, DungeonReport, Gear, GearSlot, GearType, Gender, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
+import type { Bond, ClassId, CombatError, DungeonReport, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
 export const SAVE_VERSION = 32
 
@@ -314,6 +314,8 @@ export type GameState = {
   familyNonce: number
   // Children who have just come of age, for the welcome notice (cleared by 'seenAdults').
   comingOfAge: string[]
+  // The village's first hero, until the welcome is closed (2026-11-30).
+  firstHero?: string | null
   fountain: FountainState
   alchemy: AlchemyJob | null
   potions: Supplies
@@ -422,6 +424,7 @@ export type GameAction =
   | { type: 'assignRetiree'; id: string; building: BuildingId | null }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'seenAdults' }
+  | { type: 'seenFirstHero' }
   | { type: 'scout'; heroId: string; now: number }
   | { type: 'buyIntel' }
   | { type: 'drill'; heroId: string; now: number }
@@ -487,7 +490,7 @@ export function freshState(seed: number, now: number): GameState {
     calendar: { year: timeRules.startYear, season: 'spring', intoSeasonMs: 0 },
     lastTickAt: now,
     // The first visitors always include a tank and a healer, so a new village can field a working party.
-    visitors: stampVisitors(generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[]), now),
+    visitors: stampVisitors(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[])), now),
     roster: [],
     presets: makePresets(),
     presetId: 'p1',
@@ -629,14 +632,17 @@ function apply(state: GameState, action: GameAction): GameState {
     if (bedsTaken(state) >= bedCount(state.buildings.house)) {
       return { ...state, notice: 'beds' }
     }
+    // The village's very first hero gets a welcome (2026-11-30).
+    const first = state.roster.length === 0 && state.retirees.length === 0 && state.graveyard.length === 0
     const hired = {
       ...state,
       notice: null,
       gold: state.gold - progression.hireCost,
       visitors: state.visitors.filter((entry) => entry.id !== hero.id),
       roster: [...state.roster, hero],
+      ...(first ? { firstHero: hero.id } : {}),
     }
-    return scheduleVisitor(hired, action.now ?? state.lastTickAt)
+    return hurryFirstIncident(scheduleVisitor(hired, action.now ?? state.lastTickAt), action.now ?? state.lastTickAt)
   }
   if (action.type === 'rest') {
     // Wages are paid once per season by the clock, so resting is free.
@@ -938,6 +944,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenAdults') {
     return { ...state, comingOfAge: [] }
+  }
+  if (action.type === 'seenFirstHero') {
+    return { ...state, firstHero: null }
   }
   if (action.type === 'acceptProposal') {
     return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
@@ -3191,4 +3200,18 @@ function readAutoChoice(plan: AutoPlan): AutoPlan {
       : undefined
   const { presets: _p, targets: _t, ...rest } = plan
   return { ...rest, ...(presets?.length ? { presets } : {}), ...(targets && Object.keys(targets).length ? { targets } : {}) }
+}
+
+// One starting visitor always has an inborn gift, so a new village meets
+// what makes heroes different from the first minute (2026-11-30). The blood
+// gift is left out: it would change potentials already rolled.
+function giftOne(seed: number, visitors: Hero[]): Hero[] {
+  if (visitors.length === 0 || visitors.some((hero) => hero.gift)) {
+    return visitors
+  }
+  const gifts = giftRules.gifts.map((entry) => entry.id as GiftId).filter((id) => id !== 'heroBlood')
+  const rng = createRng(seed + 7_777)
+  const index = rng.int(visitors.length)
+  const gift = rng.pick(gifts)
+  return visitors.map((hero, at) => (at === index && gift ? { ...hero, gift } : hero))
 }

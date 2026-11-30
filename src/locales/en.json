@@ -2247,5 +2247,22 @@
     "label": "Pass on experience (+{{xp}} XP)",
     "none": "Do not pass on",
     "option": "{{name}} · Lv {{level}} → Lv {{after}}"
+  },
+  "firstHero": {
+    "title": "The village's first hero",
+    "lead": "{{name}} is the village's first hero!",
+    "gift": "Born gift \"{{gift}}\": {{description}}",
+    "hint": "Every hero has their own personality and talents. Gather more at the inn to build a party.",
+    "view": "View",
+    "ok": "Let's go"
+  },
+  "news": {
+    "townTag": "Village grows",
+    "skillTag": "New skill",
+    "town": "Village level {{level}}!",
+    "unlocks": "Now you can build: {{names}}",
+    "maxLevel": "Buildings can rise to Lv{{level}}",
+    "skill": "{{name}} can learn a new skill",
+    "skillHint": "Tap to pick one of three branches"
   }
 }

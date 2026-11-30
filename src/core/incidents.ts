@@ -23,6 +23,15 @@ export type Incident = { id: string; actors: string[]; at: number; expiresAt: nu
 export type IncidentChange = { kind: EffectKind; amount: number; refId?: string }
 export type IncidentLog = { id: string; choice: string; at: number; branch?: number; changes?: IncidentChange[] }
 
+// Once a new village has two grown-ups, its first incident comes soon, so
+// the player meets a choice in the first half hour (2026-11-30).
+export function hurryFirstIncident<S extends { incidentNonce: number; nextIncidentAt: number; roster: Hero[] }>(state: S, now: number): S {
+  if (state.incidentNonce !== 0 || livingAdults(state as unknown as GameState).length < data.minAdults) {
+    return state
+  }
+  return { ...state, nextIncidentAt: Math.min(state.nextIncidentAt, now + data.firstDelayMs) }
+}
+
 export function nextIncidentTime(seed: number, nonce: number, from: number): number {
   const rng = createRng(seed + nonce * data.seedStride + 1)
   return from + Math.round(timeRules.seasonMs * (data.minSeasonShare + rng.next() * (data.maxSeasonShare - data.minSeasonShare)))
@@ -213,7 +222,9 @@ export function advanceIncident(state: GameState, now: number): GameState {
   const incidentNonce = state.incidentNonce + 1
   const rng = createRng(state.seed + incidentNonce * data.seedStride)
   let roll = rng.next() * available.reduce((sum, { definition }) => sum + definition.weight, 0)
-  const selected = available.find(({ definition }) => (roll -= definition.weight) < 0) ?? available.at(-1)!
+  // The village's first incident is a gentle one, when it fits (2026-11-30).
+  const first = state.incidentNonce === 0 ? available.find(({ definition }) => definition.id === data.first) : undefined
+  const selected = first ?? available.find(({ definition }) => (roll -= definition.weight) < 0) ?? available.at(-1)!
   const id = selected.definition.id
   const at = state.nextIncidentAt
   const incident = { id, actors: rng.pick(selected.groups)!, at, expiresAt: at + data.durationSeasons * timeRules.seasonMs }

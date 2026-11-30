@@ -17,6 +17,7 @@ import {
   residents,
   timeRules,
   townLevelOf,
+  townLevel,
   warned,
   villageRules,
   visitorCap,
@@ -41,7 +42,7 @@ import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
-import { Absence, Alchemy, ComingOfAge, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
+import { Absence, Alchemy, ComingOfAge, FirstHero, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { loadGame, storeGame } from './storage'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -51,6 +52,7 @@ const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default:
 
 type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
+type NewsItem = { key: string; kind: 'town'; level: number; unlocks: BuildingId[]; maxLevel: number } | { key: string; kind: 'skill'; heroId: string }
 
 const DOCK: { screen: Screen; icon: ReactNode }[] = [
   { screen: 'town', icon: <UiIcon name="town" size={26} /> },
@@ -113,6 +115,9 @@ export function App() {
   const { t, i18n } = useTranslation()
   const [save, setSave] = useState<GameState | null>(null)
   const saveRef = useRef<GameState | null>(null)
+  // Cards for a new town level and for heroes who can learn a skill (2026-11-30).
+  const [news, setNews] = useState<NewsItem[]>([])
+  const seen = useRef<{ level: number; points: Record<string, number> } | null>(null)
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -123,6 +128,33 @@ export function App() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const [updateReady, setUpdateReady] = useState(false)
   const updateSw = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
+
+  useEffect(() => {
+    if (!save) {
+      return
+    }
+    const level = townLevelOf(save).level
+    const points = Object.fromEntries(save.roster.map((hero) => [hero.id, hero.skillPoints]))
+    const before = seen.current
+    seen.current = { level, points }
+    if (!before) {
+      return
+    }
+    const fresh: NewsItem[] = []
+    if (level > before.level) {
+      const unlocks = villageRules.buildings.filter((building) => building.unlockLevel > before.level && building.unlockLevel <= level).map((building) => building.id as BuildingId)
+      const maxLevel = townLevel(level).maxBuildingLevel > townLevel(before.level).maxBuildingLevel ? townLevel(level).maxBuildingLevel : 0
+      fresh.push({ key: `town-${level}`, kind: 'town', level, unlocks, maxLevel })
+    }
+    for (const hero of save.roster) {
+      if (hero.skillPoints > (before.points[hero.id] ?? hero.skillPoints)) {
+        fresh.push({ key: `skill-${hero.id}-${hero.level}`, kind: 'skill', heroId: hero.id })
+      }
+    }
+    if (fresh.length) {
+      setNews((list) => [...list.filter((item) => !fresh.some((entry) => entry.key === item.key)), ...fresh].slice(-3))
+    }
+  }, [save])
   const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | null>(null)
   const [proposalLater, setProposalLater] = useState<string[]>([])
   const [reportUnseen, setReportUnseen] = useState(false)
@@ -513,6 +545,27 @@ export function App() {
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         <ContractsCard save={save} onOpen={() => open('guild')} />
+        {news.map((item) => (
+          <aside key={item.key} className="guide news-card">
+            <button type="button" className="guide-body" onClick={() => {
+              setNews((list) => list.filter((entry) => entry.key !== item.key))
+              if (item.kind === 'skill') { setSelectedId(item.heroId); open('roster') } else { open('town') }
+            }}>
+              <span className="guide-tag">{t(item.kind === 'town' ? 'news.townTag' : 'news.skillTag')}</span>
+              <strong>
+                {item.kind === 'town'
+                  ? t('news.town', { level: item.level })
+                  : t('news.skill', { name: save.roster.find((hero) => hero.id === item.heroId)?.name ?? '' })}
+              </strong>
+              {item.kind === 'town' && item.unlocks.length ? (
+                <span className="muted">{t('news.unlocks', { names: item.unlocks.map((id) => t(`building.${id}`)).join(', ') })}</span>
+              ) : null}
+              {item.kind === 'town' && item.maxLevel ? <span className="muted">{t('news.maxLevel', { level: item.maxLevel })}</span> : null}
+              {item.kind === 'skill' ? <span className="muted">{t('news.skillHint')}</span> : null}
+            </button>
+            <button type="button" className="btn tiny" aria-label={t('action.close')} onClick={() => setNews((list) => list.filter((entry) => entry.key !== item.key))}>×</button>
+          </aside>
+        ))}
         <ProposalCards
           save={save}
           later={proposalLater}
@@ -624,6 +677,13 @@ export function App() {
       ) : null}
 
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} /> : null}
+      {save.firstHero && save.absence == null && confirm == null ? (
+        <FirstHero
+          save={save}
+          onView={(id) => { apply({ type: 'seenFirstHero' }); setSelectedId(id); open('roster') }}
+          onClose={() => { play('close'); apply({ type: 'seenFirstHero' }) }}
+        />
+      ) : null}
       {welcoming ? (
         <ComingOfAge
           save={save}

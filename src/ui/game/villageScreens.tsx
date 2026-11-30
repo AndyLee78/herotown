@@ -5,6 +5,7 @@ import { IconSheet, UiIcon } from './icons'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  personalityOf,
   POTION_IDS,
   PROMOTION_FREE,
   STAT_KEYS,
@@ -562,6 +563,41 @@ function parentNames(save: GameState, hero: Hero): string {
 }
 
 // Children who just came of age join the hero lists with a welcome (Docs/tasks.md 50).
+// The village's first hero, introduced once (2026-11-30).
+export function FirstHero({ save, onView, onClose }: { save: GameState; onView: (id: string) => void; onClose: () => void }) {
+  const { t, i18n } = useTranslation()
+  const hero = save.roster.find((entry) => entry.id === save.firstHero)
+  if (!hero) {
+    return null
+  }
+  const korean = i18n.language.startsWith('ko')
+  const personality = personalityOf(hero)
+  return (
+    <Window title={t('firstHero.title')} onClose={onClose} small>
+      <div className="first-hero column">
+        <div className="card-top">
+          <Portrait hero={hero} />
+          <div className="grow">
+            <strong>{t('firstHero.lead', { name: korean ? josa(hero.name, '이') : hero.name })}</strong>
+            <span className="chips">
+              <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
+              <Chip>{t(`personality.names.${personality}`)}</Chip>
+              {hero.gift ? <Chip tone="warn">{t(`gift.${hero.gift}.name`)}</Chip> : null}
+            </span>
+          </div>
+        </div>
+        <p className="muted">{t(`personality.descriptions.${personality}`)}</p>
+        {hero.gift ? <p>{t('firstHero.gift', { gift: t(`gift.${hero.gift}.name`), description: t(`gift.${hero.gift}.description`) })}</p> : null}
+        <p>{t('firstHero.hint')}</p>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => onView(hero.id)}>{t('firstHero.view')}</button>
+          <button type="button" className="btn primary" onClick={onClose}>{t('firstHero.ok')}</button>
+        </div>
+      </div>
+    </Window>
+  )
+}
+
 export function ComingOfAge({ save, onView, onClose }: { save: GameState; onView: (id: string) => void; onClose: () => void }) {
   const { t, i18n } = useTranslation()
   const grown = save.comingOfAge.flatMap((id) => save.roster.find((hero) => hero.id === id) ?? [])
