@@ -2655,7 +2655,7 @@ button.chip {
 /* Cloud save (Docs/cloud-save.md). */
 .cloud-card { gap: 6px; }
 .cloud-card .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.cloud-card input[type="email"] { flex: 1 1 180px; min-width: 0; }
+.cloud-card input { flex: 1 1 180px; min-width: 0; }
 .cloud-conflict { gap: 8px; }
 .cloud-conflict .row { display: flex; flex-wrap: wrap; gap: 6px; }
 .cloud-side { gap: 2px; }

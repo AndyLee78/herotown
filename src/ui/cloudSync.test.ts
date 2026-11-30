@@ -11,6 +11,7 @@ function fakeCloud() {
     session: async () => ({ email: 'a@b.c' }),
     onAuth: () => () => {},
     signIn: async () => {},
+    verify: async () => {},
     signOut: async () => {},
     head: async () => row?.head ?? null,
     pull: async () => row,

@@ -26,6 +26,12 @@ export async function supabaseBackend(url: string, anonKey: string): Promise<Clo
       const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } })
       if (error) throw new Error(error.message)
     },
+    // The code in the same email signs in where the link would open elsewhere
+    // (an installed app on iOS keeps its own storage).
+    async verify(email, code) {
+      const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+      if (error) throw new Error(error.message)
+    },
     async signOut() {
       await client.auth.signOut()
     },

@@ -14,6 +14,7 @@ export type CloudBackend = {
   session(): Promise<{ email: string } | null>
   onAuth(listener: (user: { email: string } | null) => void): () => void
   signIn(email: string, redirectTo: string): Promise<void>
+  verify(email: string, code: string): Promise<void>
   signOut(): Promise<void>
   head(): Promise<CloudHead | null>
   pull(): Promise<{ text: string; head: CloudHead } | null>

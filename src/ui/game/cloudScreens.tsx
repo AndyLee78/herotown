@@ -12,6 +12,7 @@ function when(at: number, language: string): string {
 export function CloudCard({ cloud }: { cloud: CloudStatus }) {
   const { t, i18n } = useTranslation()
   const [address, setAddress] = useState('')
+  const [code, setCode] = useState('')
   if (!cloud.configured) {
     return <p className="muted">{t('cloud.off')}</p>
   }
@@ -20,6 +21,14 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
       <div className="card column cloud-card">
         <span>{t('cloud.lead')}</span>
         {cloud.sent ? <span className="banner">{t('cloud.sent')}</span> : null}
+        {cloud.sent ? (
+          <div className="row">
+            <input inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder={t('cloud.code')} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
+            <button type="button" className="btn primary small" disabled={cloud.busy || code.length < 6} onClick={() => cloud.verify(address.trim(), code)}>
+              {t('cloud.verify')}
+            </button>
+          </div>
+        ) : null}
         <div className="row">
           <input type="email" inputMode="email" autoComplete="email" placeholder={t('cloud.email')} value={address} onChange={(event) => setAddress(event.target.value)} />
           <button type="button" className="btn primary small" disabled={cloud.busy || !/.+@.+\..+/.test(address)} onClick={() => cloud.signIn(address.trim())}>
