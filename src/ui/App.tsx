@@ -646,7 +646,7 @@ export function App() {
           ) : null}
           {screen === 'codex' ? <CodexScreen save={save} /> : null}
           {screen === 'achievements' ? <AchievementsScreen save={save} onAction={apply} /> : null}
-          {screen === 'inn' ? <Inn save={save} onAction={apply} /> : null}
+          {screen === 'inn' ? <Inn save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('inn')} /> : null}
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (

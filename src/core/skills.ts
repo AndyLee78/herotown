@@ -1,3 +1,4 @@
+import { promotionEffect } from './growth'
 import { titleRules } from './titles'
 import { classById, giftRules, personalityRules, trainingRules } from './data'
 import { gearEffect, setBonuses } from './gear'
@@ -168,6 +169,8 @@ export function heroSkillEffects(hero: Hero, context: SkillContext = {}): SkillT
   })
   for (const id of hero.titles ?? []) addEffect(totals, titleRules.find(rule => rule.id === id)?.effect)
   addEffect(totals, giftEffect(hero.gift))
+  // A promoted hero's class effect (Docs/growth.md).
+  addEffect(totals, promotionEffect(hero))
   // Weapon and armour types and their options (Docs/identity.md 5b).
   const uniques = new Set<string>()
   for (const item of hero.gear) {

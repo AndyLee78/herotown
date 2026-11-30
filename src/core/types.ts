@@ -278,6 +278,10 @@ export type Hero = TitleHistory & {
   personality?: PersonalityId
   // An inborn gift (Docs/identity.md 5a); most heroes have none.
   gift?: GiftId
+  // Growth (Docs/growth.md): potential gained by awakening, a promotion, a young prospect.
+  awakened?: number
+  promoted?: true
+  prospect?: true
   // Defeats in a row, and trips watched from home while friends went (Docs/personality.md).
   losses?: number
   benched?: number

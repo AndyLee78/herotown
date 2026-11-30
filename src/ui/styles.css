@@ -2633,3 +2633,6 @@ button.chip {
 .reward-card:hover { transform: translateY(-2px); }
 .reward-card.rare { border-color: #c9a43a; background: #fff6d8; }
 @media (max-width: 420px) { .reward-cards { grid-template-columns: 1fr; } }
+
+/* Growth panel (Docs/growth.md). */
+.growth-panel { display: flex; flex-direction: column; gap: 6px; }

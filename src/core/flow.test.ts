@@ -157,7 +157,7 @@ describe('early game safety nets', () => {
       ...state,
       roster: state.roster.filter((hero) => hero.classId !== 'cleric'),
       visitors: [],
-      nextVisitorAt: now,
+      innDay: undefined,
     }
     const later = reduce(noHealer, { type: 'catchUp', now: now + 1000 })
     expect(later.visitors[0]?.classId).toBe('cleric')

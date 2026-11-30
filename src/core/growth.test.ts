@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest'
+import { classById } from './data'
+import { gainXp } from './dungeon'
+import { freshState, migrate, reduce, type GameState } from './game'
+import { arrivalLevel, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
+import { createHero, generateHero } from './hero'
+import { createRng } from './rng'
+import { heroSkillEffects } from './skills'
+import { progression } from './data'
+import type { ClassId, Hero } from './types'
+
+// Docs/growth.md: heroes who grow with the village, visitors by age.
+
+const now = 1_700_000_000_000
+const stats = { str: 14, agi: 12, vit: 14, int: 10, wil: 10, wis: 10 }
+
+function hero(id: string, classId: ClassId = 'warrior', level = 1, extra: Partial<Hero> = {}): Hero {
+  const starter = classById(classId).skills[0]!.id
+  return { ...createHero({ id, name: id, gender: 'female', classId, age: 22, potentials: stats, level, training: level - 1, learned: [starter], personality: 'loner' }), ...extra }
+}
+
+describe('visitor potential and level', () => {
+  it('makes high potential rare, a few gifted far beyond, never past the cap', () => {
+    const rng = createRng(5)
+    const rolls = Array.from({ length: 4000 }, () => rollPotential(rng))
+    const high = rolls.filter((value) => value >= 80).length / rolls.length
+    expect(high).toBeLessThan(0.25)
+    expect(rolls.some((value) => value > 90)).toBe(true)
+    expect(Math.max(...rolls)).toBeLessThanOrEqual(growthRules.potential.base + growthRules.potential.spread + growthRules.potential.talentMax)
+  })
+
+  it('brings older visitors at a higher level, always below what their potential can reach', () => {
+    expect(realizedShare(16)).toBeLessThan(realizedShare(25))
+    expect(realizedShare(25)).toBeLessThan(realizedShare(34))
+    const rng = createRng(9)
+    for (const potential of [30, 60, 90, 129]) {
+      for (const age of [15, 18, 24, 30, 36]) {
+        const level = arrivalLevel(potential, age, rng)
+        expect(level).toBeGreaterThanOrEqual(1)
+        expect(level).toBeLessThan(levelLimit(potential))
+      }
+    }
+    const young = arrivalLevel(110, 17, createRng(1))
+    const old = arrivalLevel(50, 34, createRng(1))
+    expect(old).toBeGreaterThan(young)
+  })
+
+  it('prices veterans by the square of their level', () => {
+    expect(hireCost({ level: 1 })).toBe(35)
+    expect(hireCost({ level: 5 })).toBe(95)
+    expect(hireCost({ level: 10 })).toBe(283)
+  })
+
+  it('starts a village with Lv1 newcomers and gives later visitors their level', () => {
+    const start = freshState(3, now)
+    expect(start.visitors.every((visitor) => visitor.level === 1)).toBe(true)
+    const visitor = generateHero(createRng(4), 'v', 0, 0.5, 'warrior')
+    expect(visitor.training).toBe(visitor.level - 1)
+  })
+
+  it('sometimes brings a young prospect in the day\'s batch', () => {
+    let prospects = 0
+    let state = freshState(11, now)
+    for (let day = 0; day < 200; day += 1) {
+      state = reduce({ ...state, innDay: undefined }, { type: 'catchUp', now: state.lastTickAt + 1000 })
+      const young = state.visitors.filter((visitor) => visitor.prospect)
+      if (young.length) {
+        prospects += 1
+        expect(young[0]!.age).toBeLessThanOrEqual(growthRules.prospect.ageMax)
+      }
+    }
+    expect(prospects / 200).toBeGreaterThan(0.1)
+    expect(prospects / 200).toBeLessThan(0.3)
+  })
+})
+
+describe('awakening and promotion', () => {
+  it('raises the main stats from Lv5 as a hero levels with the village', () => {
+    const start = hero('a', 'warrior', 4)
+    const [first, second] = mainStats('warrior')
+    const grown = gainXp(start, 4 * progression.xpPerLevel + 5 * progression.xpPerLevel)
+    expect(grown.level).toBe(6)
+    expect(grown.potentials[first!]).toBe(start.potentials[first!] + 2)
+    expect(grown.potentials[second!]).toBe(start.potentials[second!] + 2)
+    expect(grown.awakened).toBeGreaterThan(0)
+    expect(grown.stats[first!]).toBeGreaterThan(start.stats[first!])
+  })
+
+  it('awakens a prospect sooner and faster, an older hero slower', () => {
+    const xp = 2 * progression.xpPerLevel + 3 * progression.xpPerLevel + 4 * progression.xpPerLevel
+    const young = gainXp(hero('p', 'mage', 2, { prospect: true }), xp)
+    const plain = gainXp(hero('q', 'mage', 2), xp)
+    expect(young.awakened ?? 0).toBeGreaterThan(plain.awakened ?? 0)
+    const many = 30 * 31 * progression.xpPerLevel
+    const old = gainXp(hero('o', 'mage', 1, { age: 33 }), many)
+    const mid = gainXp(hero('m', 'mage', 1), many)
+    expect(old.awakened ?? 0).toBeLessThan(mid.awakened ?? 0)
+  })
+
+  it('promotes a seasoned hero for valour and gold, once', () => {
+    const veteran = hero('v', 'cleric', 20, { deeds: { bossKills: 10 } })
+    const base = freshState(2, now)
+    const state: GameState = { ...base, gold: 1000, vault: { ...base.vault, valor: 50 }, roster: [veteran] }
+    const done = reduce(state, { type: 'promoteHero', heroId: 'v' })
+    const after = done.roster[0]!
+    expect(after.promoted).toBe(true)
+    expect(after.potentials.wis).toBe(veteran.potentials.wis + growthRules.promotion.potentials)
+    expect(done.gold).toBe(1000 - growthRules.promotion.cost.gold)
+    expect(heroSkillEffects(after).heal - heroSkillEffects(veteran).heal).toBeCloseTo((promotionEffect(after) as { heal: number }).heal)
+    expect(reduce(done, { type: 'promoteHero', heroId: 'v' }).notice).toBe('locked')
+    expect(reduce({ ...state, roster: [hero('n', 'cleric', 19, { deeds: { bossKills: 10 } })] }, { type: 'promoteHero', heroId: 'n' }).notice).toBe('locked')
+    expect(reduce({ ...state, gold: 10 }, { type: 'promoteHero', heroId: 'v' }).notice).toBe('resources')
+  })
+
+  it('gives heroes from an older save the awakening their levels earned, once', () => {
+    const old = hero('h', 'warrior', 12)
+    const state = { ...freshState(2, now), roster: [old] }
+    const saved = JSON.parse(JSON.stringify({ ...state, version: 32 }))
+    const loaded = migrate(saved, now)
+    const [first] = mainStats('warrior')
+    expect(loaded.roster[0]!.potentials[first!]).toBeGreaterThan(old.potentials[first!])
+    const again = migrate(JSON.parse(JSON.stringify(loaded)), now)
+    expect(again.roster[0]!.potentials).toEqual(loaded.roster[0]!.potentials)
+  })
+})
+
+describe('calling new visitors', () => {
+  it('is free for a small village, gold as it fills, an ad once full', () => {
+    expect(refreshPrice(0)).toMatchObject({ gold: 0, ad: false })
+    expect(refreshPrice(3).gold).toBe(20)
+    expect(refreshPrice(5).gold).toBe(80)
+    expect(refreshPrice(7).gold).toBe(160)
+    expect(refreshPrice(8)).toMatchObject({ ad: true, daily: 1 })
+  })
+})
+
+describe('an older save at the inn', () => {
+  it('gets a fresh batch of visitors right away', () => {
+    const state = freshState(4, now)
+    const saved = JSON.parse(JSON.stringify({ ...state, version: 32 }))
+    delete saved.innDay
+    const loaded = reduce(migrate(saved, now), { type: 'catchUp', now: now + 1000 })
+    expect(loaded.innDay).toBeDefined()
+    expect(loaded.visitors.some((visitor) => !state.visitors.some(({ id }) => id === visitor.id))).toBe(true)
+  })
+})

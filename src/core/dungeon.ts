@@ -1,3 +1,4 @@
+import { awaken } from './growth'
 import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
 import { heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
@@ -187,7 +188,9 @@ export function gainXp(hero: Hero, amount: number, { gear = true }: { gear?: boo
   if (level === hero.level) {
     return { ...hero, xp }
   }
-  return { ...createHero({ ...hero, level, training: hero.training + (level - hero.level) * progression.trainingPerLevel }), xp, level }
+  // Each level a hero reaches with the village awakens some potential (Docs/growth.md).
+  const grown = awaken(hero, hero.level, level)
+  return { ...createHero({ ...grown, level, training: hero.training + (level - hero.level) * progression.trainingPerLevel }), xp, level }
 }
 
 export type StatusToll = { poisonShare: number; stunned: number; muted: number; trapShare?: number; ambushShare?: number; blastShare?: number }

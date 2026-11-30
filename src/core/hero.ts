@@ -1,3 +1,4 @@
+import { arrivalLevel, growthRules, rollPotential } from './growth'
 import { readTitles } from './titles'
 import { ageBands, ageMultiplier, bandForAge, classById, classList, giftRules, maxAge, names, personalityRules, progression, traits } from './data'
 import { normalizeGear } from './gear'
@@ -39,6 +40,9 @@ export type HeroDraft = import('./types').TitleHistory & {
   school?: Hero['school']
   personality?: Hero['personality']
   gift?: GiftId
+  awakened?: number
+  promoted?: true
+  prospect?: true
   losses?: number
   benched?: number
   gear?: Array<Partial<Gear>>
@@ -121,6 +125,9 @@ export function createHero(draft: HeroDraft): Hero {
     ...(draft.school ? { school: draft.school } : {}),
     personality: draft.personality ?? personalityFor(draft.id),
     ...(isGift(draft.gift) ? { gift: draft.gift } : {}),
+    ...(draft.awakened ? { awakened: Math.max(0, Math.round(draft.awakened)) } : {}),
+    ...(draft.promoted ? { promoted: true as const } : {}),
+    ...(draft.prospect ? { prospect: true as const } : {}),
     ...(draft.losses ? { losses: draft.losses } : {}),
     ...(draft.benched ? { benched: draft.benched } : {}),
     gear: draft.gear ? draft.gear.map((item) => normalizeGear(item, draft.classId)) : [normalizeGear(undefined, draft.classId)],
@@ -239,7 +246,7 @@ export function restHero(hero: Hero, bonus = 0): Hero {
 
 // `forced` sets the class (the inn sending what the village lacks); the
 // draws stay the same so other visitors from the seed are unchanged.
-export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0): Hero {
+export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false): Hero {
   const drawn: Gender = rng.next() < 1 - femaleChance ? 'male' : 'female'
   const gender: Gender = forced && classById(forced).femaleOnly ? 'female' : drawn
   const pool = classList.filter((klass) => gender === 'female' || !klass.femaleOnly)
@@ -247,8 +254,11 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   const classId = forced ?? picked
   const classDef = classById(classId)
   const span = progression.visitorAgeMax - progression.visitorAgeMin
-  const age = progression.visitorAgeMin + rng.int(span)
-  const potential = 30 + potentialBonus + rng.int(60)
+  const drawnAge = progression.visitorAgeMin + rng.int(span)
+  // A prospect is young (Docs/growth.md); the draw above still happens so other rolls keep their place.
+  const age = prospect ? growthRules.prospect.ageMin + (drawnAge % (growthRules.prospect.ageMax - growthRules.prospect.ageMin + 1)) : drawnAge
+  // Potential does not follow the town level any more: only player-earned bonuses add.
+  const potential = rollPotential(rng) + potentialBonus
   const scale = 0.75 + potential / 200
   const potentials = {} as Stats
   for (const key of STAT_KEYS) {
@@ -256,7 +266,14 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   }
   const traitIds = [rng.pick(traits).id]
   const gift = rollGift(id, giftRules.chance + giftBonus)
+  // Older visitors come with experience; the young come low and grow (Docs/growth.md).
+  // The village's opening day draws only newcomers at Lv1.
+  const rolled = arrivalLevel(potential, age, rng)
+  const level = fresh ? 1 : rolled
   return createHero({
+    level,
+    training: level - 1,
+    ...(prospect ? { prospect: true as const } : {}),
     id,
     name: rng.pick(names[gender]),
     gender,
@@ -276,9 +293,10 @@ export function generateVisitors(
   femaleChance = 0.5,
   forced: ClassId[] = [],
   giftBonus = 0,
+  fresh = false,
 ): Hero[] {
   const rng = createRng(seed)
-  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus))
+  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh))
 }
 
 function clampAge(age: number): number {

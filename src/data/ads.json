@@ -14,5 +14,8 @@
     "daily": 5,
     "shortenRatio": 0.3,
     "shortenMinMs": 120000
+  },
+  "inn": {
+    "daily": 1
   }
 }

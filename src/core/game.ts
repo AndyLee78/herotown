@@ -1,3 +1,4 @@
+import { awaken as awakenLevels, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
@@ -30,14 +31,14 @@ import { claimReward, offerReward, readRewardChoices, type RewardChoice } from '
 import { canWield, forgeGear, normalizeGear, orderId, recipeById, rerollOption, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge } from './hero'
+import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 32
+export const SAVE_VERSION = 33
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -46,9 +47,9 @@ export function townLevelOf(state: Pick<GameState, 'fame' | 'promoted'>) {
   return townLevel(state.fame, state.promoted ?? PROMOTION_FREE)
 }
 
-export function innRefreshCost(state: Pick<GameState, 'fame' | 'promoted'>): number {
-  const { base, perTownLevel } = villageRules.inn.refreshCost
-  return base + perTownLevel * townLevelOf(state).level
+// Gold for calling new visitors now; 0 when free or when only an ad will do (Docs/growth.md).
+export function innRefreshCost(state: GameState): number {
+  return refreshPrice(state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead').length).gold
 }
 
 export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter'
@@ -228,6 +229,7 @@ export type GameNotice =
   | 'tavernFull'
   | 'gatherSize'
   | 'notHeir'
+  | 'adOnly'
   | 'wrongClass'
   | 'noLegends'
   | 'shrineFull'
@@ -317,6 +319,9 @@ export type GameState = {
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
   firstHero?: string | null
+  // The inn's day of the current visitors, and paid refreshes that day (Docs/growth.md).
+  innDay?: string
+  innRefreshes?: { day: string; count: number }
   // Reward choices from won trips sent by hand, and a counter for their seeds (2026-11-30).
   rewardChoices?: RewardChoice[]
   rewardNonce?: number
@@ -375,7 +380,7 @@ export function freshAutomation(): Automation {
 
 export type Festival = { season: string; kind: SeasonId }
 
-export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training'
+export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn'
 
 export type AdUses = {
   date: string
@@ -429,6 +434,7 @@ export type GameAction =
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
+  | { type: 'promoteHero'; heroId: string }
   | { type: 'claimReward'; id: string; index: number }
   | { type: 'scout'; heroId: string; now: number }
   | { type: 'buyIntel' }
@@ -485,7 +491,7 @@ export function freshState(seed: number, now: number): GameState {
     achievements: [],
     questProgress: 0,
     questClaimed: false,
-    nextVisitorAt: now + villageRules.inn.arriveEveryMs,
+    nextVisitorAt: nextInnDay(now),
     warning: null,
     graveyard: [],
     seed,
@@ -495,7 +501,9 @@ export function freshState(seed: number, now: number): GameState {
     calendar: { year: timeRules.startYear, season: 'spring', intoSeasonMs: 0 },
     lastTickAt: now,
     // The first visitors always include a tank and a healer, so a new village can field a working party.
-    visitors: stampVisitors(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[])), now),
+    // The opening day's newcomers, all Lv1; the next batch comes at the next dawn (Docs/growth.md).
+    visitors: stampVisitors(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[], 0, true)), now),
+    innDay: innDayKey(now),
     roster: [],
     presets: makePresets(),
     presetId: 'p1',
@@ -599,7 +607,7 @@ export function migrate(raw: unknown, now: number): GameState {
     return restoreCollection(fromLegacy(record, now))
   }
   if (typeof record.version === 'number' && record.version >= 2 && record.version <= SAVE_VERSION) {
-    const next = unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version))
+    const next = awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version)
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -630,7 +638,8 @@ function apply(state: GameState, action: GameAction): GameState {
     if (!hero) {
       return { ...state, notice: 'missing' }
     }
-    if (state.gold < progression.hireCost) {
+    // Veterans cost more (Docs/growth.md).
+    if (state.gold < hireCost(hero)) {
       return { ...state, notice: 'poor' }
     }
     // Babies on the way already have a bed waiting for them.
@@ -642,7 +651,7 @@ function apply(state: GameState, action: GameAction): GameState {
     const hired = {
       ...state,
       notice: null,
-      gold: state.gold - progression.hireCost,
+      gold: state.gold - hireCost(hero),
       visitors: state.visitors.filter((entry) => entry.id !== hero.id),
       roster: [...state.roster, hero],
       ...(first ? { firstHero: hero.id } : {}),
@@ -803,7 +812,12 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'refreshVisitors' || action.type === 'innRefresh') {
     const paid = action.type === 'innRefresh'
-    const cost = paid ? innRefreshCost(state) : 0
+    // The price follows the village (Docs/growth.md): free, gold, or an ad only.
+    const price = refreshPrice(adultCount(state))
+    const used = refreshesToday(state, state.lastTickAt)
+    if (paid && price.ad) return { ...state, notice: 'adOnly' }
+    if (paid && used >= price.daily) return { ...state, notice: 'adLimit' }
+    const cost = paid ? price.gold : 0
     if (paid && state.gold < cost) return { ...state, notice: 'poor' }
     const visitorNonce = !paid && state.seedLocked ? state.visitorNonce : state.visitorNonce + 1
     const now = state.lastTickAt
@@ -820,8 +834,9 @@ function apply(state: GameState, action: GameAction): GameState {
       notice: null,
       gold: state.gold - cost,
       visitorNonce,
-      visitors,
-      nextVisitorAt: now + villageRules.inn.arriveEveryMs,
+      visitors: markProspect(state.seed + visitorNonce * progression.visitorNonceStride, visitors, now),
+      nextVisitorAt: nextInnDay(now),
+      ...(paid ? { innRefreshes: { day: innDayKey(now), count: used + 1 } } : {}),
     }
   }
   if (action.type === 'lockSeed') {
@@ -952,6 +967,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
+  }
+  if (action.type === 'promoteHero') {
+    return promoteHero(state, action.heroId)
   }
   if (action.type === 'claimReward') {
     return claimReward(state, action.id, action.index)
@@ -1129,7 +1147,7 @@ export function localDateKey(now: number): string {
 }
 
 function emptyAds(now: number): AdUses {
-  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0 } }
+  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0, inn: 0 } }
 }
 
 export function adsRemaining(state: GameState, placement: AdPlacement, now: number): number {
@@ -1153,6 +1171,7 @@ function readAds(value: unknown, now: number): AdUses {
       construction: numberOr(counts.construction, 0),
       temple: numberOr(counts.temple, 0),
       training: numberOr(counts.training, 0),
+      inn: numberOr(counts.inn, 0),
     },
   }
 }
@@ -1176,6 +1195,11 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number, he
 }
 
 function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
+  // With a full roster, new visitors come only for an ad (Docs/growth.md).
+  if (placement === 'inn') {
+    const called = apply({ ...state, seedLocked: false }, { type: 'refreshVisitors' })
+    return { ...called, seedLocked: state.seedLocked, notice: null }
+  }
   // An ad shortens one training session like a building (2026-11-30).
   if (placement === 'training') {
     const drill = state.drills.find((entry) => entry.heroId === heroId && entry.finishAt > now)
@@ -1353,48 +1377,70 @@ function finishConstruction(state: GameState, now: number, completed: string[]):
   }
 }
 
+// Visitors come once a day, at dawn on the player's clock, and stay until the
+// next batch (Docs/growth.md, 2026-11-30).
 function updateVisitors(state: GameState, now: number, arrived: string[]): GameState {
-  const stay = visitorStay(state.buildings.inn)
-  const visitors = state.visitors.flatMap((hero) => {
-    const arrivedAt = hero.arrivedAt ?? state.lastTickAt
-    if (arrivedAt + stay <= now) {
-      return []
-    }
-    return [{ ...hero, arrivedAt }]
+  const day = innDayKey(now)
+  if (state.innDay === day) {
+    return state.nextVisitorAt === nextInnDay(now) ? state : { ...state, nextVisitorAt: nextInnDay(now) }
+  }
+  const nonce = state.visitorNonce + 1
+  const seed = state.seed + nonce * progression.visitorNonceStride
+  const bonus = retireeBonus(state, 'inn') + lighthousePotential(state)
+  const drawn = generateVisitors(seed, visitorCap(state.buildings.inn), bonus, femaleChance(state), neededClasses(state, []), giftBonus(state))
+  // A separate stream decides prodigies (Docs/scouting.md).
+  const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
+  const visitors = markProspect(seed, scouted, now)
+  arrived.push(...visitors.map((hero) => hero.name))
+  return { ...state, visitors, visitorNonce: nonce, innDay: day, nextVisitorAt: nextInnDay(now) }
+}
+
+// Sometimes one of the day's visitors is a young prospect (Docs/growth.md).
+function markProspect(seed: number, visitors: Hero[], now: number): Hero[] {
+  const rng = createRng(seed + 97)
+  if (visitors.length === 0 || rng.next() >= growthRules.prospect.chance) {
+    return visitors.map((hero) => ({ ...hero, arrivedAt: now }))
+  }
+  const index = rng.int(visitors.length)
+  return visitors.map((hero, at) => {
+    if (at !== index) return { ...hero, arrivedAt: now }
+    const young = generateHero(createRng(seed + 211), hero.id, 0, hero.gender === 'female' ? 1 : 0, hero.classId, 0, true)
+    return { ...young, arrivedAt: now }
   })
-  let nextVisitorAt = state.nextVisitorAt
-  let nonce = state.visitorNonce
-  const cap = visitorCap(state.buildings.inn)
-  const bonus = townLevelOf(state).visitorPotential + retireeBonus(state, 'inn') + lighthousePotential(state)
-  if (visitors.length < state.visitors.length && visitors.length < cap) {
-    nextVisitorAt = Math.min(nextVisitorAt, now)
+}
+
+function adultCount(state: GameState): number {
+  return state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead').length
+}
+
+function refreshesToday(state: GameState, now: number): number {
+  return state.innRefreshes?.day === innDayKey(now) ? state.innRefreshes.count : 0
+}
+
+export function innRefreshInfo(state: GameState, now: number): RefreshPrice & { used: number } {
+  return { ...refreshPrice(adultCount(state)), used: refreshesToday(state, now) }
+}
+
+function promoteHero(state: GameState, heroId: string): GameState {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero) {
+    return { ...state, notice: 'missing' }
   }
-  if (visitors.length < cap && nextVisitorAt > now + villageRules.inn.arriveEveryMs) {
-    nextVisitorAt = now
+  if (!canPromote(hero)) {
+    return { ...state, notice: 'locked' }
   }
-  while (visitors.length < cap && nextVisitorAt <= now) {
-    nonce += 1
-    const drawn = {
-      ...generateHero(
-        createRng(state.seed + nonce * progression.visitorNonceStride),
-        `${state.seed}-v${nonce}`,
-        bonus,
-        femaleChance(state),
-        neededClasses(state, visitors)[0],
-        giftBonus(state),
-      ),
-      arrivedAt: now,
-    }
-    // A separate stream decides prodigies (Docs/scouting.md).
-    const hero = { ...arrive(drawn, createRng(state.seed + nonce * progression.visitorNonceStride + 31), townLevelOf(state).level), arrivedAt: now }
-    visitors.push(hero)
-    arrived.push(hero.name)
-    nextVisitorAt += villageRules.inn.arriveEveryMs
+  const cost = growthRules.promotion.cost
+  if (state.gold < cost.gold || (state.vault?.valor ?? 0) < cost.valor) {
+    return { ...state, notice: 'resources' }
   }
-  if (visitors.length >= cap && nextVisitorAt <= now) {
-    nextVisitorAt = now + villageRules.inn.arriveEveryMs
+  const promoted = promoteGrowth(hero)
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - cost.gold,
+    vault: { ...state.vault, valor: state.vault.valor - cost.valor },
+    roster: state.roster.map((entry) => (entry.id === heroId ? createHero({ ...promoted }) : entry)),
   }
-  return { ...state, visitors, visitorNonce: nonce, nextVisitorAt }
 }
 
 // Roles the village has nobody for, among living heroes at home or at the inn,
@@ -2667,6 +2713,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     raidKills: numberOr(record.raidKills, 0),
     loot: readLoot(record.loot),
     rewardChoices: readRewardChoices(record.rewardChoices),
+    // A save from before daily visitors gets a fresh batch at once (Docs/growth.md).
+    innDay: typeof record.innDay === 'string' ? record.innDay : undefined,
     rewardNonce: numberOr(record.rewardNonce, 0),
     invasion: readInvasion(record.invasion),
     event: readEvent(record.event),
@@ -3226,4 +3274,13 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
   const index = rng.int(visitors.length)
   const gift = rng.pick(gifts)
   return visitors.map((hero, at) => (at === index && gift ? { ...hero, gift } : hero))
+}
+
+// Heroes from before growth (Docs/growth.md) get the awakening their levels
+// would have given, once, so long-raised heroes benefit at once.
+function awakenOldHeroes(state: GameState, version: unknown): GameState {
+  if (typeof version !== 'number' || version >= 33) {
+    return state
+  }
+  return { ...state, roster: state.roster.map((hero) => (hero.awakened ? hero : createHero({ ...awakenLevels(hero, 1, hero.level) }))) }
 }

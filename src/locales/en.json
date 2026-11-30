@@ -526,6 +526,7 @@
     "recipe": "You can’t craft or enhance this gear right now.",
     "enhanceFail": "Enhancement failed. You kept the gear and spent the materials.",
     "autoLocked": "Clear this dungeon to unlock auto trips.",
+    "adOnly": "With this many heroes, new visitors come only for an ad.",
     "adLimit": "You’ve used today’s ad rewards.",
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
@@ -2227,7 +2228,7 @@
     "achievements": "{{count}} achievements to claim",
     "incident": "1 village incident"
   },
-  "inn": {"fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
+  "inn": {"daily": "Today's visitors · new ones at 6 a.m. (in {{time}})", "refreshFree": "Call new visitors (free)", "refreshLeft": "today {{left}}/{{cap}}", "refreshAd": "Ad: call new visitors ({{left}}/{{cap}})", "refreshRule": "Free while the village is small, dearer as it grows; from 8 heroes only an ad, once a day. Everyone at the inn now leaves.", "fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
   "temple": {
     "intro": "Wounds heal in {{treat}}; a hero who died once comes back in {{revive}}.",
     "none": "Nobody needs care.",
@@ -2277,5 +2278,33 @@
     "potion": "{{potion}}",
     "gear": "Gear chest",
     "valor": "Valour medals"
+  },
+  "growth": {
+    "prospect": "Prospect",
+    "awakened": "Awakened +{{count}}",
+    "hint": "Each level gained with the village awakens potential (from Lv5).",
+    "hintProspect": "Prospect: awakens twice as fast from Lv3.",
+    "hintOld": "Past 30, awakening is slower.",
+    "promotion": "Promotion: {{rank}}",
+    "needs": "Needs Lv{{level}} and {{bosses}} boss kills (now Lv{{now}}, {{kills}})",
+    "promote": "Promote",
+    "rank": {
+      "warrior": "Guardian Knight",
+      "rogue": "Shadow Blade",
+      "archer": "Marksman",
+      "mage": "Archmage",
+      "cleric": "High Priest",
+      "bard": "Master Bard",
+      "dancer": "Wind Dancer"
+    },
+    "effect": {
+      "warrior": "All potentials +3 · damage taken −6%",
+      "rogue": "All potentials +3 · critical +5%",
+      "archer": "All potentials +3 · pierce +10%",
+      "mage": "All potentials +3 · area attack +10%",
+      "cleric": "All potentials +3 · healing +10%",
+      "bard": "All potentials +3 · party attack +2%",
+      "dancer": "All potentials +3 · dodge +5%"
+    }
   }
 }

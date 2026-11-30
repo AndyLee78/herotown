@@ -11,28 +11,31 @@ import { createRng } from './rng'
 const now = 1_700_000_000_000
 
 describe('paid inn refresh', () => {
-  it('charges the town-level price and replaces even interviewed visitors deterministically', () => {
-    const start = { ...freshState(7, now), fame: villageRules.levels[1]!.fame }
+  it('prices a refresh by the roster: free, gold, then an ad only (Docs/growth.md)', () => {
+    const start = freshState(7, now)
     const interviewed = reduce(start, { type: 'interview', id: start.visitors[0]!.id })
     expect(interviewed.visitors[0]?.interviewed).toBe(1)
-    expect(innRefreshCost(start)).toBe(60)
-    expect(innRefreshCost(freshState(7, now))).toBe(45)
+    expect(innRefreshCost(start)).toBe(0)
     const next = reduce(interviewed, { type: 'innRefresh' })
-    expect(next.gold).toBe(interviewed.gold - 60)
+    expect(next.gold).toBe(interviewed.gold)
     expect(next.visitorNonce).toBe(interviewed.visitorNonce + 1)
-    expect(next.visitors).toEqual(reduce(interviewed, { type: 'refreshVisitors' }).visitors)
     expect(next.visitors.every((hero) => !interviewed.visitors.some(({ id }) => id === hero.id) && !hero.interviewed)).toBe(true)
-    expect(next.interviews).toEqual(interviewed.interviews)
-    expect(next.nextVisitorAt).toBe(now + villageRules.inn.arriveEveryMs)
+    expect(next.innRefreshes?.count).toBe(1)
     expect(reduce(interviewed, { type: 'innRefresh' })).toEqual(next)
+    const roster = (count: number) => Array.from({ length: count }, (_, index) => ({ ...start.visitors[0]!, id: `r${index}` }))
+    expect(innRefreshCost({ ...start, roster: roster(3) })).toBe(20)
+    expect(innRefreshCost({ ...start, roster: roster(6) })).toBe(120)
+    expect(reduce({ ...start, roster: roster(8) }, { type: 'innRefresh' }).notice).toBe('adOnly')
   })
 
-  it('keeps the visitors when funds are short and permits a refresh at the exact price', () => {
-    const start = freshState(7, now)
+  it('keeps the visitors when funds are short, and stops at the daily limit', () => {
+    const start = { ...freshState(7, now), roster: Array.from({ length: 6 }, (_, index) => ({ ...freshState(7, now).visitors[0]!, id: `r${index}` })) }
     const cost = innRefreshCost(start)
     const poor = { ...start, gold: cost - 1 }
     expect(reduce(poor, { type: 'innRefresh' })).toEqual({ ...poor, notice: 'poor' })
-    expect(reduce({ ...start, gold: cost }, { type: 'innRefresh' }).gold).toBe(0)
+    let rich = { ...start, gold: 10_000 }
+    for (let time = 0; time < 3; time += 1) rich = reduce(rich, { type: 'innRefresh' })
+    expect(reduce(rich, { type: 'innRefresh' }).notice).toBe('adLimit')
   })
 
   it('keeps the free debug behavior with a locked seed', () => {
@@ -126,7 +129,8 @@ describe('game state', () => {
     const start = freshState(1, now)
     expect(reduce(start, { type: 'build', id: 'guild', now }).notice).toBe('locked')
     expect(townLevel(12).level).toBe(2)
-    expect(townLevel(12).visitorPotential).toBe(10)
+    // The town level no longer lifts visitors' potential (Docs/growth.md).
+    expect(townLevel(12).visitorPotential).toBe(0)
     const plain = generateHero(createRng(1), 'a', 0)
     const better = generateHero(createRng(1), 'b', 10)
     expect(better.potential - plain.potential).toBe(10)
@@ -148,22 +152,18 @@ describe('game state', () => {
     expect(season.absence?.wagesPaid).toBe(0)
   })
 
-  it('replaces a visitor when their stay ends', () => {
+  it('keeps the day\'s visitors until the next dawn, then brings a new batch', () => {
     const start = freshState(1, now)
     const ids = new Set(start.visitors.map((hero) => hero.id))
-    const earliest = Math.min(...start.visitors.map((hero) => hero.arrivedAt ?? now))
-    const turned = reduce(start, { type: 'catchUp', now: earliest + visitorStay(1) })
-    expect(turned.visitors).toHaveLength(start.visitors.length)
-    expect(turned.visitors.some((hero) => !ids.has(hero.id))).toBe(true)
-    expect(turned.visitors.some((hero) => ids.has(hero.id))).toBe(true)
-  })
-
-  it('sends a visitor as soon as the inn has a free bed and the old timer is far away', () => {
-    const start = freshState(1, now)
-    const empty = { ...start, visitors: [], nextVisitorAt: now + timeRules.seasonMs }
-    const arrived = reduce(empty, { type: 'catchUp', now: now + 1000 })
-    expect(arrived.visitors).toHaveLength(1)
-    expect(arrived.absence).toBeNull()
+    const same = reduce(start, { type: 'catchUp', now: now + visitorStay(1) + 1000 })
+    expect(same.visitors.map((hero) => hero.id)).toEqual(start.visitors.map((hero) => hero.id))
+    const empty = { ...start, visitors: [] }
+    expect(reduce(empty, { type: 'catchUp', now: now + 1000 }).visitors).toHaveLength(0)
+    // An absence counts at most 12 hours at a time, so catch up twice.
+    const halfway = reduce(start, { type: 'catchUp', now: start.nextVisitorAt - 1000 })
+    const dawn = reduce(halfway, { type: 'catchUp', now: start.nextVisitorAt + 1000 })
+    expect(dawn.visitors.length).toBe(start.visitors.length)
+    expect(dawn.visitors.every((hero) => !ids.has(hero.id))).toBe(true)
   })
 
   it('lets the house clear fatigue and leaves injuries to the temple, which stands from the start', () => {
@@ -593,7 +593,7 @@ describe('economy fixes', () => {
     const saved = { ...freshState(2, now), version: 2, ads: undefined }
     const loaded = migrate(saved, now)
     expect(loaded.version).toBe(SAVE_VERSION)
-    expect(loaded.ads.counts).toEqual({ absence: 0, construction: 0, temple: 0, training: 0 })
+    expect(loaded.ads.counts).toEqual({ absence: 0, construction: 0, temple: 0, training: 0, inn: 0 })
   })
 
   it('lowers attack, speed and max hp by fatigue and injury', () => {
@@ -763,22 +763,17 @@ describe('economy fixes', () => {
     const oneYear = seasons(prepared, 4)
     expect(oneYear.calendar).toMatchObject({ year: 2, season: 'spring' })
     expect(oneYear.roster[0]?.age).toBe(50)
-    expect(oneYear.visitors[0]?.age).toBe(50)
     expect(oneYear.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
     expect(oneYear.roster[0]?.stats).not.toEqual(withAge(hero, 49).stats)
     expect(oneYear.absence?.aged).toContainEqual({ name: hero.name, age: 50 })
-    expect(oneYear.absence?.aged).toContainEqual({ name: staying.name, age: 50 })
     const twoYears = seasons(prepared, 8)
     expect(twoYears.roster[0]?.age).toBe(51)
-    expect(twoYears.visitors.find((entry) => entry.id === staying.id)?.age).toBe(51)
     expect(twoYears.absence?.aged).toContainEqual({ name: hero.name, age: 51 })
-    expect(twoYears.absence?.aged).toContainEqual({ name: staying.name, age: 51 })
     const elder = { ...prepared, roster: [at(80)], visitors: [{ ...withAge(staying, 80), arrivedAt: now + timeRules.seasonMs * 8 }] }
     const capped = seasons(elder, 4)
     // At the oldest age a hero passes away when the year turns (Docs/generations.md 10).
     expect(capped.roster).toHaveLength(0)
     expect(capped.graveyard.at(-1)).toMatchObject({ id: hero.id, cause: 'oldAge', age: 80 })
-    expect(capped.visitors.find((entry) => entry.id === staying.id)?.age).toBe(80)
   })
 
   it('fills the aged list when an older absence report has none', () => {

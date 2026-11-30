@@ -1,3 +1,5 @@
+import { deriveStats } from './hero'
+import { awakenTitle } from './growth'
 import data from '../data/titles.json'
 import type { GameState } from './game'
 import type { DeedKey, DungeonReport, SkillEffect, TitleHistory, TitleId, TitleRecord } from './types'
@@ -65,7 +67,15 @@ export function recordTripTitles(state: GameState, report: DungeonReport, ids: s
     }
     return { ...hero, deeds, ...(titles.length ? { titles, titleDates } : {}) }
   }
-  const roster = state.roster.map(hero => update(hero, hero.condition !== 'dead'))
+  const roster = state.roster.map(hero => {
+    const next = update(hero, hero.condition !== 'dead')
+    const gained = (next.titles?.length ?? 0) - (hero.titles?.length ?? 0)
+    if (gained <= 0) return next
+    // A title lifts every potential a little (Docs/growth.md).
+    let lifted = next
+    for (let index = 0; index < gained; index += 1) lifted = awakenTitle(lifted)
+    return { ...lifted, stats: deriveStats(lifted.age, lifted.training, lifted.potentials) }
+  })
   const graveyard = state.graveyard.map(grave => update(grave, false))
   return { ...state, roster, graveyard, ...(gains.length ? {
     titleLog: [...state.titleLog, ...gains].slice(-20),

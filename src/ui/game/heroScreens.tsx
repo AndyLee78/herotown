@@ -30,12 +30,10 @@ import { bedsTaken, bedCount,
   potentialBand,
   personalityOf,
   peakStats,
-  progression,
   residents,
   statRange,
   scoutingRules,
   topBonds,
-  visitorCap,
   visitorStay,
   type GameAction,
   type GameState,
@@ -52,7 +50,8 @@ import { bedsTaken, bedCount,
 import { GiftBadge, SkillTree } from './identity'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
-import { innRefreshCost } from '../../core/game'
+import { innRefreshInfo } from '../../core/game'
+import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
 import { portraitUrl } from '../voxel/portrait'
@@ -74,6 +73,7 @@ import {
   recoveryText,
   useNow,
   waitLabel,
+  VaultAmount,
 } from './kit'
 
 type Act = (action: GameAction) => void
@@ -96,6 +96,37 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       {hero.deaths > 0 ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
       {retirementAdvised(hero) ? <Chip tone="warn">{t('retire.advised')}</Chip> : null}
     </span>
+  )
+}
+
+// How a hero has grown with the village, and the way to promotion (Docs/growth.md).
+function GrowthPanel({ save, hero, editable, onAction }: { save: GameState; hero: Hero; editable: boolean; onAction: Act }) {
+  const { t } = useTranslation()
+  const rules = growthRules.promotion
+  const ready = canPromote(hero)
+  return (
+    <div className="card growth-panel">
+      <div className="chips">
+        <Chip tone="info">{t('growth.awakened', { count: hero.awakened ?? 0 })}</Chip>
+        {hero.prospect ? <Chip tone="good">{t('growth.prospect')}</Chip> : null}
+        {hero.promoted ? <Chip tone="warn">{t(`growth.rank.${hero.classId}`)}</Chip> : null}
+      </div>
+      <p className="muted">{t(hero.prospect ? 'growth.hintProspect' : hero.age >= growthRules.awaken.oldAge ? 'growth.hintOld' : 'growth.hint')}</p>
+      {!hero.promoted ? (
+        <div className="column">
+          <strong>{t('growth.promotion', { rank: t(`growth.rank.${hero.classId}`) })}</strong>
+          <span className="muted">
+            {t('growth.needs', { level: rules.level, bosses: rules.bossKills, now: hero.level, kills: hero.deeds?.bossKills ?? 0 })}
+          </span>
+          <span className="muted">{t(`growth.effect.${hero.classId}`)}</span>
+          {editable ? (
+            <button type="button" className="btn gold" disabled={!ready || save.gold < rules.cost.gold || (save.vault?.valor ?? 0) < rules.cost.valor} onClick={() => onAction({ type: 'promoteHero', heroId: hero.id })}>
+              {t('growth.promote')} <Res kind="gold" amount={rules.cost.gold} light /> <VaultAmount kind="valor" amount={rules.cost.valor} />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -182,22 +213,20 @@ export function Temple({ save, onAction, busy, onWatch, onSelectHero }: { save: 
   )
 }
 
-export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
+export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState; onAction: Act; busy?: boolean; onWatch?: () => void }) {
   const { t, i18n } = useTranslation()
-  const cap = visitorCap(save.buildings.inn)
   const stay = visitorStay(save.buildings.inn)
   const now = useNow(true)
-  const waiting = save.visitors.length < cap
-  const nextLeave = save.visitors.reduce((soon, hero) => Math.min(soon, (hero.arrivedAt ?? save.lastTickAt) + stay), Number.POSITIVE_INFINITY)
   const korean = i18n.language.startsWith('ko')
   const free = interviewsLeft(save)
   const total = freeInterviews(save)
-  const refreshCost = innRefreshCost(save)
+  const refresh = innRefreshInfo(save, gameNow())
   return (
     <>
       <p className="banner">
         <Clock size={18} />
-        {waiting ? t('hint.nextVisitor', { time: waitLabel(save.nextVisitorAt - now) }) : t('hint.innFull', { count: cap, time: waitLabel(nextLeave - now) })}
+        {/* Visitors come once a day at dawn (Docs/growth.md). */}
+        {t('inn.daily', { time: waitLabel(save.nextVisitorAt - now) })}
       </p>
       <p className="muted">{t('interview.allowance', { free, total })}</p>
       {/* Room at home for new hires (2026-11-30). */}
@@ -206,10 +235,16 @@ export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
         {bedsTaken(save) >= bedCount(save.buildings.house) ? ` ${t('inn.fullHint')}` : ''}
       </p>
       <div className="card column">
-        <button type="button" className="btn" disabled={save.gold < refreshCost} onClick={() => onAction({ type: 'innRefresh' })}>
-          {t('interview.refresh', { gold: refreshCost })}
-        </button>
-        <span className="muted">{t('interview.refreshHint')}</span>
+        {refresh.ad ? (
+          <button type="button" className="btn ad" disabled={busy || !onWatch || adsRemaining(save, 'inn', gameNow()) <= 0} onClick={onWatch}>
+            {t('inn.refreshAd', { left: adsRemaining(save, 'inn', gameNow()), cap: adRules.inn.daily })}
+          </button>
+        ) : (
+          <button type="button" className="btn" disabled={save.gold < refresh.gold || refresh.used >= refresh.daily} onClick={() => onAction({ type: 'innRefresh' })}>
+            {refresh.gold > 0 ? t('interview.refresh', { gold: refresh.gold }) : t('inn.refreshFree')} · {t('inn.refreshLeft', { left: Math.max(0, refresh.daily - refresh.used), cap: refresh.daily })}
+          </button>
+        )}
+        <span className="muted">{t('inn.refreshRule')}</span>
       </div>
       {save.visitors.length === 0 ? <p className="empty">{t('hint.innEmpty')}</p> : null}
       <div className="grid">
@@ -232,6 +267,7 @@ export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
                     <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                     <Chip>{t(`gender.${hero.gender}`)}</Chip>
                     <Chip>{t('hero.age', { age: hero.age })}</Chip>
+                    {hero.prospect ? <Chip tone="good">{t('growth.prospect')}</Chip> : null}
                     <Chip>{t(`personality.names.${personalityOf(hero)}`)}</Chip>
                   </span>
                   <span className="muted">{korean ? t('hint.inn', { name: josa(hero.name, '이') }) : t('hint.inn', { name: hero.name })}</span>
@@ -265,8 +301,8 @@ export function Inn({ save, onAction }: { save: GameState; onAction: Act }) {
                     {free > 0 ? t('interview.free', { free, total }) : t('interview.paid', { gold: scoutingRules.interviewGold })}
                   </button>
                 ) : null}
-                <button type="button" className="btn primary" onClick={() => onAction({ type: 'hire', id: hero.id, now: gameNow() })} disabled={save.gold < progression.hireCost}>
-                  {t('ui.hire')} <Res kind="gold" amount={progression.hireCost} light />
+                <button type="button" className="btn primary" onClick={() => onAction({ type: 'hire', id: hero.id, now: gameNow() })} disabled={save.gold < hireCost(hero)}>
+                  {t('ui.hire')} <Res kind="gold" amount={hireCost(hero)} light />
                 </button>
               </div>
             </article>
@@ -433,6 +469,7 @@ function HeroDetail({
       <GiftBadge hero={hero} />
       <TitleBadges hero={hero} />
       <DeedProgress hero={hero} />
+      <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
       <div className="personality-detail">
         <span>{t(`personality.descriptions.${personality}`)}</span>
         {strongEmotions ? <span className="muted">{t('personality.strong', { emotions: strongEmotions })}</span> : null}

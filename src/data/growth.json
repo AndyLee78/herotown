@@ -1,0 +1,117 @@
+{
+  "potential": {
+    "base": 30,
+    "spread": 60,
+    "curve": 1.5,
+    "talentChance": 0.03,
+    "talentMin": 20,
+    "talentMax": 40
+  },
+  "limit": {
+    "base": 10,
+    "perPotential": 0.2
+  },
+  "realized": [
+    {
+      "age": 15,
+      "share": 0.03
+    },
+    {
+      "age": 16,
+      "share": 0.05
+    },
+    {
+      "age": 20,
+      "share": 0.2
+    },
+    {
+      "age": 25,
+      "share": 0.45
+    },
+    {
+      "age": 30,
+      "share": 0.7
+    },
+    {
+      "age": 36,
+      "share": 0.9
+    }
+  ],
+  "realizedNoise": 0.1,
+  "hire": {
+    "base": 35,
+    "perLevelSquared": 2.5
+  },
+  "prospect": {
+    "chance": 0.2,
+    "ageMin": 15,
+    "ageMax": 17
+  },
+  "awaken": {
+    "startLevel": 5,
+    "prospectStartLevel": 3,
+    "main": 1,
+    "prospectMain": 2,
+    "oldAge": 30,
+    "titleBonus": 1
+  },
+  "promotion": {
+    "level": 20,
+    "bossKills": 10,
+    "cost": {
+      "valor": 30,
+      "gold": 500
+    },
+    "potentials": 3,
+    "effects": {
+      "warrior": {
+        "guard": 0.06
+      },
+      "rogue": {
+        "crit": 0.05
+      },
+      "archer": {
+        "pierce": 0.1
+      },
+      "mage": {
+        "aoePower": 0.1
+      },
+      "cleric": {
+        "heal": 0.1
+      },
+      "bard": {
+        "partyAttack": 0.02
+      },
+      "dancer": {
+        "dodge": 0.05
+      }
+    }
+  },
+  "inn": {
+    "dayStartHour": 6,
+    "refresh": [
+      {
+        "maxAdults": 2,
+        "gold": 0,
+        "daily": 10
+      },
+      {
+        "maxAdults": 4,
+        "gold": 20,
+        "daily": 10
+      },
+      {
+        "maxAdults": 7,
+        "gold": 80,
+        "perAdult": 40,
+        "fromAdults": 5,
+        "daily": 3
+      },
+      {
+        "maxAdults": 999,
+        "ad": true,
+        "daily": 1
+      }
+    ]
+  }
+}

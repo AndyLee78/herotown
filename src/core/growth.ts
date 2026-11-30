@@ -1,0 +1,129 @@
+import rules from '../data/growth.json'
+import { STAT_KEYS } from './types'
+import { classById } from './data'
+import type { Rng } from './rng'
+import type { ClassId, Hero, SkillEffect, StatKey, Stats } from './types'
+
+// Heroes who grow with the village, and visitors who come as ready veterans
+// or young prospects (Docs/growth.md, 2026-11-30).
+
+export const growthRules = rules
+
+// Visitor potential: low is common, high is rare, a few are gifted far beyond.
+// Town level plays no part.
+export function rollPotential(rng: Rng): number {
+  const { base, spread, curve, talentChance, talentMin, talentMax } = rules.potential
+  const potential = base + spread * Math.pow(rng.next(), curve)
+  const talent = rng.next() < talentChance ? talentMin + rng.next() * (talentMax - talentMin) : 0
+  return Math.round(potential + talent)
+}
+
+// The level a potential can reach.
+export function levelLimit(potential: number): number {
+  return Math.round(rules.limit.base + potential * rules.limit.perPotential)
+}
+
+// How much of that a hero has already reached at an age.
+export function realizedShare(age: number): number {
+  const table = rules.realized
+  if (age <= table[0]!.age) return table[0]!.share
+  for (let index = 1; index < table.length; index += 1) {
+    const high = table[index]!
+    const low = table[index - 1]!
+    if (age <= high.age) return low.share + ((age - low.age) / (high.age - low.age)) * (high.share - low.share)
+  }
+  return table[table.length - 1]!.share
+}
+
+// A visitor's level on arrival: always below the potential's limit.
+export function arrivalLevel(potential: number, age: number, rng: Rng): number {
+  const limit = levelLimit(potential)
+  const share = Math.max(0, realizedShare(age) + (rng.next() * 2 - 1) * rules.realizedNoise)
+  return Math.max(1, Math.min(limit - 1, Math.round(limit * share)))
+}
+
+// Veterans are a big purchase: the price grows with the square of the level.
+export function hireCost(hero: Pick<Hero, 'level'>): number {
+  const level = Math.max(1, hero.level)
+  return Math.round(rules.hire.base + rules.hire.perLevelSquared * (level * level - 1))
+}
+
+// The two stats a class leans on most.
+export function mainStats(classId: ClassId): StatKey[] {
+  const bias = classById(classId).potentialBias
+  return [...STAT_KEYS].sort((a, b) => bias[b] - bias[a]).slice(0, 2)
+}
+
+// What reaching one level awakens: the main stats, and in turn one of the others.
+function awakenAt(hero: Hero, level: number): Partial<Stats> {
+  const { startLevel, prospectStartLevel, main, prospectMain, oldAge } = rules.awaken
+  if (level < (hero.prospect ? prospectStartLevel : startLevel)) return {}
+  const old = hero.age >= oldAge
+  const step = hero.prospect ? prospectMain : old && level % 2 === 1 ? 0 : main
+  const gains: Partial<Stats> = {}
+  const mains = mainStats(hero.classId)
+  for (const key of mains) gains[key] = step
+  if (level % 2 === 0) {
+    const others = STAT_KEYS.filter((key) => !mains.includes(key))
+    const other = others[(level / 2) % others.length]!
+    gains[other] = (gains[other] ?? 0) + 1
+  }
+  return gains
+}
+
+// Raises potentials for every level from `from` (exclusive) to `to`.
+export function awaken(hero: Hero, from: number, to: number): Hero {
+  if (to <= from) return hero
+  const potentials = { ...hero.potentials }
+  let added = 0
+  for (let level = from + 1; level <= to; level += 1) {
+    for (const [key, amount] of Object.entries(awakenAt(hero, level)) as [StatKey, number][]) {
+      potentials[key] += amount
+      added += amount
+    }
+  }
+  return added ? { ...hero, potentials, awakened: (hero.awakened ?? 0) + added } : hero
+}
+
+// A title lifts every potential a little.
+export function awakenTitle(hero: Hero): Hero {
+  const potentials = { ...hero.potentials }
+  for (const key of STAT_KEYS) potentials[key] += rules.awaken.titleBonus
+  return { ...hero, potentials, awakened: (hero.awakened ?? 0) + rules.awaken.titleBonus * STAT_KEYS.length }
+}
+
+export function canPromote(hero: Hero): boolean {
+  return !hero.promoted && hero.level >= rules.promotion.level && (hero.deeds?.bossKills ?? 0) >= rules.promotion.bossKills
+}
+
+export function promotionEffect(hero: Pick<Hero, 'classId' | 'promoted'>): SkillEffect | undefined {
+  return hero.promoted ? (rules.promotion.effects[hero.classId as keyof typeof rules.promotion.effects] as SkillEffect | undefined) : undefined
+}
+
+export function promote(hero: Hero): Hero {
+  const potentials = { ...hero.potentials }
+  for (const key of STAT_KEYS) potentials[key] += rules.promotion.potentials
+  return { ...hero, potentials, promoted: true, awakened: (hero.awakened ?? 0) + rules.promotion.potentials * STAT_KEYS.length }
+}
+
+// The inn's day starts at dawn on the player's clock.
+export function innDayKey(now: number): string {
+  const date = new Date(now - rules.inn.dayStartHour * 3_600_000)
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+}
+
+export function nextInnDay(now: number): number {
+  const date = new Date(now - rules.inn.dayStartHour * 3_600_000)
+  date.setHours(24 + rules.inn.dayStartHour, 0, 0, 0)
+  return date.getTime()
+}
+
+export type RefreshPrice = { gold: number; ad: boolean; daily: number }
+
+// Calling new visitors costs what fits the village: free while it is small,
+// gold as it fills, an ad once the roster is full (Docs/growth.md).
+export function refreshPrice(adults: number): RefreshPrice {
+  const tier = rules.inn.refresh.find((entry) => adults <= entry.maxAdults) ?? rules.inn.refresh[rules.inn.refresh.length - 1]!
+  const extra = 'perAdult' in tier && tier.perAdult && 'fromAdults' in tier ? Math.max(0, adults - (tier.fromAdults as number)) * tier.perAdult : 0
+  return { gold: ('gold' in tier ? (tier.gold as number) : 0) + extra, ad: 'ad' in tier && tier.ad === true, daily: tier.daily }
+}
