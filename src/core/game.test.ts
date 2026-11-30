@@ -593,7 +593,7 @@ describe('economy fixes', () => {
     const saved = { ...freshState(2, now), version: 2, ads: undefined }
     const loaded = migrate(saved, now)
     expect(loaded.version).toBe(SAVE_VERSION)
-    expect(loaded.ads.counts).toEqual({ absence: 0, construction: 0, temple: 0 })
+    expect(loaded.ads.counts).toEqual({ absence: 0, construction: 0, temple: 0, training: 0 })
   })
 
   it('lowers attack, speed and max hp by fatigue and injury', () => {
