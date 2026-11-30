@@ -1,7 +1,7 @@
 import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
-import { TitleBadges, TitleChips, DeedProgress } from './titleBadges'
+import { TitleBadges, DeedProgress } from './titleBadges'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +50,9 @@ import { bedsTaken, bedCount,
 import { GiftBadge, SkillTree } from './identity'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
+import { classById, progression } from '../../core/data'
+import { heroPower } from '../../core/dungeon'
+import { lowMorale, moraleOf } from '../../core/morale'
 import { innRefreshInfo } from '../../core/game'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
@@ -368,6 +371,86 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
   )
 }
 
+// The roster's own filter and order (2026-11-30), as in the party editor.
+type RosterRole = 'all' | 'tank' | 'dps' | 'healer' | 'support'
+type RosterSort = 'level' | 'power' | 'fatigue' | 'morale' | 'name'
+const ROSTER_ROLES: RosterRole[] = ['all', 'tank', 'dps', 'healer', 'support']
+const ROSTER_SORTS: RosterSort[] = ['level', 'power', 'fatigue', 'morale', 'name']
+
+function rosterRoleCounts(heroes: Hero[]): Record<RosterRole, number> {
+  const counts: Record<RosterRole, number> = { all: heroes.length, tank: 0, dps: 0, healer: 0, support: 0 }
+  for (const hero of heroes) counts[classById(hero.classId).role as RosterRole] += 1
+  return counts
+}
+
+// Favourites stay on top; the chosen order runs within them and the rest.
+function sortRoster(heroes: Hero[], sort: RosterSort): Hero[] {
+  const key = (hero: Hero): number | string => {
+    switch (sort) {
+      case 'power': return -heroPower(hero)
+      case 'fatigue': return hero.fatigue
+      case 'morale': return -moraleOf(hero)
+      case 'name': return hero.name
+      default: return -hero.level
+    }
+  }
+  return [...heroes].sort((a, b) => {
+    const star = Number(b.favorite ?? false) - Number(a.favorite ?? false)
+    if (star) return star
+    const left = key(a)
+    const right = key(b)
+    return typeof left === 'string' ? left.localeCompare(right as string) : left - (right as number)
+  })
+}
+
+function RosterFilters({ role, sort, onRole, onSort, counts }: { role: RosterRole; sort: RosterSort; onRole: (role: RosterRole) => void; onSort: (sort: RosterSort) => void; counts: Record<RosterRole, number> }) {
+  const { t } = useTranslation()
+  return (
+    <div className="roster-filters">
+      {ROSTER_ROLES.map((entry) => (
+        <button key={entry} type="button" className={role === entry ? 'btn tiny gold' : 'btn tiny'} onClick={() => onRole(entry)}>
+          {t(`battle.role.${entry}`)} {counts[entry]}
+        </button>
+      ))}
+      <select className="sort" value={sort} onChange={(event) => onSort(event.target.value as RosterSort)} aria-label={t('battle.sort')}>
+        {ROSTER_SORTS.map((entry) => (
+          <option key={entry} value={entry}>{t(`roster.sortBy.${entry}`)}</option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void }) {
+  const { t } = useTranslation()
+  const xpMax = hero.level * progression.xpPerLevel
+  const morale = Math.round(moraleOf(hero))
+  const fatigue = Math.round(hero.fatigue)
+  return (
+    <button type="button" className={selected ? 'hero-line selected' : 'hero-line'} onClick={onSelect}>
+      <Portrait hero={hero} />
+      <span className="hero-line-main">
+        <span className="hero-line-top">
+          <strong>{hero.favorite ? '★ ' : ''}{hero.nickname ?? hero.name}</strong>
+          {status ? <Chip tone="info">{t(status === 'away' ? 'battle.onTrip' : status === 'drilling' ? 'hero.drilling' : 'hero.scouting')}</Chip>
+            : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
+        </span>
+        <span className="hero-line-meta">
+          {t(`class.${hero.classId}`)} · {t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
+        </span>
+        <span className="hero-line-bottom">
+          <span className="hero-line-xp" title={t('storage.xp', { xp: hero.xp, max: xpMax })}>
+            <span style={{ width: `${Math.round((100 * Math.min(hero.xp, xpMax)) / xpMax)}%` }} />
+          </span>
+          <span className={`dot ${fatigueTone(hero)}`} title={fatigueText(t, hero)}>{t('roster.fatigue', { value: fatigue })}</span>
+          <span className={`dot ${lowMorale(hero) ? 'bad' : morale >= moraleRules.high ? 'good' : 'warn'}`}>{t('roster.morale', { value: morale })}</span>
+        </span>
+      </span>
+      {needsWarning(hero) ? <span className="warn-dot" aria-label={t('hero.warning')} /> : null}
+    </button>
+  )
+}
+
 export function Roster({
   save,
   selectedId,
@@ -385,9 +468,15 @@ export function Roster({
 }) {
   const { t } = useTranslation()
   const [treeHouse, setTreeHouse] = useState<string | null>(null)
+  const [role, setRole] = useState<RosterRole>('all')
+  const [sort, setSort] = useState<RosterSort>('level')
+  const adults = save.roster.filter((hero) => !isChild(hero))
+  const awayIds = busyHeroIds(save)
+  const roleCounts = rosterRoleCounts(adults)
+  const listed = sortRoster(adults.filter((hero) => role === 'all' || classById(hero.classId).role === role), sort)
   // On a wide screen the first hero shows rather than an empty half (UX pass 2026-11-30).
   const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches
-  const first = save.roster.filter((hero) => !isChild(hero)).sort((a, b) => Number(b.favorite ?? false) - Number(a.favorite ?? false))[0]
+  const first = listed[0]
   const shownId = selectedId ?? (wide ? first?.id ?? null : null)
   const selected = shownHero(save, shownId)
   const inRoster = selected != null && save.roster.some((hero) => hero.id === selected.id)
@@ -395,28 +484,19 @@ export function Roster({
     <div className={selected ? 'split has-detail' : 'split'}>
       <div className="list-pane">
         {save.roster.length === 0 ? <p className="empty">{t('hint.emptyRoster')}</p> : null}
-        <div className="hero-list">
-          {save.roster.filter((hero) => !isChild(hero)).sort((a, b) => Number(b.favorite ?? false) - Number(a.favorite ?? false)).map((hero) => (
-            <div key={hero.id} className="titled-hero-row"><button type="button" className={hero.id === shownId ? 'hero-row selected' : 'hero-row'} onClick={() => onSelect(hero.id)}>
-              <Portrait hero={hero} />
-              <span className="hero-row-body">
-                <strong>{hero.favorite ? '★ ' : ''}{hero.name}{hero.nickname ? ` '${hero.nickname}'` : ''}</strong>
-                <TitleChips hero={hero} />
-                <HeroChips
-                  hero={hero}
-                  scouting={save.scout?.heroId === hero.id}
-                  drilling={save.drills.some((drill) => drill.heroId === hero.id)}
-                />
-                <HeroXp hero={hero} />
-                <span className="fatigue">
-                  <Bar value={hero.fatigue} max={100} tone={fatigueTone(hero)} />
-                  <span className="muted">{fatigueText(t, hero)}</span>
-                </span>
-                <MoraleBar hero={hero} />
-              </span>
-              {needsWarning(hero) ? <span className="warn-dot" aria-label={t('hero.warning')} /> : null}
-            </button></div>
+        <RosterFilters role={role} sort={sort} onRole={setRole} onSort={setSort} counts={roleCounts} />
+        {/* Many heroes at a glance: one compact line each (2026-11-30). */}
+        <div className="hero-lines">
+          {listed.map((hero) => (
+            <HeroLine
+              key={hero.id}
+              hero={hero}
+              selected={hero.id === shownId}
+              status={awayIds.has(hero.id) ? 'away' : save.drills.some((drill) => drill.heroId === hero.id) ? 'drilling' : save.scout?.heroId === hero.id ? 'scouting' : null}
+              onSelect={() => onSelect(hero.id)}
+            />
           ))}
+          {listed.length === 0 && adults.length > 0 ? <p className="muted">{t('roster.noneInRole')}</p> : null}
         </div>
         {save.roster.some(isChild) ? <p className="muted">{t('hero.childrenElsewhere', { count: save.roster.filter(isChild).length })}</p> : null}
         {save.retirees.length > 0 ? <Retirees save={save} onAction={onAction} onSelect={onSelect} /> : null}

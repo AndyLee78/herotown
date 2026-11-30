@@ -2750,3 +2750,24 @@ button.chip {
   animation: guide-pulse 2.4s ease-in-out infinite;
 }
 .idle-banner span { font-size: 0.78rem; opacity: 0.75; }
+
+/* Roster: many heroes at a glance (2026-11-30). */
+.roster-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.roster-filters .sort { margin-left: auto; min-height: 30px; padding: 0 8px; background: #fff; border: 2px solid var(--line); border-radius: 9px; }
+.hero-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.hero-line { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 8px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; min-width: 0; }
+.hero-line.selected { background: #fff4d6; border-color: var(--gold); }
+.hero-line .portrait { width: 38px; height: 38px; flex: none; }
+.hero-line-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.hero-line-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.hero-line-top strong { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.92rem; }
+.hero-line-top .chip { flex: none; font-size: 0.68rem; padding: 0 6px; }
+.hero-line-meta { font-size: 0.74rem; color: var(--muted, #8a7a62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-line-bottom { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; white-space: nowrap; }
+.hero-line-xp { flex: 1; min-width: 24px; height: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.hero-line-xp > span { display: block; height: 100%; background: #4e8fd6; }
+.hero-line-bottom .dot::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; background: currentColor; vertical-align: 1px; }
+.hero-line-bottom .dot.good { color: #3f9a4f; }
+.hero-line-bottom .dot.warn { color: #c98a1e; }
+.hero-line-bottom .dot.bad { color: #c8473d; }
+.hero-line .warn-dot { position: absolute; top: 4px; right: 4px; }

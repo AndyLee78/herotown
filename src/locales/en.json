@@ -2761,5 +2761,17 @@
     "lead": "After 3 minutes without input, parties the auto rules would send set out as trips you can watch, and go again as soon as they are back. Rewards are as for auto runs (80% of sending by hand) and nobody dies. It rests while the game is closed.",
     "on": "Idle mode · auto runs",
     "hint": "Tap to stop"
+  },
+  "roster": {
+    "sortBy": {
+      "level": "Level",
+      "power": "Power",
+      "fatigue": "Least tired",
+      "morale": "Best spirits",
+      "name": "Name"
+    },
+    "fatigue": "Fatigue {{value}}",
+    "morale": "Morale {{value}}",
+    "noneInRole": "No heroes in this role."
   }
 }
