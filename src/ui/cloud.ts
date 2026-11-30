@@ -16,6 +16,7 @@ export type CloudStatus = {
   conflict: CloudConflict | null
   signIn: (email: string) => void
   verify: (email: string, code: string) => void
+  google: () => void
   signOut: () => void
   syncNow: () => void
   resolve: (keep: 'local' | 'cloud') => void
@@ -147,6 +148,15 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       if (!client) return
       setBusy(true)
       void client.verify(address, code).then(() => setError(null)).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
+    },
+    google: () => {
+      const client = backend.current
+      if (!client) return
+      setBusy(true)
+      void client.google(`${location.origin}${import.meta.env.BASE_URL}`).catch((failure) => {
+        setError(failure instanceof Error ? failure.message : 'failed')
+        setBusy(false)
+      })
     },
     signOut: () => {
       void backend.current?.signOut().then(() => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CloudStatus } from '../cloud'
-import { codeLogin, type SaveSummary } from '../cloudSync'
+import { codeLogin, googleLogin, type SaveSummary } from '../cloudSync'
 import { Window } from './kit'
 
 function when(at: number, language: string): string {
@@ -20,6 +20,12 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
     return (
       <div className="card column cloud-card">
         <span>{t('cloud.lead')}</span>
+        {googleLogin ? (
+          <>
+            <button type="button" className="btn primary" disabled={cloud.busy} onClick={cloud.google}>{t('cloud.google')}</button>
+            <span className="muted">{t('cloud.orEmail')}</span>
+          </>
+        ) : null}
         {cloud.sent ? <span className="banner">{t(codeLogin ? 'cloud.sentCode' : 'cloud.sent')}</span> : null}
         {cloud.sent && codeLogin ? (
           <div className="row">

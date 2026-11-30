@@ -15,6 +15,7 @@ export type CloudBackend = {
   onAuth(listener: (user: { email: string } | null) => void): () => void
   signIn(email: string, redirectTo: string): Promise<void>
   verify(email: string, code: string): Promise<void>
+  google(redirectTo: string): Promise<void>
   signOut(): Promise<void>
   head(): Promise<CloudHead | null>
   pull(): Promise<{ text: string; head: CloudHead } | null>
@@ -24,6 +25,8 @@ export type CloudBackend = {
 // The emailed code needs an editable template, which Supabase allows only
 // with a custom SMTP sender (Docs/cloud-save.md).
 export const codeLogin = config.codeLogin === true
+// Google sign-in, once the provider is on in Supabase (Docs/cloud-save.md).
+export const googleLogin = config.googleLogin === true
 
 export function cloudConfig(): { url: string; anonKey: string } | null {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}

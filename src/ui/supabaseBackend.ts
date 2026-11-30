@@ -32,6 +32,11 @@ export async function supabaseBackend(url: string, anonKey: string): Promise<Clo
       const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
       if (error) throw new Error(error.message)
     },
+    // Leaves for Google and comes back signed in.
+    async google(redirectTo) {
+      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+      if (error) throw new Error(error.message)
+    },
     async signOut() {
       await client.auth.signOut()
     },

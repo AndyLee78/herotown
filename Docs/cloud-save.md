@@ -41,6 +41,18 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
 
 예전 안내(같은 내용): Project Settings → API에서 **Project URL**과 **anon(publishable) key**를 `src/data/cloud.json`의 `url`, `anonKey`에 넣는다. 이 키는 공개용이라 저장소에 올려도 된다(권한은 RLS가 막는다). service_role 키는 절대 넣지 않는다.
 
+## Google 로그인 (2026-11-30)
+
+이메일은 Supabase 기본 메일 한도(한 시간에 약 2통, 팀원 주소 위주)에 묶여 공개용으로 쓸 수 없다. Google 로그인을 기본으로 둔다.
+
+1. [Google Cloud Console](https://console.cloud.google.com)에서 프로젝트를 만든다.
+2. Google 인증 플랫폼(OAuth 동의 화면): 앱 이름 "영웅의 마을", 지원 이메일, 대상 "외부". 기본 범위(email, profile, openid)만 쓰므로 심사 없이 "앱 게시(프로덕션)"할 수 있다. 테스트 상태로 두면 등록한 테스트 사용자만 로그인된다.
+3. 클라이언트 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션.
+   - 승인된 JavaScript 원본: `https://andylee78.github.io`, `http://127.0.0.1:5175`
+   - 승인된 리디렉션 URI: `https://mvwezbprkuciutozbaln.supabase.co/auth/v1/callback`
+4. 만든 클라이언트 ID와 보안 비밀을 Supabase → Authentication → Sign In / Providers → Google에 넣고 켠다. 보안 비밀은 Supabase에만 둔다(저장소·대화에 넣지 않는다).
+5. `src/data/cloud.json`의 `googleLogin`을 `true`로 바꾸면 설정 카드에 "Google로 로그인" 버튼이 나온다.
+
 ## 코드
 
 - `src/ui/cloudSync.ts`: 업로드/충돌 판단(`decide`), 세이브 요약, 기기 id(localStorage `herotown.cloud`).
