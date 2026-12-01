@@ -18,9 +18,25 @@ export function rollPotential(rng: Rng, talentScale = 1): number {
   return Math.round(potential + talent)
 }
 
-// The level a potential can reach.
+// The level a potential can reach: a hero grows no further (2026-12-01).
+// About 40 on average; potential 30 reaches 31, 90 reaches 53.
 export function levelLimit(potential: number): number {
   return Math.round(rules.limit.base + potential * rules.limit.perPotential)
+}
+
+// Where awakening stopped before the level cap (save 34 and older).
+export function oldLevelLimit(potential: number): number {
+  return Math.round(rules.oldLimit.base + potential * rules.oldLimit.perPotential)
+}
+
+// Visitors come at a share of this, so veterans and their price stay as
+// they were when the cap rose (2026-12-01).
+function arrivalTop(potential: number): number {
+  return Math.round(rules.arrival.base + potential * rules.arrival.perPotential)
+}
+
+export function atLevelCap(hero: Pick<Hero, 'level' | 'potential'>): boolean {
+  return hero.level >= levelLimit(hero.potential)
 }
 
 // How much of that a hero has already reached at an age.
@@ -37,7 +53,7 @@ export function realizedShare(age: number): number {
 
 // A visitor's level on arrival: always below the potential's limit.
 export function arrivalLevel(potential: number, age: number, rng: Rng): number {
-  const limit = levelLimit(potential)
+  const limit = arrivalTop(potential)
   const share = Math.max(0, realizedShare(age) + (rng.next() * 2 - 1) * rules.realizedNoise)
   return Math.max(1, Math.min(limit - 1, Math.round(limit * share)))
 }
@@ -71,8 +87,8 @@ function awakenAt(hero: Hero, level: number): Partial<Stats> {
   return gains
 }
 
-// Awakening runs until the level the hero's potential reaches (Docs/growth.md):
-// past it a hero still levels, but the potential stays.
+// Awakening runs until the level the hero's potential reaches (Docs/growth.md),
+// which is also as far as the hero levels.
 export function awakenTop(hero: Pick<Hero, 'potential'>): number {
   return levelLimit(hero.potential)
 }

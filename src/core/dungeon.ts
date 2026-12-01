@@ -1,4 +1,4 @@
-import { awaken } from './growth'
+import { awaken, levelLimit } from './growth'
 import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
 import { heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
@@ -181,10 +181,13 @@ export function gainXp(hero: Hero, amount: number, { gear = true }: { gear?: boo
   const study = gear ? 1 + heroSkillEffects(hero).xpGain : 1
   let xp = hero.xp + Math.round(amount * bloom * study)
   let level = hero.level
-  while (xp >= level * progression.xpPerLevel) {
+  // A hero grows only as far as the potential allows (2026-12-01).
+  const cap = levelLimit(hero.potential)
+  while (level < cap && xp >= level * progression.xpPerLevel) {
     xp -= level * progression.xpPerLevel
     level += 1
   }
+  if (level >= cap) xp = 0
   if (level === hero.level) {
     return { ...hero, xp }
   }

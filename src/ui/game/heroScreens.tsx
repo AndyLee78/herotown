@@ -1,3 +1,4 @@
+import { atLevelCap, levelLimit } from '../../core/growth'
 import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
@@ -84,6 +85,14 @@ type Act = (action: GameAction) => void
 
 // Stats never go far past 30 in stage 1; bars are scaled to that.
 const STAT_SCALE = 30
+
+// Level against how far the hero's potential reaches (2026-12-01).
+function LevelChip({ hero }: { hero: Hero }) {
+  const { t } = useTranslation()
+  return atLevelCap(hero)
+    ? <Chip tone="good">{t('hero.levelMax', { level: hero.level })}</Chip>
+    : <Chip>{t('hero.levelOf', { level: hero.level, max: levelLimit(hero.potential) })}</Chip>
+}
 const emotions = ['grief', 'joy', 'pride', 'anxiety', 'resentment'] as const
 
 function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; scouting?: boolean; drilling?: boolean }) {
@@ -92,7 +101,7 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
     <span className="chips">
       <GiftBadge hero={hero} compact />
       <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
-      <Chip>{t('ui.level', { level: hero.level })}</Chip>
+      <LevelChip hero={hero} />
       <Chip>{t('hero.age', { age: hero.age })}</Chip>
       <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip>
       {scouting ? <Chip tone="info">{t('hero.scouting')}</Chip> : null}
@@ -334,7 +343,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                 </div>
               </div>
               <span className="chips">
-                <Chip tone={depth > 0 ? 'good' : undefined}>{depth > 0 ? t(`potential.${potentialBand(hero.potential)}`) : t('interview.hiddenPotential')}</Chip>
+                <Chip tone={depth > 0 ? 'good' : undefined}>{depth > 0 ? `${t(`potential.${potentialBand(hero.potential)}`)} · ${t('potential.maxLevel', { max: levelLimit(hero.potential) })}` : t('interview.hiddenPotential')}</Chip>
                 {depth > 0 ? hero.traitIds.map((trait) => (
                   <Chip key={trait}>{t(`trait.${trait}`)}</Chip>
                 )) : <Chip>{t('interview.hiddenTraits')}</Chip>}
@@ -436,11 +445,11 @@ function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: 
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
         </span>
         <span className="hero-line-meta">
-          {t(`class.${hero.classId}`)} · {t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
+          {t(`class.${hero.classId}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('hero.levelOf', { level: hero.level, max: levelLimit(hero.potential) })} · {t('hero.age', { age: hero.age })}
         </span>
         <span className="hero-line-bottom">
-          <span className="hero-line-xp" title={t('storage.xp', { xp: hero.xp, max: xpMax })}>
-            <span style={{ width: `${Math.round((100 * Math.min(hero.xp, xpMax)) / xpMax)}%` }} />
+          <span className={atLevelCap(hero) ? 'hero-line-xp max' : 'hero-line-xp'} title={atLevelCap(hero) ? t('hero.xpMax') : t('storage.xp', { xp: hero.xp, max: xpMax })}>
+            <span style={{ width: atLevelCap(hero) ? '100%' : `${Math.round((100 * Math.min(hero.xp, xpMax)) / xpMax)}%` }} />
           </span>
           <span className={`dot ${fatigueTone(hero)}`} title={fatigueText(t, hero)}>{t('roster.fatigue', { value: fatigue })}</span>
           <span className={`dot ${lowMorale(hero) ? 'bad' : morale >= moraleRules.high ? 'good' : 'warn'}`}>{t('roster.morale', { value: morale })}</span>

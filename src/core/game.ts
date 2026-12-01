@@ -1,7 +1,7 @@
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
-import { awaken as awakenLevels, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
+import { awaken as awakenLevels, levelLimit, oldLevelLimit, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
@@ -41,7 +41,7 @@ import type { Rng } from './rng'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 34
+export const SAVE_VERSION = 35
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -3572,14 +3572,28 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
 // Heroes from before growth (Docs/growth.md) get the awakening their levels
 // would have given, once, so long-raised heroes benefit at once.
 function awakenOldHeroes(state: GameState, version: unknown): GameState {
-  if (typeof version !== 'number' || version >= 34) {
+  if (typeof version !== 'number' || version >= 35) {
     return state
+  }
+  // Save 34: levels stop at the potential's limit, and awakening, which used
+  // to stop lower, runs up to it (2026-12-01).
+  if (version === 34) {
+    return { ...state, roster: state.roster.map(capLevel), retirees: (state.retirees ?? []).map((retiree) => ({ ...retiree, hero: capLevel(retiree.hero) })) }
   }
   // Save 33 awakened past the level limit; trim it back (balance check 2026-11-30).
   if (version === 33) {
     return { ...state, roster: state.roster.map((hero) => { const trimmed = trimAwakening(hero); return trimmed === hero ? hero : createHero({ ...trimmed }) }) }
   }
   return { ...state, roster: state.roster.map((hero) => (hero.awakened ? hero : createHero({ ...awakenLevels(hero, 1, hero.level) }))) }
+}
+
+function capLevel(hero: Hero): Hero {
+  const cap = levelLimit(hero.potential)
+  const old = oldLevelLimit(hero.potential)
+  const reached = Math.min(hero.level, cap)
+  const grown = reached > old && hero.awakened != null ? awakenLevels(hero, old, reached) : hero
+  if (grown === hero && hero.level <= cap) return hero
+  return createHero({ ...grown, level: reached, ...(hero.level > cap ? { xp: 0 } : {}) })
 }
 
 // Now and then a visitor comes looking for one of the village's heroes: a

@@ -8,6 +8,14 @@
     "talentMax": 40
   },
   "limit": {
+    "base": 20,
+    "perPotential": 0.37
+  },
+  "arrival": {
+    "base": 10,
+    "perPotential": 0.2
+  },
+  "oldLimit": {
     "base": 10,
     "perPotential": 0.2
   },

@@ -1,3 +1,4 @@
+import { atLevelCap } from '../../core/growth'
 import type { TFunction } from 'i18next'
 import { Award, Crown, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type ReactNode, useRef } from 'react'
@@ -11,6 +12,13 @@ const HeroPortrait = lazy(() => import('../VillageView').then((mod) => ({ defaul
 
 export function HeroXp({ hero, detailed = false }: { hero: Hero; detailed?: boolean }) {
   const { t } = useTranslation()
+  // At the potential's limit there is nothing more to fill (2026-12-01).
+  if (atLevelCap(hero)) {
+    return <span className={detailed ? 'hero-xp' : 'hero-xp fatigue'}>
+      <Bar value={1} max={1} tone="good" />
+      <span className="muted">{t('hero.xpMax')}</span>
+    </span>
+  }
   const max = hero.level * progression.xpPerLevel
   const value = Math.max(0, Math.min(max, hero.xp))
   const total = t('storage.xp', { xp: hero.xp, max })

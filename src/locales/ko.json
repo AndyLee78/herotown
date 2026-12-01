@@ -875,11 +875,15 @@
     "dead": "사망"
   },
   "potential": {
+    "maxLevel": "최대 Lv {{max}}",
     "low": "잠재력 낮음",
     "mid": "잠재력 중간",
     "high": "잠재력 높음"
   },
   "hero": {
+    "levelOf": "Lv {{level}}/{{max}}",
+    "levelMax": "Lv {{level}} 최대",
+    "xpMax": "최대 레벨 · 잠재력 끝까지 성장",
     "age": "{{age}}세",
     "level": "레벨 {{level}}",
     "range": "{{min}}–{{max}}",

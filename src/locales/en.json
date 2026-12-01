@@ -875,11 +875,15 @@
     "dead": "Dead"
   },
   "potential": {
+    "maxLevel": "max Lv {{max}}",
     "low": "Low potential",
     "mid": "Average potential",
     "high": "High potential"
   },
   "hero": {
+    "levelOf": "Lv {{level}}/{{max}}",
+    "levelMax": "Lv {{level}} max",
+    "xpMax": "Max level · grown to full potential",
     "age": "Age {{age}}",
     "level": "Level {{level}}",
     "range": "{{min}}–{{max}}",

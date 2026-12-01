@@ -1,5 +1,5 @@
 import { cleanNickname, readChronicle } from './chronicle'
-import { arrivalLevel, growthRules, rollPotential } from './growth'
+import { arrivalLevel, growthRules, levelLimit, rollPotential } from './growth'
 import { readTitles } from './titles'
 import { ageBands, ageMultiplier, bandForAge, classById, classList, giftRules, maxAge, names, personalityRules, progression, traits } from './data'
 import { normalizeGear } from './gear'
@@ -235,11 +235,12 @@ export function hireCost(): number {
 export function grantXp(hero: Hero, amount: number): Hero {
   let xp = hero.xp + amount
   let level = hero.level
-  while (xp >= level * progression.xpPerLevel) {
+  const cap = levelLimit(hero.potential)
+  while (level < cap && xp >= level * progression.xpPerLevel) {
     xp -= level * progression.xpPerLevel
     level += 1
   }
-  return { ...hero, xp, level }
+  return { ...hero, xp: level >= cap ? 0 : xp, level }
 }
 
 export function restHero(hero: Hero, bonus = 0): Hero {

@@ -2822,3 +2822,5 @@ button.chip {
 .growth-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
 .growth-side .chip { font-size: 0.72rem; }
 .growth-gained { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+
+.hero-line-xp.max > span { background: #3f9a4f; }
