@@ -673,8 +673,14 @@ button,
 }
 
 .visitor-foot {
-  margin-top: 6px;
-  flex-wrap: wrap;
+  /* Buttons sit at the card's bottom, hire always on the right (2026-12-01). */
+  margin-top: auto;
+  padding-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.visitor-foot .btn.primary {
+  grid-column: 2;
 }
 
 /* Side by side when there is room, one under the other on a narrow card. */
