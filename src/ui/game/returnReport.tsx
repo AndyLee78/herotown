@@ -1,8 +1,8 @@
 import { xpToNext } from '../../core/hero'
 import { useTranslation } from 'react-i18next'
-import { type DungeonReport, type GameState, type HeroGrowth } from '../../core'
+import { type DungeonReport, type GameState, type HeroGrowth, type VaultKey } from '../../core'
 import { atLevelCap } from '../../core/growth'
-import { Bar, Chip, Portrait, Res, Window } from './kit'
+import { Bar, Chip, Portrait, Res, VaultAmount, Window } from './kit'
 
 // The report a hand-sent party brings home (2026-12-01): how each hero grew,
 // what the trip earned, and the way to the reward it left to pick.
@@ -58,6 +58,7 @@ export function ReturnReport({ save, record, left, onRewards, onClose }: { save:
             <Res kind="gold" amount={gained.gold} light />
             {materials.map(([kind, amount]) => <Res key={kind} kind={kind} amount={amount} light />)}
             {gained.fame > 0 ? <span className="muted">{t('returnReport.fame', { fame: gained.fame })}</span> : null}
+            {(Object.entries(gained.vault ?? {}) as [VaultKey, number][]).filter(([, amount]) => amount > 0).map(([kind, amount]) => <VaultAmount key={kind} kind={kind} amount={`+${amount}`} />)}
           </span>
         ) : null}
       </div>

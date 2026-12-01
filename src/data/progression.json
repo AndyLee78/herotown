@@ -13,6 +13,7 @@
   "xpGrowth": 0.1,
   "passOnShare": 0.5,
   "mentorShare": 0.5,
+  "valorXp": 3000,
   "debugGold": 100,
   "debugRestTimes": 4,
   "visitorNonceStride": 100000,

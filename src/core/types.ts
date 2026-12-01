@@ -407,7 +407,7 @@ export type DungeonReport = {
   // The trip it came from, and how each hero grew on it (2026-12-01).
   tripId?: string
   growth?: HeroGrowth[]
-  gained?: { gold: number; fame: number; materials: Partial<Record<'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal', number>>; vault?: Partial<Record<'flame' | 'frost' | 'light' | 'abyss', number>> }
+  gained?: { gold: number; fame: number; materials: Partial<Record<'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal', number>>; vault?: Partial<Record<'flame' | 'frost' | 'light' | 'abyss' | 'scale' | 'crown' | 'core' | 'valor' | 'token', number>> }
   // Where an abyss run started and the deepest floor after it (Docs/endgame.md 4a).
   abyss?: { from: number; best: number }
   potionsUsed?: Supplies

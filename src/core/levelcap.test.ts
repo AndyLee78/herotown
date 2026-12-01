@@ -66,3 +66,25 @@ describe('passing on experience at the cap', () => {
     expect((progression as { mentorShare?: number }).mentorShare).toBe(0.5)
   })
 })
+
+describe('valor from experience nobody can take', () => {
+  it('turns a capped party’s trip experience into valor, carrying the rest', async () => {
+    const { reduce } = await import('./game')
+    const { progression } = await import('./data')
+    const now = 1_700_000_000_000
+    const base = freshState(4, now)
+    const a = { ...hero(levelLimit(50), 50), id: 'a', name: 'a' }
+    const b = { ...hero(levelLimit(50), 50), id: 'b', name: 'b' }
+    let state = { ...base, roster: [a, b], dungeonId: 'hill_cave', cleared: ['hill_cave'] }
+    for (const id of ['a', 'b']) state = reduce(state, { type: 'add', id })
+    const sent = reduce(state, { type: 'depart', presetId: state.presetId, confirm: true, now })
+    const trip = sent.expeditions[0]!
+    // Enough stored experience that this trip crosses a medal.
+    const rate = (progression as { valorXp?: number }).valorXp!
+    const primed = { ...sent, mentorXp: rate - 1 }
+    const home = reduce(primed, { type: 'catchUp', now: trip.returnAt + 1 })
+    expect(home.vault.valor).toBeGreaterThanOrEqual(primed.vault.valor + 1)
+    expect(home.mentorXp ?? 0).toBeLessThan(rate)
+    expect(home.history[0]?.gained?.vault?.valor).toBeGreaterThanOrEqual(1)
+  })
+})

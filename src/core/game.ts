@@ -333,6 +333,8 @@ export type GameState = {
   // Trips sent by hand that came home and whose report the player has not
   // seen yet, by trip id (2026-12-01).
   returns?: string[]
+  // Experience capped heroes could not pass on, toward the next valor medal (2026-12-01).
+  mentorXp?: number
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -2159,7 +2161,9 @@ function settleParty(
   now: number,
   heroIds: string[],
   dungeonId: string,
-): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex' | 'casualties'> {
+  // Hand-sent and idle trips turn experience nobody can take into valor (2026-12-01).
+  toValor = false,
+): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex' | 'casualties' | 'vault' | 'mentorXp'> {
   const rng = createRng(seed + 17)
   const partyIds = new Set(heroIds)
   // The statue of heroes speeds learning (Docs/endgame.md 4d).
@@ -2191,14 +2195,25 @@ function settleParty(
   // Heroes already at their limit pass on what they would have learned: a
   // share goes to the party members who can still grow (2026-12-01).
   const mentors = state.roster.filter((hero) => partyIds.has(hero.id) && atLevelCap(hero) && report.conditions.some((entry) => entry.id === hero.id))
+  let vault = state.vault
+  let mentorXp = state.mentorXp ?? 0
   if (mentors.length > 0 && report.xp > 0) {
     const pupils = roster.filter((hero) => partyIds.has(hero.id) && hero.condition !== 'dead' && !atLevelCap(hero))
+    const pool = mentors.length * report.xp * ((progression as { mentorShare?: number }).mentorShare ?? 0)
     if (pupils.length > 0) {
-      const share = Math.round((mentors.length * report.xp * ((progression as { mentorShare?: number }).mentorShare ?? 0)) / pupils.length)
+      const share = Math.round(pool / pupils.length)
       for (const pupil of pupils) {
         const index = roster.indexOf(pupil)
         roster[index] = gainXp(pupil, share)
       }
+    } else if (toValor) {
+      // Nobody left to teach: the experience becomes valor medals, the rest
+      // carried to the next trip.
+      const rate = (progression as { valorXp?: number }).valorXp ?? 3000
+      mentorXp += Math.round(pool)
+      const medals = Math.floor(mentorXp / rate)
+      mentorXp -= medals * rate
+      if (medals > 0) vault = { ...vault, valor: vault.valor + medals }
     }
   }
   const lost = graveyard.slice(state.graveyard.length)
@@ -2211,7 +2226,7 @@ function settleParty(
     if (kind) fallen.push({ heroId: hero.id, name: hero.nickname ?? hero.name, kind, dungeonId, at: now })
   }
   const casualties = fallen.length ? [...(state.casualties ?? []), ...fallen].slice(-CASUALTY_KEEP) : state.casualties
-  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report), casualties }
+  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report), casualties, vault, mentorXp }
 }
 
 // ---------- retirement ----------
@@ -2477,7 +2492,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
       : expedition.report
   // An idle-mode trip earns what an auto run does (Docs/idle.md).
   const idleScale = expedition.idle ? villageRules.repeatReward * villageRules.auto.rewardScale * (1 + retireeBonus(state, 'guild')) : undefined
-  const settled = settleParty(state, report, expedition.seed, expedition.returnAt, expedition.heroIds, dungeonId)
+  const settled = settleParty(state, report, expedition.seed, expedition.returnAt, expedition.heroIds, dungeonId, true)
   const repeat = !dungeonById(dungeonId).special && state.cleared.includes(dungeonId)
   // The arch and prosperity add to what comes home (Docs/endgame.md 4d).
   const goldGain = Math.floor((idleScale != null ? report.gold * idleScale : repeat ? report.gold * villageRules.repeatReward : report.gold) * (1 + rewardBonus(state)))
