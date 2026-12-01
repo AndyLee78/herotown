@@ -7,6 +7,7 @@ import { gameNow } from './clock'
 import { play } from './sound'
 import { BattleScene, raidBossIdOf, raidPoolFromReport, replayLength } from './voxel/BattleScene'
 import { buildSteps } from './voxel/replay'
+import { BattleCallout, useCallouts } from './battleCallout'
 
 type Phase = 'out' | 'battle' | 'back'
 
@@ -103,6 +104,9 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<BattleScene | null>(null)
   const steps = useMemo(() => buildSteps(trip.report), [trip.report])
+  const callouts = useCallouts(trip.report)
+  const eventRef = useRef(callouts.onEvent)
+  eventRef.current = callouts.onEvent
   // Rebuilt only when the party's gear really changes, not on every roster
   // update (fatigue, morale): a rebuilt scene used to start playing during
   // the walk out (2026-11-30).
@@ -146,6 +150,7 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
     const scene = new BattleScene(canvas, trip.report, steps, dungeon.tier, {
       onStep: setLogIndex,
       onDone: () => undefined,
+      onEvent: (step) => eventRef.current(step),
       onSound: (name) => {
         if (name === 'hit') {
           play('hit', 0.3)
@@ -238,6 +243,7 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
       </ol>
       <div style={{ position: 'relative', minHeight: 0 }}>
         <canvas ref={canvasRef} className="live-canvas" aria-label={t('battle.label')} />
+        <BattleCallout shown={callouts.shown} />
         {showChest ? <LootChest key={trip.id} count={Math.max(1, lootDrops.length)} /> : null}
       </div>
       <div className="meters">

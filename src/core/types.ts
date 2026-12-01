@@ -402,6 +402,9 @@ export type DungeonReport = {
   // Filled in when an expedition comes home.
   presetId?: string
   finishedAt?: number
+  // The trip it came from, and how each hero grew on it (2026-12-01).
+  tripId?: string
+  growth?: HeroGrowth[]
   gained?: { gold: number; fame: number; materials: Partial<Record<'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal', number>>; vault?: Partial<Record<'flame' | 'frost' | 'light' | 'abyss', number>> }
   // Where an abyss run started and the deepest floor after it (Docs/endgame.md 4a).
   abyss?: { from: number; best: number }
@@ -423,6 +426,20 @@ export type DungeonReport = {
   units: UnitReport[]
   log: LogEntry[]
   conditions: { id: string; condition: Condition; fatigue: number }[]
+}
+
+// One hero's change over a trip, for the return report (2026-12-01).
+export type HeroGrowth = {
+  id: string
+  name: string
+  levelFrom: number
+  levelTo: number
+  xpFrom: number
+  xpTo: number
+  skillPoints: number
+  condition: Condition
+  fatigue: number
+  lost?: boolean
 }
 
 export type DungeonResult =

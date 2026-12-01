@@ -52,6 +52,9 @@ import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
 import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { CasualtyAlert } from './game/casualtyAlert'
+import { FestivalCard, festivalSummary } from './game/festivalCard'
+import { QuickDepartCard } from './game/quickDepart'
+import { ReturnReport, pendingReturn } from './game/returnReport'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -366,6 +369,11 @@ export function App() {
     if (townLevelOf(next).level > beforeLevel) {
       play('levelUp')
     }
+    // What the festival just did, said once as it opens (2026-12-01).
+    if (action.type === 'festival' && next.festival && next.festival !== current.festival && !next.notice) {
+      const { common, effect } = festivalSummary(t, next)
+      pushToast(t('morale.festival.badge.opened', { name: t(`morale.festival.${next.festival.kind}.name`), common, effect }))
+    }
     if (next.notice && CONFIRM_NOTICES.has(next.notice)) {
       setConfirm(next.notice as 'seenDeath' | 'wornParty' | 'fallenInParty')
       play('open')
@@ -640,6 +648,8 @@ export function App() {
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         <ContractsCard save={save} onOpen={() => open('guild')} />
+        <FestivalCard save={save} onOpen={() => open('festival')} />
+        <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} />
         {news.map((item) => (
           <aside key={item.key} className="guide news-card">
             <button type="button" className="guide-body" onClick={() => {
@@ -813,6 +823,22 @@ export function App() {
           onClose={() => { play('close'); apply({ type: 'dismissCasualties' }) }}
         />
       ) : null}
+      {(() => {
+        // A hand-sent party's return report, once nothing more urgent is up (2026-12-01).
+        const record = pendingReturn(save)
+        if (!record || save.absence != null || confirm != null || save.firstHero || (save.casualties ?? []).length > 0 || picking) return null
+        const choice = (save.rewardChoices ?? []).find((entry) => entry.at === record.finishedAt && entry.dungeonId === record.dungeonId)
+        const close = () => { play('close'); apply({ type: 'dismissReturn', tripId: record.tripId }) }
+        return (
+          <ReturnReport
+            save={save}
+            record={record}
+            left={(save.returns ?? []).length - 1}
+            onRewards={choice ? () => { apply({ type: 'dismissReturn', tripId: record.tripId }); play('open'); setPicking(true) } : null}
+            onClose={close}
+          />
+        )
+      })()}
       {save.firstHero && save.absence == null && confirm == null ? (
         <FirstHero
           save={save}

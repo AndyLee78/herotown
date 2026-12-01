@@ -276,6 +276,16 @@
     "festival": {
       "open": "Hold festival",
       "held": "Already held this season",
+      "badge": {
+        "tag": "Festival on",
+        "left": "{{time}} left",
+        "common": "On opening: morale +{{morale}} · fame +{{fame}}",
+        "spring": "Bonds from trips ×{{multiplier}} this season",
+        "summer": "Heroes gained {{percent}}% of a level",
+        "autumn": "Got wood {{wood}} · stone {{stone}} · iron {{iron}}",
+        "winter": "Low-spirited heroes +{{bonus}} morale",
+        "opened": "{{name}} is on! {{effect}} · {{common}}"
+      },
       "common": "All heroes gain {{morale}} morale. The village gains {{fame}} fame.",
       "spring": {
         "name": "Spring Planting Festival",
@@ -2793,5 +2803,46 @@
     "hero": "View hero",
     "ok": "OK",
     "invasion": "the town defence"
+  },
+  "quick": {
+    "tag": "Send again",
+    "go": "Go",
+    "warn": "Check",
+    "full": "All expedition slots are in use"
+  },
+  "callout": {
+    "trap": "Trap sprung!",
+    "disarm": "{{actor}} disarms the trap!",
+    "status": {
+      "poison": "{{target}} is poisoned!",
+      "paralyze": "{{target}} is paralysed!",
+      "slow": "{{target}} is slowed!",
+      "silence": "{{target}} is silenced!"
+    },
+    "charge": "{{actor}} gathers power · blast coming!",
+    "blast": "{{actor}}'s blast!",
+    "interrupt": "{{actor}} breaks the blast!",
+    "brace": "The party braces!",
+    "phase": "{{actor}} enters phase {{phase}}!",
+    "enrage": "{{actor}} is enraged!",
+    "summon": "{{actor}} calls for help!",
+    "undying": "{{actor}} will not fall!",
+    "guardian": "{{actor}}'s guard!",
+    "purge": "{{actor}} shakes off the weakness!",
+    "twin": "{{actor}} strikes twice!",
+    "ambush": "{{actor}} ambushes!",
+    "revive": "{{actor}} raises {{target}}!"
+  },
+  "returnReport": {
+    "title": "{{dungeon}}: back home",
+    "win": "Victory",
+    "lose": "Defeat",
+    "levelUp": "Level up!",
+    "xp": "+{{xp}} XP",
+    "skill": "Skill point +{{count}}",
+    "fame": "Fame +{{fame}}",
+    "rewards": "Pick a reward",
+    "ok": "OK",
+    "next": "Next report ({{count}})"
   }
 }

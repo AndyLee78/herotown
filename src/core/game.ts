@@ -39,7 +39,7 @@ import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, f
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import type { Genes } from './genes'
-import type { Bond, ClassId, CombatError, DungeonReport, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
+import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
 export const SAVE_VERSION = 34
 
@@ -327,6 +327,9 @@ export type GameState = {
   dungeonId: string
   absence: AbsenceReport | null
   casualties?: Casualty[]
+  // Trips sent by hand that came home and whose report the player has not
+  // seen yet, by trip id (2026-12-01).
+  returns?: string[]
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -446,6 +449,7 @@ export type GameAction =
   | { type: 'autoParty' }
   | { type: 'dismissAbsence' }
   | { type: 'dismissCasualties' }
+  | { type: 'dismissReturn'; tripId?: string }
   | { type: 'catchUp'; now: number }
   | { type: 'debugGold' }
   | { type: 'refreshVisitors' }
@@ -849,7 +853,11 @@ function apply(state: GameState, action: GameAction): GameState {
     return editPreset(state, action.presetId, (preset) => ({ ...preset, tactics: { ...action.tactics } }))
   }
   if (action.type === 'dismissAbsence') {
-    return { ...state, absence: null }
+    // Trips that came home while away are in the absence report already.
+    return { ...state, absence: null, returns: [] }
+  }
+  if (action.type === 'dismissReturn') {
+    return { ...state, returns: action.tripId ? (state.returns ?? []).filter((id) => id !== action.tripId) : [] }
   }
   if (action.type === 'dismissCasualties') {
     return { ...state, casualties: [] }
@@ -2443,9 +2451,28 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     }
   }
   const titlesEarned = next.titleLog.filter(entry => !state.titleLog.includes(entry))
+  const growth: HeroGrowth[] = expedition.heroIds.flatMap((id) => {
+    const before = state.roster.find((hero) => hero.id === id)
+    if (!before) return []
+    const after = next.roster.find((hero) => hero.id === id)
+    return [{
+      id,
+      name: before.nickname ?? before.name,
+      levelFrom: before.level,
+      levelTo: after?.level ?? before.level,
+      xpFrom: before.xp,
+      xpTo: after?.xp ?? before.xp,
+      skillPoints: Math.max(0, (after?.skillPoints ?? 0) - before.skillPoints),
+      condition: after?.condition ?? 'dead',
+      fatigue: after?.fatigue ?? before.fatigue,
+      ...(after ? {} : { lost: true }),
+    }]
+  })
   const record: DungeonReport = {
     ...report,
     ...(titlesEarned.length ? { titlesEarned } : {}),
+    tripId: expedition.id,
+    growth,
     // The experience as granted, with the statue's share (review 1eeb27b).
     xp: Math.round(report.xp * (1 + statueXp(state))),
     dungeonId,
@@ -2454,8 +2481,12 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     gained: { gold: next.gold - state.gold, fame: next.fame - state.fame, materials, ...(Object.keys(vaultGained).length ? { vault: vaultGained } : {}) },
     ...(expedition.abyssFrom != null ? { abyss: { from: expedition.abyssFrom, best: next.abyss.best } } : {}),
   }
-  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history) }
+  // A trip sent by hand waits for its return report (2026-12-01).
+  const returns = expedition.idle ? next.returns : [...(next.returns ?? []), expedition.id].slice(-RETURNS_KEEP)
+  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns }
 }
+
+const RETURNS_KEEP = 5
 
 function learnSkill(state: GameState, id: string, skillId: string): GameState {
   const hero = state.roster.find((entry) => entry.id === id)
@@ -2910,6 +2941,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     titleLog: readTitleLog(record.titleLog),
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
+    returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),
     visitors: validHeroes(record.visitors)

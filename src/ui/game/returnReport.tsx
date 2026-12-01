@@ -1,0 +1,71 @@
+import { useTranslation } from 'react-i18next'
+import { progression, type DungeonReport, type GameState, type HeroGrowth } from '../../core'
+import { Bar, Chip, Portrait, Res, Window } from './kit'
+
+// The report a hand-sent party brings home (2026-12-01): how each hero grew,
+// what the trip earned, and the way to the reward it left to pick.
+
+export function pendingReturn(save: GameState): DungeonReport | null {
+  for (const id of save.returns ?? []) {
+    const record = save.history.find((entry) => entry.tripId === id)
+    if (record) return record
+  }
+  return null
+}
+
+function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; xp: number }) {
+  const { t } = useTranslation()
+  const hero = save.roster.find((member) => member.id === entry.id)
+  const max = entry.levelTo * progression.xpPerLevel
+  const up = entry.levelTo > entry.levelFrom
+  return (
+    <li className={up ? 'growth-line up' : 'growth-line'}>
+      {hero ? <Portrait hero={hero} /> : <span className="portrait" />}
+      <span className="growth-main">
+        <strong>{entry.name}</strong>
+        <span className="growth-level">
+          {up ? <>{t('ui.level', { level: entry.levelFrom })} → <b>{t('ui.level', { level: entry.levelTo })}</b> <span className="growth-up">{t('returnReport.levelUp')}</span></> : t('ui.level', { level: entry.levelTo })}
+        </span>
+        {entry.lost ? null : (
+          <span className="growth-xp">
+            <Bar value={entry.xpTo} max={max} tone="info" />
+            <span className="muted">{t('returnReport.xp', { xp })}</span>
+          </span>
+        )}
+      </span>
+      <span className="growth-side">
+        {entry.skillPoints > 0 ? <Chip tone="good">{t('returnReport.skill', { count: entry.skillPoints })}</Chip> : null}
+        {entry.lost ? <Chip tone="bad">{t('casualty.kind.lost')}</Chip>
+          : entry.condition === 'dead' ? <Chip tone="bad">{t('casualty.kind.dead')}</Chip>
+          : entry.condition !== 'healthy' ? <Chip tone={entry.condition === 'fatigued' ? 'warn' : 'bad'}>{t(`condition.${entry.condition}`)}</Chip> : null}
+      </span>
+    </li>
+  )
+}
+
+export function ReturnReport({ save, record, left, onRewards, onClose }: { save: GameState; record: DungeonReport; left: number; onRewards: (() => void) | null; onClose: () => void }) {
+  const { t } = useTranslation()
+  const gained = record.gained
+  const materials = Object.entries(gained?.materials ?? {}).filter(([, amount]) => (amount ?? 0) > 0) as [keyof GameState['materials'], number][]
+  return (
+    <Window title={t('returnReport.title', { dungeon: t(`dungeon.${record.dungeonId}.name`) })} onClose={onClose} small>
+      <div className="row">
+        <Chip tone={record.victory ? 'good' : 'bad'}>{t(record.victory ? 'returnReport.win' : 'returnReport.lose')}</Chip>
+        {gained ? (
+          <span className="growth-gained">
+            <Res kind="gold" amount={gained.gold} light />
+            {materials.map(([kind, amount]) => <Res key={kind} kind={kind} amount={amount} light />)}
+            {gained.fame > 0 ? <span className="muted">{t('returnReport.fame', { fame: gained.fame })}</span> : null}
+          </span>
+        ) : null}
+      </div>
+      <ul className="growth-list">
+        {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} />)}
+      </ul>
+      <div className="actions">
+        {onRewards ? <button type="button" className="btn gold" onClick={onRewards}>{t('returnReport.rewards')}</button> : null}
+        <button type="button" className="btn" onClick={onClose}>{left > 0 ? t('returnReport.next', { count: left }) : t('returnReport.ok')}</button>
+      </div>
+    </Window>
+  )
+}

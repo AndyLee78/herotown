@@ -78,6 +78,7 @@ import {
   type Hero,
   type StatKey,
 } from '../../core'
+import { festivalLeftMs } from './festivalCard'
 import { festivalCost, promotionMaterials, type MaterialName } from '../../core/game'
 import { gameNow, gameOffset, offsetParts, subscribeGameClock } from '../clock'
 import { loadSoundPrefs, saveSoundPrefs, SOUND_NAMES } from '../sound'
@@ -554,6 +555,7 @@ export function Festival({ save, onAction, onClose }: { save: GameState; onActio
       <p>{t('morale.festival.common', { morale: Math.round(rules.morale * scale), fame: rules.fame })}</p>
       {scale > 1 ? <p className="muted">{t('tavern.hosted', { scale })}</p> : null}
       <p>{effect}</p>
+      {held ? <FestivalLeft save={save} /> : null}
       <div className="row">
         <Res kind="gold" amount={cost} />
         <button type="button" className="btn gold" disabled={held || save.gold < cost} onClick={() => onAction({ type: 'festival' })}>
@@ -563,6 +565,12 @@ export function Festival({ save, onAction, onClose }: { save: GameState; onActio
       {!held && save.gold < cost ? <p className="muted">{t('result.poor')}</p> : null}
     </Window>
   )
+}
+
+function FestivalLeft({ save }: { save: GameState }) {
+  const { t } = useTranslation()
+  useNow(true)
+  return <p className="banner">{t('morale.festival.badge.left', { time: waitLabel(festivalLeftMs(save, gameNow())) })}</p>
 }
 
 // Game years until a child may go out (children age faster, Docs/generations.md).

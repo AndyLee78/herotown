@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BattleCallout, useCallouts } from './battleCallout'
 import { dungeonById, type DungeonReport, type Gear } from '../core'
 import { play } from './sound'
 import { BattleScene, raidPoolFromReport } from './voxel/BattleScene'
@@ -26,6 +27,9 @@ export function BattleView({
   const [done, setDone] = useState(false)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
   const [caption, setCaption] = useState('')
+  const callouts = useCallouts(report)
+  const eventRef = useRef(callouts.onEvent)
+  eventRef.current = callouts.onEvent
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -42,6 +46,7 @@ export function BattleView({
         setPlaying(false)
       },
       onSound: play,
+      onEvent: (step) => eventRef.current(step),
     }, {
       special: dungeon?.special,
       element: dungeon?.element,
@@ -77,7 +82,10 @@ export function BattleView({
 
   return (
     <div className="battle-view">
-      <canvas ref={canvasRef} className="battle-canvas" aria-label={t('battle.label')} />
+      <div className="callout-frame">
+        <canvas ref={canvasRef} className="battle-canvas" aria-label={t('battle.label')} />
+        <BattleCallout shown={callouts.shown} />
+      </div>
       <p className="battle-caption" aria-live="polite">
         {caption}
       </p>

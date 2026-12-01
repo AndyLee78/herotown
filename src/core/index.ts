@@ -69,6 +69,7 @@ export type {
   Condition,
   DefeatReason,
   DungeonReport,
+  HeroGrowth,
   DungeonResult,
   Gender,
   Gear,

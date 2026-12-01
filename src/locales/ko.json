@@ -276,6 +276,16 @@
     "festival": {
       "open": "축제 열기",
       "held": "이번 계절 축제 완료",
+      "badge": {
+        "tag": "축제 진행 중",
+        "left": "남은 시간 {{time}}",
+        "common": "열 때 사기 +{{morale}} · 명성 +{{fame}}",
+        "spring": "계절 동안 원정 호감도 ×{{multiplier}}",
+        "summer": "영웅 경험치 {{percent}}% 지급됨",
+        "autumn": "나무 {{wood}} · 돌 {{stone}} · 철 {{iron}} 받음",
+        "winter": "사기 낮던 영웅 사기 +{{bonus}}",
+        "opened": "{{name}}을(를) 열었다! {{effect}} · {{common}}"
+      },
       "common": "모든 영웅의 사기가 {{morale}} 오르고 마을 명성이 {{fame}} 오릅니다.",
       "spring": {
         "name": "봄 파종제",
@@ -2793,5 +2803,46 @@
     "hero": "영웅 보기",
     "ok": "확인",
     "invasion": "마을 방어전"
+  },
+  "quick": {
+    "tag": "다시 출정",
+    "go": "출정",
+    "warn": "주의",
+    "full": "출정 칸이 가득 찼다"
+  },
+  "callout": {
+    "trap": "함정 발동!",
+    "disarm": "{{actor}}, 함정 해제!",
+    "status": {
+      "poison": "{{target}} 중독!",
+      "paralyze": "{{target}} 마비!",
+      "slow": "{{target}} 둔화!",
+      "silence": "{{target}} 침묵!"
+    },
+    "charge": "{{actor}}이(가) 힘을 모은다 · 광역기 주의!",
+    "blast": "{{actor}}의 광역기!",
+    "interrupt": "{{actor}}, 광역기 끊기 성공!",
+    "brace": "방어 태세로 버틴다!",
+    "phase": "{{actor}} {{phase}}단계!",
+    "enrage": "{{actor}} 격노!",
+    "summon": "{{actor}}이(가) 부하를 부른다!",
+    "undying": "{{actor}}이(가) 쓰러지지 않는다!",
+    "guardian": "{{actor}}의 수호!",
+    "purge": "{{actor}}이(가) 약화를 떨쳐낸다!",
+    "twin": "{{actor}} 연속 공격!",
+    "ambush": "{{actor}}의 기습!",
+    "revive": "{{actor}}이(가) {{target}}을(를) 일으켰다!"
+  },
+  "returnReport": {
+    "title": "{{dungeon}} 귀환 보고",
+    "win": "승리",
+    "lose": "패배",
+    "levelUp": "레벨 업!",
+    "xp": "경험치 +{{xp}}",
+    "skill": "기술 포인트 +{{count}}",
+    "fame": "명성 +{{fame}}",
+    "rewards": "보상 고르기",
+    "ok": "확인",
+    "next": "다음 보고 ({{count}})"
   }
 }

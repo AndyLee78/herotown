@@ -114,6 +114,8 @@ export type BattleCallbacks = {
   onStep: (logIndex: number) => void
   onDone: () => void
   onSound?: (name: BattleSound) => void
+  // A step played live (not skipped or jumped over), for callouts (2026-12-01).
+  onEvent?: (step: ReplayStep) => void
 }
 
 const VIEW_WIDTH = 11.5
@@ -676,6 +678,7 @@ export class BattleScene {
         if (step) {
           this.apply(step, false)
           this.callbacks.onStep(step.log)
+          this.callbacks.onEvent?.(step)
           this.wait = DURATION[step.type]
           this.at += DURATION[step.type]
         }
