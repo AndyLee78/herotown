@@ -82,4 +82,14 @@ describe('casualty alert', () => {
     expect(sent.expeditions[0]?.heroIds).not.toContain('h')
     expect(sent.expeditions[0]?.heroIds).toContain('t')
   })
+
+  it('lets a party go without a member busy elsewhere, after asking (2026-12-01)', () => {
+    const state = village()
+    const busy = { ...state, buildings: { ...state.buildings, guild: 3 }, drills: [{ heroId: 'm', finishAt: now + 3_600_000 }] } as GameState
+    expect(reduce(busy, { type: 'depart', presetId: state.presetId, confirm: false, now }).notice).toBe('busyInParty')
+    const sent = reduce(busy, { type: 'depart', presetId: state.presetId, confirm: true, now })
+    expect(sent.notice).toBeNull()
+    expect(sent.expeditions.at(-1)?.heroIds).not.toContain('m')
+    expect(sent.expeditions.at(-1)?.heroIds).toContain('t')
+  })
 })

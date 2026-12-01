@@ -46,6 +46,8 @@ import { autoStatus,
   type Supplies,
   type TargetPriority,
   townLevelOf,
+  lowMorale,
+  lifeRules,
 } from '../../core'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
@@ -452,6 +454,17 @@ function PartyNotes({ heroes }: { heroes: Hero[] }) {
   )
 }
 
+// Why a member would stay home from this party's auto runs, if it runs them
+// (same rules as the core's autoMembers; 2026-12-01).
+function autoSkip(save: GameState, hero: Hero, presetId: string): 'fatigue' | 'morale' | 'wound' | null {
+  if (!save.auto.enabled || !autoStatus(save).statuses.some((entry) => entry.presetId === presetId)) return null
+  if (!canDeploy(hero) || busyHeroIds(save).has(hero.id)) return null
+  if (hero.condition === 'critical' || (save.auto.policy === 'safe' && hero.condition === 'injured')) return 'wound'
+  if (lowMorale(hero)) return 'morale'
+  if (hero.fatigue >= lifeRules.fatigue.tiredAt) return 'fatigue'
+  return null
+}
+
 function HeroStatus({ save, hero, presetId, now }: { save: GameState; hero: Hero; presetId: string; now: number }) {
   const { t } = useTranslation()
   const status = readiness(save, hero)
@@ -482,6 +495,7 @@ function HeroStatus({ save, hero, presetId, now }: { save: GameState; hero: Hero
         {busy ? <Chip tone="info">{busy.kind === 'expedition'
           ? t('prep.returning', { dungeon: t(`dungeon.${busy.dungeonId}.name`), time: waitLabel(busy.until - now) })
           : t(`prep.${busy.kind}`, { time: waitLabel(busy.until - now) })}</Chip> : null}
+        {autoSkip(save, hero, presetId) ? <Chip tone="warn">{t('prep.autoSkip', { reason: t(`prep.autoSkipWhy.${autoSkip(save, hero, presetId)}`) })}</Chip> : null}
         {status.parties.filter((id) => id !== presetId).map((id) => (
           <Chip key={id}>{id === 'auto' ? t('prep.auto') : t('battle.preset', { number: save.presets.findIndex((preset) => preset.id === id) + 1 })}</Chip>
         ))}
@@ -553,8 +567,10 @@ export function Prep({
           const members = presetHeroes(save, entry)
           const trip = save.expeditions.find((expedition) => expedition.presetId === entry.id)
           // Only those who can go count; an expecting hero stays home (2026-12-01).
-          const power = members.filter((hero) => canDeploy(hero)).reduce((sum, hero) => sum + heroPower(hero), 0)
-          const staying = members.filter((hero) => hero.condition !== 'dead' && !canDeploy(hero)).length
+          const busyNow = busyHeroIds(save)
+          const going = (hero: Hero) => canDeploy(hero) && !busyNow.has(hero.id)
+          const power = members.filter(going).reduce((sum, hero) => sum + heroPower(hero), 0)
+          const staying = trip ? 0 : members.filter((hero) => !going(hero)).length
           return (
             <button
               key={entry.id}

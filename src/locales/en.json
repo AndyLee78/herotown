@@ -187,6 +187,8 @@
     "buy": "Buy"
   },
   "prep": {
+    "autoSkip": "Skips auto runs · {{reason}}",
+    "autoSkipWhy": {"fatigue": "tired", "morale": "low morale", "wound": "wounded"},
     "fatigue": "Fatigue {{value}}",
     "recovering": "{{condition}} · recovers in {{time}}",
     "returning": "{{dungeon}} · returns in {{time}}",
@@ -553,6 +555,7 @@
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
     "fallenInParty": "A fallen hero is in the party. They stay behind and the rest set out.",
     "restingInParty": "A hero expecting a child stays in the village; the rest set out.",
+    "busyInParty": "Heroes away on another trip, training or scouting stay; the rest set out.",
     "noHouse": "Marriage is unavailable right now.",
     "gold": "Gold {{gold}}",
     "xp": "XP {{xp}}",

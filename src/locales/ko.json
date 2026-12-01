@@ -187,6 +187,8 @@
     "buy": "사기"
   },
   "prep": {
+    "autoSkip": "자동 출정 쉼 · {{reason}}",
+    "autoSkipWhy": {"fatigue": "피로", "morale": "사기 낮음", "wound": "부상"},
     "fatigue": "피로 {{value}}",
     "recovering": "{{condition}} · 회복까지 {{time}}",
     "returning": "{{dungeon}} · {{time}} 뒤 귀환",
@@ -553,6 +555,7 @@
     "wornParty": "다친 영웅이 있습니다. 출정하면 더 위험합니다.",
     "fallenInParty": "파티에 쓰러진 영웅이 있습니다. 그 영웅은 남고 나머지만 출정합니다.",
     "restingInParty": "출산을 앞둔 영웅은 마을에 남고, 나머지만 출정합니다.",
+    "busyInParty": "다른 원정·훈련·정찰 중인 영웅은 남고, 나머지만 출정합니다.",
     "noHouse": "지금은 결혼할 수 없습니다.",
     "gold": "골드 {{gold}}",
     "xp": "경험치 {{xp}}",

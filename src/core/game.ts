@@ -283,6 +283,7 @@ export type GameNotice =
   | 'wornParty'
   | 'fallenInParty'
   | 'restingInParty'
+  | 'busyInParty'
   | 'noWish'
   | 'noHouse'
   | CombatError
@@ -2387,7 +2388,11 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
     return { ...state, notice: blocked }
   }
   const away = busyHeroIds(state)
-  if (preset.slots.some((slot) => away.has(slot.id))) {
+  // Members out on another trip, training or scouting stay home and the
+  // rest go, after asking, like the fallen and the expecting (2026-12-01).
+  // Everyone busy still refuses.
+  const free = preset.slots.filter((slot) => !away.has(slot.id))
+  if (free.length === 0 && preset.slots.length > 0) {
     return { ...state, notice: 'busyHero' }
   }
   if (state.expeditions.length >= expeditionSlots(state.buildings.guild)) {
@@ -2399,7 +2404,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
       state,
       preset.slots.flatMap((slot) => {
         const hero = state.roster.find((entry) => entry.id === slot.id)
-        return hero && canDeploy(hero) ? [{ hero, row: slot.row }] : []
+        return hero && canDeploy(hero) && !away.has(hero.id) ? [{ hero, row: slot.row }] : []
       }),
     ),
     preset.captainId,
@@ -2417,6 +2422,9 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   })
   if (!confirm && resting) {
     return { ...state, notice: 'restingInParty' }
+  }
+  if (!confirm && free.length < preset.slots.length) {
+    return { ...state, notice: 'busyInParty' }
   }
   const dungeon = dungeonById(state.dungeonId)
   const worn = party.some((member) => needsWarning(member.hero))
