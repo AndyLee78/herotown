@@ -39,10 +39,12 @@ describe('the weekly raid', () => {
     expect(raidBoss('2026-11-23').id).not.toBe(raidBoss('2026-11-30').id)
   })
 
-  it('opens at town level 8 and keeps the damage each party does', () => {
-    const locked = { ...town(7), dungeonId: 'raid' }
+  // The raid is the endgame: it opens at town level 9 (2026-12-01).
+  it('opens at town level 9 and keeps the damage each party does', () => {
+    const locked = { ...town(8), dungeonId: 'raid' }
     expect(reduce(locked, { type: 'depart', presetId: 'p1', confirm: true, now: monday }).notice).toBe('lockedDungeon')
-    let state: GameState = { ...town(8), dungeonId: 'raid' }
+    const base = town(9)
+    let state: GameState = { ...base, roster: base.roster.map((member) => createHero({ ...member, level: 40, training: 39 })), dungeonId: 'raid' }
     state = reduce(state, { type: 'depart', presetId: 'p1', confirm: true, now: monday })
     const trip = state.expeditions[0]!
     expect(trip.raid?.week).toBe('2026-11-23')
@@ -58,10 +60,10 @@ describe('the weekly raid', () => {
     const week = raidWeek(monday)
     const boss = raidBoss(week)
     // The first tier opens the next, harder one the same week (Docs/endgame.md 4d).
-    const first = settleRaid({ ...town(8), raid: { week, bossId: boss.id, hp: 100, max: 10_000, killed: false, tier: 1 } }, week, 150, 0, 10_000)
+    const first = settleRaid({ ...town(9), raid: { week, bossId: boss.id, hp: 100, max: 10_000, killed: false, tier: 1 } }, week, 150, 0, 10_000)
     expect(first.raid).toMatchObject({ killed: false, tier: 2, hp: null })
     expect(first.vault[boss.spoil as 'scale']).toBe(endgameRules.raid.tiers[0]!.spoils)
-    const state = { ...town(8), raid: { week, bossId: boss.id, hp: 100, max: 10_000, killed: false, tier: endgameRules.raid.tiers.length } }
+    const state = { ...town(9), raid: { week, bossId: boss.id, hp: 100, max: 10_000, killed: false, tier: endgameRules.raid.tiers.length } }
     const killed = settleRaid(state, week, 150, 0, 10_000, undefined, endgameRules.raid.tiers.length)
     expect(killed.raid?.killed).toBe(true)
     expect(killed.raidKills).toBe(1)
@@ -106,13 +108,19 @@ describe('town invasions', () => {
     expect(broken.roster[0]!.morale ?? 60).toBeLessThan(60)
   })
 
-  it('makes level 9 wait for a raid kill and level 10 for an invasion held', () => {
+  // Level 10 waits for a raid kill and an invasion held; level 9 for neither (2026-12-01).
+  it('makes level 10 wait for a raid kill and an invasion held', () => {
     const fame9 = villageRules.levels.find((entry) => entry.level === 9)!.fame
+    const fame10 = villageRules.levels.find((entry) => entry.level === 10)!.fame
     const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 0, crown: 0, core: 0, valor: 0, token: 0 }
-    const plenty = { wood: 9999, stone: 9999, iron: 9999, bone: 9999, herb: 9999, crystal: 9999 }
-    const ready = { ...town(8), fame: fame9, promoted: 8, vault: rich, materials: plenty, abyss: { best: 50, checkpoint: 50 } }
-    expect(reduce(ready, { type: 'promote' }).notice).toBe('promoteDeed')
-    expect(reduce({ ...ready, raidKills: 1 }, { type: 'promote' }).promoted).toBe(9)
+    const plenty = { wood: 99999, stone: 99999, iron: 99999, bone: 99999, herb: 99999, crystal: 99999 }
+    const ready9 = { ...town(8), fame: fame9, promoted: 8, vault: rich, materials: plenty, abyss: { best: 50, checkpoint: 50 } }
+    expect(reduce(ready9, { type: 'promote' }).promoted).toBe(9)
+    const held = { nextAt: monday, defenders: ['p1'], count: 1, wins: 1 }
+    const ready10 = { ...ready9, fame: fame10, promoted: 9, invasion: held }
+    expect(reduce(ready10, { type: 'promote' }).notice).toBe('promoteDeed')
+    expect(reduce({ ...ready10, raidKills: 1, invasion: { ...held, wins: 0 } }, { type: 'promote' }).notice).toBe('promoteDeed')
+    expect(reduce({ ...ready10, raidKills: 1 }, { type: 'promote' }).promoted).toBe(10)
   })
 
   it('opens a version 24 save with no raid or invasion', () => {

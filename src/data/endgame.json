@@ -20,7 +20,7 @@
   "abyss": {
     "unlockTown": 7,
     "floorsPerRun": 5,
-    "baseScale": 2.2,
+    "baseScale": 8.8,
     "shardsFirst": 2,
     "shardsPerFive": 1,
     "shardsRepeat": 0,
@@ -108,8 +108,7 @@
         "frost": 30,
         "light": 30,
         "abyss": 90
-      },
-      "raidKills": 1
+      }
     },
     {
       "level": 10,
@@ -128,11 +127,12 @@
         "light": 80,
         "abyss": 120
       },
-      "invasionWins": 1
+      "invasionWins": 1,
+      "raidKills": 1
     }
   ],
   "raid": {
-    "unlockTown": 8,
+    "unlockTown": 9,
     "bosses": [
       {
         "id": "wyrm",
@@ -141,7 +141,7 @@
           "wyvern",
           "drake"
         ],
-        "scale": 18,
+        "scale": 20.3,
         "hpScale": 30,
         "spoil": "scale"
       },
@@ -152,7 +152,7 @@
           "wraith",
           "specter"
         ],
-        "scale": 18,
+        "scale": 24,
         "hpScale": 30,
         "spoil": "crown"
       },

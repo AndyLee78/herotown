@@ -742,7 +742,7 @@
     {
       "id": "abyss",
       "tier": 7,
-      "recommendedLevel": 20,
+      "recommendedLevel": 30,
       "betweenHeal": 0.35,
       "gold": 50,
       "xp": 200,
@@ -778,13 +778,13 @@
           ]
         }
       ],
-      "monsterScale": 2.2,
+      "monsterScale": 8.8,
       "special": "endless"
     },
     {
       "id": "raid",
       "tier": 7,
-      "recommendedLevel": 32,
+      "recommendedLevel": 40,
       "betweenHeal": 0.5,
       "gold": 120,
       "xp": 400,
@@ -841,7 +841,7 @@
     {
       "id": "event_spring",
       "tier": 6,
-      "recommendedLevel": 22,
+      "recommendedLevel": 25,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -867,14 +867,14 @@
           ]
         }
       ],
-      "monsterScale": 14.7,
+      "monsterScale": 21.4,
       "special": "event",
       "season": "spring"
     },
     {
       "id": "event_summer",
       "tier": 6,
-      "recommendedLevel": 22,
+      "recommendedLevel": 25,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -899,14 +899,14 @@
           ]
         }
       ],
-      "monsterScale": 21.6,
+      "monsterScale": 25.6,
       "special": "event",
       "season": "summer"
     },
     {
       "id": "event_autumn",
       "tier": 6,
-      "recommendedLevel": 22,
+      "recommendedLevel": 25,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -932,14 +932,14 @@
           ]
         }
       ],
-      "monsterScale": 28.6,
+      "monsterScale": 33.4,
       "special": "event",
       "season": "autumn"
     },
     {
       "id": "event_winter",
       "tier": 6,
-      "recommendedLevel": 22,
+      "recommendedLevel": 25,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -965,7 +965,7 @@
           ]
         }
       ],
-      "monsterScale": 14.1,
+      "monsterScale": 20.4,
       "special": "event",
       "season": "winter"
     }
