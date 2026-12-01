@@ -203,6 +203,11 @@ export function battleTheme(tier: number, dungeonId?: string, backdrop?: BattleB
   if (dungeonId === 'dragon_nest') {
     return THEMES.nest
   }
+  // Late normal dungeons borrow the element themes (2026-12-01).
+  if (dungeonId === 'frost_pass') return { ...THEMES.frost, intensity: 2 }
+  if (dungeonId === 'ember_forge') return { ...THEMES.flame, intensity: 2 }
+  if (dungeonId === 'sky_ruins') return { ...THEMES.light, intensity: 2 }
+  if (dungeonId === 'demon_throne') return { ...THEMES.abyss, intensity: 2 }
   if (backdrop?.special === 'weekday' && backdrop.element) {
     const base = THEMES[backdrop.element]
     return { ...base, intensity: backdrop.difficulty ?? 1 }

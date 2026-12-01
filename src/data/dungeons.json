@@ -304,6 +304,142 @@
       ]
     },
     {
+      "id": "frost_pass",
+      "tier": 8,
+      "unlockTown": 8,
+      "recommendedLevel": 24,
+      "monsterScale": 9,
+      "betweenHeal": 0.25,
+      "gold": 240,
+      "xp": 250,
+      "floors": [
+        {
+          "monsters": [
+            "frost_wolf",
+            "frost_wolf",
+            "frost_wisp"
+          ]
+        },
+        {
+          "monsters": [
+            "ice_troll",
+            "frost_wolf",
+            "frost_wisp",
+            "frost_wisp"
+          ]
+        },
+        {
+          "monsters": [
+            "frost_giant",
+            "ice_troll"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ember_forge",
+      "tier": 9,
+      "unlockTown": 8,
+      "recommendedLevel": 28,
+      "monsterScale": 10.25,
+      "betweenHeal": 0.25,
+      "gold": 280,
+      "xp": 300,
+      "floors": [
+        {
+          "monsters": [
+            "forge_smith",
+            "fire_imp",
+            "fire_imp"
+          ],
+          "trapChance": 0.3
+        },
+        {
+          "monsters": [
+            "magma_golem",
+            "forge_smith",
+            "fire_imp",
+            "fire_imp"
+          ],
+          "trapChance": 0.3
+        },
+        {
+          "monsters": [
+            "forge_tyrant",
+            "fire_imp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sky_ruins",
+      "tier": 10,
+      "unlockTown": 9,
+      "recommendedLevel": 33,
+      "monsterScale": 9.5,
+      "betweenHeal": 0.25,
+      "gold": 330,
+      "xp": 360,
+      "floors": [
+        {
+          "monsters": [
+            "harpy",
+            "harpy",
+            "storm_sentinel"
+          ]
+        },
+        {
+          "monsters": [
+            "storm_sentinel",
+            "sky_priest",
+            "harpy",
+            "harpy"
+          ]
+        },
+        {
+          "monsters": [
+            "storm_roc",
+            "sky_priest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demon_throne",
+      "tier": 11,
+      "unlockTown": 9,
+      "recommendedLevel": 40,
+      "monsterScale": 11.5,
+      "betweenHeal": 0.25,
+      "gold": 400,
+      "xp": 440,
+      "floors": [
+        {
+          "monsters": [
+            "demon_knight",
+            "shadow_fiend",
+            "void_caster"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "demon_knight",
+            "demon_knight",
+            "shadow_fiend",
+            "void_caster"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "demon_king",
+            "void_caster"
+          ]
+        }
+      ]
+    },
+    {
       "id": "trial_flame_1",
       "tier": 6,
       "recommendedLevel": 12,

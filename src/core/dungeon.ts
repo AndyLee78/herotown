@@ -215,7 +215,7 @@ function statusToll(heroes: BattleUnit[]): StatusToll {
 
 export function defeatReason(
   outcome: 'wipe' | 'retreat' | 'timeout' | 'victory',
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+  tier: number,
   hadTank: boolean,
   hadHealer: boolean,
   averageLevel: number,

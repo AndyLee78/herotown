@@ -12,6 +12,7 @@ export const FIRST_BOSS_DUNGEON = 'hill_cave'
 export const STORY_DUNGEONS = [
   'hill_cave', 'moss_path', 'abandoned_mine', 'deep_shaft', 'barrow',
   'sunken_crypt', 'venom_marsh', 'bandit_fort', 'haunted_citadel', 'dragon_nest',
+  'frost_pass', 'ember_forge', 'sky_ruins', 'demon_throne',
 ] as const
 export type StoryDungeon = (typeof STORY_DUNGEONS)[number]
 

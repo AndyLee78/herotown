@@ -2265,6 +2265,10 @@ export function dungeonUnlocked(state: GameState, id: string): boolean {
   if (dungeon.tier <= 1) {
     return true
   }
+  // Late normal dungeons open with the town's promotions as well (2026-12-01).
+  if (dungeon.unlockTown != null && townLevelOf(state).level < dungeon.unlockTown) {
+    return false
+  }
   const previous = dungeons.filter((entry) => entry.tier === dungeon.tier - 1)
   // From tier 4 on, every dungeon of the tier before must be cleared (Docs/depth.md).
   if (dungeon.tier >= 4) {

@@ -177,6 +177,92 @@ const HUMANOIDS: Record<string, Omit<BodySpec, 'head' | 'stoop' | 'style' | 'bea
     stoop: 0.08,
     scale: 1.05,
   },
+
+  // Late normal dungeons (2026-12-01): frost pass, ember forge, sky ruins, demon throne.
+  ice_troll: {
+    outfit: { body: '#7a9ab0', trim: '#c9e2f2', pants: '#4a6478', weapon: 'pick', pads: true },
+    skin: '#a8c8dc',
+    eye: '#1a2a3a',
+    hair: '#e8f2fa',
+    style: 'spiky',
+    scale: 1.35,
+  },
+  frost_giant: {
+    outfit: { body: '#5a7a90', trim: '#d7f4ff', pants: '#3a5068', weapon: 'pick', pads: true, robe: true, hat: 'helmet' },
+    skin: '#9ec2d8',
+    eye: '#7fe3ff',
+    eyeGlow: true,
+    eyeSize: 1.4,
+    hair: '#f2f8ff',
+    style: 'long',
+    beard: true,
+    scale: 1.9,
+  },
+  fire_imp: {
+    outfit: { body: '#a82818', trim: '#ffb04a', pants: '#6a1a10', weapon: 'staff' },
+    skin: '#d44a32',
+    eye: '#ffe27a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    scale: 0.72,
+  },
+  forge_smith: {
+    outfit: { body: '#4a3a30', trim: '#ff8a3d', pants: '#2e2420', weapon: 'pick', pads: true, hat: 'helmet' },
+    skin: '#c48a5a',
+    eye: '#2a1e18',
+    hair: '#3a2a20',
+    beard: true,
+    scale: 1.05,
+  },
+  sky_priest: {
+    outfit: { body: '#f2efe6', trim: '#d9b54a', pants: '#c9c5bb', weapon: 'staff', robe: true, hat: 'wizard' },
+    skin: '#ecc39b',
+    eye: '#4a7aa8',
+    hair: '#e8e4da',
+    style: 'long',
+    scale: 1,
+  },
+  demon_knight: {
+    outfit: { body: '#2a1a1e', trim: '#c0392b', pants: '#1a1012', weapon: 'sword', pads: true, hat: 'helmet' },
+    skin: '#6a3a3a',
+    eye: '#ff4a3a',
+    eyeGlow: true,
+    eyeSize: 1.3,
+    hair: null,
+    shoe: '#120a0c',
+    scale: 1.2,
+  },
+  shadow_fiend: {
+    outfit: { body: '#1a1424', trim: '#6a3ab0', pants: '#120e1a', weapon: 'dagger', scarf: true, hat: 'hood' },
+    skin: '#3a2a4a',
+    eye: '#c79bff',
+    eyeGlow: true,
+    eyeSize: 1.3,
+    hair: null,
+    scale: 1,
+  },
+  void_caster: {
+    outfit: { body: '#2a1a3a', trim: '#9b6bff', pants: '#1a1028', weapon: 'staff', robe: true, hat: 'hood' },
+    skin: '#8a7aa0',
+    eye: '#c79bff',
+    eyeGlow: true,
+    eyeSize: 1.35,
+    hair: null,
+    style: 'bald',
+    stoop: 0.06,
+    scale: 1.05,
+  },
+  demon_king: {
+    outfit: { body: '#1a0e12', trim: '#d9b54a', pants: '#120a0c', weapon: 'sword', pads: true, robe: true, hat: 'helmet' },
+    skin: '#7a2a2a',
+    eye: '#ffcf5a',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    shoe: '#0e0808',
+    scale: 1.8,
+  },
 }
 
 export function buildEnemy(refId: string): Actor {
@@ -189,8 +275,14 @@ export function buildEnemy(refId: string): Actor {
     if (refId === 'grave_knight') {
       addShield(rig)
     }
-    if (refId === 'citadel_lord') {
+    if (refId === 'citadel_lord' || refId === 'fire_imp' || refId === 'demon_knight' || refId === 'demon_king') {
       addHorns(rig)
+    }
+    if (refId === 'demon_knight') {
+      addShield(rig)
+    }
+    if (refId === 'shadow_fiend') {
+      addOffhandDagger(rig)
     }
     if (refId === 'necromancer') {
       addNecromancerGlow(rig)
@@ -232,6 +324,20 @@ export function buildEnemy(refId: string): Actor {
       return wyvern()
     case 'elder_dragon':
       return elderDragon()
+    case 'frost_wolf':
+      return beast({ fur: '#cfdbe6', belly: '#f2f6fa', eye: '#7fe3ff', legHeight: 0.3, size: 1.15, ears: 'pointed' })
+    case 'frost_wisp':
+      return wispOf({ core: '#d7f4ff', inner: '#ffffff', a: '#7fe3ff', b: '#a8d8ff', c: '#e6f4ff' })
+    case 'magma_golem':
+      return golemOf(MAGMA)
+    case 'forge_tyrant':
+      return grown(golemOf({ ...MAGMA, body: '#3a1e18', head: '#4a2a22' }), 1.75)
+    case 'storm_sentinel':
+      return golemOf({ body: '#6a7484', crack: '#7fe3ff', head: '#7a8494', limb: '#5a6474', foot: '#4a5464', moss: '#9fe8ff', eye: '#ffe27a' })
+    case 'harpy':
+      return flyerOf({ body: '#8a6ab0', belly: '#c9b4e0', tail: '#6a4a90', head: '#e8d4c0', snout: '#d9b54a', horn: '#5a3a78', wing: '#7a5aa0', wing2: '#a88ac8', glow: '#e6d4ff', eye: '#ffe27a' })
+    case 'storm_roc':
+      return grown(flyerOf({ body: '#4a5a78', belly: '#c9d4e8', tail: '#3a4a68', head: '#e8eef6', snout: '#d9b54a', horn: '#2a3a58', wing: '#3a4a68', wing2: '#6a7a98', glow: '#7fe3ff', eye: '#ffe27a' }), 2)
     default:
       return blob('#c96b6b', '#d98f8f', 1)
   }
@@ -473,6 +579,86 @@ function mossGolem(): Creature {
       .box(0.4, 0.12, 0.3, '#2f6a32', 0.1, 0.55, 0.22)
       .build(),
   )
+  return c
+}
+
+// Palette versions of the golem, wisp and wyvern for the late dungeons (2026-12-01).
+type GolemPalette = { body: string; crack: string; head: string; limb: string; foot: string; moss: string; eye: string }
+const MAGMA: GolemPalette = { body: '#4a2e28', crack: '#ff6a3a', head: '#5a3a30', limb: '#3a221c', foot: '#4a2e26', moss: '#ff8a3d', eye: '#ffe27a' }
+
+function golemOf(p: GolemPalette): Creature {
+  const c = creature('golem', 1.7)
+  c.body.add(
+    new Builder()
+      .box(0.85, 0.7, 0.55, p.body, 0, 0.7, 0)
+      .box(0.55, 0.18, 0.4, p.crack, 0, 1.08, 0.04, { glow: true })
+      .box(0.5, 0.48, 0.48, p.head, 0, 1.28, 0)
+      .box(0.22, 0.16, 0.16, p.moss, -0.12, 1.42, 0.16, { glow: true })
+      .box(0.1, 0.08, 0.02, p.eye, -0.12, 1.32, 0.25, { glow: true })
+      .box(0.1, 0.08, 0.02, p.eye, 0.12, 1.32, 0.25, { glow: true })
+      .box(0.28, 0.55, 0.28, p.limb, -0.55, 0.72, 0)
+      .box(0.28, 0.55, 0.28, p.limb, 0.55, 0.72, 0)
+      .box(0.32, 0.4, 0.32, p.foot, -0.22, 0.28, 0.06)
+      .box(0.32, 0.4, 0.32, p.foot, 0.22, 0.28, 0.06)
+      .box(0.4, 0.12, 0.3, p.crack, 0.1, 0.55, 0.22, { glow: true })
+      .build(),
+  )
+  return c
+}
+
+function wispOf(p: { core: string; inner: string; a: string; b: string; c: string }): Creature {
+  const c = creature('wisp', 0.7, 0.85)
+  c.body.add(
+    new Builder()
+      .box(0.28, 0.28, 0.28, p.core, 0, 0, 0, { glow: true })
+      .box(0.16, 0.16, 0.16, p.inner, 0, 0.02, 0.04, { glow: true })
+      .box(0.1, 0.16, 0.1, p.a, -0.16, 0.1, 0, { glow: true })
+      .box(0.1, 0.14, 0.1, p.b, 0.16, -0.06, 0.02, { glow: true })
+      .box(0.08, 0.1, 0.08, p.c, 0.04, 0.2, -0.06, { glow: true })
+      .build(),
+  )
+  c.body.position.y = c.hover
+  return c
+}
+
+type FlyerPalette = { body: string; belly: string; tail: string; head: string; snout: string; horn: string; wing: string; wing2: string; glow: string; eye: string }
+
+function flyerOf(p: FlyerPalette): Creature {
+  const c = creature('flyer', 1.35, 0.9)
+  c.body.add(
+    new Builder()
+      .box(0.38, 0.32, 0.7, p.body, 0, 0.1, 0)
+      .box(0.28, 0.1, 0.5, p.belly, 0, -0.05, 0.05)
+      .box(0.12, 0.12, 0.35, p.tail, 0, 0.15, -0.45, { rx: 0.35 })
+      .box(0.34, 0.3, 0.34, p.head, 0, 0.28, 0.42)
+      .box(0.2, 0.14, 0.22, p.snout, 0, 0.2, 0.62)
+      .box(0.06, 0.06, 0.02, p.eye, -0.08, 0.34, 0.58, { glow: true })
+      .box(0.06, 0.06, 0.02, p.eye, 0.08, 0.34, 0.58, { glow: true })
+      .box(0.05, 0.14, 0.05, p.horn, -0.1, 0.48, 0.36, { rz: 0.35 })
+      .box(0.05, 0.14, 0.05, p.horn, 0.1, 0.48, 0.36, { rz: -0.35 })
+      .build(),
+  )
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Group()
+    wing.position.set(side * 0.18, 0.12, 0)
+    wing.add(
+      new Builder()
+        .box(0.55, 0.04, 0.35, p.wing, side * 0.28, 0, 0)
+        .box(0.28, 0.04, 0.22, p.wing2, side * 0.58, 0.02, -0.05)
+        .box(0.08, 0.04, 0.4, p.glow, side * 0.2, 0.02, 0.05, { glow: true })
+        .build({ castShadow: false }),
+    )
+    c.body.add(wing)
+    c.wings.push(wing)
+  }
+  c.body.position.y = c.hover
+  return c
+}
+
+// A bigger version of a creature, for bosses.
+function grown(c: Creature, scale: number): Creature {
+  c.group.scale.setScalar(scale)
+  c.height *= scale
   return c
 }
 

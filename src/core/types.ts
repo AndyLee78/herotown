@@ -148,7 +148,7 @@ export type TraitDef = {
 
 export type MonsterDef = {
   id: string
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
   boss: boolean
   row: Row
   reach: Reach
@@ -197,7 +197,7 @@ export type DungeonFloor = {
 
 export type DungeonDef = {
   id: string
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
   recommendedLevel: number
   // Multiplies monster health and attack in this dungeon (1 = as listed).
   monsterScale?: number
@@ -212,6 +212,8 @@ export type DungeonDef = {
   season?: 'spring' | 'summer' | 'autumn' | 'winter'
   element?: Essence
   difficulty?: 1 | 2 | 3
+  // The town level a late normal dungeon also waits for (2026-12-01).
+  unlockTown?: number
 }
 
 // The weekday essences (Docs/endgame.md 4a).

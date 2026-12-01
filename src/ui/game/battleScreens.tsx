@@ -45,6 +45,7 @@ import { autoStatus,
   type PotionId,
   type Supplies,
   type TargetPriority,
+  townLevelOf,
 } from '../../core'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
@@ -67,6 +68,12 @@ type Sort = 'level' | 'power' | 'fatigue'
 export type BattleView = 'dungeons' | 'special' | 'raid'
 
 // The window's foot: ordinary dungeons, special dungeons, the weekly raid.
+// Why a dungeon is shut: the town's promotion it waits for, or the tier before (2026-12-01).
+function lockedText(t: TFunction, save: GameState, dungeon: { tier: number; unlockTown?: number }): string {
+  if (dungeon.unlockTown != null && townLevelOf(save).level < dungeon.unlockTown) return t('battle.lockedTown', { level: dungeon.unlockTown, tier: dungeon.tier - 1 })
+  return t('battle.lockedHint', { tier: dungeon.tier - 1 })
+}
+
 export function BattleViewTabs({ view, onView }: { view: BattleView; onView: (view: BattleView) => void }) {
   const { t } = useTranslation()
   return (
@@ -182,7 +189,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               <span className={`tier tier-${entry.tier}`}>{entry.tier}</span>
               <span className="dungeon-body">
                 <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
-                <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : t('battle.lockedHint', { tier: entry.tier - 1 })}</span>
+                <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
               </span>
               {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
               {!unlocked ? <Lock size={16} /> : null}
@@ -237,7 +244,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
           </>
         ) : (
           <p className="empty">
-            <Lock size={18} /> {t('battle.lockedHint', { tier: dungeon.tier - 1 })}
+            <Lock size={18} /> {lockedText(t, save, dungeon)}
           </p>
         )}
       </div>

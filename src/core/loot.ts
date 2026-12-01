@@ -45,7 +45,7 @@ function weighted<T extends string>(table: Partial<Record<T, number>>, roll: num
 
 // One piece of the dungeon's tier, or null when nothing fits.
 export function rollDrop(tier: number, id: string, rng: Rng): Gear | null {
-  const table = lootRules.grades[String(Math.max(1, Math.min(7, tier))) as keyof typeof lootRules.grades] as Partial<Record<GearGrade, number>>
+  const table = lootRules.grades[String(Math.max(1, Math.min(11, tier))) as keyof typeof lootRules.grades] as Partial<Record<GearGrade, number>>
   const grade = weighted(table, rng.next())
   if (!grade) {
     return null

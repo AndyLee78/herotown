@@ -310,6 +310,58 @@ const ENTRANCE: Record<string, Entrance> = {
     ground: ['#5a3a30', '#4a2e28'],
     draw: dragonNest,
   },
+  frost_pass: {
+    skyTop: '#c9dcf0',
+    skyBottom: '#5a7898',
+    hemiSky: '#e6f4ff',
+    hemiGround: '#8aa4bc',
+    sun: '#ffffff',
+    sunLevel: 1.4,
+    hemiLevel: 1.2,
+    sunX: 2,
+    ridge: '#9ab0c8',
+    ground: ['#e8f0f8', '#d4e0ec'],
+    draw: frostPass,
+  },
+  ember_forge: {
+    skyTop: '#5a2a1a',
+    skyBottom: '#1a0a08',
+    hemiSky: '#ff9a5a',
+    hemiGround: '#3a1a10',
+    sun: '#ff6a3a',
+    sunLevel: 1.0,
+    hemiLevel: 0.9,
+    sunX: 1,
+    ridge: '#3a2018',
+    ground: ['#4a2e26', '#3a221c'],
+    draw: emberForge,
+  },
+  sky_ruins: {
+    skyTop: '#8ab8f0',
+    skyBottom: '#f0e8d8',
+    hemiSky: '#ffffff',
+    hemiGround: '#c9c5bb',
+    sun: '#ffe27a',
+    sunLevel: 1.6,
+    hemiLevel: 1.3,
+    sunX: -2.5,
+    ridge: '#d8d4ca',
+    ground: ['#e8e4da', '#d4d0c6'],
+    draw: skyRuins,
+  },
+  demon_throne: {
+    skyTop: '#7a2438',
+    skyBottom: '#1e0a14',
+    hemiSky: '#e6c8ff',
+    hemiGround: '#4a2434',
+    sun: '#ff8a6a',
+    sunLevel: 1.4,
+    hemiLevel: 1.25,
+    sunX: 1.5,
+    ridge: '#4a1e2c',
+    ground: ['#5a3442', '#4a2a38'],
+    draw: demonThrone,
+  },
 }
 
 function hillCave(land: Builder, locked: boolean) {
@@ -502,6 +554,63 @@ function dragonNest(land: Builder, locked: boolean) {
   land.box(0.7, 0.4, 0.55, tone('#4a2e26', locked), 2.4, 0.25, 1.3)
   land.box(0.25, 0.4, 0.25, tone(lava, locked), -1.8, 0.45, 0.6, { glow: true })
   land.box(0.2, 0.3, 0.2, tone('#ffcf5a', locked), 1.6, 0.4, 0.5, { glow: true })
+}
+
+function frostPass(land: Builder, locked: boolean) {
+  const ice = '#bcd8ec'
+  land.box(2.2, 2.6, 1.6, tone('#9ab4cc', locked), -2.4, 1.3, -0.8)
+  land.box(2.0, 3.0, 1.6, tone('#8aa4bc', locked), 2.4, 1.5, -0.9)
+  land.box(1.2, 0.5, 1.6, tone('#f2f8ff', locked), -2.4, 2.75, -0.8)
+  land.box(1.1, 0.5, 1.6, tone('#f2f8ff', locked), 2.4, 3.15, -0.9)
+  land.box(1.6, 1.4, 0.4, tone('#2a3a4a', locked), 0, 0.7, -1.3)
+  for (const [x, z, h] of [[-1.2, 0.6, 0.9], [1.3, 0.8, 1.1], [-0.4, 1.5, 0.6], [2.2, 1.4, 0.7]] as const) {
+    land.box(0.32, h, 0.32, tone(ice, locked), x, h / 2, z, { glow: !locked })
+  }
+  land.box(0.9, 0.3, 0.6, tone('#f2f8ff', locked), -2.2, 0.15, 1.4)
+  land.box(0.7, 0.25, 0.5, tone('#e6f0fa', locked), 1.6, 0.12, 1.8)
+}
+
+function emberForge(land: Builder, locked: boolean) {
+  const rock = '#4a2e26'
+  land.box(5.2, 2.2, 1.8, tone(rock, locked), 0, 1.1, -1.2)
+  land.box(1.1, 3.2, 1.1, tone('#3a221c', locked), -2.2, 1.6, -0.6)
+  land.box(0.6, 0.6, 0.6, tone('#ff6a3a', locked), -2.2, 3.45, -0.6, { glow: !locked })
+  land.box(2.0, 1.6, 0.5, tone('#1a0c08', locked), 0.4, 0.8, -0.3)
+  land.box(1.2, 0.8, 0.3, tone('#ff8a3d', locked), 0.4, 0.6, -0.1, { glow: !locked })
+  land.box(0.9, 0.7, 0.9, tone('#5a5450', locked), 2.3, 0.35, 0.8)
+  land.box(1.1, 0.15, 0.5, tone('#8a8580', locked), 2.3, 0.75, 0.8)
+  for (const [x, z] of [[-1.0, 1.4], [0.6, 1.7], [1.4, 1.2]] as const) {
+    land.box(0.45, 0.06, 0.45, tone('#ff6a3a', locked), x, 0.05, z, { glow: !locked })
+  }
+}
+
+function skyRuins(land: Builder, locked: boolean) {
+  const marble = '#e8e4da'
+  for (const [x, z, h] of [[-2.6, -0.6, 2.6], [-1.4, -1.0, 1.6], [1.5, -1.0, 2.2], [2.7, -0.5, 1.2]] as const) {
+    land.box(0.5, h, 0.5, tone(marble, locked), x, h / 2, z)
+    land.box(0.66, 0.16, 0.66, tone('#d9b54a', locked), x, h + 0.08, z)
+  }
+  land.box(3.4, 0.35, 0.6, tone('#d4d0c6', locked), 0, 2.3, -1.0)
+  land.box(1.1, 0.12, 1.1, tone('#d9b54a', locked), 0, 0.08, 0.6)
+  land.box(0.3, 0.6, 0.3, tone('#7fe3ff', locked), 0, 0.45, 0.6, { glow: !locked })
+  for (const [x, y, z] of [[-3.2, 2.9, 0.6], [3.0, 3.2, 0.4], [0.8, 3.5, -0.2]] as const) {
+    land.box(0.9, 0.3, 0.5, tone('#ffffff', locked), x, y, z)
+    land.box(0.6, 0.25, 0.4, tone('#f2f6fa', locked), x + 0.4, y + 0.15, z)
+  }
+}
+
+function demonThrone(land: Builder, locked: boolean) {
+  const stone = '#5a3442'
+  land.box(5.4, 2.6, 1.6, tone(stone, locked), 0, 1.3, -1.3)
+  land.box(1.6, 2.4, 0.8, tone('#3a1a24', locked), 0, 1.2, -0.6)
+  land.box(1.9, 0.4, 0.9, tone('#d9b54a', locked), 0, 2.5, -0.6)
+  for (const side of [-1, 1]) {
+    land.box(0.25, 0.9, 0.25, tone('#5a2a2a', locked), side * 0.75, 3.1, -0.6, { rz: side * -0.4 })
+    land.box(0.6, 2.8, 0.6, tone('#6a3a4a', locked), side * 2.3, 1.4, -0.4)
+    land.box(0.35, 0.45, 0.35, tone('#9b6bff', locked), side * 2.3, 3.0, -0.4, { glow: !locked })
+  }
+  land.box(0.5, 0.5, 0.2, tone('#ff4a3a', locked), 0, 1.4, -0.15, { glow: !locked })
+  land.box(1.4, 0.12, 2.2, tone('#5a1a22', locked), 0, 0.06, 0.8)
 }
 
 function deadTree(land: Builder, locked: boolean, x: number, z: number, height: number) {

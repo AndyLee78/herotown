@@ -559,6 +559,22 @@
       "traits": [
         "healer"
       ]
-    }
+    },
+    {"id": "frost_wolf", "tier": 8, "boss": false, "row": "front", "reach": "melee", "hp": 170, "attack": 17, "defense": 10, "speed": 13, "dot": 0, "slow": 0.25, "kind": "beast"},
+    {"id": "ice_troll", "tier": 8, "boss": false, "row": "front", "reach": "melee", "hp": 280, "attack": 18, "defense": 15, "speed": 8, "dot": 0, "kind": "beast", "traits": ["armor", "thorns"]},
+    {"id": "frost_wisp", "tier": 8, "boss": false, "row": "back", "reach": "ranged", "hp": 110, "attack": 15, "defense": 4, "speed": 13, "dot": 0, "silence": 0.12, "kind": "spirit", "traits": ["healer"]},
+    {"id": "frost_giant", "tier": 8, "boss": true, "row": "front", "reach": "melee", "hp": 1300, "attack": 22, "defense": 15, "speed": 9, "dot": 0, "slow": 0.35, "aoeEvery": 4, "kind": "human", "phases": [{"at": 0.5, "summon": ["frost_wolf", "frost_wolf"], "attackUp": 0.15}]},
+    {"id": "magma_golem", "tier": 9, "boss": false, "row": "front", "reach": "melee", "hp": 320, "attack": 17, "defense": 17, "speed": 7, "dot": 8, "kind": "construct", "traits": ["thorns", "nodot", "fireproof"]},
+    {"id": "fire_imp", "tier": 9, "boss": false, "row": "back", "reach": "ranged", "hp": 110, "attack": 19, "defense": 5, "speed": 15, "dot": 10, "kind": "spirit", "traits": ["evasive", "fireproof"]},
+    {"id": "forge_smith", "tier": 9, "boss": false, "row": "front", "reach": "melee", "hp": 230, "attack": 20, "defense": 14, "speed": 10, "dot": 0, "paralyze": 0.2, "kind": "human", "traits": ["armor"]},
+    {"id": "forge_tyrant", "tier": 9, "boss": true, "row": "front", "reach": "melee", "hp": 1500, "attack": 22, "defense": 18, "speed": 8, "dot": 10, "blastEvery": 5, "blastPower": 2.2, "kind": "construct", "traits": ["fireproof"], "phases": [{"at": 0.6, "summon": ["magma_golem"], "blastEvery": 4}, {"at": 0.3, "blastEvery": 3, "attackUp": 0.2}]},
+    {"id": "harpy", "tier": 10, "boss": false, "row": "back", "reach": "ranged", "hp": 140, "attack": 21, "defense": 6, "speed": 16, "dot": 0, "ambush": true, "kind": "beast", "traits": ["evasive"]},
+    {"id": "storm_sentinel", "tier": 10, "boss": false, "row": "front", "reach": "melee", "hp": 340, "attack": 19, "defense": 19, "speed": 9, "dot": 0, "paralyze": 0.3, "kind": "construct", "traits": ["armor"]},
+    {"id": "sky_priest", "tier": 10, "boss": false, "row": "back", "reach": "ranged", "hp": 130, "attack": 16, "defense": 6, "speed": 12, "dot": 0, "silence": 0.1, "kind": "human", "traits": ["healer"]},
+    {"id": "storm_roc", "tier": 10, "boss": true, "row": "front", "reach": "melee", "hp": 1600, "attack": 24, "defense": 16, "speed": 13, "dot": 0, "paralyze": 0.25, "aoeEvery": 3, "kind": "beast", "phases": [{"at": 0.5, "summon": ["harpy", "harpy"], "attackUp": 0.15}]},
+    {"id": "demon_knight", "tier": 11, "boss": false, "row": "front", "reach": "melee", "hp": 330, "attack": 22, "defense": 20, "speed": 10, "dot": 0, "weakHoly": true, "kind": "spirit", "traits": ["armor", "thorns"]},
+    {"id": "shadow_fiend", "tier": 11, "boss": false, "row": "front", "reach": "melee", "hp": 220, "attack": 24, "defense": 8, "speed": 16, "dot": 0, "ambush": true, "weakHoly": true, "kind": "spirit", "traits": ["evasive"]},
+    {"id": "void_caster", "tier": 11, "boss": false, "row": "back", "reach": "ranged", "hp": 150, "attack": 20, "defense": 7, "speed": 12, "dot": 8, "silence": 0.2, "weakHoly": true, "kind": "human", "traits": ["healer"]},
+    {"id": "demon_king", "tier": 11, "boss": true, "row": "front", "reach": "melee", "hp": 2000, "attack": 25, "defense": 20, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "weakHoly": true, "kind": "spirit", "traits": ["purge"], "phases": [{"at": 0.7, "summon": ["demon_knight", "void_caster"], "blastEvery": 4}, {"at": 0.35, "summon": ["shadow_fiend"], "blastEvery": 3, "attackUp": 0.25}]}
   ]
 }

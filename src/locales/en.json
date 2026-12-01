@@ -725,6 +725,22 @@
     "dragon_nest": {
       "name": "Dragon's Nest",
       "hint": "Its dangers change every season. Scout it or buy guild intel, then prepare."
+    },
+    "frost_pass": {
+      "name": "Frozen Pass",
+      "hint": "Blizzards slow the party. Bring a healer to outlast it and damage to drop the frost wisps first."
+    },
+    "ember_forge": {
+      "name": "Ember Forge",
+      "hint": "Traps on the floor and burning poison. Bring someone to break the forge tyrant's blast."
+    },
+    "sky_ruins": {
+      "name": "Sky Ruins",
+      "hint": "Harpies ambush the back row and storm sentinels stun. Bring a lookout and a sturdy front line."
+    },
+    "demon_throne": {
+      "name": "Demon Throne",
+      "hint": "The demon king shakes off weakness, calls servants and blasts the party. Holy power bites deep."
     }
   },
   "policy": {
@@ -1853,7 +1869,23 @@
     "drake": "Drake",
     "wyvern": "Wyvern",
     "kobold_mystic": "Kobold Mystic",
-    "elder_dragon": "Elder Dragon"
+    "elder_dragon": "Elder Dragon",
+    "frost_wolf": "Frost Wolf",
+    "ice_troll": "Ice Troll",
+    "frost_wisp": "Frost Wisp",
+    "frost_giant": "Frost Giant",
+    "magma_golem": "Magma Golem",
+    "fire_imp": "Fire Imp",
+    "forge_smith": "Forge Smith",
+    "forge_tyrant": "Forge Tyrant",
+    "harpy": "Harpy",
+    "storm_sentinel": "Storm Sentinel",
+    "sky_priest": "Sky Priest",
+    "storm_roc": "Storm Roc",
+    "demon_knight": "Demon Knight",
+    "shadow_fiend": "Shadow Fiend",
+    "void_caster": "Void Caster",
+    "demon_king": "Demon King"
   },
   "battle": {
     "label": "Battle replay",
@@ -1875,6 +1907,7 @@
     },
     "backToHistory": "Chronicle",
     "lockedHint": "Clear a tier {{tier}} dungeon to unlock.",
+    "lockedTown": "Opens after the town reaches Lv{{level}} and a tier {{tier}} dungeon is cleared",
     "floors": "Floors: {{count}}",
     "boss": "Boss",
     "monsters": "Monsters",
@@ -2185,6 +2218,10 @@
     "twinfang": "Chief’s Twinfang",
     "citadelvestment": "Citadel Vestment",
     "dragonbane": "Dragonbane",
+    "frostmantle": "Frost Mantle",
+    "forgeheart": "Forgeheart",
+    "stormfeather": "Storm Feather",
+    "throneblade": "Thronebreaker",
     "wyrmscale": "Wyrmscale Armor",
     "wyrmeye": "Wyrm’s Eye",
     "lichshroud": "Lich Shroud",
@@ -2730,7 +2767,39 @@
         "rumor": "The southern sky burns red even at night.",
         "lines": {
           "0": "The elder dragon is down… {{names}}, you truly did it.",
-          "1": "It began with howls in the cave on the hill and ends here. This is a heroes' village anyone would be proud of."
+          "1": "What began with a howl from the hill cave has come this far. But they say a cold wind is coming down the northern pass."
+        }
+      },
+      "frost_pass": {
+        "title": "The pass clears",
+        "rumor": "A cold wind comes down the northern pass; wells freeze even in summer.",
+        "lines": {
+          "0": "{{names}}, you felled the frost giant? The villages past the pass can open the road again.",
+          "1": "But they saw red smoke at the top of the pass. Is someone melting iron in the mountain?"
+        }
+      },
+      "ember_forge": {
+        "title": "The forge goes cold",
+        "rumor": "Deep in the mountain, hammers ring and red light leaks out every night.",
+        "lines": {
+          "0": "The forge tyrant has stopped. {{names}}, you held on in that heat!",
+          "1": "The iron it worked bore sky markings. Is there something above the clouds?"
+        }
+      },
+      "sky_ruins": {
+        "title": "The storm calms",
+        "rumor": "Even on clear days a broken tower shows above the clouds, and thunder rolls.",
+        "lines": {
+          "0": "The storm roc has fallen! {{names}}, you went all the way to the sky.",
+          "1": "The ruin priests wrote of a throne. Whoever brought every calamity sits there."
+        }
+      },
+      "demon_throne": {
+        "title": "The throne stands empty",
+        "rumor": "Old tales say one with a black crown, deep under the earth, covets this land.",
+        "lines": {
+          "0": "The demon king… has fallen. {{names}}, songs will carry this village's name for a long time.",
+          "1": "The road that began at the hill cave ends at the demon throne. Now anyone would call this a town of heroes."
         }
       }
     },

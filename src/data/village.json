@@ -108,7 +108,11 @@
     "venom_marsh": {"material": "herb", "amount": 10, "fame": 36, "wood": 16, "iron": 4, "stone": 8},
     "bandit_fort": {"material": "crystal", "amount": 10, "fame": 44, "wood": 16, "iron": 6, "stone": 10, "herb": 4},
     "haunted_citadel": {"material": "bone", "amount": 14, "fame": 52, "crystal": 4, "stone": 14, "iron": 6, "wood": 12},
-    "dragon_nest": {"material": "crystal", "amount": 12, "fame": 60, "iron": 6, "wood": 20, "stone": 16}
+    "dragon_nest": {"material": "crystal", "amount": 12, "fame": 60, "iron": 6, "wood": 20, "stone": 16},
+    "frost_pass": {"material": "stone", "amount": 18, "fame": 70, "iron": 8, "wood": 18, "crystal": 6, "herb": 6},
+    "ember_forge": {"material": "iron", "amount": 14, "fame": 80, "stone": 20, "wood": 16, "crystal": 8},
+    "sky_ruins": {"material": "crystal", "amount": 14, "fame": 92, "stone": 20, "bone": 14, "herb": 10},
+    "demon_throne": {"material": "bone", "amount": 22, "fame": 110, "crystal": 12, "iron": 10, "stone": 22, "wood": 18}
   },
   "buildings": [
     {
