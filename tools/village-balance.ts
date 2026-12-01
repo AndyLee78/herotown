@@ -538,7 +538,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         || ((offering?.[b.element!] ?? 0) - state.vault[b.element!]) - ((offering?.[a.element!] ?? 0) - state.vault[a.element!]))[0]
     const raid = raidAndInvasion && now >= raidRetryAt && dungeonUnlocked(state, 'raid') && !currentRaid(state, now).killed
     const event = lateStart != null && eventRunsLeft(state) > 0 ? eventDungeonId(state) : undefined
-    const target = raid ? 'raid' : trial?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) ? 'abyss' : undefined)
+    // Today's trials first: they are limited per day and feed the promotions'
+    // essences; the raid's pool waits all week (2026-12-01).
+    const doable = trial && trial.recommendedLevel <= strength ? trial : undefined
+    const target = doable?.id ?? (raid ? 'raid' : trial?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) ? 'abyss' : undefined))
     if (!target) return false
     state = reduce(state, { type: 'dungeon', id: target })
     const preset = presetById(state, state.presetId)!
@@ -548,13 +551,13 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if ((preset.supplies?.[id] ?? 0) !== count) state = reduce(state, { type: 'supplies', potionId: id, count })
     }
     if (!cast({ type: 'depart', presetId: state.presetId, confirm: true, now })) return false
-    if (raid) {
+    if (target === 'raid') {
       specialRuns.raid += 1
       const trip = state.expeditions.at(-1)!
       const progress = trip.raid!
       raidSample(progress.week).departures += 1
       if (progress.left == null || progress.left >= (progress.start ?? progress.max ?? 0)) raidRetryAt = trip.returnAt + 2 * hour
-    } else if (trial) specialRuns.trials += 1
+    } else if (target === trial?.id) specialRuns.trials += 1
     else if (event) lateActivity.eventRuns += 1
     else {
       specialRuns.abyss += 1
