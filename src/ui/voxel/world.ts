@@ -35,8 +35,9 @@ export const LOTS: Record<BuildingId, Lot> = {
   // Closer to the plaza than the market so the east side is not one stack
   // (Docs/tavern.md). The yard opens south.
   tavern: { x: 5.5, z: -1.2, w: 3.2, d: 2.8 },
-  // South-west of the square: the training yard, in plain view.
-  training: { x: -5.6, z: 8.4, w: 3.6, d: 3.2 },
+  // West, on the old house plot (2026-12-01): low enough not to hide
+  // anything, and it leaves the hall of fame's statue rows room to the south.
+  training: { x: -9.6, z: 5.9, w: 3.6, d: 3.2 },
   // East and south-east.
   guild: { x: 9.5, z: 4, w: 3.4, d: 2.8 },
   smith: { x: 5.5, z: 9.5, w: 3, d: 2.6 },
