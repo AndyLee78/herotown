@@ -1128,6 +1128,38 @@ function blastChips(report: DungeonReport, t: TFunction) {
   )
 }
 
+// Who went on a trip: name, class, level (and any level gained), what each
+// did, and how they came home (2026-12-01).
+function HistoryParty({ report, save }: { report: DungeonReport; save: GameState }) {
+  const { t } = useTranslation()
+  const members = report.party ?? []
+  if (members.length === 0) return null
+  return (
+    <ul className="history-party">
+      {members.map((member) => {
+        const unit = report.units.find((entry) => entry.id === member.id)
+        const growth = report.growth?.find((entry) => entry.id === member.id)
+        const hero = save.roster.find((entry) => entry.id === member.id)
+        const name = growth?.name ?? unit?.name ?? hero?.name ?? '?'
+        const level = growth ? (growth.levelTo > growth.levelFrom ? `${growth.levelFrom}→${growth.levelTo}` : `${growth.levelTo}`) : hero ? `${hero.level}` : ''
+        const condition = report.conditions.find((entry) => entry.id === member.id)?.condition
+        const hurt = condition === 'injured' || condition === 'critical' || condition === 'dead'
+        return (
+          <li key={member.id}>
+            <strong>{name}</strong>
+            <span className="muted">{t(`class.${member.classId}`)}{level ? ` · Lv${level}` : ''}</span>
+            <span className="history-party-deeds">
+              {unit?.dealt ? <span>{t('battle.historyDealt', { amount: unit.dealt.toLocaleString() })}</span> : null}
+              {unit?.healed ? <span>{t('battle.historyHealed', { amount: unit.healed.toLocaleString() })}</span> : null}
+            </span>
+            {hurt ? <Chip tone={condition === 'injured' ? 'warn' : 'bad'}>{t(`condition.${condition}`)}</Chip> : null}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function History({ save, onOpen }: { save: GameState; onOpen: (report: DungeonReport) => void }) {
   const { t } = useTranslation()
   if (save.history.length === 0) {
@@ -1145,6 +1177,9 @@ function History({ save, onOpen }: { save: GameState; onOpen: (report: DungeonRe
             <div className="card-top">
               <Chip tone={report.victory ? 'good' : 'bad'}>{report.victory ? t('result.victory') : t('result.defeat')}</Chip>
               <strong>{report.dungeonId ? t(`dungeon.${report.dungeonId}.name`) : ''}</strong>
+              {report.presetId && save.presets.some((preset) => preset.id === report.presetId) ? (
+                <Chip tone="info">{t('battle.preset', { number: save.presets.findIndex((preset) => preset.id === report.presetId) + 1 })}</Chip>
+              ) : null}
               {minutes != null ? (
                 <span className="muted">
                   <Clock size={12} /> {t('battle.ago', { minutes })}
@@ -1154,6 +1189,7 @@ function History({ save, onOpen }: { save: GameState; onOpen: (report: DungeonRe
             <span className="preset-faces">
               {faces.map((hero, slot) => (hero ? <Portrait key={hero.id} hero={hero} /> : <span key={slot} className="portrait empty-face" />))}
             </span>
+            <HistoryParty report={report} save={save} />
             <span className="cost">
               <Res kind="gold" amount={`+${report.gained?.gold ?? report.gold}`} light />
               {Object.entries(report.gained?.materials ?? {}).map(([kind, amount]) => (

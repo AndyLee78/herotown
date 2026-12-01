@@ -1892,6 +1892,8 @@
     "play": "Play",
     "pause": "Pause",
     "replay": "Watch again",
+    "historyDealt": "dealt {{amount}}",
+    "historyHealed": "healed {{amount}}",
     "skip": "Skip",
     "speed": "{{speed}}× speed",
     "view": {

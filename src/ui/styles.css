@@ -2832,3 +2832,10 @@ button.chip {
 
 /* Short logs sit at the bottom like before. */
 .live-log > li:first-child { margin-top: auto; }
+
+/* Expedition log: who went (2026-12-01). */
+.history-party { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; }
+.history-party li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.03); }
+.history-party li strong { min-width: 0; }
+.history-party-deeds { display: inline-flex; gap: 6px; margin-left: auto; color: #6b5a3c; font-variant-numeric: tabular-nums; }
+.history-party .chip { font-size: 0.7rem; padding: 0 6px; }
