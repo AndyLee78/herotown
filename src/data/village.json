@@ -8,6 +8,8 @@
   "repeatReward": 0.4,
   "auto": {
     "runMs": 1200000,
+    "tickMs": 300000,
+    "runScaleByTier": [1, 1, 1, 1.25, 1.25, 1.5, 1.5, 1.75, 2, 2.25, 2.5],
     "rewardScale": 0.8
   },
   "buildingFame": 4,

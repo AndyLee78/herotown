@@ -48,6 +48,14 @@ describe('casualty alert', () => {
     expect(home.casualties).toEqual([expect.objectContaining({ heroId: 't', kind: 'critical' })])
   })
 
+  it('leaves a hero who falls in the abyss critical, not dead (2026-12-01)', () => {
+    const out = tripWith('dead')
+    const abyss = { ...out, expeditions: [{ ...out.expeditions[0]!, dungeonId: 'abyss' }] }
+    const home = reduce(abyss, { type: 'catchUp', now: abyss.expeditions[0]!.returnAt + 1 })
+    expect(home.roster.find((entry) => entry.id === 't')?.condition).toBe('critical')
+    expect(home.casualties).toEqual([expect.objectContaining({ heroId: 't', kind: 'critical' })])
+  })
+
   it('records nothing when everyone comes home well', () => {
     const state = village()
     const sent = reduce(state, { type: 'depart', presetId: state.presetId, confirm: true, now })

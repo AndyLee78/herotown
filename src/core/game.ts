@@ -126,6 +126,9 @@ export type AutoPlan = {
   // (2026-11-30). With none chosen, every party may go, selected one first.
   presets?: string[]
   targets?: Record<string, string>
+  // Time each party still waits before its next run; a deeper dungeon takes
+  // longer (2026-12-01).
+  waits?: Record<string, number>
 }
 export type Materials = Record<MaterialName, number>
 
@@ -1753,13 +1756,16 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
   }
   let next = state
   let budget = (state.auto.carryMs ?? 0) + elapsed
+  const tick = autoTickMs()
+  const waits: Record<string, number> = { ...(state.auto.waits ?? {}) }
   // The piece's rest is already in everyone's fatigue (recoverRoster), so the
   // time between runs only rests off what the runs themselves added; nobody
   // else gets it twice (review b1261a7).
   const debt = new Map<string, number>()
-  const rest = (fatigueRecoveryRate(state) * villageRules.auto.runMs) / 3_600_000
-  while (budget >= villageRules.auto.runMs && tally.runs < 36 * parties) {
+  const rest = (fatigueRecoveryRate(state) * tick) / 3_600_000
+  while (budget >= tick && tally.runs < 36 * parties) {
     let ran = 0
+    let counting = 0
     const used = new Set<string>()
     // Whole parties only: a preset that shares a hero with one already out
     // is skipped, and the next one gets the place (review 1208be3).
@@ -1779,8 +1785,20 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
       for (const member of members) {
         used.add(member.hero.id)
       }
+      // A party out on a run holds its place until it is back.
+      counting += 1
+      if (counting > parties) {
+        break
+      }
+      const left = (waits[presetId] ?? autoRunMs(dungeonId)) - tick
+      if (left > 0) {
+        waits[presetId] = left
+        ran += 1
+        continue
+      }
+      waits[presetId] = autoRunMs(dungeonId)
       const before = new Map(members.map((member) => [member.hero.id, member.hero.fatigue]))
-      next = autoRun(next, members, presetId, dungeonId, tally, state.lastTickAt + elapsed - budget + villageRules.auto.runMs)
+      next = autoRun(next, members, presetId, dungeonId, tally, state.lastTickAt + elapsed - budget + tick)
       for (const hero of next.roster) {
         const was = before.get(hero.id)
         if (was != null && hero.fatigue > was) {
@@ -1794,7 +1812,7 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
     if (ran === 0 && debt.size === 0) {
       break
     }
-    budget -= villageRules.auto.runMs
+    budget -= tick
     // Heroes rest between runs: a long absence is many runs with time in
     // between, not one marathon (fatigue used to pile up offline).
     next = {
@@ -1814,8 +1832,21 @@ function runAuto(state: GameState, elapsed: number, tally: AutoTally): GameState
       }),
     }
   }
-  // Leftover time waits for the next tick, but never more than one run's worth.
-  return { ...next, auto: { ...next.auto, carryMs: Math.min(budget, villageRules.auto.runMs) } }
+  // Leftover time waits for the next tick, but never more than one tick's worth.
+  return { ...next, auto: { ...next.auto, carryMs: Math.min(budget, tick), waits } }
+}
+
+// Auto runs are counted in short ticks; each party runs when its own
+// dungeon's run length has passed (2026-12-01).
+function autoTickMs(): number {
+  return (villageRules.auto as { tickMs?: number }).tickMs ?? villageRules.auto.runMs
+}
+
+// How long an auto run takes: longer the deeper the dungeon.
+export function autoRunMs(dungeonId: string): number {
+  const scale = (villageRules.auto as { runScaleByTier?: number[] }).runScaleByTier ?? []
+  const tier = dungeonById(dungeonId).tier
+  return Math.round(villageRules.auto.runMs * (scale[Math.min(scale.length, tier) - 1] ?? 1))
 }
 
 // The chosen parties in their order; with none chosen, the selected preset
@@ -1842,12 +1873,15 @@ export type AutoPartyStatus = {
   state: 'ready' | 'away' | 'tired' | 'injured' | 'low' | 'empty' | 'locked' | 'shared' | 'slots'
   members: number
   waiting: string[]
+  // Time to this party's next run (ready parties only).
+  nextRunMs?: number
 }
 
 // What each party will do on the next auto run, for screens (2026-11-30).
 export function autoStatus(state: GameState): { enabled: boolean; parties: number; nextRunMs: number; statuses: AutoPartyStatus[] } {
   const parties = guildLevel(state.buildings.guild).autoParties
-  const nextRunMs = Math.max(0, villageRules.auto.runMs - (state.auto.carryMs ?? 0))
+  const carry = state.auto.carryMs ?? 0
+  const partyWait = (presetId: string, dungeonId: string | null) => dungeonId ? Math.max(0, (state.auto.waits?.[presetId] ?? autoRunMs(dungeonId)) - carry) : 0
   const away = busyHeroIds(state)
   const used = new Set<string>()
   let taken = 0
@@ -1874,8 +1908,10 @@ export function autoStatus(state: GameState): { enabled: boolean; parties: numbe
     taken += 1
     for (const member of members) used.add(member.hero.id)
     const left = heroes.filter((hero) => !members.some((member) => member.hero.id === hero.id)).map((hero) => hero.id)
-    return { ...base, state: 'ready', waiting: left }
+    return { ...base, state: 'ready', waiting: left, nextRunMs: partyWait(presetId, dungeonId) }
   })
+  const ready = statuses.filter((entry) => entry.state === 'ready').map((entry) => entry.nextRunMs ?? 0)
+  const nextRunMs = ready.length ? Math.min(...ready) : Math.max(0, villageRules.auto.runMs - carry)
   return { enabled: state.auto.enabled && parties > 0, parties, nextRunMs, statuses }
 }
 
@@ -2409,9 +2445,11 @@ function returnExpeditions(state: GameState, now: number, returned: AbsenceRepor
 function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const { dungeonId } = expedition
   // Training grounds: a fatal blow in a low-tier dungeon leaves a hero critical,
-  // not dead; nobody dies on an idle-mode trip either, as on auto runs.
+  // not dead; nobody dies on an idle-mode trip either, as on auto runs. The
+  // endless abyss is for pushing until the party fails, so nobody dies there
+  // either (2026-12-01: its ambushers kept killing healers).
   const report =
-    dungeonById(dungeonId).tier <= lifeRules.safeTier || expedition.idle
+    dungeonById(dungeonId).tier <= lifeRules.safeTier || expedition.idle || dungeonById(dungeonId).special === 'endless'
       ? { ...expedition.report, conditions: expedition.report.conditions.map((entry) => (entry.condition === 'dead' ? { ...entry, condition: 'critical' as const } : entry)) }
       : expedition.report
   // An idle-mode trip earns what an auto run does (Docs/idle.md).
