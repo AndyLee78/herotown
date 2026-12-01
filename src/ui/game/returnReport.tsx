@@ -31,7 +31,7 @@ function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; x
         {entry.lost ? null : (
           <span className="growth-xp">
             {hero && atLevelCap(hero) ? <Bar value={1} max={1} tone="good" /> : <Bar value={entry.xpTo} max={max} tone="info" />}
-            <span className="muted">{hero && atLevelCap(hero) ? t('hero.xpMax') : t('returnReport.xp', { xp })}</span>
+            <span className="muted">{hero && atLevelCap(hero) ? t('returnReport.mentor') : t('returnReport.xp', { xp })}</span>
           </span>
         )}
       </span>

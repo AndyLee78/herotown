@@ -1,7 +1,7 @@
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
-import { awaken as awakenLevels, levelLimit, oldLevelLimit, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
+import { atLevelCap, awaken as awakenLevels, levelLimit, oldLevelLimit, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
 import { claimGuide, guideSteps } from './guide'
@@ -2188,6 +2188,19 @@ function settleParty(
   }
   // Grief lands when the party comes home with the news; several losses on
   // one trip count as the deepest one (Docs/morale.md, review b9036a0).
+  // Heroes already at their limit pass on what they would have learned: a
+  // share goes to the party members who can still grow (2026-12-01).
+  const mentors = state.roster.filter((hero) => partyIds.has(hero.id) && atLevelCap(hero) && report.conditions.some((entry) => entry.id === hero.id))
+  if (mentors.length > 0 && report.xp > 0) {
+    const pupils = roster.filter((hero) => partyIds.has(hero.id) && hero.condition !== 'dead' && !atLevelCap(hero))
+    if (pupils.length > 0) {
+      const share = Math.round((mentors.length * report.xp * ((progression as { mentorShare?: number }).mentorShare ?? 0)) / pupils.length)
+      for (const pupil of pupils) {
+        const index = roster.indexOf(pupil)
+        roster[index] = gainXp(pupil, share)
+      }
+    }
+  }
   const lost = graveyard.slice(state.graveyard.length)
   // Who fell or came home badly hurt, for the alert (2026-12-01).
   const fallen: Casualty[] = []

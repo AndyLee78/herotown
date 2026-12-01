@@ -44,3 +44,25 @@ describe('level cap', () => {
     expect(levelLimit(50)).toBeGreaterThan(oldLevelLimit(50))
   })
 })
+
+describe('passing on experience at the cap', () => {
+  it('gives half a capped hero’s trip experience to the party members who can still grow', async () => {
+    const { reduce } = await import('./game')
+    const { progression } = await import('./data')
+    const now = 1_700_000_000_000
+    const base = freshState(4, now)
+    const capped = { ...hero(levelLimit(50), 50), id: 'v', name: 'v' }
+    const rookie = { ...createHero({ id: 'r', name: 'r', gender: 'male', classId: 'cleric', age: 20, potentials: { str: 20, agi: 18, vit: 20, int: 18, wil: 18, wis: 20 }, level: 30, training: 29, personality: 'gentle' }), potential: 90 }
+    let state = { ...base, roster: [capped, rookie], dungeonId: 'hill_cave', cleared: ['hill_cave'] }
+    for (const id of ['v', 'r']) state = reduce(state, { type: 'add', id })
+    const sent = reduce(state, { type: 'depart', presetId: state.presetId, confirm: true, now })
+    const trip = sent.expeditions[0]!
+    const alone = { ...sent, expeditions: [{ ...trip, heroIds: ['r'], report: { ...trip.report, conditions: trip.report.conditions.filter((entry) => entry.id === 'r') } }] }
+    const withMentor = reduce(sent, { type: 'catchUp', now: trip.returnAt + 1 })
+    const without = reduce(alone, { type: 'catchUp', now: trip.returnAt + 1 })
+    const xp = (s: typeof sent) => { const r = s.roster.find((entry) => entry.id === 'r')!; return r.level * 100000 + r.xp }
+    expect(xp(withMentor)).toBeGreaterThan(xp(without))
+    expect(withMentor.roster.find((entry) => entry.id === 'v')!.level).toBe(levelLimit(50))
+    expect((progression as { mentorShare?: number }).mentorShare).toBe(0.5)
+  })
+})
