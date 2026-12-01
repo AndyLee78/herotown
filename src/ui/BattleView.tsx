@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BattleCallout, useCallouts } from './battleCallout'
+import { releaseWhenGone } from './voxel/kit'
 import { dungeonById, type DungeonReport, type Gear } from '../core'
 import { play } from './sound'
 import { BattleScene, raidPoolFromReport } from './voxel/BattleScene'
@@ -68,6 +69,11 @@ export function BattleView({
   useEffect(() => {
     sceneRef.current?.setSpeed(speed)
   }, [speed])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    return () => releaseWhenGone(canvas)
+  }, [])
 
   const toggle = () => {
     if (done) {

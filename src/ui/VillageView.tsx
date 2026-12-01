@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { releaseWhenGone } from './voxel/kit'
 import type { BuildingId, Hero } from '../core'
 import { portraitUrl } from './voxel/portrait'
 import { VillageScene } from './voxel/VillageScene'
@@ -41,7 +42,17 @@ type Props = {
   onWish: () => void
 }
 
-export function VillageView({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish }: Props) {
+// If the browser takes the village's WebGL context away (too many contexts,
+// a GPU reset, the machine waking from sleep) the canvas goes blank. A new
+// canvas and scene take its place, and every sync below runs again (2026-12-01).
+export function VillageView(props: Props) {
+  const [generation, setGeneration] = useState(0)
+  return <VillageCanvas key={generation} {...props} onLost={() => setGeneration((value) => value + 1)} />
+}
+
+function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
+  const onLostRef = useRef(onLost)
+  onLostRef.current = onLost
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<VillageScene | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -74,11 +85,13 @@ export function VillageView({ speak, roster, visitors, awayIds, drillIds, retire
       },
       (id) => onPickBuildingRef.current(id),
       () => onWishRef.current(),
+      () => onLostRef.current(),
     )
     sceneRef.current = scene
     return () => {
       scene.dispose()
       sceneRef.current = null
+      releaseWhenGone(canvas)
     }
   }, [])
 

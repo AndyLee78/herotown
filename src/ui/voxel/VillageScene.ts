@@ -255,13 +255,22 @@ export class VillageScene {
   private readonly speeches: { walker: Walker; sprite: THREE.Sprite; life: number }[] = []
   private obstacleList: Obstacle[] = villageObstacles()
 
+  private readonly onContextLost: (event: Event) => void
+
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly onPick: (id: string) => void,
     private readonly onPickLot?: (id: BuildingId) => void,
     private readonly onWish?: () => void,
+    onLost?: () => void,
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    // A lost context never draws again: hand over to a fresh canvas (2026-12-01).
+    this.onContextLost = (event: Event) => {
+      event.preventDefault()
+      onLost?.()
+    }
+    canvas.addEventListener('webglcontextlost', this.onContextLost, { once: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -387,6 +396,7 @@ export class VillageScene {
     this.clearShrine()
     freeOwnMaterials(this.scene)
     disposeTree(this.scene)
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
     this.renderer.dispose()
   }
 

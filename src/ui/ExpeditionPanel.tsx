@@ -8,6 +8,7 @@ import { play } from './sound'
 import { BattleScene, raidBossIdOf, raidPoolFromReport, replayLength } from './voxel/BattleScene'
 import { buildSteps } from './voxel/replay'
 import { BattleCallout, useCallouts } from './battleCallout'
+import { releaseWhenGone } from './voxel/kit'
 
 type Phase = 'out' | 'battle' | 'back'
 
@@ -107,6 +108,10 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
   const callouts = useCallouts(trip.report)
   const eventRef = useRef(callouts.onEvent)
   eventRef.current = callouts.onEvent
+  useEffect(() => {
+    const canvas = canvasRef.current
+    return () => releaseWhenGone(canvas)
+  }, [])
   // Rebuilt only when the party's gear really changes, not on every roster
   // update (fatigue, morale): a rebuilt scene used to start playing during
   // the walk out (2026-11-30).

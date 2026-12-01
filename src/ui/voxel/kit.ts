@@ -173,3 +173,17 @@ export function makeSpeech(text: string, height = 0.95): THREE.Sprite {
   sprite.scale.set((width / canvas.height) * height, height, 1)
   return sprite
 }
+
+// Gives a canvas's WebGL context back once the canvas has left the page.
+// Browsers keep only so many contexts (about 16) and drop the oldest, which
+// was the village's; a discarded battle canvas used to hold its context until
+// garbage collection (2026-12-01). Checked a moment later so a canvas React
+// keeps (StrictMode's second run, a scene rebuilt on the same canvas) stays.
+export function releaseWhenGone(canvas: HTMLCanvasElement | null) {
+  if (!canvas) return
+  window.setTimeout(() => {
+    if (canvas.isConnected) return
+    const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  }, 0)
+}
