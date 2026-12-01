@@ -2850,3 +2850,8 @@ button.chip {
 .inn-status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .inn-status .chip { display: inline-flex; align-items: center; gap: 4px; }
 .inn-tools { gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--line); }
+
+/* Inn cards: the stats and the buttons line up across a row; the spare
+   height goes above the stats (2026-12-01). */
+.hero-card > dl.stats { margin-top: auto; }
+.hero-card > .card-foot.visitor-foot { margin-top: 0; }
