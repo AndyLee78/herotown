@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildFestivalDecor,
   festivalDecorAnchors,
+  LOTS,
   onBuildingLot,
   pickClearSpots,
   type FestivalKind,
@@ -11,10 +12,11 @@ const KINDS: FestivalKind[] = ['spring', 'summer', 'autumn', 'winter']
 
 describe('festival decor placement', () => {
   it('treats the hall of fame lot as blocked', () => {
-    expect(onBuildingLot(-5.6, 3.2)).toBe(true)
-    expect(onBuildingLot(-5.0, 3.5)).toBe(true)
+    const lot = LOTS.legends
+    expect(onBuildingLot(lot.x, lot.z)).toBe(true)
+    expect(onBuildingLot(lot.x + 0.6, lot.z + 0.3)).toBe(true)
     expect(onBuildingLot(0, 3.5)).toBe(false)
-    expect(onBuildingLot(-3.0, 3.0)).toBe(false)
+    expect(onBuildingLot(lot.x + lot.w / 2 + 2, lot.z)).toBe(false)
   })
 
   it('picks clear plaza spots away from lots and the fountain', () => {
