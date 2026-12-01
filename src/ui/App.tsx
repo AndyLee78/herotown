@@ -131,6 +131,11 @@ export function App() {
   // Cards for a new town level and for heroes who can learn a skill (2026-11-30).
   const [news, setNews] = useState<NewsItem[]>([])
   const [picking, setPicking] = useState(false)
+  // The picker closes itself when the last reward is taken; so does the flag.
+  const rewardsLeft = (save?.rewardChoices ?? []).length
+  useEffect(() => {
+    if (picking && rewardsLeft === 0) setPicking(false)
+  }, [picking, rewardsLeft])
   const seen = useRef<{ level: number; points: Record<string, number> } | null>(null)
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
@@ -826,7 +831,10 @@ export function App() {
       {(() => {
         // A hand-sent party's return report, once nothing more urgent is up (2026-12-01).
         const record = pendingReturn(save)
-        if (!record || save.absence != null || confirm != null || save.firstHero || (save.casualties ?? []).length > 0 || picking) return null
+        // Only while the picker is really open: taking the last reward closes it
+        // without resetting the flag, which hid every later report (2026-12-01).
+        const pickerOpen = picking && (save.rewardChoices ?? []).length > 0
+        if (!record || save.absence != null || confirm != null || save.firstHero || (save.casualties ?? []).length > 0 || pickerOpen) return null
         const choice = (save.rewardChoices ?? []).find((entry) => entry.at === record.finishedAt && entry.dungeonId === record.dungeonId)
         const close = () => { play('close'); apply({ type: 'dismissReturn', tripId: record.tripId }) }
         return (
