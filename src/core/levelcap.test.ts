@@ -88,3 +88,23 @@ describe('valor from experience nobody can take', () => {
     expect(home.history[0]?.gained?.vault?.valor).toBeGreaterThanOrEqual(1)
   })
 })
+
+describe('stat cap', () => {
+  it('stops each stat at 100 and spreads the excess over the others', async () => {
+    const { capStats } = await import('./hero')
+    const capped = capStats({ str: 130, agi: 95, vit: 60, int: 40, wil: 50, wis: 45 })
+    expect(capped.str).toBe(100)
+    expect(Math.max(...Object.values(capped))).toBe(100)
+    const total = (s: Record<string, number>) => Object.values(s).reduce((sum, value) => sum + value, 0)
+    expect(total(capped)).toBe(130 + 95 + 60 + 40 + 50 + 45)
+    expect(capped.agi).toBe(100)
+    expect(capStats({ str: 200, agi: 200, vit: 200, int: 200, wil: 200, wis: 200 })).toEqual({ str: 100, agi: 100, vit: 100, int: 100, wil: 100, wis: 100 })
+  })
+
+  it('caps the stats of a save 35 hero when it opens', () => {
+    const base = freshState(3, 1_700_000_000_000)
+    const strong = { ...hero(40, 50), stats: { str: 140, agi: 50, vit: 50, int: 20, wil: 20, wis: 20 }, potentials: { str: 120, agi: 30, vit: 30, int: 5, wil: 5, wis: 5 } }
+    const state = migrate(JSON.parse(JSON.stringify({ ...base, version: 35, roster: [strong] })), 1_700_000_000_000)
+    expect(Math.max(...Object.values(state.roster[0]!.stats))).toBeLessThanOrEqual(100)
+  })
+})

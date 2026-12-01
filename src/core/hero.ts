@@ -71,7 +71,33 @@ export function deriveStats(age: number, training: number, potentials: Stats): S
   for (const key of STAT_KEYS) {
     stats[key] = Math.max(1, Math.round(potentials[key] * ageMultiplier(age, key) + bonus))
   }
-  return stats
+  return capStats(stats)
+}
+
+// No stat goes past 100; what a stat would gain past it is shared evenly by
+// the stats still below, in turn, so nothing earned is lost (2026-12-01).
+export function capStats(stats: Stats): Stats {
+  const cap = (progression as { statCap?: number }).statCap ?? Infinity
+  const capped = { ...stats }
+  let spare = 0
+  for (const key of STAT_KEYS) {
+    if (capped[key] > cap) {
+      spare += capped[key] - cap
+      capped[key] = cap
+    }
+  }
+  while (spare > 0) {
+    const open = STAT_KEYS.filter((key) => capped[key] < cap)
+    if (open.length === 0) break
+    const each = Math.max(1, Math.floor(spare / open.length))
+    for (const key of open) {
+      if (spare <= 0) break
+      const add = Math.min(each, cap - capped[key], spare)
+      capped[key] += add
+      spare -= add
+    }
+  }
+  return capped
 }
 
 // Every hero has a personality (Docs/personality.md), drawn from the id on its

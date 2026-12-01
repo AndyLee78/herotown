@@ -84,10 +84,10 @@ import {
 
 type Act = (action: GameAction) => void
 
-// Stats have no cap; bars are drawn against 120, a little above the best
-// stats seen after a month of play (about 110). Was 30, from stage 1, which
-// left every late hero's bars full (2026-12-01).
-const STAT_SCALE = 120
+// Stats stop at 100 (progression.statCap; the excess goes to the other
+// stats), so the bars are drawn against it. Was 30, from stage 1, which left
+// every late hero's bars full (2026-12-01).
+const STAT_SCALE = 100
 
 // Level against how far the hero's potential reaches (2026-12-01).
 function LevelChip({ hero }: { hero: Hero }) {

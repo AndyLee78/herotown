@@ -34,14 +34,14 @@ import { claimReward, offerReward, readRewardChoices, type RewardChoice } from '
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, xpToNext, xpToReach } from './hero'
+import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, xpToNext, xpToReach } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 35
+export const SAVE_VERSION = 36
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -652,7 +652,7 @@ export function migrate(raw: unknown, now: number): GameState {
     return restoreCollection(fromLegacy(record, now))
   }
   if (typeof record.version === 'number' && record.version >= 2 && record.version <= SAVE_VERSION) {
-    const next = awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version)
+    const next = capOldStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version), record.version)
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -3652,6 +3652,13 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
 
 // Heroes from before growth (Docs/growth.md) get the awakening their levels
 // would have given, once, so long-raised heroes benefit at once.
+// Save 35 and older: stats past 100 are capped and spread (2026-12-01).
+function capOldStats(state: GameState, version: unknown): GameState {
+  if (typeof version !== 'number' || version >= 36) return state
+  const recap = (hero: Hero): Hero => ({ ...hero, stats: deriveStats(hero.age, hero.training, hero.potentials) })
+  return { ...state, roster: state.roster.map(recap), visitors: state.visitors.map(recap), retirees: (state.retirees ?? []).map((retiree) => ({ ...retiree, hero: recap(retiree.hero) })) }
+}
+
 function awakenOldHeroes(state: GameState, version: unknown): GameState {
   if (typeof version !== 'number' || version >= 35) {
     return state
