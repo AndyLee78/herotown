@@ -5,7 +5,7 @@ import type { AffixId, DungeonReport, LogEntry, ReplayUnit } from '../../core'
 
 export type Hit = { targetId: string; amount: number; absorbed?: number; crit?: boolean }
 
-export type StatusMark = 'poison' | 'paralyze' | 'slow' | 'silence'
+export type StatusMark = 'poison' | 'paralyze' | 'slow' | 'silence' | 'burn' | 'weaken'
 
 type Base = { log: number; downs: string[] }
 

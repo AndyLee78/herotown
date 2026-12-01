@@ -899,7 +899,7 @@
   "hero": {
     "levelOf": "Lv {{level}}/{{max}}",
     "levelMax": "Lv {{level}} max",
-    "xpMax": "Max level · grown to full potential",
+    "xpMax": "Max level · half of trip experience goes to growing party members",
     "age": "Age {{age}}",
     "level": "Level {{level}}",
     "range": "{{min}}–{{max}}",
@@ -2892,7 +2892,9 @@
       "poison": "{{target}} is poisoned!",
       "paralyze": "{{target}} is paralysed!",
       "slow": "{{target}} is slowed!",
-      "silence": "{{target}} is silenced!"
+      "silence": "{{target}} is silenced!",
+      "burn": "{{target}} is burning!",
+      "weaken": "{{target}} is weakened!"
     },
     "charge": "{{actor}} gathers power · blast coming!",
     "blast": "{{actor}}'s blast!",
@@ -2913,6 +2915,7 @@
     "win": "Victory",
     "lose": "Defeat",
     "levelUp": "Level up!",
+    "mentor": "Max level · half the experience passed to the party",
     "xp": "+{{xp}} XP",
     "skill": "Skill point +{{count}}",
     "fame": "Fame +{{fame}}",

@@ -165,7 +165,7 @@ const CASTERS = new Set(['mage', 'cleric', 'bard', 'crypt_lord', 'wraith', 'necr
 const BURN_COLOR = '#ff8a3d'
 const SHIELD_COLOR = '#7fe3ff'
 const ELITE_SCALE = 1.12
-const STATUS_COLOR: Record<StatusMark, string> = { poison: '#6fbf4a', paralyze: '#ffe14a', slow: '#c4a574', silence: '#e05a4a' }
+const STATUS_COLOR: Record<StatusMark, string> = { poison: '#6fbf4a', paralyze: '#ffe14a', slow: '#c4a574', silence: '#e05a4a', burn: BURN_COLOR, weaken: '#c4a574' }
 const POTION_COLOR: Record<string, string> = { heal: '#8ef08a', antidote: '#7dff9a', tonic: '#ffe14a', clarity: '#d7c4ff' }
 const THEMES = {
   1: { sky: '#2a2622', floor: ['#7a6a58', '#6f604f', '#84735f', '#756553'], wall: ['#5a4c40', '#524538', '#625244'], light: '#ffb85a', crystal: '#9fe8ff', kind: 'tier' as const, intensity: 1 },
@@ -783,6 +783,7 @@ export class BattleScene {
       case 'burn': {
         const target = this.fighters.get(step.targetId)
         if (target) {
+          this.setStatus(target, 'burn', true)
           this.damage(target, step.amount, BURN_COLOR, instant)
           if (!instant) {
             this.burst(this.chest(target), BURN_COLOR, 10)
@@ -1086,6 +1087,7 @@ export class BattleScene {
       case 'weaken': {
         const target = this.fighters.get(step.targetId)
         if (target) {
+          this.setStatus(target, 'weaken', true)
           this.banner('▼', '#c4a574', target.root.position.clone().setY(target.actor.height + 0.7))
           this.burst(this.chest(target), '#c4a574', 8)
         }
@@ -1480,7 +1482,7 @@ export class BattleScene {
   }
 
   private clearStatuses(fighter: Fighter) {
-    for (const status of ['poison', 'paralyze', 'slow', 'silence'] as const) {
+    for (const status of ['poison', 'paralyze', 'slow', 'silence', 'burn', 'weaken'] as const) {
       this.setStatus(fighter, status, false)
     }
   }
@@ -1808,7 +1810,7 @@ export class BattleScene {
     fighter.marks.quaternion.copy(this.camera.quaternion)
     const icons = fighter.marks.children
     icons.forEach((icon, index) => {
-      icon.position.x = (index - (icons.length - 1) / 2) * 0.32
+      icon.position.x = (index - (icons.length - 1) / 2) * 0.46
     })
     const ratio = fighter.max > 0 ? fighter.hp / fighter.max : 0
     bar.fill.scale.x = Math.max(0.001, ratio)
@@ -2134,9 +2136,23 @@ function eliteAura(): THREE.Group {
     .build({ castShadow: false, receiveShadow: false })
 }
 
+// Status icons over a unit's head, on a dark badge so they read against any
+// backdrop; bigger since 2026-12-01 (they were easy to miss), with burn and
+// weaken added.
 function statusIcon(status: StatusMark): THREE.Group {
   const icon = new Builder()
-  if (status === 'poison') {
+  icon.box(0.36, 0.36, 0.02, '#1a1614', 0, 0.02, -0.06)
+  icon.box(0.3, 0.3, 0.02, STATUS_RIM[status], 0, 0.02, -0.05)
+  icon.box(0.26, 0.26, 0.02, '#2a2420', 0, 0.02, -0.04)
+  if (status === 'burn') {
+    icon.box(0.14, 0.18, 0.06, '#ff6a3a', 0, 0.0, 0)
+    icon.box(0.08, 0.12, 0.07, '#ffcf5a', 0, -0.01, 0.01)
+    icon.box(0.06, 0.08, 0.06, '#ff8a3d', -0.06, 0.08, 0, { rz: 0.4 })
+  } else if (status === 'weaken') {
+    icon.box(0.18, 0.05, 0.06, '#e05a4a', 0, 0.07, 0)
+    icon.box(0.12, 0.05, 0.06, '#e05a4a', 0, 0.02, 0)
+    icon.box(0.06, 0.05, 0.06, '#e05a4a', 0, -0.03, 0)
+  } else if (status === 'poison') {
     icon.box(0.12, 0.16, 0.08, '#3faf4a').box(0.08, 0.08, 0.06, '#b6e68a', 0, 0.12, 0)
   } else if (status === 'paralyze') {
     icon.box(0.08, 0.16, 0.04, '#ffe14a', -0.04, 0.06, 0, { rz: 0.6 })
@@ -2148,7 +2164,18 @@ function statusIcon(status: StatusMark): THREE.Group {
     icon.box(0.14, 0.03, 0.05, '#e05a4a', 0, 0, 0.03, { rz: 0.8 })
     icon.box(0.14, 0.03, 0.05, '#e05a4a', 0, 0, 0.03, { rz: -0.8 })
   }
-  return icon.build({ castShadow: false })
+  const group = icon.build({ castShadow: false })
+  group.scale.setScalar(1.35)
+  return group
+}
+
+const STATUS_RIM: Record<StatusMark, string> = {
+  poison: '#3faf4a',
+  paralyze: '#ffe14a',
+  slow: '#7fb8ff',
+  silence: '#c79bff',
+  burn: '#ff6a3a',
+  weaken: '#e05a4a',
 }
 
 function pickColor(random: () => number): string {

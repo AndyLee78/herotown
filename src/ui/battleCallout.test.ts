@@ -16,4 +16,14 @@ describe('battle callouts', () => {
     expect(calloutFor({ type: 'status', targetId: 'a', status: 'slow', on: false, log: 0, downs: [] })).toBeNull()
     expect(calloutFor({ type: 'heal', actorId: 'a', targetId: 'b', amount: 5, log: 0, downs: [] })).toBeNull()
   })
+
+  it('calls out poison, burn and weakness once per unit and floor', () => {
+    const seen = new Set<string>()
+    const dot = { type: 'dot' as const, targetId: 'goblin-1', amount: 5, log: 0, downs: [] }
+    expect(calloutFor(dot, seen)).toMatchObject({ key: 'status.poison', targetId: 'goblin-1' })
+    expect(calloutFor(dot, seen)).toBeNull()
+    expect(calloutFor({ type: 'burn', targetId: 'goblin-1', amount: 3, log: 0, downs: [] }, seen)).toMatchObject({ key: 'status.burn' })
+    calloutFor({ type: 'clear', floor: 1, log: 0, downs: [] }, seen)
+    expect(calloutFor(dot, seen)).toMatchObject({ key: 'status.poison' })
+  })
 })

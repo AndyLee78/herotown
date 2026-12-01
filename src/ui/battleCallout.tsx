@@ -9,8 +9,27 @@ import type { ReplayStep } from './voxel/replay'
 export type CalloutTone = 'danger' | 'status' | 'good'
 export type Callout = { key: string; tone: CalloutTone; actorId?: string; targetId?: string; phase?: number }
 
-export function calloutFor(step: ReplayStep): Callout | null {
+// Statuses that tick (poison, burn) or linger (weaken) are called out once per
+// unit and floor; `seen` remembers which (2026-12-01).
+export function calloutFor(step: ReplayStep, seen?: Set<string>): Callout | null {
+  const first = (targetId: string, status: string) => {
+    if (!seen) return true
+    const key = `${targetId}:${status}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  }
   switch (step.type) {
+    case 'floor':
+    case 'clear':
+      seen?.clear()
+      return null
+    case 'dot':
+      return first(step.targetId, 'poison') ? { key: 'status.poison', tone: 'status', targetId: step.targetId } : null
+    case 'burn':
+      return first(step.targetId, 'burn') ? { key: 'status.burn', tone: 'status', targetId: step.targetId } : null
+    case 'weaken':
+      return first(step.targetId, 'weaken') ? { key: 'status.weaken', tone: 'status', targetId: step.targetId } : null
     case 'trap':
       return { key: 'trap', tone: 'danger' }
     case 'disarm':
@@ -50,20 +69,23 @@ export function useCallouts(report: DungeonReport) {
   const { t } = useTranslation()
   const [shown, setShown] = useState<Shown | null>(null)
   const counter = useRef(0)
+  const seen = useRef(new Set<string>())
   const reportRef = useRef(report)
   reportRef.current = report
   const onEvent = useCallback((step: ReplayStep) => {
-    const callout = calloutFor(step)
+    const callout = calloutFor(step, seen.current)
     if (!callout) return
     const name = (id?: string) => {
       if (!id) return ''
       const unit = reportRef.current.units.find((entry) => entry.id === id)
       return unit ? (unit.nameKey ? t(unit.nameKey) : unit.name) : ''
     }
+    // A status on an enemy is good news: green, not purple.
+    const onEnemy = callout.key.startsWith('status.') && reportRef.current.units.find((entry) => entry.id === callout.targetId)?.side === 'enemy'
     counter.current += 1
     setShown({
       id: counter.current,
-      tone: callout.tone,
+      tone: onEnemy ? 'good' : callout.tone,
       text: t(`callout.${callout.key}`, { actor: name(callout.actorId), target: name(callout.targetId), phase: callout.phase ?? 0 }),
     })
   }, [t])
