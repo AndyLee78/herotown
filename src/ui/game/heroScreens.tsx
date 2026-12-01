@@ -1,5 +1,5 @@
 import { xpToNext } from '../../core/hero'
-import { atLevelCap, levelLimit } from '../../core/growth'
+import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
@@ -89,12 +89,13 @@ type Act = (action: GameAction) => void
 // every late hero's bars full (2026-12-01).
 const STAT_SCALE = 100
 
-// Level against how far the hero's potential reaches (2026-12-01).
+// The level, marked once it reaches how far the hero's potential goes. The
+// limit itself stays hidden until then (2026-12-01).
 function LevelChip({ hero }: { hero: Hero }) {
   const { t } = useTranslation()
   return atLevelCap(hero)
     ? <Chip tone="good">{t('hero.levelMax', { level: hero.level })}</Chip>
-    : <Chip>{t('hero.levelOf', { level: hero.level, max: levelLimit(hero.potential) })}</Chip>
+    : <Chip>{t('ui.level', { level: hero.level })}</Chip>
 }
 const emotions = ['grief', 'joy', 'pride', 'anxiety', 'resentment'] as const
 
@@ -346,7 +347,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                 </div>
               </div>
               <span className="chips">
-                <Chip tone={depth > 0 ? 'good' : undefined}>{depth > 0 ? `${t(`potential.${potentialBand(hero.potential)}`)} · ${t('potential.maxLevel', { max: levelLimit(hero.potential) })}` : t('interview.hiddenPotential')}</Chip>
+                <Chip tone={depth > 0 ? 'good' : undefined}>{depth > 0 ? t(`potential.${potentialBand(hero.potential)}`) : t('interview.hiddenPotential')}</Chip>
                 {depth > 0 ? hero.traitIds.map((trait) => (
                   <Chip key={trait}>{t(`trait.${trait}`)}</Chip>
                 )) : <Chip>{t('interview.hiddenTraits')}</Chip>}
@@ -448,7 +449,7 @@ function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: 
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
         </span>
         <span className="hero-line-meta">
-          {t(`class.${hero.classId}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('hero.levelOf', { level: hero.level, max: levelLimit(hero.potential) })} · {t('hero.age', { age: hero.age })}
+          {t(`class.${hero.classId}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
         </span>
         <span className="hero-line-bottom">
           <span className={atLevelCap(hero) ? 'hero-line-xp max' : 'hero-line-xp'} title={atLevelCap(hero) ? t('hero.xpMax') : t('storage.xp', { xp: hero.xp, max: xpMax })}>

@@ -891,13 +891,11 @@
     "dead": "Dead"
   },
   "potential": {
-    "maxLevel": "max Lv {{max}}",
     "low": "Low potential",
     "mid": "Average potential",
     "high": "High potential"
   },
   "hero": {
-    "levelOf": "Lv {{level}}/{{max}}",
     "levelMax": "Lv {{level}} max",
     "xpMax": "Max level · half of trip experience goes to growing party members (or valor if none)",
     "age": "Age {{age}}",
