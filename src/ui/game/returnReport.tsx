@@ -1,5 +1,6 @@
+import { xpToNext } from '../../core/hero'
 import { useTranslation } from 'react-i18next'
-import { progression, type DungeonReport, type GameState, type HeroGrowth } from '../../core'
+import { type DungeonReport, type GameState, type HeroGrowth } from '../../core'
 import { atLevelCap } from '../../core/growth'
 import { Bar, Chip, Portrait, Res, Window } from './kit'
 
@@ -17,7 +18,7 @@ export function pendingReturn(save: GameState): DungeonReport | null {
 function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; xp: number }) {
   const { t } = useTranslation()
   const hero = save.roster.find((member) => member.id === entry.id)
-  const max = entry.levelTo * progression.xpPerLevel
+  const max = xpToNext(entry.levelTo)
   const up = entry.levelTo > entry.levelFrom
   return (
     <li className={up ? 'growth-line up' : 'growth-line'}>

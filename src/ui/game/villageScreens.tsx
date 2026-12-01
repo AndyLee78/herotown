@@ -1,3 +1,4 @@
+import { xpToNext } from '../../core/hero'
 import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
 import { CloudCard } from './cloudScreens'
@@ -54,7 +55,6 @@ import {
   moraleRules,
   partyLevel,
   population,
-  progression,
   retireeBonus,
   pupils,
   schoolRules,
@@ -1009,7 +1009,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
       <div className="hero-list">
         {listed.map(({ hero, xp, gold }) => {
           const drilling = busy.has(hero.id)
-          const levels = Math.round((xp / Math.max(1, hero.level * progression.xpPerLevel)) * 10) / 10
+          const levels = Math.round((xp / Math.max(1, xpToNext(hero.level))) * 10) / 10
           const canSend =
             level >= 1 &&
             !drilling &&

@@ -5,7 +5,7 @@ import { freshState, migrate, reduce, type GameState } from './game'
 import { createHeroUnit } from './combat'
 import { drillTime, drillXp } from './drill'
 import { arrivalLevel, awaken, awakenTop, trimAwakening, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
-import { createHero, generateHero } from './hero'
+import { createHero, generateHero, xpToNext } from './hero'
 import { createRng } from './rng'
 import { heroSkillEffects } from './skills'
 import { progression } from './data'
@@ -80,7 +80,7 @@ describe('awakening and promotion', () => {
   it('raises the main stats from Lv5 as a hero levels with the village', () => {
     const start = hero('a', 'warrior', 4)
     const [first, second] = mainStats('warrior')
-    const grown = gainXp(start, 4 * progression.xpPerLevel + 5 * progression.xpPerLevel)
+    const grown = gainXp(start, xpToNext(4) + xpToNext(5))
     expect(grown.level).toBe(6)
     expect(grown.potentials[first!]).toBe(start.potentials[first!] + 2)
     expect(grown.potentials[second!]).toBe(start.potentials[second!] + 2)

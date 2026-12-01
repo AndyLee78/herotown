@@ -2,7 +2,7 @@ import { awaken, levelLimit } from './growth'
 import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
 import { heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
-import { canDeploy, createHero } from './hero'
+import { canDeploy, createHero, xpToNext } from './hero'
 import { createRng } from './rng'
 import type { AffixId, Condition, DungeonFloor, DungeonReport, DungeonResult, Hero, PartyMember, Supplies, Tactics } from './types'
 
@@ -183,8 +183,8 @@ export function gainXp(hero: Hero, amount: number, { gear = true }: { gear?: boo
   let level = hero.level
   // A hero grows only as far as the potential allows (2026-12-01).
   const cap = levelLimit(hero.potential)
-  while (level < cap && xp >= level * progression.xpPerLevel) {
-    xp -= level * progression.xpPerLevel
+  while (level < cap && xp >= xpToNext(level)) {
+    xp -= xpToNext(level)
     level += 1
   }
   if (level >= cap) xp = 0

@@ -34,7 +34,7 @@ import { claimReward, offerReward, readRewardChoices, type RewardChoice } from '
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero } from './hero'
+import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, xpToNext, xpToReach } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1922,7 +1922,7 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
       const gained = next.materials[material] - state.materials[material]
       if (gained > 0) dungeon.materials[material] = (dungeon.materials[material] ?? 0) + gained
     }
-    const lifetimeXp = (hero: Hero) => hero.xp + progression.xpPerLevel * hero.level * (hero.level - 1) / 2
+    const lifetimeXp = (hero: Hero) => hero.xp + xpToReach(hero.level)
     for (const { hero } of members) {
       const after = settled.roster.find(({ id }) => id === hero.id)
       if (after) dungeon.xp += Math.max(0, lifetimeXp(after) - lifetimeXp(hero))
@@ -3150,7 +3150,7 @@ function holdFestival(state: GameState): GameState {
   let roster = state.roster.map((hero) => feel(hero, 'joy', rules.morale * scale))
   let materials = state.materials
   if (kind === 'summer') {
-    roster = roster.map((hero) => (isChild(hero) || hero.condition === 'dead' ? hero : gainXp(hero, Math.round(hero.level * progression.xpPerLevel * rules.xpShare), { gear: false })))
+    roster = roster.map((hero) => (isChild(hero) || hero.condition === 'dead' ? hero : gainXp(hero, Math.round(xpToNext(hero.level) * rules.xpShare), { gear: false })))
   }
   if (kind === 'autumn') {
     materials = { ...materials, wood: materials.wood + rules.harvest.wood, stone: materials.stone + rules.harvest.stone, iron: materials.iron + rules.harvest.iron }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dungeonById, lifeRules, progression } from './data'
 import { applyReport, DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { freshState, migrate, reduce, type GameState } from './game'
-import { createHero } from './hero'
+import { createHero, xpToNext } from './hero'
 
 const now = 1_700_000_000_000
 
@@ -109,7 +109,7 @@ describe('early game flow', () => {
     const hero = createHero({ id: 'h', name: 'h', gender: 'male', classId: 'warrior', age: 25, potentials: { str: 10, agi: 10, vit: 10, int: 10, wil: 10, wis: 10 } })
     const result = runDungeon([{ hero, row: 'front' }], 'hill_cave', DEFAULT_TACTICS, 1)
     if (!result.ok) throw new Error(result.error)
-    const report = { ...result.report, xp: progression.xpPerLevel }
+    const report = { ...result.report, xp: xpToNext(1) }
     const grown = applyReport(hero, report)
     expect(grown.level).toBe(2)
     expect(grown.training).toBe(hero.training + progression.trainingPerLevel)

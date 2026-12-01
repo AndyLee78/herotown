@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { applyAuras, createHeroUnit, simulateFloor } from './combat'
-import { classById, progression, trainingRules } from './data'
+import { classById, trainingRules } from './data'
 import { drillTime, drillXp, partyLevel } from './drill'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { busyHeroIds, freshState, migrate, reduce, type GameState } from './game'
-import { createHero } from './hero'
+import { createHero, xpToNext } from './hero'
 import { createRng } from './rng'
 import { heroSkillEffects, normalizeLearned, skillPicks } from './skills'
 import type { ClassId, Hero, LogEntry } from './types'
@@ -97,8 +97,8 @@ describe('the training ground', () => {
     expect(partyLevel(state)).toBe(10)
     const behind = drillXp(state, state.roster.find((entry) => entry.id === 'new')!)
     const even = drillXp(state, state.roster[0]!)
-    expect(behind).toBe(4 * progression.xpPerLevel)
-    expect(even).toBeLessThan(10 * progression.xpPerLevel * 0.5)
+    expect(behind).toBe(xpToNext(4))
+    expect(even).toBeLessThan(xpToNext(10) * 0.5)
   })
 
   it('trains one hero per building level, keeps them busy, and levels them on finishing', () => {

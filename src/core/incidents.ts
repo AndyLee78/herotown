@@ -1,9 +1,9 @@
 import data from '../data/incidents.json'
-import { classById, familyRules, progression, timeRules } from './data'
+import { classById, familyRules, timeRules } from './data'
 import { gainXp } from './dungeon'
 import { addAffinity, bondOf, canCourt, femaleChance } from './family'
 import { busyHeroIds, townLevelOf, visitorCap, type BuildingId, type GameState, type MaterialName } from './game'
-import { generateHero, isChild } from './hero'
+import { generateHero, isChild, xpToReach } from './hero'
 import { rollDrop } from './loot'
 import { moraleOf } from './morale'
 import { seasonKey } from './nest'
@@ -158,7 +158,7 @@ export function applyIncidentEffects(state: GameState, actors: string[], effects
           record(kind, changed.fatigue - hero.fatigue, hero.name)
         } else {
           changed = gainXp(hero, amount, { gear: false })
-          const total = (person: Hero) => person.xp + progression.xpPerLevel * person.level * (person.level - 1) / 2
+          const total = (person: Hero) => person.xp + xpToReach(person.level)
           record(kind, total(changed) - total(hero), hero.name)
         }
         return changed

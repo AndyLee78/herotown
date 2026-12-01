@@ -1,3 +1,4 @@
+import { xpToNext } from '../../core/hero'
 import { atLevelCap, levelLimit } from '../../core/growth'
 import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
@@ -51,7 +52,7 @@ import { bedsTaken, bedCount,
 import { GiftBadge, SkillTree } from './identity'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
-import { classById, progression } from '../../core/data'
+import { classById} from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
 import { innRefreshInfo } from '../../core/game'
@@ -432,7 +433,7 @@ function RosterFilters({ role, sort, onRole, onSort, counts }: { role: RosterRol
 
 function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void }) {
   const { t } = useTranslation()
-  const xpMax = hero.level * progression.xpPerLevel
+  const xpMax = xpToNext(hero.level)
   const morale = Math.round(moraleOf(hero))
   const fatigue = Math.round(hero.fatigue)
   return (

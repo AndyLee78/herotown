@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit } from './combat'
-import { moraleRules, progression, villageRules } from './data'
+import { moraleRules, villageRules } from './data'
 import { festivalCost, freshState, migrate, reduce, type GameState } from './game'
-import { createHero } from './hero'
+import { createHero, xpToNext } from './hero'
 import { cheer, driftMorale, griefFor, lowMorale, moraleOf, mourn } from './morale'
 import { emotionScale } from './personality'
 import type { ClassId, Hero } from './types'
@@ -98,7 +98,7 @@ describe('festivals', () => {
 
   it('gives each season its own gift', () => {
     const summer = reduce(town([hero('a')], 'summer'), { type: 'festival' })
-    expect(summer.roster[0]!.xp).toBe(Math.round(5 * progression.xpPerLevel * moraleRules.festival.xpShare))
+    expect(summer.roster[0]!.xp).toBe(Math.round(xpToNext(5) * moraleRules.festival.xpShare))
     const before = town([hero('a')], 'autumn')
     const autumn = reduce(before, { type: 'festival' })
     expect(autumn.materials.wood).toBe(before.materials.wood + moraleRules.festival.harvest.wood)

@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
-import { alchemyRules, classById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
+import { alchemyRules, classById, dungeonById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
 import { bedsTaken, isLegend } from '../src/core/family'
 import { fountainWishes } from '../src/core/fountain'
 import { bedCount, busyHeroIds, promotionMaterials, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
@@ -10,7 +10,7 @@ import { gearMods, optionRange } from '../src/core/gear'
 import { canPromote, hireCost, levelLimit, growthRules } from '../src/core/growth'
 import { meetsRule } from '../src/core/squad'
 import { guideStatus } from '../src/core/guide'
-import { canDeploy, isChild } from '../src/core/hero'
+import { canDeploy, isChild, xpToNext } from '../src/core/hero'
 import { warned } from '../src/core/invasion'
 import { MARKET_MATERIALS, buyQuote } from '../src/core/market'
 import { lowMorale } from '../src/core/morale'
@@ -97,7 +97,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   if (lootStudy && study) rememberOwnedGear()
   const studyIds = new Set(study ? presetById(study.initial, study.initial.presetId)?.slots.map(({ id }) => id) : [])
   const studyLevels = new Map<string, number>()
-  const careerLevel = (hero: Hero) => hero.level + hero.xp / (hero.level * progression.xpPerLevel)
+  const careerLevel = (hero: Hero) => hero.level + hero.xp / xpToNext(hero.level)
   const studyStart = new Map(state.roster.filter(({ id }) => studyIds.has(id)).map((hero) => [hero.id, careerLevel(hero)]))
   const lateIncome: ResourceAmounts = {}
   const lateSpent: ResourceAmounts = {}
@@ -285,6 +285,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const main = presetById(state, state.presetId)
     const taken = new Set(main?.slots.map(({ id }) => id))
     const others = state.presets.filter(({ id }) => id !== state.presetId).slice(0, simParties - 1)
+    // The best tank and healer stay free for the main party (2026-12-01): when
+    // they were out with another preset the main party went without a healer.
+    const able = state.roster.filter(canDeploy).sort((a, b) => b.level - a.level)
+    for (const keep of [able.find((hero) => roleRank(hero) === 0), able.find((hero) => roleRank(hero) === 1)]) if (keep) taken.add(keep.id)
     let free = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && !taken.has(hero.id)).sort((a, b) => b.level - a.level)
     for (const preset of others) {
       const tank = free.find((hero) => roleRank(hero) === 0)
@@ -541,7 +545,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     // Today's trials first: they are limited per day and feed the promotions'
     // essences; the raid's pool waits all week (2026-12-01).
     const doable = trial && trial.recommendedLevel <= strength ? trial : undefined
-    const target = doable?.id ?? (raid ? 'raid' : trial?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) ? 'abyss' : undefined))
+    const target = doable?.id ?? (raid ? 'raid' : trial?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) && strength >= dungeonById('abyss').recommendedLevel ? 'abyss' : undefined))
     if (!target) return false
     state = reduce(state, { type: 'dungeon', id: target })
     const preset = presetById(state, state.presetId)!

@@ -1,7 +1,7 @@
 import { progression } from './data'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
-import { isChild } from './hero'
+import { isChild, xpToNext } from './hero'
 import type { Hero } from './types'
 
 // Passing on experience (2026-11-30): a hero who retires or is dismissed can
@@ -14,7 +14,7 @@ export const PASS_ON_SHARE = progression.passOnShare
 export function totalXp(hero: Hero): number {
   let total = hero.xp
   for (let level = 1; level < hero.level; level += 1) {
-    total += level * progression.xpPerLevel
+    total += xpToNext(level)
   }
   return total
 }

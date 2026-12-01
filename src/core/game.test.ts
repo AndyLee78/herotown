@@ -5,7 +5,7 @@ import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { SAVE_VERSION, applyCasualty, exportSave, freshState, importSave, innRefreshCost, migrate, reduce, townLevel, visitorStay } from './game'
 import type { AbsenceReport, GameState } from './game'
 import { forgeGear, recipeById } from './gear'
-import { createHero, generateHero, withAge } from './hero'
+import { createHero, generateHero, withAge, xpToReach } from './hero'
 import { createRng } from './rng'
 
 const now = 1_700_000_000_000
@@ -459,7 +459,7 @@ describe('economy fixes', () => {
     expect(dungeon).toMatchObject({ dungeonId: 'hill_cave', wins: report?.autoRuns, losses: 0 })
     expect(later.roster[0]!.deeds!.wins).toBe((state.roster[0]!.deeds?.wins ?? 0) + report!.autoRuns!)
     expect(dungeon?.materials.wood).toBe(later.materials.wood - state.materials.wood)
-    const lifetimeXp = (hero: GameState['roster'][number]) => hero.xp + progression.xpPerLevel * hero.level * (hero.level - 1) / 2
+    const lifetimeXp = (hero: GameState['roster'][number]) => hero.xp + xpToReach(hero.level)
     const xpTotal = (save: GameState) => save.roster.reduce((sum, hero) => sum + lifetimeXp(hero), 0)
     expect(dungeon?.xp).toBe(xpTotal(later) - xpTotal(state))
     expect(report?.autoDetails?.gear.every(({ id }) => !state.loot.some(({ gearId }) => gearId === id))).toBe(true)

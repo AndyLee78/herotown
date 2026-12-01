@@ -232,12 +232,27 @@ export function hireCost(): number {
   return progression.hireCost
 }
 
+// Experience one level takes: steeper the higher the level, so the first
+// hour stays quick and the last levels before the cap take their time
+// (2026-12-01; was a flat 20 x level).
+export function xpToNext(level: number): number {
+  const growth = (progression as { xpGrowth?: number }).xpGrowth ?? 0
+  return Math.round(progression.xpPerLevel * level * (1 + level * growth))
+}
+
+// Experience from level 1 up to the start of `level`.
+export function xpToReach(level: number): number {
+  let total = 0
+  for (let at = 1; at < level; at += 1) total += xpToNext(at)
+  return total
+}
+
 export function grantXp(hero: Hero, amount: number): Hero {
   let xp = hero.xp + amount
   let level = hero.level
   const cap = levelLimit(hero.potential)
-  while (level < cap && xp >= level * progression.xpPerLevel) {
-    xp -= level * progression.xpPerLevel
+  while (level < cap && xp >= xpToNext(level)) {
+    xp -= xpToNext(level)
     level += 1
   }
   return { ...hero, xp: level >= cap ? 0 : xp, level }

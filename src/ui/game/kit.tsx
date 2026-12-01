@@ -1,9 +1,10 @@
+import { xpToNext } from '../../core/hero'
 import { atLevelCap } from '../../core/growth'
 import type { TFunction } from 'i18next'
 import { Award, Crown, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ESSENCES, lifeRules, lowMorale, moraleOf, moraleRules, progression, type GameState, type Gear, type Hero, type LogEntry, type VaultKey } from '../../core'
+import { ESSENCES, lifeRules, lowMorale, moraleOf, moraleRules, type GameState, type Gear, type Hero, type LogEntry, type VaultKey } from '../../core'
 import { gameNow, subscribeGameClock } from '../clock'
 import { ResourceIcon, type ResourceKind } from './icons'
 import { splitOrder } from '../../core/gear'
@@ -19,7 +20,7 @@ export function HeroXp({ hero, detailed = false }: { hero: Hero; detailed?: bool
       <span className="muted">{t('hero.xpMax')}</span>
     </span>
   }
-  const max = hero.level * progression.xpPerLevel
+  const max = xpToNext(hero.level)
   const value = Math.max(0, Math.min(max, hero.xp))
   const total = t('storage.xp', { xp: hero.xp, max })
   return <span className={detailed ? 'hero-xp' : 'hero-xp fatigue'} title={total}>

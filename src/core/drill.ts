@@ -1,9 +1,9 @@
 import { canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
-import { automationRules, progression, retirementRules, trainingRules } from './data'
+import { automationRules, retirementRules, trainingRules } from './data'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
-import { canDeploy, isChild } from './hero'
+import { canDeploy, isChild, xpToNext } from './hero'
 import { canForget, normalizeLearned } from './skills'
 import type { Hero } from './types'
 
@@ -21,7 +21,7 @@ export function partyLevel(state: GameState): number {
 export function drillXp(state: GameState, hero: Hero): number {
   const gap = partyLevel(state) - hero.level
   const share = trainingRules.shares.find((entry) => gap >= entry.gap)?.share ?? 0
-  return Math.round(hero.level * progression.xpPerLevel * share * (1 + coaching(state, hero.id) * postRules.coach.xp))
+  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp))
 }
 
 // A coach at home, not the one training, helps the others (Docs/growth.md).
