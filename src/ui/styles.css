@@ -2350,10 +2350,15 @@ button.chip {
 .live-log {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
   list-style: none;
+  /* As tall as the battle view; the whole fight scrolls (2026-12-01). */
+  height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #6b5440 transparent;
   font-size: 12px;
   line-height: 1.45;
   color: #e6d8bf;
@@ -2824,3 +2829,6 @@ button.chip {
 .growth-gained { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
 
 .hero-line-xp.max > span { background: #3f9a4f; }
+
+/* Short logs sit at the bottom like before. */
+.live-log > li:first-child { margin-top: auto; }

@@ -235,13 +235,28 @@ function LiveFight({ trip, phase, save }: { trip: Expedition; phase: Phase; save
     }
   }, [clockNow, phase, resync, speed, trip])
 
-  const lines = trip.report.log.slice(Math.max(0, logIndex - 3), logIndex + 1)
+  // The whole fight so far, scrollable (2026-12-01; was the last four lines).
+  const lines = trip.report.log.slice(0, logIndex + 1)
+  const logRef = useRef<HTMLOListElement>(null)
+  const following = useRef(true)
+  useEffect(() => {
+    const list = logRef.current
+    if (list && following.current) list.scrollTop = list.scrollHeight
+  }, [logIndex, phase])
   const meters = useMemo(() => tally(trip, logIndex), [trip, logIndex])
   const lootDrops = useMemo(() => lootForTrip(save, trip), [save, trip])
   const showChest = phase === 'back' && trip.report.victory && (lootDrops.length > 0 || mayDropGear(trip))
   return (
     <div className="live">
-      <ol className="live-log">
+      <ol
+        className="live-log"
+        ref={logRef}
+        onScroll={(event) => {
+          // Following stops while the player reads back, and resumes at the bottom.
+          const list = event.currentTarget
+          following.current = list.scrollHeight - list.scrollTop - list.clientHeight < 24
+        }}
+      >
         {phase === 'out' ? <li>{t('expedition.travelling')}</li> : null}
         {phase !== 'out' ? lines.map((entry, index) => <li key={`${entry.tick}-${index}`}>{formatEntry(t, entry)}</li>) : null}
         {phase === 'back' ? <li>{t(trip.report.victory ? 'expedition.homeWin' : 'expedition.homeLose')}</li> : null}
