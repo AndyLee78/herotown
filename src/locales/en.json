@@ -2309,7 +2309,7 @@
     "achievements": "{{count}} achievements to claim",
     "incident": "1 village incident"
   },
-  "inn": {"daily": "Today's visitors · new ones at 6 a.m. (in {{time}})", "refreshFree": "Call new visitors (free)", "refreshLeft": "today {{left}}/{{cap}}", "refreshAd": "Ad: call new visitors ({{left}}/{{cap}})", "refreshRule": "Free while the village is small, dearer as it grows; from 8 heroes only an ad, once a day. Everyone at the inn now leaves.", "fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
+  "inn": {"next": "Next guests in {{time}} (6 AM)", "bedsShort": "Beds {{taken}}/{{beds}}", "tools": "Guests", "daily": "Today's visitors · new ones at 6 a.m. (in {{time}})", "refreshFree": "Call new visitors (free)", "refreshLeft": "today {{left}}/{{cap}}", "refreshAd": "Ad: call new visitors ({{left}}/{{cap}})", "refreshRule": "Free while the village is small, dearer as it grows; from 8 heroes only an ad, once a day. Everyone at the inn now leaves.", "fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
   "temple": {
     "intro": "Wounds heal in {{treat}}; a hero who died once comes back in {{revive}}.",
     "none": "Nobody needs care.",

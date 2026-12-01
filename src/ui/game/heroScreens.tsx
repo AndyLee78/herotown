@@ -288,20 +288,12 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
   const free = interviewsLeft(save)
   const total = freeInterviews(save)
   const refresh = innRefreshInfo(save, gameNow())
-  return (
-    <>
-      <p className="banner">
-        <Clock size={18} />
-        {/* Visitors come once a day at dawn (Docs/growth.md). */}
-        {t('inn.daily', { time: waitLabel(save.nextVisitorAt - now) })}
-      </p>
-      <p className="muted">{t('interview.allowance', { free, total })}</p>
-      {/* Room at home for new hires (2026-11-30). */}
-      <p className={bedsTaken(save) >= bedCount(save.buildings.house) ? 'banner warn' : 'muted'}>
-        {t('inn.beds', { taken: bedsTaken(save), beds: bedCount(save.buildings.house), free: Math.max(0, bedCount(save.buildings.house) - bedsTaken(save)) })}
-        {bedsTaken(save) >= bedCount(save.buildings.house) ? ` ${t('inn.fullHint')}` : ''}
-      </p>
-      <PostPicker save={save} post="talent" onAction={onAction} />
+  const full = bedsTaken(save) >= bedCount(save.buildings.house)
+  // The visitors come first; the inn's status is one line above them and the
+  // tools for calling new guests sit below (2026-12-01).
+  const tools = (
+    <section className="inn-tools column">
+      <strong>{t('inn.tools')}</strong>
       <div className="card column">
         {refresh.ad ? (
           <button type="button" className="btn ad" disabled={busy || !onWatch || adsRemaining(save, 'inn', gameNow()) <= 0} onClick={onWatch}>
@@ -314,6 +306,17 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
         )}
         <span className="muted">{t('inn.refreshRule')}</span>
       </div>
+      <PostPicker save={save} post="talent" onAction={onAction} />
+    </section>
+  )
+  return (
+    <>
+      <div className="inn-status">
+        <Chip tone="info"><Clock size={13} aria-hidden="true" /> {t('inn.next', { time: waitLabel(save.nextVisitorAt - now) })}</Chip>
+        <Chip tone={full ? 'bad' : undefined}>{t('inn.bedsShort', { taken: bedsTaken(save), beds: bedCount(save.buildings.house) })}</Chip>
+        <Chip>{t('interview.allowance', { free, total })}</Chip>
+      </div>
+      {full ? <p className="banner warn">{t('inn.fullHint')}</p> : null}
       {save.visitors.length === 0 ? <p className="empty">{t('hint.innEmpty')}</p> : null}
       <div className="grid">
         {save.visitors.map((hero) => {
@@ -380,6 +383,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
           )
         })}
       </div>
+      {tools}
     </>
   )
 }

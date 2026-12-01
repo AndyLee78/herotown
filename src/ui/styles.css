@@ -2839,3 +2839,8 @@ button.chip {
 .history-party li strong { min-width: 0; }
 .history-party-deeds { display: inline-flex; gap: 6px; margin-left: auto; color: #6b5a3c; font-variant-numeric: tabular-nums; }
 .history-party .chip { font-size: 0.7rem; padding: 0 6px; }
+
+/* Inn: status in one line, visitors first, tools below (2026-12-01). */
+.inn-status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inn-status .chip { display: inline-flex; align-items: center; gap: 4px; }
+.inn-tools { gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--line); }
