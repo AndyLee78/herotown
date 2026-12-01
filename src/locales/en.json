@@ -2411,6 +2411,8 @@
   "posts": {
     "none": "Nobody",
     "rule": "Lv{{level}}+, rests while away",
+    "coachRule": "A retired hero of Lv{{level}}+",
+    "coachNone": "No retired heroes yet. Retire a hero to make them coach.",
     "captain": {
       "name": "Captain",
       "effect": "Party attack +3% · damage taken −2%"

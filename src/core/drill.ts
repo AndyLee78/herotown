@@ -24,12 +24,12 @@ export function drillXp(state: GameState, hero: Hero): number {
   return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp))
 }
 
-// A coach at home, not the one training, helps the others (Docs/growth.md).
+// The coach, a retired hero, helps everyone training (Docs/growth.md;
+// retirees only since 2026-12-01).
 function coaching(state: GameState, heroId?: string): number {
   const id = state.posts?.coach
-  const coach = id ? state.roster.find((entry) => entry.id === id) : undefined
-  const away = coach != null && state.expeditions.some((trip) => trip.heroIds.includes(coach.id))
-  return coach && coach.id !== heroId && !away && canHoldPost(coach, 'coach') ? 1 : 0
+  const coach = id ? (state.retirees ?? []).find((entry) => entry.hero.id === id)?.hero : undefined
+  return coach && coach.id !== heroId && canHoldPost(coach, 'coach') ? 1 : 0
 }
 
 export function drillGold(hero: Hero): number {

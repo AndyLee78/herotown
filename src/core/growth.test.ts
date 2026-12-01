@@ -191,20 +191,23 @@ describe('village posts', () => {
     expect(unit.partyAttack - plain.partyAttack).toBeCloseTo(postRules.captain.partyAttack)
   })
 
-  it('lets a coach at home speed training for the others', () => {
+  // Only a retired hero coaches (2026-12-01).
+  it('lets a retired coach speed training for the others', () => {
     const base = freshState(5, now)
     const coach = vet('k', 'warrior', 16)
+    const serving = vet('s', 'warrior', 16)
     const pupil = vet('p', 'mage', 2)
-    const state: GameState = { ...base, buildings: { ...base.buildings, training: 1 }, roster: [coach, pupil, vet('x', 'cleric', 9)] }
+    const state: GameState = { ...base, buildings: { ...base.buildings, training: 1 }, roster: [serving, pupil, vet('x', 'cleric', 9)], retirees: [{ hero: coach, retiredYear: 1, building: null }] }
     const plainXp = drillXp(state, pupil)
     const plainTime = drillTime(state)
+    expect(reduce(state, { type: 'setPost', post: 'coach', heroId: 's' }).notice).toBe('missing')
     const coached = reduce(state, { type: 'setPost', post: 'coach', heroId: 'k' })
     expect(coached.posts?.coach).toBe('k')
     expect(drillXp(coached, pupil)).toBeGreaterThan(plainXp)
     expect(drillTime(coached)).toBeLessThan(plainTime)
-    // One post per hero.
-    const moved = reduce(coached, { type: 'setPost', post: 'talent', heroId: 'k' })
-    expect(moved.posts).toEqual({ talent: 'k' })
+    // A serving coach from an older save steps down when it opens.
+    const old = migrate(JSON.parse(JSON.stringify({ ...state, posts: { coach: 's' } })), now)
+    expect(old.posts?.coach).toBeUndefined()
   })
 
   it('lets a talent manager bring one more visitor a day', () => {

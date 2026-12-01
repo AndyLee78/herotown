@@ -1073,7 +1073,9 @@ function apply(state: GameState, action: GameAction): GameState {
     return challengeDepart(state, action.challengeId, action.presetId, action.now ?? state.lastTickAt)
   }
   if (action.type === 'setPost') {
-    const hero = action.heroId ? state.roster.find((entry) => entry.id === action.heroId) : null
+    // The coach is a retired hero passing on what they know (2026-12-01).
+    const pool = action.post === 'coach' ? (state.retirees ?? []).map((retiree) => retiree.hero) : state.roster
+    const hero = action.heroId ? pool.find((entry) => entry.id === action.heroId) : null
     if (action.heroId && !hero) {
       return { ...state, notice: 'missing' }
     }
@@ -2142,6 +2144,14 @@ export function applyCasualty(
 
 const CASUALTY_KEEP = 20
 
+// Only a retired hero coaches (2026-12-01); a serving coach from an older save steps down.
+function retireeCoach(record: Record<string, unknown>): GameState['posts'] {
+  const posts = { ...((record.posts as GameState['posts']) ?? {}) }
+  const retirees = Array.isArray(record.retirees) ? (record.retirees as { hero?: { id?: string } }[]) : []
+  if (posts.coach && !retirees.some((retiree) => retiree.hero?.id === posts.coach)) delete posts.coach
+  return posts
+}
+
 function settleParty(
   state: GameState,
   report: DungeonReport,
@@ -2983,6 +2993,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     titleLog: readTitleLog(record.titleLog),
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
+    posts: retireeCoach(record),
     returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),

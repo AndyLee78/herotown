@@ -7,7 +7,9 @@ import { isChild } from '../../core/hero'
 export function PostPicker({ save, post, onAction }: { save: GameState; post: Post; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
   const rules = postRules[post]
-  const choices = save.roster.filter((hero) => !isChild(hero) && canHoldPost(hero, post))
+  // The coach comes from the retired heroes (2026-12-01).
+  const pool = post === 'coach' ? (save.retirees ?? []).map((retiree) => retiree.hero) : save.roster
+  const choices = pool.filter((hero) => !isChild(hero) && canHoldPost(hero, post))
   const held = save.posts?.[post] ?? ''
   return (
     <div className="card post-picker">
@@ -22,7 +24,8 @@ export function PostPicker({ save, post, onAction }: { save: GameState; post: Po
           ))}
         </select>
       </label>
-      <span className="muted">{t(`posts.${post}.effect`)} · {t('posts.rule', { level: rules.minLevel })}</span>
+      <span className="muted">{t(`posts.${post}.effect`)} · {post === 'coach' ? t('posts.coachRule', { level: rules.minLevel }) : t('posts.rule', { level: rules.minLevel })}</span>
+      {post === 'coach' && choices.length === 0 ? <span className="muted">{t('posts.coachNone')}</span> : null}
     </div>
   )
 }

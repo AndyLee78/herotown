@@ -343,8 +343,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     if (main && lead && main.captainId !== lead.id && cast({ type: 'setCaptain', presetId: main.id, heroId: lead.id })) growth.captainAt ??= (now - start) / day
     const inMain = new Set(main?.slots.map(({ id }) => id))
     const seniors = adults.filter((hero) => !inMain.has(hero.id) && hero.level >= growthRules.posts.coach.minLevel).sort((a, b) => b.level - a.level)
-    if (seniors[0] && state.buildings.training > 0 && state.posts?.coach !== seniors[0].id && cast({ type: 'setPost', post: 'coach', heroId: seniors[0].id })) growth.postsAt ??= (now - start) / day
-    if (seniors[1] && state.posts?.talent !== seniors[1].id) cast({ type: 'setPost', post: 'talent', heroId: seniors[1].id })
+    // The coach is a retired hero (2026-12-01).
+    const mentor = (state.retirees ?? []).map(({ hero }) => hero).filter((hero) => hero.level >= growthRules.posts.coach.minLevel).sort((a, b) => b.level - a.level)[0]
+    if (mentor && state.buildings.training > 0 && state.posts?.coach !== mentor.id && cast({ type: 'setPost', post: 'coach', heroId: mentor.id })) growth.postsAt ??= (now - start) / day
+    if (seniors[0] && state.posts?.talent !== seniors[0].id) cast({ type: 'setPost', post: 'talent', heroId: seniors[0].id })
     const busy = busyHeroIds(state)
     for (const hero of state.roster) {
       if (hero.condition === 'dead' && hero.deaths === 1 && hero.resurrectAt == null) cast({ type: 'revive', id: hero.id, now })

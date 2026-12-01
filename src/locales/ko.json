@@ -2411,6 +2411,8 @@
   "posts": {
     "none": "맡기지 않음",
     "rule": "Lv{{level}} 이상, 원정 중에는 쉰다",
+    "coachRule": "은퇴한 영웅 중 Lv{{level}} 이상",
+    "coachNone": "은퇴한 영웅이 없다. 영웅을 은퇴시키면 교관을 맡길 수 있다.",
     "captain": {
       "name": "주장",
       "effect": "파티 공격 +3% · 받는 피해 −2%"
