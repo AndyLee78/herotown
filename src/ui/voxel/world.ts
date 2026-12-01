@@ -15,8 +15,12 @@ export const LOTS: Record<BuildingId, Lot> = {
   // North row.
   hall: { x: -8.5, z: -8.5, w: 5, d: 4 },
   temple: { x: -1.5, z: -10.5, w: 4, d: 3.2 },
-  // North-east of the plaza; kept clear of the hall of fame (Docs/legends.md).
-  inn: { x: 7.0, z: -8.0, w: 4, d: 3 },
+  // North of the plaza beside the temple; kept clear of the hall of fame
+  // (Docs/legends.md). Moved west 2026-12-01 to make room for the house.
+  inn: { x: 4.2, z: -8.0, w: 4, d: 3 },
+  // North-east corner (2026-12-01): the house grows wings and a yard, so its
+  // lot is the whole footprint (drawHome builds the core 2.6 narrower).
+  house: { x: 9.75, z: -8.4, w: 5.4, d: 3.9 },
   // West of the plaza, pulled off the fountain so walkers keep a ≥2-unit lane
   // between the shrine fence and the basin (Docs/legends.md). The SE camera
   // still sees it on a different screen column from the inn.
@@ -24,7 +28,6 @@ export const LOTS: Record<BuildingId, Lot> = {
   // West column, north to south.
   alchemy: { x: -10.5, z: -4, w: 3, d: 2.6 },
   magic: { x: -10.5, z: 1, w: 3, d: 2.6 },
-  house: { x: -9, z: 5.8, w: 3, d: 2.6 },
   school: { x: -10.5, z: 10.6, w: 3.2, d: 2.6 },
   // East of the square, spaced from the inn and tavern (Docs/market.md).
   // Kept clear of INN_YARD, the guild front, the fountain rim and the south road.
@@ -95,7 +98,7 @@ export const PLAZA = { min: -5.3, max: 5.3 }
 // Parties gather here, then leave and come back through the south gate.
 export const GATHER = { x: 0, z: 4.2 }
 export const GATE = { x: 0, z: 12.2 }
-export const INN_YARD = { minX: 5.2, maxX: 8.8, minZ: -6.1, maxZ: -5.1 }
+export const INN_YARD = { minX: 2.4, maxX: 6.0, minZ: -6.1, maxZ: -5.1 }
 
 // Terrain props shared with walk obstacles (src/ui/voxel/obstacles.ts).
 export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
@@ -588,7 +591,8 @@ function drawBuilding(b: Builder, id: BuildingId, lot: Lot, level: number): numb
     return peak
   }
   if (id === 'house') {
-    return drawHome(b, w, d, level)
+    // The lot holds the wings and yard; the core is the old 3 x 2.6.
+    return drawHome(b, w - HOME_SPREAD.w, d - HOME_SPREAD.d, level)
   }
   if (id === 'fountain') {
     return drawFountain(b, level)
@@ -651,6 +655,8 @@ function drawBuilding(b: Builder, id: BuildingId, lot: Lot, level: number): numb
   return drawTemple(b, w, d, grow)
 }
 
+// What the wings and yard add around the house core (lot = core + this).
+const HOME_SPREAD = { w: 2.4, d: 1.3 }
 const HOME_WALL = '#efe3c4'
 const HOME_ROOF = '#9a98e2'
 
@@ -1035,8 +1041,9 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
   const walls = Math.max(0, Math.min(3, stages.walls ?? 0))
   const arch = Math.max(0, Math.min(3, stages.arch ?? 0))
   if (statue > 0) {
-    const x = 4.4
-    const z = -4.6
+    // Beside the inn yard, east of it (moved with the inn 2026-12-01).
+    const x = 6.6
+    const z = -4.4
     const scale = 0.85 + statue * 0.2
     const trim = statue >= 3 ? '#d9b54a' : statue >= 2 ? '#c9a36b' : '#c9c5bb'
     b.box(0.9 * scale, 0.2, 0.9 * scale, '#8a8580', x, 0.12, z)
