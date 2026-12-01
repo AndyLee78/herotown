@@ -55,7 +55,6 @@ import { ResourceIcon, type ResourceKind } from './icons'
 import { Bar, Chip, Portrait, Res, clampPercent, needsWarning, useNow, waitLabel } from './kit'
 import { Report } from './villageScreens'
 import { EliteMonsters, MonsterIdentity } from './identity'
-import { GearSummary } from './gearDetails'
 import { DungeonLootHint } from './lootScreens'
 import { RaidCard, SpecialDungeons, SpecialRewardChips } from './specialDungeons'
 import { dungeonPreviewUrl, monsterPortraitUrl } from '../voxel/portrait'
@@ -612,10 +611,13 @@ export function Prep({
               <Portrait hero={hero} />
               <span className="hero-row-body">
                 <strong>{hero.name}</strong>
-                <Chip>{t('ui.level', { level: hero.level })}</Chip>
+                {/* Class and level; the gear summary lives in the hero screen (2026-12-01). */}
+                <span className="chips">
+                  <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
+                  <Chip>{t('ui.level', { level: hero.level })}</Chip>
+                </span>
                 {hero.expecting ? <Chip tone="warn">{t('battle.expectingStays')}</Chip> : null}
                 <HeroStatus save={save} hero={hero} presetId={preset.id} now={now} />
-                <GearSummary hero={hero} />
               </span>
             </div>
           ) : null
