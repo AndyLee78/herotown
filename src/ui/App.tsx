@@ -1,4 +1,4 @@
-import { Clock, MessageCircle } from 'lucide-react'
+import { Clock, MessageCircle, Moon } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -418,6 +418,25 @@ export function App() {
 
   const applyRef = useRef(apply)
   applyRef.current = apply
+  // Parties the auto rules would send go out as trips to watch (Docs/idle.md).
+  const sendIdleParties = () => {
+    let state = saveRef.current
+    if (!state) return
+    for (const entry of autoStatus(state).statuses) {
+      if (entry.state !== 'ready' || state.expeditions.length >= expeditionSlots(state.buildings.guild)) continue
+      applyRef.current({ type: 'idleDepart', presetId: entry.presetId, now: gameNow() })
+      state = saveRef.current ?? state
+    }
+  }
+  // Straight into idle mode from the HUD (2026-12-01). A click is not one of
+  // the inputs that end it (pointerdown came first), so it stays on.
+  const startIdle = () => {
+    lastInput.current = 0
+    idleRef.current = true
+    setIdle(true)
+    play('open')
+    sendIdleParties()
+  }
   useEffect(() => {
     if (!idleOn) {
       idleRef.current = false
@@ -431,12 +450,7 @@ export function App() {
         idleRef.current = true
         setIdle(true)
       }
-      let state = current
-      for (const entry of autoStatus(state).statuses) {
-        if (entry.state !== 'ready' || state.expeditions.length >= expeditionSlots(state.buildings.guild)) continue
-        applyRef.current({ type: 'idleDepart', presetId: entry.presetId, now: gameNow() })
-        state = saveRef.current ?? state
-      }
+      sendIdleParties()
     }, 5000)
     return () => window.clearInterval(timer)
   }, [idleOn])
@@ -643,7 +657,7 @@ export function App() {
         />
       </Suspense>
 
-      <Hud save={save} onOpen={open} />
+      <Hud save={save} onOpen={open} onIdle={idleOn && !idle ? startIdle : undefined} />
       {idle ? (
         <button type="button" className="idle-banner" onClick={() => { lastInput.current = Date.now(); idleRef.current = false; setIdle(false) }}>
           <strong>{t('idle.on')}</strong>
@@ -903,7 +917,7 @@ export function App() {
   )
 }
 
-function Hud({ save, onOpen }: { save: GameState; onOpen: (screen: Screen) => void }) {
+function Hud({ save, onOpen, onIdle }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void }) {
   const { t } = useTranslation()
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
@@ -937,6 +951,11 @@ function Hud({ save, onOpen }: { save: GameState; onOpen: (screen: Screen) => vo
           </button>
         ) : null}
       </div>
+      {onIdle ? (
+        <button type="button" className="icon-btn idle-now" aria-label={t('idle.start')} title={t('idle.start')} onClick={onIdle}>
+          <Moon size={22} aria-hidden="true" />
+        </button>
+      ) : null}
       <button type="button" className="icon-btn" aria-label={t('screen.settings')} onClick={() => onOpen('settings')}>
         <UiIcon name="settings" size={24} />
       </button>
