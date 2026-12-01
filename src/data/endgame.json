@@ -141,7 +141,7 @@
           "wyvern",
           "drake"
         ],
-        "scale": 9,
+        "scale": 18,
         "hpScale": 30,
         "spoil": "scale"
       },
@@ -152,7 +152,7 @@
           "wraith",
           "specter"
         ],
-        "scale": 12,
+        "scale": 18,
         "hpScale": 30,
         "spoil": "crown"
       },
@@ -163,7 +163,7 @@
           "grave_knight",
           "bone_archer"
         ],
-        "scale": 8,
+        "scale": 16,
         "hpScale": 30,
         "spoil": "core"
       }
@@ -207,7 +207,7 @@
         "wyvern"
       ]
     ],
-    "scale": 7,
+    "scale": 35,
     "scalePerInvasion": 0.25,
     "maxDefenders": 3,
     "valor": 10,

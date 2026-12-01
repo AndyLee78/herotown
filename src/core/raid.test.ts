@@ -164,7 +164,9 @@ describe('review 1650b75 fixes', () => {
   })
 
   it('lets a party home just before an invasion defend', () => {
-    let state: GameState = { ...town(9), dungeonId: 'hill_cave' }
+    // Invasions ask for about Lv36 now (2026-12-01).
+    const base = town(9)
+    let state: GameState = { ...base, roster: base.roster.map((member) => createHero({ ...member, level: 40, training: 39 })), dungeonId: 'hill_cave' }
     state = reduce(state, { type: 'depart', presetId: 'p1', confirm: true, now: monday })
     const back = state.expeditions[0]!.returnAt
     state = { ...state, invasion: { nextAt: back + 1000, defenders: ['p1'], count: 0, wins: 0 } }

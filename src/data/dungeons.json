@@ -442,7 +442,7 @@
     {
       "id": "trial_flame_1",
       "tier": 6,
-      "recommendedLevel": 12,
+      "recommendedLevel": 14,
       "betweenHeal": 0.4,
       "gold": 60,
       "xp": 180,
@@ -467,7 +467,7 @@
           ]
         }
       ],
-      "monsterScale": 3.6,
+      "monsterScale": 4.8,
       "special": "weekday",
       "element": "flame",
       "difficulty": 1
@@ -475,7 +475,7 @@
     {
       "id": "trial_flame_2",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 240,
@@ -500,7 +500,7 @@
           ]
         }
       ],
-      "monsterScale": 5.0,
+      "monsterScale": 20.5,
       "special": "weekday",
       "element": "flame",
       "difficulty": 2
@@ -508,7 +508,7 @@
     {
       "id": "trial_flame_3",
       "tier": 6,
-      "recommendedLevel": 18,
+      "recommendedLevel": 30,
       "betweenHeal": 0.4,
       "gold": 100,
       "xp": 300,
@@ -533,7 +533,7 @@
           ]
         }
       ],
-      "monsterScale": 6.6,
+      "monsterScale": 29.8,
       "special": "weekday",
       "element": "flame",
       "difficulty": 3
@@ -541,7 +541,7 @@
     {
       "id": "trial_frost_1",
       "tier": 6,
-      "recommendedLevel": 12,
+      "recommendedLevel": 14,
       "betweenHeal": 0.4,
       "gold": 60,
       "xp": 180,
@@ -566,7 +566,7 @@
           ]
         }
       ],
-      "monsterScale": 3.6,
+      "monsterScale": 5,
       "special": "weekday",
       "element": "frost",
       "difficulty": 1
@@ -574,7 +574,7 @@
     {
       "id": "trial_frost_2",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 240,
@@ -599,7 +599,7 @@
           ]
         }
       ],
-      "monsterScale": 5.0,
+      "monsterScale": 14.1,
       "special": "weekday",
       "element": "frost",
       "difficulty": 2
@@ -607,7 +607,7 @@
     {
       "id": "trial_frost_3",
       "tier": 6,
-      "recommendedLevel": 18,
+      "recommendedLevel": 30,
       "betweenHeal": 0.4,
       "gold": 100,
       "xp": 300,
@@ -632,7 +632,7 @@
           ]
         }
       ],
-      "monsterScale": 6.6,
+      "monsterScale": 24.9,
       "special": "weekday",
       "element": "frost",
       "difficulty": 3
@@ -640,7 +640,7 @@
     {
       "id": "trial_light_1",
       "tier": 6,
-      "recommendedLevel": 12,
+      "recommendedLevel": 14,
       "betweenHeal": 0.4,
       "gold": 60,
       "xp": 180,
@@ -666,7 +666,7 @@
           ]
         }
       ],
-      "monsterScale": 2.2,
+      "monsterScale": 4.3,
       "special": "weekday",
       "element": "light",
       "difficulty": 1
@@ -674,7 +674,7 @@
     {
       "id": "trial_light_2",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 240,
@@ -700,7 +700,7 @@
           ]
         }
       ],
-      "monsterScale": 2.9,
+      "monsterScale": 13.3,
       "special": "weekday",
       "element": "light",
       "difficulty": 2
@@ -708,7 +708,7 @@
     {
       "id": "trial_light_3",
       "tier": 6,
-      "recommendedLevel": 18,
+      "recommendedLevel": 30,
       "betweenHeal": 0.4,
       "gold": 100,
       "xp": 300,
@@ -734,7 +734,7 @@
           ]
         }
       ],
-      "monsterScale": 3.8,
+      "monsterScale": 18.2,
       "special": "weekday",
       "element": "light",
       "difficulty": 3
@@ -742,7 +742,7 @@
     {
       "id": "abyss",
       "tier": 7,
-      "recommendedLevel": 15,
+      "recommendedLevel": 20,
       "betweenHeal": 0.35,
       "gold": 50,
       "xp": 200,
@@ -784,7 +784,7 @@
     {
       "id": "raid",
       "tier": 7,
-      "recommendedLevel": 18,
+      "recommendedLevel": 32,
       "betweenHeal": 0.5,
       "gold": 120,
       "xp": 400,
@@ -802,13 +802,13 @@
           ]
         }
       ],
-      "monsterScale": 6,
+      "monsterScale": 17.1,
       "special": "raid"
     },
     {
       "id": "invasion",
       "tier": 6,
-      "recommendedLevel": 18,
+      "recommendedLevel": 36,
       "betweenHeal": 0.3,
       "gold": 0,
       "xp": 300,
@@ -835,13 +835,13 @@
           ]
         }
       ],
-      "monsterScale": 3.4,
+      "monsterScale": 24.3,
       "special": "invasion"
     },
     {
       "id": "event_spring",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -867,14 +867,14 @@
           ]
         }
       ],
-      "monsterScale": 3.0,
+      "monsterScale": 14.7,
       "special": "event",
       "season": "spring"
     },
     {
       "id": "event_summer",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -899,14 +899,14 @@
           ]
         }
       ],
-      "monsterScale": 3.6,
+      "monsterScale": 21.6,
       "special": "event",
       "season": "summer"
     },
     {
       "id": "event_autumn",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -932,14 +932,14 @@
           ]
         }
       ],
-      "monsterScale": 9.0,
+      "monsterScale": 28.6,
       "special": "event",
       "season": "autumn"
     },
     {
       "id": "event_winter",
       "tier": 6,
-      "recommendedLevel": 15,
+      "recommendedLevel": 22,
       "betweenHeal": 0.4,
       "gold": 80,
       "xp": 260,
@@ -965,7 +965,7 @@
           ]
         }
       ],
-      "monsterScale": 4.6,
+      "monsterScale": 14.1,
       "special": "event",
       "season": "winter"
     }

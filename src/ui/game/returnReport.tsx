@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { progression, type DungeonReport, type GameState, type HeroGrowth } from '../../core'
+import { atLevelCap } from '../../core/growth'
 import { Bar, Chip, Portrait, Res, Window } from './kit'
 
 // The report a hand-sent party brings home (2026-12-01): how each hero grew,
@@ -28,8 +29,8 @@ function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; x
         </span>
         {entry.lost ? null : (
           <span className="growth-xp">
-            <Bar value={entry.xpTo} max={max} tone="info" />
-            <span className="muted">{t('returnReport.xp', { xp })}</span>
+            {hero && atLevelCap(hero) ? <Bar value={1} max={1} tone="good" /> : <Bar value={entry.xpTo} max={max} tone="info" />}
+            <span className="muted">{hero && atLevelCap(hero) ? t('hero.xpMax') : t('returnReport.xp', { xp })}</span>
           </span>
         )}
       </span>
