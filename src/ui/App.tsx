@@ -96,7 +96,7 @@ const BUILDING_SCREEN: Record<BuildingId, Screen> = {
   training: 'training',
 }
 
-const CONFIRM_NOTICES = new Set<GameNotice>(['seenDeath', 'wornParty', 'fallenInParty'])
+const CONFIRM_NOTICES = new Set<GameNotice>(['seenDeath', 'wornParty', 'fallenInParty', 'restingInParty'])
 
 // Gold paid when contracts finish (seasonal or repeat). Core has no notice for this.
 function finishedContractGold(before: GameState, after: GameState): number {
@@ -201,7 +201,7 @@ export function App() {
       setNews((list) => [...list.filter((item) => !fresh.some((entry) => entry.key === item.key)), ...fresh].slice(-3))
     }
   }, [save])
-  const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | 'fallenInParty' | null>(null)
+  const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | 'fallenInParty' | 'restingInParty' | null>(null)
   const [proposalLater, setProposalLater] = useState<string[]>([])
   const [reportUnseen, setReportUnseen] = useState(false)
   const toastId = useRef(0)
@@ -380,7 +380,7 @@ export function App() {
       pushToast(t('morale.festival.badge.opened', { name: t(`morale.festival.${next.festival.kind}.name`), common, effect }))
     }
     if (next.notice && CONFIRM_NOTICES.has(next.notice)) {
-      setConfirm(next.notice as 'seenDeath' | 'wornParty' | 'fallenInParty')
+      setConfirm(next.notice as 'seenDeath' | 'wornParty' | 'fallenInParty' | 'restingInParty')
       play('open')
     } else if (next.notice) {
       pushToast(t(`result.${next.notice}`))

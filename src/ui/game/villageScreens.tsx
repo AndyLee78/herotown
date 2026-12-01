@@ -1699,7 +1699,7 @@ function DungeonPreviewSheet() {
   )
 }
 
-export function ConfirmDepart({ notice, onConfirm, onCancel }: { notice: 'seenDeath' | 'wornParty' | 'fallenInParty'; onConfirm: () => void; onCancel: () => void }) {
+export function ConfirmDepart({ notice, onConfirm, onCancel }: { notice: 'seenDeath' | 'wornParty' | 'fallenInParty' | 'restingInParty'; onConfirm: () => void; onCancel: () => void }) {
   const { t } = useTranslation()
   return (
     <Window title={t('action.fight')} onClose={onCancel} small>

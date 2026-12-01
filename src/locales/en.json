@@ -552,6 +552,7 @@
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
     "fallenInParty": "A fallen hero is in the party. They stay behind and the rest set out.",
+    "restingInParty": "A hero expecting a child stays in the village; the rest set out.",
     "noHouse": "Marriage is unavailable right now.",
     "gold": "Gold {{gold}}",
     "xp": "XP {{xp}}",
@@ -1970,7 +1971,9 @@
     "departed": "Set out for {{dungeon}}!",
     "returnedWin": "Victory at {{dungeon}}! The party is home.",
     "returnedLose": "The party is back from {{dungeon}} after a defeat.",
-    "expecting": "Expecting"
+    "expecting": "Expecting",
+    "staysHome": "{{count}} cannot go",
+    "expectingStays": "Expecting · stays home"
   },
   "log": {
     "miss": "{{actor}} misses {{target}}.",

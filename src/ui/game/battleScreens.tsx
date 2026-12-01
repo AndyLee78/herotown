@@ -552,7 +552,9 @@ export function Prep({
         {save.presets.map((entry, index) => {
           const members = presetHeroes(save, entry)
           const trip = save.expeditions.find((expedition) => expedition.presetId === entry.id)
-          const power = members.reduce((sum, hero) => sum + heroPower(hero), 0)
+          // Only those who can go count; an expecting hero stays home (2026-12-01).
+          const power = members.filter((hero) => canDeploy(hero)).reduce((sum, hero) => sum + heroPower(hero), 0)
+          const staying = members.filter((hero) => hero.condition !== 'dead' && !canDeploy(hero)).length
           return (
             <button
               key={entry.id}
@@ -574,6 +576,7 @@ export function Prep({
                 {trip ? <Chip tone="info">{t('battle.away', { time: waitLabel(trip.returnAt - now) })}</Chip> : null}
                 {members.some(needsWarning) ? <Chip tone="bad">{t('hero.warning')}</Chip> : null}
                 {members.some((hero) => hero.deaths > 0) ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
+                {staying > 0 ? <Chip tone="warn">{t('battle.staysHome', { count: staying })}</Chip> : null}
                 {members.length === 0 ? <Chip>{t('battle.emptyPreset')}</Chip> : null}
                 {partyNotes(members, t, korean).map((note) => (
                   <Chip key={note.key} tone={note.tone}>
@@ -589,11 +592,12 @@ export function Prep({
         {preset.slots.map(({ id }) => {
           const hero = save.roster.find((entry) => entry.id === id)
           return hero ? (
-            <div key={id} className={away.has(id) || hero.condition === 'dead' ? 'prep-member prep-unavailable' : 'prep-member'}>
+            <div key={id} className={away.has(id) || !canDeploy(hero) ? 'prep-member prep-unavailable' : 'prep-member'}>
               <Portrait hero={hero} />
               <span className="hero-row-body">
                 <strong>{hero.name}</strong>
                 <Chip>{t('ui.level', { level: hero.level })}</Chip>
+                {hero.expecting ? <Chip tone="warn">{t('battle.expectingStays')}</Chip> : null}
                 <HeroStatus save={save} hero={hero} presetId={preset.id} now={now} />
                 <GearSummary hero={hero} />
               </span>

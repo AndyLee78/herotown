@@ -73,4 +73,13 @@ describe('casualty alert', () => {
     const sent = reduce(fallen, { type: 'depart', presetId: state.presetId, confirm: true, now })
     expect(sent.expeditions[0]?.heroIds).not.toContain('t')
   })
+
+  it('asks before sending a party with a hero expecting a child (2026-12-01)', () => {
+    const state = village()
+    const expecting = { ...state, roster: state.roster.map((entry) => (entry.id === 'h' ? { ...entry, gender: 'female' as const, expecting: { dueAt: now + 3_600_000, child: entry } } : entry)) }
+    expect(reduce(expecting, { type: 'depart', presetId: state.presetId, confirm: false, now }).notice).toBe('restingInParty')
+    const sent = reduce(expecting, { type: 'depart', presetId: state.presetId, confirm: true, now })
+    expect(sent.expeditions[0]?.heroIds).not.toContain('h')
+    expect(sent.expeditions[0]?.heroIds).toContain('t')
+  })
 })

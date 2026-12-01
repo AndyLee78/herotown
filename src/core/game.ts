@@ -282,6 +282,7 @@ export type GameNotice =
   | 'postTaken'
   | 'wornParty'
   | 'fallenInParty'
+  | 'restingInParty'
   | 'noWish'
   | 'noHouse'
   | CombatError
@@ -2408,6 +2409,14 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   const fallen = preset.slots.some((slot) => state.roster.find((entry) => entry.id === slot.id)?.condition === 'dead')
   if (!confirm && fallen) {
     return { ...state, notice: 'fallenInParty' }
+  }
+  // So is one expecting a child, who stays home until the birth (2026-12-01).
+  const resting = preset.slots.some((slot) => {
+    const hero = state.roster.find((entry) => entry.id === slot.id)
+    return hero != null && hero.condition !== 'dead' && !canDeploy(hero)
+  })
+  if (!confirm && resting) {
+    return { ...state, notice: 'restingInParty' }
   }
   const dungeon = dungeonById(state.dungeonId)
   const worn = party.some((member) => needsWarning(member.hero))

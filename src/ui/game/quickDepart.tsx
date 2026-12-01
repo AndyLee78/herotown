@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { busyHeroIds, dungeons, type GameState } from '../../core'
+import { canDeploy } from '../../core/hero'
 import { expeditionSlots } from '../../core/game'
 import { Chip, needsWarning } from './kit'
 
@@ -17,7 +18,7 @@ export function quickRows(save: GameState): QuickRow[] {
     if (fit.length === 0 || preset.slots.some((slot) => away.has(slot.id))) return []
     const last = save.history.find((report) => report.presetId === preset.id && report.dungeonId && known.has(report.dungeonId))
     if (!last?.dungeonId) return []
-    return [{ presetId: preset.id, number: index + 1, dungeonId: last.dungeonId, warn: heroes.some((hero) => hero.condition === 'dead' || needsWarning(hero)), members: fit.length }]
+    return [{ presetId: preset.id, number: index + 1, dungeonId: last.dungeonId, warn: heroes.some((hero) => !canDeploy(hero) || needsWarning(hero)), members: fit.length }]
   })
 }
 
