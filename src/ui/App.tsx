@@ -51,6 +51,7 @@ import { autoStatus, expeditionSlots } from '../core/game'
 import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
 import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
+import { CasualtyAlert } from './game/casualtyAlert'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -92,7 +93,7 @@ const BUILDING_SCREEN: Record<BuildingId, Screen> = {
   training: 'training',
 }
 
-const CONFIRM_NOTICES = new Set<GameNotice>(['seenDeath', 'wornParty'])
+const CONFIRM_NOTICES = new Set<GameNotice>(['seenDeath', 'wornParty', 'fallenInParty'])
 
 // Gold paid when contracts finish (seasonal or repeat). Core has no notice for this.
 function finishedContractGold(before: GameState, after: GameState): number {
@@ -192,7 +193,7 @@ export function App() {
       setNews((list) => [...list.filter((item) => !fresh.some((entry) => entry.key === item.key)), ...fresh].slice(-3))
     }
   }, [save])
-  const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | null>(null)
+  const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | 'fallenInParty' | null>(null)
   const [proposalLater, setProposalLater] = useState<string[]>([])
   const [reportUnseen, setReportUnseen] = useState(false)
   const toastId = useRef(0)
@@ -366,7 +367,7 @@ export function App() {
       play('levelUp')
     }
     if (next.notice && CONFIRM_NOTICES.has(next.notice)) {
-      setConfirm(next.notice as 'seenDeath' | 'wornParty')
+      setConfirm(next.notice as 'seenDeath' | 'wornParty' | 'fallenInParty')
       play('open')
     } else if (next.notice) {
       pushToast(t(`result.${next.notice}`))
@@ -804,6 +805,14 @@ export function App() {
 
       <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} /> : null}
+      {(save.casualties ?? []).length > 0 && save.absence == null && confirm == null && !save.firstHero ? (
+        <CasualtyAlert
+          save={save}
+          onTemple={() => { apply({ type: 'dismissCasualties' }); open('temple') }}
+          onHero={(id) => { apply({ type: 'dismissCasualties' }); setSelectedId(id); open('roster') }}
+          onClose={() => { play('close'); apply({ type: 'dismissCasualties' }) }}
+        />
+      ) : null}
       {save.firstHero && save.absence == null && confirm == null ? (
         <FirstHero
           save={save}

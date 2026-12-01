@@ -1019,7 +1019,7 @@ function CitadelReady({ dungeonId, heroes, blast }: { dungeonId: string; heroes:
   if (dungeonId !== 'haunted_citadel') {
     return null
   }
-  const ready = heroes.filter((hero) => classById(hero.classId).interrupt)
+  const ready = heroes.filter((hero) => hero.condition !== 'dead' && classById(hero.classId).interrupt)
   const names = ready.map((hero) => hero.name).join(', ')
   const warn = blast === 'interrupt' && ready.length === 0
   return (

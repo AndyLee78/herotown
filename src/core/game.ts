@@ -63,6 +63,10 @@ export type Calendar = {
   intoSeasonMs: number
 }
 
+// A hero who fell or was badly hurt, waiting for the player to see it
+// (2026-12-01): a lost hero kept being sent out unnoticed.
+export type Casualty = { heroId: string; name: string; kind: 'dead' | 'lost' | 'critical'; dungeonId: string; at: number }
+
 export type AbsenceReport = {
   titlesEarned?: import('./types').TitleRecord[]
   incidents?: { pending?: string; ignored: string[] }
@@ -274,6 +278,7 @@ export type GameNotice =
   | 'tooYoung'
   | 'postTaken'
   | 'wornParty'
+  | 'fallenInParty'
   | 'noWish'
   | 'noHouse'
   | CombatError
@@ -321,6 +326,7 @@ export type GameState = {
   history: DungeonReport[]
   dungeonId: string
   absence: AbsenceReport | null
+  casualties?: Casualty[]
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -439,6 +445,7 @@ export type GameAction =
   | { type: 'autoTarget'; presetId: string; dungeonId: string | null }
   | { type: 'autoParty' }
   | { type: 'dismissAbsence' }
+  | { type: 'dismissCasualties' }
   | { type: 'catchUp'; now: number }
   | { type: 'debugGold' }
   | { type: 'refreshVisitors' }
@@ -843,6 +850,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'dismissAbsence') {
     return { ...state, absence: null }
+  }
+  if (action.type === 'dismissCasualties') {
+    return { ...state, casualties: [] }
   }
   if (action.type === 'catchUp') {
     return advance(state, action.now)
@@ -2086,6 +2096,8 @@ export function applyCasualty(
   return { hero: { ...next, deaths: 1, condition: 'dead' }, grave: null }
 }
 
+const CASUALTY_KEEP = 20
+
 function settleParty(
   state: GameState,
   report: DungeonReport,
@@ -2093,7 +2105,7 @@ function settleParty(
   now: number,
   heroIds: string[],
   dungeonId: string,
-): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex'> {
+): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex' | 'casualties'> {
   const rng = createRng(seed + 17)
   const partyIds = new Set(heroIds)
   // The statue of heroes speeds learning (Docs/endgame.md 4d).
@@ -2123,7 +2135,16 @@ function settleParty(
   // Grief lands when the party comes home with the news; several losses on
   // one trip count as the deepest one (Docs/morale.md, review b9036a0).
   const lost = graveyard.slice(state.graveyard.length)
-  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report) }
+  // Who fell or came home badly hurt, for the alert (2026-12-01).
+  const fallen: Casualty[] = []
+  for (const hero of state.roster) {
+    if (!partyIds.has(hero.id)) continue
+    const after = roster.find((entry) => entry.id === hero.id)
+    const kind = !after ? 'lost' : after.condition === 'dead' && hero.condition !== 'dead' ? 'dead' : after.condition === 'critical' && hero.condition !== 'critical' ? 'critical' : null
+    if (kind) fallen.push({ heroId: hero.id, name: hero.nickname ?? hero.name, kind, dungeonId, at: now })
+  }
+  const casualties = fallen.length ? [...(state.casualties ?? []), ...fallen].slice(-CASUALTY_KEEP) : state.casualties
+  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report), casualties }
 }
 
 // ---------- retirement ----------
@@ -2296,6 +2317,12 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
     ),
     preset.captainId,
   )
+  // A fallen hero still in the party is left behind: ask first, so a
+  // party is never sent out short without the player knowing (2026-12-01).
+  const fallen = preset.slots.some((slot) => state.roster.find((entry) => entry.id === slot.id)?.condition === 'dead')
+  if (!confirm && fallen) {
+    return { ...state, notice: 'fallenInParty' }
+  }
   const dungeon = dungeonById(state.dungeonId)
   const worn = party.some((member) => needsWarning(member.hero))
   const marked = party.some((member) => member.hero.deaths >= 1)
@@ -2883,6 +2910,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     titleLog: readTitleLog(record.titleLog),
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
+    casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),
     visitors: validHeroes(record.visitors)
       ? openStays(record.visitors.map((hero) => withRecovery(knownBefore18(record, hero), now)), now, visitorStay(innLevel(record, base)))

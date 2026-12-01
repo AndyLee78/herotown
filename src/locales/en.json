@@ -541,6 +541,7 @@
     "adLimit": "You’ve used today’s ad rewards.",
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
+    "fallenInParty": "A fallen hero is in the party. They stay behind and the rest set out.",
     "noHouse": "Marriage is unavailable right now.",
     "gold": "Gold {{gold}}",
     "xp": "XP {{xp}}",
@@ -1553,6 +1554,7 @@
     "event": {
       "incident": "A new village incident is waiting for you.",
       "expedition": "An expedition has returned.",
+      "casualty": "A hero fell or was badly hurt on a trip. Check the village.",
       "build": "{{building}} construction is complete.",
       "workshop": "A job at {{building}} is complete.",
       "visitor": "A new visitor has arrived at the inn.",
@@ -2773,5 +2775,23 @@
     "fatigue": "Fatigue {{value}}",
     "morale": "Morale {{value}}",
     "noneInRole": "No heroes in this role."
+  },
+  "casualty": {
+    "title": "A hero has fallen",
+    "kind": {
+      "dead": "Fallen",
+      "lost": "Lost",
+      "critical": "Badly hurt"
+    },
+    "line": {
+      "dead": "{{name}} fell in {{place}}. The temple can bring them back.",
+      "lost": "{{name}} fell in {{place}} and will not return.",
+      "critical": "{{name}} was badly hurt in {{place}} and cannot go out until healed."
+    },
+    "hint": "A fallen hero left in a party stays home and the rest go without them. Check the party before setting out.",
+    "temple": "To the temple",
+    "hero": "View hero",
+    "ok": "OK",
+    "invasion": "the town defence"
   }
 }

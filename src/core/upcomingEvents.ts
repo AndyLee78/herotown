@@ -2,13 +2,18 @@ import { dungeonUnlocked, visitorCap, type GameState } from './game'
 import { raidWeek } from './raid'
 
 export type UpcomingEvent = {
-  kind: 'expedition' | 'build' | 'workshop' | 'visitor' | 'raid' | 'incident'
+  kind: 'expedition' | 'casualty' | 'build' | 'workshop' | 'visitor' | 'raid' | 'incident'
   at: number
   refId: string
 }
 
 export function upcomingEvents(state: GameState): UpcomingEvent[] {
-  const events: UpcomingEvent[] = state.expeditions.map(({ id, returnAt }) => ({ kind: 'expedition', at: returnAt, refId: id }))
+  // A trip that brings home a fallen or badly hurt hero says so (2026-12-01).
+  const events: UpcomingEvent[] = state.expeditions.map(({ id, returnAt, report }) => ({
+    kind: report.conditions.some(({ condition }) => condition === 'dead' || condition === 'critical') ? 'casualty' : 'expedition',
+    at: returnAt,
+    refId: id,
+  }))
   if (state.construction) events.push({ kind: 'build', at: state.construction.finishAt, refId: state.construction.id })
   for (const workshop of ['smith', 'alchemy', 'magic'] as const) {
     const job = state[workshop]
