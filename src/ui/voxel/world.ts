@@ -13,7 +13,8 @@ export type Lot = { x: number; z: number; w: number; d: number }
 // of each lot) clear of the next lot, and the south road (|x| <= 1) stays open.
 export const LOTS: Record<BuildingId, Lot> = {
   // North row.
-  hall: { x: -8.5, z: -8.5, w: 5, d: 4 },
+  // Pushed into the north-west corner (2026-12-01) to make room in front.
+  hall: { x: -10, z: -10.2, w: 5, d: 4 },
   temple: { x: -1.5, z: -10.5, w: 4, d: 3.2 },
   // North of the plaza beside the temple; kept clear of the hall of fame
   // (Docs/legends.md). Moved west 2026-12-01 to make room for the house.
@@ -21,10 +22,10 @@ export const LOTS: Record<BuildingId, Lot> = {
   // North-east corner (2026-12-01): the house grows wings and a yard, so its
   // lot is the whole footprint (drawHome builds the core 2.6 narrower).
   house: { x: 9.75, z: -8.4, w: 5.4, d: 3.9 },
-  // West of the plaza, pulled off the fountain so walkers keep a ≥2-unit lane
-  // between the shrine fence and the basin (Docs/legends.md). The SE camera
-  // still sees it on a different screen column from the inn.
-  legends: { x: -5.6, z: 3.2, w: 3.4, d: 2.8 },
+  // In front of the gap between the hall and the temple (2026-12-01); its
+  // statue rows face the plaza's north-west corner. Clear of the corner lamp
+  // and on a different screen column from the inn (Docs/legends.md).
+  legends: { x: -4.6, z: -7.0, w: 3.4, d: 2.8 },
   // West column, north to south.
   alchemy: { x: -10.5, z: -4, w: 3, d: 2.6 },
   magic: { x: -10.5, z: 1, w: 3, d: 2.6 },
