@@ -686,6 +686,9 @@ export function App() {
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         <FirstTryCard save={save} onGo={(feature) => open(BUILDING_SCREEN[feature as BuildingId])} />
         {save.guideStep >= 3 ? <SuggestionCard save={save} now={gameNow()} count={untriedFeatures(save).length > 0 ? 2 : 3} onGo={goTo} /> : null}
+      </div>
+      {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
+      <div className="corner-cards right">
         <ContractsCard save={save} onOpen={() => open('guild')} />
         <FestivalCard save={save} onOpen={() => open('festival')} />
         <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} />

@@ -2942,3 +2942,23 @@ button.chip {
   .advice-card .advice-row ~ .advice-row { display: none; }
   .first-try-what { display: none; }
 }
+
+/* Cards split left and right (2026-12-02): what to do on the left; news,
+   contracts and quick sends on the right. On a phone the right ones sit
+   under the top bar and the left ones above the menu. */
+.corner-cards.right { left: auto; right: 10px; width: min(300px, calc(100% - 20px)); }
+.corner-cards:empty { display: none; }
+@media (max-width: 600px) {
+  .corner-cards.right {
+    top: calc(156px + var(--safe-top));
+    right: 8px;
+    bottom: auto;
+    left: 8px;
+    width: auto;
+  }
+  /* Only the newest right-hand card on a phone; the rest wait their turn. */
+  .corner-cards.right > :not(.contracts-card) ~ :not(.contracts-card) { display: none; }
+  /* The event and reward buttons sit above the menu: the cards go above them. */
+  .game:has(.incident-badge, .reward-badge) .corner-cards:not(.right) { bottom: calc(146px + var(--safe-bottom)); }
+  .game:has(.reward-badge.stacked) .corner-cards:not(.right) { bottom: calc(194px + var(--safe-bottom)); }
+}
