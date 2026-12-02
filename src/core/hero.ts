@@ -337,6 +337,36 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   })
 }
 
+// Names already in the village: heroes, retirees, visitors at the inn and
+// babies on the way (2026-12-02). A newcomer never shares one.
+export function takenNames(state: { roster: Hero[]; retirees: { hero: Hero }[]; visitors?: Hero[] }): Set<string> {
+  const heroes = [...state.roster, ...state.retirees.map((retiree) => retiree.hero), ...(state.visitors ?? [])]
+  const taken = new Set<string>()
+  for (const hero of heroes) {
+    taken.add(hero.name)
+    if (hero.expecting) taken.add(hero.expecting.child.name)
+  }
+  return taken
+}
+
+// Gives each hero a name nobody in `taken` has, nor anyone earlier in the
+// list, drawing from its own stream so the other rolls keep their place.
+export function distinctNames(heroes: Hero[], taken: Set<string>, seed: number): Hero[] {
+  const rng = createRng(seed)
+  const used = new Set(taken)
+  return heroes.map((hero) => {
+    if (!used.has(hero.name)) {
+      used.add(hero.name)
+      return hero
+    }
+    const free = names[hero.gender].filter((name) => !used.has(name))
+    if (free.length === 0) return hero
+    const name = rng.pick(free)!
+    used.add(name)
+    return { ...hero, name }
+  })
+}
+
 export function generateVisitors(
   seed: number,
   count = progression.visitorCount,

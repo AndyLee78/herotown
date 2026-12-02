@@ -3,7 +3,7 @@ import { classById, familyRules, timeRules } from './data'
 import { gainXp } from './dungeon'
 import { addAffinity, bondOf, canCourt, femaleChance } from './family'
 import { busyHeroIds, townLevelOf, visitorCap, type BuildingId, type GameState, type MaterialName } from './game'
-import { generateHero, isChild, xpToReach } from './hero'
+import { distinctNames, generateHero, isChild, takenNames, xpToReach } from './hero'
 import { rollDrop } from './loot'
 import { moraleOf } from './morale'
 import { seasonKey } from './nest'
@@ -133,7 +133,7 @@ export function applyIncidentEffects(state: GameState, actors: string[], effects
       if (next.visitors.length >= visitorCap(next.buildings.inn)) continue
       const visitorNonce = next.visitorNonce + 1
       const level = townLevelOf(next)
-      const hero = generateHero(rng, `${next.seed}-v${visitorNonce}`, level.visitorPotential, femaleChance(next))
+      const [hero] = distinctNames([generateHero(rng, `${next.seed}-v${visitorNonce}`, level.visitorPotential, femaleChance(next))], takenNames(next), next.seed + visitorNonce * 7 + 401)
       next = { ...next, visitorNonce, visitors: [...next.visitors, { ...arrive(hero, rng, level.level), arrivedAt: now }] }
       record(kind, 1, hero.name)
     } else if (kind === 'gear') {

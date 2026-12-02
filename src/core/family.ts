@@ -1,7 +1,7 @@
 import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
-import { createHero, rollGift, withGiftPotentials } from './hero'
+import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
 import { affinityScale, feel, inheritPersonality, partyFit } from './personality'
 import { festivalScale, mingle } from './tavern'
@@ -312,6 +312,7 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
   const beds = state.buildings.house * villageRules.house.bedsPerLevel
   let taken = bedsTaken(state)
   let nonce = state.familyNonce
+  const named = new Set<string>()
   const roster = state.roster.map((mother) => {
     if (mother.gender !== 'female' || !mother.spouseId || mother.expecting || mother.condition === 'dead' || away.has(mother.id)) {
       return mother
@@ -332,7 +333,10 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
     }
     nonce += 1
     taken += 1
-    const child = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name))
+    const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name))
+    // A baby never takes a name already in the village (2026-12-02).
+    const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)
+    named.add(child!.name)
     return { ...mother, expecting: { dueAt: now + timeRules.seasonMs, child } }
   })
   return { ...state, roster, familyNonce: nonce }

@@ -9,6 +9,15 @@ const BATCHIM = new Set([
   'Irene', 'Jessamine', 'Joren', 'Julian', 'Kael', 'Lucan', 'Mabel', 'Maren', 'Mirabel', 'Nadine',
   'Orin', 'Pascal', 'Perrin', 'Quentin', 'Rowan', 'Sable', 'Soren', 'Stefan', 'Sybil', 'Taran',
   'Theron', 'Torin', 'Tristan', 'Valen', 'Venn', 'Vivian', 'Wystan', 'Yoren', 'Adele', 'Adrian',
+  'Abel', 'Anselm', 'Augustin', 'Axel', 'Basil', 'Bjorn', 'Bowen', 'Caspian', 'Dain', 'Dalton',
+  'Damon', 'Declan', 'Dorian', 'Drystan', 'Egon', 'Erwin', 'Finnian', 'Gideon', 'Godwin', 'Griffin',
+  'Hakon', 'Ingram', 'Kellan', 'Lionel', 'Lorcan', 'Malcolm', 'Maxim', 'Niall', 'Oberon', 'Octavian',
+  'Oswin', 'Owain', 'Pelham', 'Percival', 'Quill', 'Sebastian', 'Sorrel', 'Stellan', 'Sven', 'Tarquin',
+  'Thorne', 'Urien', 'Valerian', 'Wendel', 'Wilhelm', 'Wolfram', 'Cillian', 'Dariel', 'Edwyn', 'Fabian',
+  'Ilan', 'Kestrel', 'Neville', 'Pell', 'Quinlan', 'Severin', 'Camille', 'Elowen', 'Emmeline', 'Estelle',
+  'Evangeline', 'Giselle', 'Hazel', 'Imogen', 'Josephine', 'Karin', 'Lucille', 'Madeleine', 'Marisol', 'Morwen',
+  'Nell', 'Odile', 'Sabine', 'Tamsin', 'Ottoline', 'Wren', 'Jorunn', 'Liesel', 'Maribel', 'Oriel',
+  'Rhiannon', 'Ysabel', 'Brielle', 'Merrin', 'Saffron',
 ])
 
 describe('Korean particles', () => {

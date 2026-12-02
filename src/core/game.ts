@@ -34,7 +34,7 @@ import { claimReward, offerReward, readRewardChoices, type RewardChoice } from '
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { canDeploy, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, xpToNext, xpToReach } from './hero'
+import { canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -549,7 +549,7 @@ export function freshState(seed: number, now: number): GameState {
     lastTickAt: now,
     // The first visitors always include a tank and a healer, so a new village can field a working party.
     // The opening day's newcomers, all Lv1; the next batch comes at the next dawn (Docs/growth.md).
-    visitors: stampVisitors(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[], 0, true)), now),
+    visitors: stampVisitors(distinctNames(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[], 0, true)), new Set(), seed + 401), now),
     innDay: innDayKey(now),
     roster: [],
     presets: makePresets(),
@@ -1580,7 +1580,8 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1)
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
-  const visitors = linkStory(state, seed, markProspect(seed, scouted, now))
+  // No two in the village share a name (2026-12-02).
+  const visitors = distinctNames(linkStory(state, seed, markProspect(seed, scouted, now)), takenNames({ ...state, visitors: [] }), seed + 401)
   arrived.push(...visitors.map((hero) => hero.name))
   return { ...state, visitors, visitorNonce: nonce, innDay: day, nextVisitorAt: nextInnDay(now) }
 }

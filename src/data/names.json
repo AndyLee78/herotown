@@ -10,7 +10,22 @@
     "Perrin", "Quentin", "Ragnar", "Roderic", "Rowan", "Rufus", "Soren", "Stefan", "Taran", "Theron",
     "Torin", "Tristan", "Ulric", "Valen", "Vance", "Venn", "Walter", "Wystan", "Yoren", "Adrian",
     "Albert", "Alistair", "Baldwin", "Cassian", "Cyril", "Dominic", "Emeric", "Frederick", "Gregory", "Hugh",
-    "Laurence", "Miles", "Oliver", "Patrick", "Roland", "Silas", "Victor", "Cedmund", "Harwick", "Leoric"
+    "Laurence", "Miles", "Oliver", "Patrick", "Roland", "Silas", "Victor", "Cedmund", "Harwick", "Leoric",
+    "Abel", "Ambrose", "Anselm", "Arno", "Arthur", "Aubrey", "Augustin", "Axel", "Balthasar", "Basil",
+    "Beck", "Berengar", "Bertrand", "Bjorn", "Bowen", "Brice", "Caspian", "Cormac", "Cuthbert", "Dain",
+    "Dalton", "Damon", "Declan", "Desmond", "Dorian", "Drystan", "Eadric", "Egon", "Einar", "Elias",
+    "Ellis", "Emrys", "Erland", "Erwin", "Esmond", "Evander", "Everard", "Falk", "Felix", "Fergus",
+    "Finnian", "Fitz", "Gaius", "Garet", "Gideon", "Gilbert", "Godwin", "Griffin", "Gunnar", "Hakon",
+    "Halvard", "Hamish", "Hector", "Heward", "Horace", "Hubert", "Idris", "Ignatius", "Ingram", "Isidore",
+    "Ivo", "Jasper", "Jory", "Kai", "Kaspar", "Kellan", "Kenrick", "Lambert", "Lazarus", "Leander",
+    "Lionel", "Lorcan", "Lothar", "Ludo", "Malcolm", "Marius", "Matthias", "Maxim", "Merrick", "Mordecai",
+    "Murdoch", "Nestor", "Niall", "Nico", "Oberon", "Octavian", "Odo", "Oswin", "Otto", "Owain",
+    "Pelham", "Percival", "Phineas", "Piers", "Quill", "Radley", "Randolph", "Reinhold", "Reynard", "Rhys",
+    "Roswald", "Rupert", "Sander", "Sebastian", "Sigmund", "Sorrel", "Stellan", "Sven", "Tancred", "Tarquin",
+    "Thaddeus", "Thorne", "Tobias", "Torvald", "Ulf", "Urien", "Valerian", "Vidar", "Viggo", "Vincent",
+    "Warrick", "Wendel", "Wilhelm", "Wolfram", "Xander", "Yorick", "Zachary", "Zephyr", "Aurelio", "Benno",
+    "Cillian", "Dariel", "Edwyn", "Fabian", "Garnet", "Hollis", "Ilan", "Jonas", "Kestrel", "Linus",
+    "Mattis", "Neville", "Osgar", "Pell", "Quinlan", "Rook", "Severin", "Tybalt"
   ],
   "female": [
     "Adele", "Agnes", "Alina", "Alma", "Amalia", "Anwen", "Aria", "Astrid", "Beatrix", "Blythe",
@@ -23,6 +38,20 @@
     "Agatha", "Aileen", "Bernice", "Clarice", "Diana", "Eleanor", "Felicity", "Greta", "Harriet", "Irene",
     "Juliet", "Katrina", "Lorna", "Matilda", "Naomi", "Prudence", "Rosalind", "Sybil", "Tabitha", "Ursula",
     "Vivian", "Winifred", "Yvette", "Zelda", "Annora", "Briony", "Catriona", "Delphine", "Evadne", "Fenella",
-    "Gwyneth", "Honoria", "Ismay", "Jessamine", "Linnea", "Mirabel", "Nerissa", "Ottilie", "Philippa", "Seraphina"
+    "Gwyneth", "Honoria", "Ismay", "Jessamine", "Linnea", "Mirabel", "Nerissa", "Ottilie", "Philippa", "Seraphina",
+    "Ada", "Adelind", "Aelith", "Alys", "Amara", "Amice", "Andra", "Arabella", "Ariadne", "Aurelia",
+    "Avelina", "Bellamy", "Bettina", "Bianca", "Calla", "Camille", "Carys", "Cerys", "Clio", "Colette",
+    "Daphne", "Della", "Dorothea", "Elodie", "Elowen", "Emmeline", "Enid", "Estelle", "Eudora", "Evangeline",
+    "Fiora", "Flora", "Frida", "Gemma", "Genevieve", "Giselle", "Hazel", "Hester", "Imelda", "Imogen",
+    "Ines", "Isadora", "Ivy", "Jocasta", "Josephine", "Junia", "Kaia", "Karin", "Laila", "Lavinia",
+    "Leona", "Lilith", "Livia", "Lorelei", "Lucille", "Lyra", "Madeleine", "Maida", "Marisol", "Marta",
+    "Melisande", "Mina", "Minerva", "Morwen", "Myra", "Nell", "Nimue", "Noemi", "Odette", "Odile",
+    "Orla", "Pandora", "Perpetua", "Pia", "Primrose", "Rafaela", "Ravenna", "Rina", "Romilly", "Rosamund",
+    "Rowena", "Sabine", "Saoirse", "Senna", "Sienna", "Solveig", "Svana", "Talia", "Tamsin", "Theda",
+    "Tilda", "Ottoline", "Valda", "Verena", "Viola", "Wren", "Xanthe", "Yara", "Yseult", "Zara",
+    "Zinnia", "Alba", "Bryony", "Cosima", "Dorcas", "Elara", "Fleur", "Gisela", "Hanne", "Idony",
+    "Jorunn", "Kestra", "Liesel", "Maribel", "Nyssa", "Oriel", "Phoebe", "Rhiannon", "Signe", "Tove",
+    "Unity", "Valeska", "Wilda", "Ysabel", "Zofia", "Aster", "Brielle", "Cendra", "Ilka", "Merrin",
+    "Saffron"
   ]
 }
