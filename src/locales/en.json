@@ -718,6 +718,8 @@
     },
     "cleared": "Cleared",
     "recommended": "Rec. Lv {{level}}",
+    "tierLabel": "Tier",
+    "tierTitle": "Difficulty tier {{tier}}",
     "bandit_fort": {
       "name": "Bandit Fortress",
       "hint": "Traps and ambushes wait inside. Bring a rogue or the right trinkets."

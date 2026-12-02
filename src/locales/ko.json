@@ -718,6 +718,8 @@
     },
     "cleared": "클리어",
     "recommended": "권장 Lv {{level}}",
+    "tierLabel": "난이도",
+    "tierTitle": "난이도 {{tier}}단계",
     "bandit_fort": {
       "name": "도적 요새",
       "hint": "함정과 기습이 기다린다. 도적이나 장신구로 대비하자."
@@ -1910,8 +1912,8 @@
       "editor": "파티 편성"
     },
     "backToHistory": "기록 목록",
-    "lockedHint": "티어 {{tier}} 던전을 클리어하면 열린다",
-    "lockedTown": "마을 Lv{{level}} 승격 뒤, 티어 {{tier}} 던전을 클리어하면 열린다",
+    "lockedHint": "난이도 {{tier}}단계 던전을 클리어하면 열린다",
+    "lockedTown": "마을 Lv{{level}} 승격 뒤, 난이도 {{tier}}단계 던전을 클리어하면 열린다",
     "floors": "{{count}}층",
     "boss": "보스",
     "monsters": "일반 몬스터",

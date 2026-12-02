@@ -1494,27 +1494,45 @@ button,
 }
 
 .tier {
-  display: grid;
-  place-items: center;
+  display: flex;
   flex: none;
-  width: 34px;
-  height: 34px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   font-weight: 900;
+  line-height: 1;
   color: #fff;
-  border-radius: 10px;
-}
-
-.tier-1 {
-  background: #8c6a4a;
-}
-
-.tier-2 {
   background: #6d6d76;
+  border-radius: 10px;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 22%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 35%);
 }
 
-.tier-3 {
-  background: #5a4d8a;
+.tier small {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  opacity: 0.9;
 }
+
+.tier b {
+  font-size: 17px;
+}
+
+/* One colour per difficulty tier, warming toward the end (2026-12-02). */
+.tier-1 { background: #8c6a4a; }
+.tier-2 { background: #6d6d76; }
+.tier-3 { background: #5a4d8a; }
+.tier-4 { background: #2f7a6e; }
+.tier-5 { background: #4a7a2c; }
+.tier-6 { background: #2f5f9a; }
+.tier-7 { background: #44409a; }
+.tier-8 { background: #8a3f7a; }
+.tier-9 { background: #a0353a; }
+.tier-10 { background: #b0541c; }
+.tier-11 { color: #f4bd3a; background: #2a2018; }
 
 .summary {
   flex-direction: row;
@@ -2148,9 +2166,16 @@ button.chip {
 }
 
 .tier.big {
-  width: 48px;
-  height: 48px;
-  font-size: 22px;
+  width: 52px;
+  height: 52px;
+}
+
+.tier.big small {
+  font-size: 11px;
+}
+
+.tier.big b {
+  font-size: 24px;
 }
 
 .prep-head {

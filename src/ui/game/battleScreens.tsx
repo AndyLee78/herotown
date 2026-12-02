@@ -187,7 +187,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               className={save.dungeonId === entry.id ? 'dungeon selected' : 'dungeon'}
               onClick={() => onAction({ type: 'dungeon', id: entry.id })}
             >
-              <span className={`tier tier-${entry.tier}`}>{entry.tier}</span>
+              <TierBadge tier={entry.tier} />
               <span className="dungeon-body">
                 <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
                 <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
@@ -204,7 +204,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
         {open ? (
           <>
             <div className="card-top">
-              <span className={`tier tier-${dungeon.tier} big`}>{dungeon.tier}</span>
+              <TierBadge tier={dungeon.tier} big />
               <div>
                 <strong className="name">{t(`dungeon.${dungeon.id}.name`)}</strong>
                 <span className="chips">
@@ -548,7 +548,7 @@ export function Prep({
   return (
     <div className="column">
       <div className="card prep-head">
-        <span className={`tier tier-${dungeon.tier}`}>{dungeon.tier}</span>
+        <TierBadge tier={dungeon.tier} />
         <div className="grow">
           <strong className="name">{t(`dungeon.${dungeon.id}.name`)}</strong>
           <span className="muted">{t('dungeon.recommended', { level: dungeon.recommendedLevel })}</span>
@@ -1238,5 +1238,17 @@ function History({ save, onOpen }: { save: GameState; onOpen: (report: DungeonRe
         )
       })}
     </div>
+  )
+}
+
+// The number on a dungeon is its difficulty tier, labelled so it reads as one
+// and coloured for every tier (2026-12-02: tiers 4 and up had no colour).
+function TierBadge({ tier, big = false }: { tier: number; big?: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <span className={`tier tier-${tier}${big ? ' big' : ''}`} title={t('dungeon.tierTitle', { tier })} aria-label={t('dungeon.tierTitle', { tier })}>
+      <small aria-hidden="true">{t('dungeon.tierLabel')}</small>
+      <b aria-hidden="true">{tier}</b>
+    </span>
   )
 }
