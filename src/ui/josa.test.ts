@@ -26,6 +26,10 @@ const BATCHIM = new Set([
   'Arden', 'Cael', 'Dorrin', 'Elwin', 'Hale', 'Iven', 'Lorin', 'Abigail', 'Amabel', 'Apolline',
   'Arwen', 'Aveline', 'Beryl', 'Christabel', 'Clementine', 'Evelyn', 'Fern', 'Gudrun', 'Halcyon', 'Jolene',
   'Linden', 'Merewyn', 'Rosaline', 'Sloane', 'Wynne', 'Dorine', 'Eilwen', 'Lune', 'Olwen', 'Rhoswen',
+  'Aldwin', 'Berwin', 'Cyprian', 'Denholm', 'Eldwin', 'Galen', 'Hallam', 'Kenelm', 'Lucian', 'Mabon',
+  'Morven', 'Norwin', 'Odhran', 'Pellam', 'Talon', 'Thurstan', 'Corvin', 'Dagan', 'Eskil', 'Amberlyn',
+  'Ashling', 'Aubrielle', 'Avalon', 'Bronwen', 'Celandine', 'Ceridwen', 'Eirwen', 'Gwendolyn', 'Isolene', 'Jessalyn',
+  'Kirsten', 'Liadan', 'Maelle', 'Morrigan', 'Rozenn', 'Seren', 'Tamsyn', 'Fenwyn',
 ])
 
 describe('Korean particles', () => {

@@ -40,7 +40,12 @@
     "Rurik", "Saxon", "Selwyn", "Sigurd", "Simeon", "Sullivan", "Tadeo", "Talbot", "Teodor", "Thane",
     "Theobald", "Torben", "Ulrich", "Urban", "Valdis", "Varian", "Vespian", "Waldo", "Warin", "Wesley",
     "Wilmot", "Wynn", "Yannick", "Yves", "Zoltan", "Arden", "Bennet", "Cael", "Dorrin", "Elwin",
-    "Garrow", "Hale", "Iven", "Kenway", "Lorin"
+    "Garrow", "Hale", "Iven", "Kenway", "Lorin", "Aldwin", "Ambrosius", "Arnulf", "Bardolph", "Bayard",
+    "Berwin", "Brannock", "Cadoc", "Caradoc", "Cyprian", "Dagobert", "Denholm", "Drogo", "Eckhart", "Eldwin",
+    "Ferrand", "Galen", "Gervase", "Gottfried", "Gunther", "Hallam", "Hartley", "Hereward", "Ingolf", "Isembard",
+    "Jago", "Jesper", "Kenelm", "Lucian", "Mabon", "Meriadoc", "Morven", "Norwin", "Odhran", "Orlando",
+    "Osmund", "Pellam", "Radulf", "Ranulf", "Ricard", "Rodrigo", "Seward", "Sigeric", "Talon", "Thurstan",
+    "Tormund", "Ulmer", "Varro", "Wulfric", "Aurick", "Bertold", "Corvin", "Dagan", "Eskil"
   ],
   "female": [
     "Adele", "Agnes", "Alina", "Alma", "Amalia", "Anwen", "Aria", "Astrid", "Beatrix", "Blythe",
@@ -81,6 +86,11 @@
     "Tamara", "Tansy", "Thora", "Tindra", "Ulla", "Vanna", "Velda", "Vesna", "Wilhelmina", "Winona",
     "Wynne", "Yolanda", "Ysolda", "Zelie", "Zuri", "Aleida", "Brisa", "Cassandra", "Dorine", "Eilwen",
     "Fenna", "Gaia", "Halla", "Ione", "Juna", "Kalla", "Lune", "Maelis", "Nerys", "Olwen",
-    "Pippa", "Rhoswen", "Tyra"
+    "Pippa", "Rhoswen", "Tyra", "Adelheid", "Aenor", "Alarice", "Alienor", "Amberlyn", "Ansley", "Ashling",
+    "Aubrielle", "Avalon", "Bronwen", "Caelia", "Celandine", "Ceridwen", "Corliss", "Dervla", "Eirwen", "Elsbeth",
+    "Emerald", "Ethelind", "Fianna", "Gwendolyn", "Haldis", "Hesper", "Idalia", "Ingeborg", "Isolene", "Jessalyn",
+    "Kirsten", "Lenore", "Liadan", "Maelle", "Mairead", "Melantha", "Morrigan", "Nimra", "Oriana", "Petronella",
+    "Rosalie", "Rozenn", "Seren", "Sidonie", "Taliesa", "Tamsyn", "Undine", "Veradis", "Willow", "Ysmay",
+    "Zenobia", "Arleth", "Brisea", "Cadha", "Eluned", "Fenwyn", "Ilsabet"
   ]
 }

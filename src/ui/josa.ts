@@ -21,6 +21,7 @@ const EXCEPTIONS: Record<string, boolean> = {
   Pernille: false,
   Selene: false,
   Signe: false,
+  Undine: false,
 }
 
 export function josa(word: string, particle: JosaParticle): string {
