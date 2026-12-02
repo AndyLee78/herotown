@@ -9,11 +9,16 @@ export type JosaParticle = keyof typeof PAIRED
 
 // Spelling rules miss these spoken endings. false = no batchim.
 const EXCEPTIONS: Record<string, boolean> = {
+  Aine: false,
   Ariadne: false,
+  Bjarne: false,
   Daphne: false,
   Esme: false,
   Evadne: false,
   Hanne: false,
+  Hermione: false,
+  Ione: false,
+  Pernille: false,
   Selene: false,
   Signe: false,
 }

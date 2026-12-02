@@ -17,7 +17,15 @@ const BATCHIM = new Set([
   'Ilan', 'Kestrel', 'Neville', 'Pell', 'Quinlan', 'Severin', 'Camille', 'Elowen', 'Emmeline', 'Estelle',
   'Evangeline', 'Giselle', 'Hazel', 'Imogen', 'Josephine', 'Karin', 'Lucille', 'Madeleine', 'Marisol', 'Morwen',
   'Nell', 'Odile', 'Sabine', 'Tamsin', 'Ottoline', 'Wren', 'Jorunn', 'Liesel', 'Maribel', 'Oriel',
-  'Rhiannon', 'Ysabel', 'Brielle', 'Merrin', 'Saffron',
+  'Rhiannon', 'Ysabel', 'Brielle', 'Merrin', 'Saffron', 'Achim', 'Aiden', 'Anton', 'Ashton', 'Athol',
+  'Beren', 'Borin', 'Cadell', 'Calvin', 'Caelan', 'Corwin', 'Dagfinn', 'Dorin', 'Dunstan', 'Edwin',
+  'Elden', 'Emil', 'Fynn', 'Gawain', 'Gilian', 'Gorm', 'Hamlin', 'Hartwin', 'Hilarion', 'Jem',
+  'Joachim', 'Lachlan', 'Lorne', 'Marten', 'Maurin', 'Morgan', 'Nathaniel', 'Nevin', 'Odell', 'Orrin',
+  'Osborn', 'Paulin', 'Peregrine', 'Quillon', 'Raban', 'Raoul', 'Ravel', 'Rivan', 'Saxon', 'Selwyn',
+  'Simeon', 'Sullivan', 'Thane', 'Torben', 'Urban', 'Varian', 'Vespian', 'Warin', 'Wynn', 'Zoltan',
+  'Arden', 'Cael', 'Dorrin', 'Elwin', 'Hale', 'Iven', 'Lorin', 'Abigail', 'Amabel', 'Apolline',
+  'Arwen', 'Aveline', 'Beryl', 'Christabel', 'Clementine', 'Evelyn', 'Fern', 'Gudrun', 'Halcyon', 'Jolene',
+  'Linden', 'Merewyn', 'Rosaline', 'Sloane', 'Wynne', 'Dorine', 'Eilwen', 'Lune', 'Olwen', 'Rhoswen',
 ])
 
 describe('Korean particles', () => {

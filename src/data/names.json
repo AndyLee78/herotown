@@ -25,7 +25,22 @@
     "Thaddeus", "Thorne", "Tobias", "Torvald", "Ulf", "Urien", "Valerian", "Vidar", "Viggo", "Vincent",
     "Warrick", "Wendel", "Wilhelm", "Wolfram", "Xander", "Yorick", "Zachary", "Zephyr", "Aurelio", "Benno",
     "Cillian", "Dariel", "Edwyn", "Fabian", "Garnet", "Hollis", "Ilan", "Jonas", "Kestrel", "Linus",
-    "Mattis", "Neville", "Osgar", "Pell", "Quinlan", "Rook", "Severin", "Tybalt"
+    "Mattis", "Neville", "Osgar", "Pell", "Quinlan", "Rook", "Severin", "Tybalt", "Achim", "Adalbert",
+    "Aiden", "Alder", "Alonso", "Amos", "Anders", "Andric", "Angus", "Anton", "Archer", "Arvid",
+    "Asher", "Ashton", "Athol", "Audric", "Avery", "Bardo", "Barnaby", "Bartholomew", "Beren", "Bjarne",
+    "Blaise", "Borin", "Brannoc", "Brock", "Cadell", "Cador", "Calvin", "Carrick", "Cato", "Caelan",
+    "Corwin", "Cosmo", "Dagfinn", "Dante", "Davor", "Dietrich", "Dorin", "Dunstan", "Eberhard", "Edwin",
+    "Eirik", "Elden", "Elmar", "Emil", "Eneas", "Erasmus", "Eustace", "Ezra", "Fenris", "Finbar",
+    "Flint", "Fynn", "Gaspard", "Gawain", "Geoffrey", "Gerold", "Gilian", "Gorm", "Gustav", "Halbert",
+    "Hamlin", "Harald", "Hartwin", "Hawke", "Helmut", "Hesketh", "Hilarion", "Hugo", "Ingvar", "Isaac",
+    "Ivor", "Jarvis", "Jem", "Joachim", "Kade", "Kasimir", "Keir", "Konrad", "Kristof", "Lachlan",
+    "Leofric", "Lorne", "Lucius", "Madoc", "Manfred", "Marten", "Maurin", "Meinrad", "Milo", "Morgan",
+    "Nathaniel", "Nevin", "Norris", "Oakley", "Odell", "Orrin", "Osborn", "Oskar", "Paulin", "Peregrine",
+    "Quillon", "Raban", "Raoul", "Ravel", "Reinald", "Remy", "Rhodri", "Rivan", "Robard", "Rolf",
+    "Rurik", "Saxon", "Selwyn", "Sigurd", "Simeon", "Sullivan", "Tadeo", "Talbot", "Teodor", "Thane",
+    "Theobald", "Torben", "Ulrich", "Urban", "Valdis", "Varian", "Vespian", "Waldo", "Warin", "Wesley",
+    "Wilmot", "Wynn", "Yannick", "Yves", "Zoltan", "Arden", "Bennet", "Cael", "Dorrin", "Elwin",
+    "Garrow", "Hale", "Iven", "Kenway", "Lorin"
   ],
   "female": [
     "Adele", "Agnes", "Alina", "Alma", "Amalia", "Anwen", "Aria", "Astrid", "Beatrix", "Blythe",
@@ -52,6 +67,20 @@
     "Zinnia", "Alba", "Bryony", "Cosima", "Dorcas", "Elara", "Fleur", "Gisela", "Hanne", "Idony",
     "Jorunn", "Kestra", "Liesel", "Maribel", "Nyssa", "Oriel", "Phoebe", "Rhiannon", "Signe", "Tove",
     "Unity", "Valeska", "Wilda", "Ysabel", "Zofia", "Aster", "Brielle", "Cendra", "Ilka", "Merrin",
-    "Saffron"
+    "Saffron", "Abigail", "Adalia", "Adelaide", "Aine", "Alessa", "Alethea", "Alise", "Allegra", "Althea",
+    "Amabel", "Amberly", "Anika", "Annika", "Antonia", "Apolline", "Arwen", "Aveline", "Bathilde", "Bella",
+    "Beryl", "Birgit", "Bliss", "Calanthe", "Camelia", "Candace", "Caprice", "Cerise", "Christabel", "Ciara",
+    "Clementine", "Corisande", "Corra", "Damaris", "Dagny", "Delia", "Desdemona", "Dove", "Elfrida", "Eliza",
+    "Ella", "Elvira", "Emberly", "Ermengarde", "Eulalia", "Evelyn", "Fern", "Fiona", "Florence", "Gabriela",
+    "Galiana", "Gerda", "Ginevra", "Gloriana", "Griselda", "Gudrun", "Halcyon", "Hedda", "Heloise", "Henrietta",
+    "Hermione", "Hildegard", "Ilsa", "Imara", "Iona", "Isaura", "Jacinta", "Janna", "Jolene", "Juno",
+    "Kaela", "Katla", "Kiera", "Lark", "Leonie", "Letitia", "Lilia", "Linden", "Lisette", "Lucinda",
+    "Lumi", "Magda", "Marigold", "Marit", "Meadow", "Melody", "Merewyn", "Milla", "Morgana", "Nadia",
+    "Neve", "Nixie", "Octavia", "Oona", "Pernille", "Posy", "Quenby", "Raina", "Reva", "Rosaline",
+    "Ruby", "Ruth", "Sabra", "Salome", "Saria", "Serena", "Sloane", "Sorcha", "Story", "Sunniva",
+    "Tamara", "Tansy", "Thora", "Tindra", "Ulla", "Vanna", "Velda", "Vesna", "Wilhelmina", "Winona",
+    "Wynne", "Yolanda", "Ysolda", "Zelie", "Zuri", "Aleida", "Brisa", "Cassandra", "Dorine", "Eilwen",
+    "Fenna", "Gaia", "Halla", "Ione", "Juna", "Kalla", "Lune", "Maelis", "Nerys", "Olwen",
+    "Pippa", "Rhoswen", "Tyra"
   ]
 }
