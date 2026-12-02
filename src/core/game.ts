@@ -38,10 +38,11 @@ import { canDeploy, distinctNames, generateHero, isChild, generateVisitors, norm
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
+import { markBuiltTried, noteFirstTry } from './firstTry'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 36
+export const SAVE_VERSION = 37
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -337,6 +338,8 @@ export type GameState = {
   returns?: string[]
   // Experience capped heroes could not pass on, toward the next valor medal (2026-12-01).
   mentorXp?: number
+  // Features tried once (Docs/onboarding.md, 2026-12-02).
+  tried?: string[]
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -552,6 +555,7 @@ export function freshState(seed: number, now: number): GameState {
     visitors: stampVisitors(distinctNames(giftOne(seed, generateVisitors(seed, visitorCap(1), townLevel(0).visitorPotential, 0.5, progression.starterClasses as ClassId[], 0, true)), new Set(), seed + 401), now),
     innDay: innDayKey(now),
     roster: [],
+    tried: [],
     presets: makePresets(),
     presetId: 'p1',
     expeditions: [],
@@ -597,7 +601,7 @@ export function freshState(seed: number, now: number): GameState {
 }
 
 export function reduce(state: GameState, action: GameAction): GameState {
-  const applied = applyAction(state, action)
+  const applied = noteFirstTry(state, applyAction(state, action), action.type)
   const next = applied.roster !== state.roster || applied.stash !== state.stash || applied.retirees !== state.retirees || applied.graveyard !== state.graveyard
     ? recordCollection(applied) : applied
   // A town level-up cheers everyone, whatever raised the fame: a first clear,
@@ -654,7 +658,9 @@ export function migrate(raw: unknown, now: number): GameState {
     return restoreCollection(fromLegacy(record, now))
   }
   if (typeof record.version === 'number' && record.version >= 2 && record.version <= SAVE_VERSION) {
-    const next = capOldStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version), record.version)
+    const opened = capOldStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version), record.version)
+    // Save 36: features already built count as tried (2026-12-02).
+    const next = record.version < 37 ? markBuiltTried(opened) : opened
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -1648,7 +1654,8 @@ function neededClasses(state: GameState, visitors: Hero[]): ClassId[] {
     .flatMap((role) => classList.find((klass) => klass.role === role && !klass.femaleOnly)?.id ?? [])
 }
 
-function startBuild(state: GameState, id: BuildingId, now: number): GameState {
+// Exported for the advice, which tries it on a copy (2026-12-02).
+export function startBuild(state: GameState, id: BuildingId, now: number): GameState {
   if (state.construction) {
     return { ...state, notice: 'building' }
   }
@@ -2753,7 +2760,7 @@ export function promotionMaterials(level: number): Partial<Record<MaterialName, 
   return rule?.materials ?? {}
 }
 
-function startCraft(state: GameState, order: string, now: number): GameState {
+export function startCraft(state: GameState, order: string, now: number): GameState {
   const { recipeId, type: gearType, heroId } = splitOrder(order)
   if (state.buildings.smith < 1) {
     return { ...state, notice: 'noSmith' }
@@ -3040,6 +3047,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
     posts: retireeCoach(record),
+    tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
     returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),

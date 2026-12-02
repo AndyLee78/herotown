@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FEATURES } from './firstTry'
 import { familyRules, schoolRules, timeRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
@@ -16,7 +17,7 @@ function child(id: string, age: number, gender: 'male' | 'female' = 'male'): Her
 
 function town(roster: Hero[], school = 1): GameState {
   const base = freshState(5, now)
-  return { ...base, gold: 1000, roster, buildings: { ...base.buildings, school } }
+  return { ...base, tried: [...FEATURES], gold: 1000, roster, buildings: { ...base.buildings, school } }
 }
 
 describe('enrolment', () => {

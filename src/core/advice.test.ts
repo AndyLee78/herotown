@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import { allSuggestions, growthAdvice, missedChance, suggestions } from './advice'
+import { classById } from './data'
+import { firstTryRewards, untriedFeatures } from './firstTry'
+import { freshState, migrate, reduce, type GameState } from './game'
+import { createHero } from './hero'
+import type { ClassId, DungeonReport, Hero } from './types'
+
+// What to do next, first tries and growth advice (Docs/onboarding.md, 2026-12-02).
+
+const now = 1_700_000_000_000
+const stats = { str: 16, agi: 14, vit: 16, int: 14, wil: 14, wis: 16 }
+
+function hero(id: string, classId: ClassId, level = 5, extra: Partial<Hero> = {}): Hero {
+  const starter = classById(classId).skills[0]!.id
+  return { ...createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, level, training: level - 1, learned: [starter], personality: 'loner' }), skillPoints: 0, ...extra }
+}
+
+function village(extra: Partial<GameState> = {}): GameState {
+  const base = freshState(5, now)
+  const roster = [hero('w', 'warrior'), hero('c', 'cleric'), hero('m', 'mage')]
+  const presets = base.presets.map((preset, index) => (index === 0 ? { ...preset, slots: roster.map((entry, at) => ({ id: entry.id, row: at === 0 ? 'front' as const : 'back' as const })) } : preset))
+  return { ...base, roster, presets, cleared: ['hill_cave'], guideStep: 6, ...extra }
+}
+
+const ids = (state: GameState) => allSuggestions(state, now).map((entry) => entry.id)
+
+describe('suggestions', () => {
+  it('sends a hurt hero to the temple first', () => {
+    const state = village({ roster: [hero('w', 'warrior', 5, { condition: 'injured' }), hero('c', 'cleric'), hero('m', 'mage')] })
+    expect(suggestions(state, now)[0]).toMatchObject({ id: 'treat', screen: 'temple', heroId: 'w' })
+  })
+
+  it('names a hero with a skill to learn', () => {
+    const state = village({ roster: [hero('w', 'warrior', 5, { skillPoints: 1 }), hero('c', 'cleric'), hero('m', 'mage')] })
+    expect(ids(state)).toContain('skill')
+  })
+
+  it('suggests the smith when it can make something better than what a party hero wears', () => {
+    const base = village()
+    const rich = { ...base, gold: 500, materials: { ...base.materials, wood: 99, stone: 99, iron: 99 }, buildings: { ...base.buildings, smith: 1 } }
+    expect(ids(rich)).toContain('smith')
+    expect(ids({ ...rich, gold: 0, materials: { ...rich.materials, iron: 0 } })).not.toContain('smith')
+  })
+
+  it('suggests a building that has never been built before raising one', () => {
+    const base = village()
+    const rich = { ...base, fame: 999999, gold: 99999, materials: { wood: 9999, stone: 9999, iron: 9999, bone: 9999, herb: 9999, crystal: 9999 } }
+    const first = allSuggestions(rich, now).find((entry) => entry.screen === 'town')
+    expect(first?.id).toBe('newBuilding')
+  })
+
+  it('suggests potions when the workshop is idle and the shelf is bare', () => {
+    const base = village()
+    const state = { ...base, gold: 200, materials: { ...base.materials, herb: 20 }, buildings: { ...base.buildings, alchemy: 1 } }
+    expect(ids(state)).toContain('alchemy')
+    expect(ids({ ...state, potions: { heal: 6 } })).not.toContain('alchemy')
+  })
+
+  it('points at the next dungeon the party can take', () => {
+    const state = village({ roster: [hero('w', 'warrior', 9), hero('c', 'cleric', 9), hero('m', 'mage', 9)] })
+    expect(allSuggestions(state, now).find((entry) => entry.id === 'dungeon')?.params?.dungeon).toBeTruthy()
+  })
+
+  it('shows at most three, and a missed chance only for something to spend', () => {
+    const base = village()
+    const state = { ...base, gold: 500, materials: { ...base.materials, wood: 99, stone: 99, iron: 99, herb: 20 }, buildings: { ...base.buildings, smith: 1, alchemy: 1 }, roster: [hero('w', 'warrior', 5, { condition: 'injured', skillPoints: 1 }), hero('c', 'cleric'), hero('m', 'mage')] }
+    expect(suggestions(state, now)).toHaveLength(3)
+    expect(['smith', 'alchemy', 'newBuilding', 'build', 'deliver', 'training']).toContain(missedChance(state, now)?.id)
+  })
+})
+
+describe('first tries', () => {
+  it('lists a built feature until it is used once, then pays once', () => {
+    const base = village()
+    const state = { ...base, gold: 200, materials: { ...base.materials, herb: 20 }, buildings: { ...base.buildings, alchemy: 1 } }
+    expect(untriedFeatures(state)).toContain('alchemy')
+    const brewed = reduce(state, { type: 'brew', potionId: 'heal', now })
+    expect(untriedFeatures(brewed)).not.toContain('alchemy')
+    expect(brewed.gold).toBe(state.gold - 8 + firstTryRewards.alchemy.gold)
+    const again = reduce({ ...brewed, alchemy: null }, { type: 'brew', potionId: 'heal', now })
+    expect(again.gold).toBe(brewed.gold - 8)
+  })
+
+  it('pays nothing for a refused action', () => {
+    const base = village()
+    const state = { ...base, gold: 0, buildings: { ...base.buildings, alchemy: 1 } }
+    const refused = reduce(state, { type: 'brew', potionId: 'heal', now })
+    expect(refused.tried ?? []).not.toContain('alchemy')
+  })
+
+  it('counts what an older save already built as tried', () => {
+    const base = village()
+    const old = { ...base, version: 36, buildings: { ...base.buildings, smith: 1, alchemy: 1 } }
+    const state = migrate(JSON.parse(JSON.stringify(old)), now)
+    expect(untriedFeatures(state)).toEqual([])
+  })
+})
+
+describe('growth advice after a bad trip', () => {
+  const report = (extra: Partial<DungeonReport>): DungeonReport => ({ victory: false, defeatReason: null, ticks: 0, floorsCleared: 0, gold: 0, xp: 0, units: [], log: [], conditions: [], ...extra })
+
+  it('reads a party under the dungeon level with no healer and no potions', () => {
+    const state = village({ roster: [hero('w', 'warrior', 3), hero('m', 'mage', 3)] })
+    const units = state.roster.map((entry) => ({ id: entry.id, name: entry.name, nameKey: '', side: 'hero' as const, hp: 0, maxHp: 10, dealt: 0, taken: 0, healed: 0 }))
+    const advice = growthAdvice(state, report({ dungeonId: 'abandoned_mine', units, defeatReason: 'wiped' })).map((entry) => entry.id)
+    expect(advice).not.toContain('defeat.wiped')
+    expect(advice).toContain('noHealer')
+    expect(advice).toContain('underLevel')
+    const poisoned = growthAdvice(state, report({ dungeonId: 'abandoned_mine', units, defeatReason: 'poisoned' })).map((entry) => entry.id)
+    expect(poisoned[0]).toBe('defeat.poisoned')
+    expect(advice.length).toBeLessThanOrEqual(3)
+  })
+})

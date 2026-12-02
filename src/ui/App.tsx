@@ -55,6 +55,8 @@ import { CasualtyAlert } from './game/casualtyAlert'
 import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
+import { FirstTryCard, SuggestionCard, type GoTo } from './game/advice'
+import { firstTryRewards, untriedFeatures, type FeatureId } from '../core/firstTry'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -385,6 +387,14 @@ export function App() {
     } else if (next.notice) {
       pushToast(t(`result.${next.notice}`))
     }
+    // The first use of a new building pays a little (Docs/onboarding.md).
+    const triedNow = (next.tried ?? []).filter((id) => !(current.tried ?? []).includes(id)) as FeatureId[]
+    for (const id of triedNow) {
+      if (next.buildings[id] > 0) {
+        play('coin')
+        pushToast(t('firstTry.paid', { building: t(`building.${id}`), gold: firstTryRewards[id].gold }))
+      }
+    }
     if (action.type === 'claimGuide' && next !== current && !guideStatus(next).step) {
       pushToast(t('guide.done'))
     }
@@ -583,6 +593,11 @@ export function App() {
       setReportUnseen(false)
     }
   }
+  // Where a suggestion or advice points (Docs/onboarding.md).
+  const goTo: GoTo = (next, heroId) => {
+    if (heroId && next === 'roster') setSelectedId(heroId)
+    open(next)
+  }
 
   if (!save) {
     return (
@@ -609,9 +624,12 @@ export function App() {
   ]
     .filter(Boolean)
     .join(' · ')
+  // Numbers only for what waits to be taken; new gear and notable visitors
+  // get a dot (2026-12-02: '37' on the town meant nothing to act on).
+  const claimable = readyAchievements + Number(!!save.incident)
   const badges: Partial<Record<Screen, number | boolean>> = {
-    town: save.loot.length + readyAchievements + Number(!!save.incident),
-    inn: save.visitors.length,
+    town: claimable > 0 ? claimable : save.loot.length > 0,
+    inn: save.visitors.some((hero) => hero.gift != null || hero.prospect || hero.story != null),
     roster: save.roster.some((hero) => needsWarning(hero) || hero.skillPoints > 0 || (!isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
     battle: reportUnseen || save.expeditions.length > 0,
   }
@@ -666,6 +684,8 @@ export function App() {
       ) : null}
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
+        <FirstTryCard save={save} onGo={(feature) => open(BUILDING_SCREEN[feature as BuildingId])} />
+        {save.guideStep >= 3 ? <SuggestionCard save={save} now={gameNow()} count={untriedFeatures(save).length > 0 ? 2 : 3} onGo={goTo} /> : null}
         <ContractsCard save={save} onOpen={() => open('guild')} />
         <FestivalCard save={save} onOpen={() => open('festival')} />
         <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} />
@@ -833,12 +853,13 @@ export function App() {
       ) : null}
 
       <CloudConflictWindow cloud={cloud} />
-      {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} /> : null}
+      {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} onGo={(next, heroId) => { apply({ type: 'dismissAbsence' }); goTo(next, heroId) }} /> : null}
       {(save.casualties ?? []).length > 0 && save.absence == null && confirm == null && !save.firstHero ? (
         <CasualtyAlert
           save={save}
           onTemple={() => { apply({ type: 'dismissCasualties' }); open('temple') }}
           onHero={(id) => { apply({ type: 'dismissCasualties' }); setSelectedId(id); open('roster') }}
+          onGo={(next, heroId) => { apply({ type: 'dismissCasualties' }); goTo(next, heroId) }}
           onClose={() => { play('close'); apply({ type: 'dismissCasualties' }) }}
         />
       ) : null}
@@ -858,6 +879,7 @@ export function App() {
             left={(save.returns ?? []).length - 1}
             onRewards={choice ? () => { apply({ type: 'dismissReturn', tripId: record.tripId }); play('open'); setPicking(true) } : null}
             onClose={close}
+            onGo={(next, heroId) => { apply({ type: 'dismissReturn', tripId: record.tripId }); goTo(next, heroId) }}
           />
         )
       })()}

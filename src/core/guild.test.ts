@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FEATURES } from './firstTry'
 import { guildRules, timeRules, villageRules } from './data'
 import { expeditionSlots, freshState, migrate, reduce, type GameState } from './game'
 import { ensureBoard, guildLevel, progressClear, type Contract } from './guild'
@@ -18,7 +19,7 @@ function hero(id: string, classId: ClassId, level = 6): Hero {
 
 function town(guild = 1, extra: Partial<GameState> = {}): GameState {
   const base = freshState(5, now)
-  return ensureBoard({ ...base, gold: 500, cleared: ['hill_cave', 'moss_path', 'abandoned_mine'], buildings: { ...base.buildings, guild }, ...extra })
+  return ensureBoard({ ...base, tried: [...FEATURES], gold: 500, cleared: ['hill_cave', 'moss_path', 'abandoned_mine'], buildings: { ...base.buildings, guild }, ...extra })
 }
 
 describe('guild levels', () => {

@@ -1,4 +1,5 @@
 import { xpToNext } from '../../core/hero'
+import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
 import { CloudCard } from './cloudScreens'
@@ -1623,7 +1624,7 @@ export function Settings({
   )
 }
 
-export function Absence({ save, busy, onWatch, onClose }: { save: GameState; busy: boolean; onWatch: () => void; onClose: () => void }) {
+export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameState; busy: boolean; onWatch: () => void; onClose: () => void; onGo?: GoTo }) {
   const { t } = useTranslation()
   const report = save.absence
   if (!report) {
@@ -1667,6 +1668,8 @@ export function Absence({ save, busy, onWatch, onClose }: { save: GameState; bus
         {incidents?.pending ? <span>{t('incidents.absence.pending', { event: t(`incidents.events.${incidents.pending}.title`) })}</span> : null}
         {incidents?.ignored.map((id, index) => <span key={`${id}-${index}`}>{t('incidents.absence.ignored', { event: t(`incidents.events.${id}.title`) })}</span>)}
       </section> : null}
+      {/* What the haul could go to (Docs/onboarding.md). */}
+      {onGo ? <MissedChance save={save} now={gameNow()} onGo={onGo} /> : null}
       {!hasIncidents && report.completed.length === 0 && report.visitors.length === 0 && crafted.length === 0 && (report.aged ?? []).length === 0 && (report.proposals ?? 0) === 0 && (report.births ?? []).length === 0 && (report.deaths ?? []).length === 0 && !report.autoRuns && !report.autoDetails?.gear.length && !report.autoDetails?.injured.length ? <p className="muted">{t('absence.quiet')}</p> : null}
       <div className="actions">
         {report.adClaimed ? null : (

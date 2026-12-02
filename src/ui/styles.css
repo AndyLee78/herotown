@@ -2880,3 +2880,65 @@ button.chip {
    height goes above the stats (2026-12-01). */
 .hero-card > dl.stats { margin-top: auto; }
 .hero-card > .card-foot.visitor-foot { margin-top: 0; }
+
+/* What to do next, first tries and growth advice (Docs/onboarding.md, 2026-12-02). */
+.advice-card { gap: 4px; padding-right: 34px; }
+.advice-card .guide-tag { display: inline-flex; align-items: center; gap: 3px; background: #4a7fc0; }
+.advice-close { position: absolute; top: 6px; right: 6px; }
+.advice-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: left;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.advice-row > span { flex: 1; min-width: 0; }
+.advice-row:hover { border-color: var(--gold-dark); }
+.advice-row.plain { justify-content: flex-start; cursor: default; }
+.advice-row.plain:hover { border-color: var(--line); }
+
+.first-try { border-color: var(--gold-dark); box-shadow: 0 4px 0 var(--gold-dark), 0 0 0 3px rgba(244, 189, 58, 0.3); }
+.first-try .guide-tag { display: inline-flex; align-items: center; gap: 3px; color: #5a3d00; background: var(--gold); }
+.first-try-what { font-size: 0.8rem; line-height: 1.35; }
+.first-try-task { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; }
+.first-try-go { align-self: flex-end; }
+
+.missed-chance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #6a4a00;
+  text-align: left;
+  background: #fff4d2;
+  border: 2px dashed var(--gold-dark);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.missed-chance > span { flex: 1; }
+
+.growth-advice { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; padding: 10px; background: #fdeee9; border: 2px solid #e2a597; border-radius: 12px; }
+.growth-advice > strong { font-size: 0.9rem; color: #8a2f22; }
+.growth-advice ul { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 600px) {
+  .advice-row { font-size: 0.78rem; padding: 4px 7px; }
+  /* On a phone the cards cover the village: the top suggestion only. */
+  .advice-card .advice-row ~ .advice-row { display: none; }
+  .first-try-what { display: none; }
+}

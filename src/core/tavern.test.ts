@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FEATURES } from './firstTry'
 import { createHeroUnit } from './combat'
 import { moraleRules, smithRules, tavernRules, timeRules } from './data'
 import { bondOf } from './family'
@@ -23,7 +24,7 @@ function hero(id: string, personality: PersonalityId = 'timid', extra: Partial<H
 
 function town(roster: Hero[], tavern = 1, extra: Partial<GameState> = {}): GameState {
   const base = freshState(5, now)
-  return { ...base, gold: 1000, roster, buildings: { ...base.buildings, tavern }, ...extra }
+  return { ...base, tried: [...FEATURES], gold: 1000, roster, buildings: { ...base.buildings, tavern }, ...extra }
 }
 
 describe('rounds at the tavern', () => {

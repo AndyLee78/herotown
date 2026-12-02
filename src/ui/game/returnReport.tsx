@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { type DungeonReport, type GameState, type HeroGrowth, type VaultKey } from '../../core'
 import { atLevelCap } from '../../core/growth'
 import { Bar, Chip, Portrait, Res, VaultAmount, Window } from './kit'
+import { GrowthAdvice, MissedChance, type GoTo } from './advice'
+import { gameNow } from '../clock'
 
 // The report a hand-sent party brings home (2026-12-01): how each hero grew,
 // what the trip earned, and the way to the reward it left to pick.
@@ -45,7 +47,7 @@ function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; x
   )
 }
 
-export function ReturnReport({ save, record, left, onRewards, onClose }: { save: GameState; record: DungeonReport; left: number; onRewards: (() => void) | null; onClose: () => void }) {
+export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: { save: GameState; record: DungeonReport; left: number; onRewards: (() => void) | null; onClose: () => void; onGo: GoTo }) {
   const { t } = useTranslation()
   const gained = record.gained
   const materials = Object.entries(gained?.materials ?? {}).filter(([, amount]) => (amount ?? 0) > 0) as [keyof GameState['materials'], number][]
@@ -65,6 +67,10 @@ export function ReturnReport({ save, record, left, onRewards, onClose }: { save:
       <ul className="growth-list">
         {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} />)}
       </ul>
+      {/* A hero lost or badly hurt: how to grow from it; otherwise what the haul is for (2026-12-02). */}
+      {(record.growth ?? []).some((entry) => entry.lost || entry.condition === 'dead' || entry.condition === 'critical')
+        ? <GrowthAdvice save={save} report={record} onGo={onGo} />
+        : <MissedChance save={save} now={gameNow()} onGo={onGo} />}
       <div className="actions">
         {onRewards ? <button type="button" className="btn gold" onClick={onRewards}>{t('returnReport.rewards')}</button> : null}
         <button type="button" className="btn" onClick={onClose}>{left > 0 ? t('returnReport.next', { count: left }) : t('returnReport.ok')}</button>

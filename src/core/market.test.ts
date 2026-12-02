@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FEATURES } from './firstTry'
 import { alchemyRules, marketRules, smithRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { forgeGear } from './gear'
@@ -10,7 +11,7 @@ const now = 1_700_000_000_000
 
 function town(extra: Partial<GameState> = {}, market = 1): GameState {
   const base = freshState(5, now)
-  return { ...base, gold: 5000, materials: { ...base.materials, wood: 200, crystal: 50 }, buildings: { ...base.buildings, market }, ...extra }
+  return { ...base, tried: [...FEATURES], gold: 5000, materials: { ...base.materials, wood: 200, crystal: 50 }, buildings: { ...base.buildings, market }, ...extra }
 }
 
 describe('material trade', () => {

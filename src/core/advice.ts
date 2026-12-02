@@ -1,0 +1,194 @@
+import { startBrew } from './alchemy'
+import { classById, dungeons, lifeRules } from './data'
+import { startDrill } from './drill'
+import { craftableRecipes, recipeById } from './gear'
+import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, type BuildingId, type GameState } from './game'
+import { canLearn } from './skills'
+import { canDeploy, isChild } from './hero'
+import { lowMorale } from './morale'
+import { gatherLeft } from './tavern'
+import type { DungeonReport, GearGrade, Hero } from './types'
+import { villageRules } from './data'
+
+// What to do next (2026-12-02). New players kept sending parties out and
+// never found the smith, potions or training. These read the village and
+// name the few things that would help most right now; each one points at
+// the screen where it is done. Real actions are tried on a copy of the state,
+// so a suggestion is never something the game would refuse.
+
+export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn'
+export type Suggestion = { id: string; screen: AdviceScreen; heroId?: string; params?: Record<string, string | number> }
+
+const GRADE_RANK: Record<GearGrade, number> = { common: 0, fine: 1, rare: 2, epic: 3, legend: 4 }
+
+function adults(state: GameState): Hero[] {
+  return state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
+}
+
+// Heroes in a party the player keeps.
+function partyHeroes(state: GameState): Hero[] {
+  const ids = new Set(state.presets.flatMap((preset) => preset.slots.map((slot) => slot.id)))
+  return adults(state).filter((hero) => ids.has(hero.id))
+}
+
+function averageLevel(heroes: Hero[]): number {
+  return heroes.length ? heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length : 0
+}
+
+function worstGrade(hero: Hero, slot: 'weapon' | 'armor'): number {
+  const item = hero.gear.find((gear) => gear.slot === slot)
+  return item ? GRADE_RANK[item.grade] : -1
+}
+
+// What a worn piece gives in its slot: attack for a weapon, defence for armour.
+// Uniques and heirlooms are kept: never suggest replacing them.
+function wornValue(hero: Hero, slot: 'weapon' | 'armor'): number {
+  const item = hero.gear.find((gear) => gear.slot === slot)
+  if (!item) return 0
+  if (item.unique || item.heirloom) return Number.POSITIVE_INFINITY
+  const recipe = recipeById(item.recipeId)
+  return (recipe ? (slot === 'weapon' ? recipe.attack : recipe.defense) : 0) + item.enhance
+}
+
+// A piece the smith could make now that beats what some party hero wears.
+function smithUpgrade(state: GameState, now: number): { hero: Hero; recipeId: string } | null {
+  if (state.buildings.smith < 1 || state.smith || state.automation.queues.smith.length > 0) return null
+  const recipes = craftableRecipes()
+    .filter((recipe) => recipe.slot === 'weapon' || recipe.slot === 'armor')
+    .filter((recipe) => startCraft(state, recipe.id, now).notice == null)
+    .map((recipe) => ({ slot: recipe.slot as 'weapon' | 'armor', recipe }))
+  let best: { hero: Hero; recipeId: string; gain: number } | null = null
+  for (const hero of partyHeroes(state)) {
+    for (const { slot, recipe } of recipes) {
+      const gain = (slot === 'weapon' ? recipe.attack : recipe.defense) - wornValue(hero, slot)
+      if (gain > 0 && (!best || gain > best.gain)) best = { hero, recipeId: recipe.id, gain }
+    }
+  }
+  return best ? { hero: best.hero, recipeId: best.recipeId } : null
+}
+
+function canBuild(state: GameState, id: BuildingId, now: number): boolean {
+  return !state.construction && startBuild(state, id, now).notice == null
+}
+
+function deliverable(state: GameState) {
+  const board = state.guild
+  if (!board) return null
+  return [...board.seasonal, ...(board.repeat ? [board.repeat] : [])].find(
+    (contract) => contract.kind === 'deliver' && !contract.done && contract.material != null && state.materials[contract.material] >= contract.need - contract.progress,
+  ) ?? null
+}
+
+// The normal dungeons, easiest first.
+const LADDER = [...dungeons].sort((a, b) => a.tier - b.tier || a.recommendedLevel - b.recommendedLevel)
+
+function nextDungeon(state: GameState) {
+  const level = averageLevel(partyHeroes(state).length ? partyHeroes(state) : adults(state))
+  return LADDER.find((dungeon) => dungeonUnlocked(state, dungeon.id) && !state.cleared.includes(dungeon.id) && dungeon.recommendedLevel <= level + 1) ?? null
+}
+
+function learnable(hero: Hero): boolean {
+  return hero.skillPoints > 0 && classById(hero.classId).skills.some((skill) => canLearn(hero, skill.id))
+}
+
+// Every suggestion that applies now, most useful first.
+export function allSuggestions(state: GameState, now: number): Suggestion[] {
+  const out: Suggestion[] = []
+  const busy = busyHeroIds(state)
+  const home = adults(state).filter((hero) => !busy.has(hero.id))
+
+  if (state.buildings.temple > 0) {
+    const hurt = home.find((hero) => (hero.condition === 'injured' || hero.condition === 'critical') && hero.treatAt == null)
+    if (hurt) out.push({ id: 'treat', screen: 'temple', heroId: hurt.id, params: { name: hurt.name } })
+    const fallen = state.roster.find((hero) => hero.condition === 'dead' && hero.deaths === 1 && hero.resurrectAt == null)
+    if (fallen && state.gold >= lifeRules.reviveCost) out.push({ id: 'revive', screen: 'temple', heroId: fallen.id, params: { name: fallen.name } })
+  }
+
+  const student = adults(state).find(learnable)
+  if (student) out.push({ id: 'skill', screen: 'roster', heroId: student.id, params: { name: student.name } })
+
+  // A building never built comes before raising one.
+  if (!state.construction) {
+    const fresh = villageRules.buildings.find((building) => state.buildings[building.id as BuildingId] === 0 && canBuild(state, building.id as BuildingId, now))
+    const raise = fresh ?? villageRules.buildings.find((building) => state.buildings[building.id as BuildingId] > 0 && canBuild(state, building.id as BuildingId, now))
+    if (raise) out.push({ id: fresh ? 'newBuilding' : 'build', screen: 'town', params: { building: raise.id } })
+  }
+
+  const upgrade = smithUpgrade(state, now)
+  if (upgrade) out.push({ id: 'smith', screen: 'smith', heroId: upgrade.hero.id, params: { name: upgrade.hero.name } })
+
+  if (state.buildings.alchemy > 0 && !state.alchemy && state.automation.queues.alchemy.length === 0) {
+    const stock = Object.values(state.potions ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)
+    if (stock < 3 && startBrew(state, 'heal', now).notice == null) out.push({ id: 'alchemy', screen: 'alchemy' })
+  }
+
+  if (state.buildings.training > 0 && !state.automation.drill) {
+    const behind = home
+      .filter((hero) => canDeploy(hero) && !state.drills.some((drill) => drill.heroId === hero.id))
+      .sort((a, b) => a.level - b.level)
+      .find((hero) => startDrill(state, hero.id, now, busy).notice == null && hero.level < averageLevel(home) - 1)
+    if (behind) out.push({ id: 'training', screen: 'training', heroId: behind.id, params: { name: behind.name } })
+  }
+
+  const contract = deliverable(state)
+  if (contract?.material) out.push({ id: 'deliver', screen: 'guild', params: { material: contract.material } })
+
+  const next = nextDungeon(state)
+  if (next) out.push({ id: 'dungeon', screen: 'battle', params: { dungeon: next.id } })
+
+  if (state.buildings.tavern > 0 && gatherLeft(state) > 0) {
+    const sad = home.find(lowMorale)
+    if (sad) out.push({ id: 'tavern', screen: 'tavern', heroId: sad.id, params: { name: sad.name } })
+  }
+
+  if (adults(state).length < 5 && state.visitors.length > 0) out.push({ id: 'hire', screen: 'inn' })
+
+  return out
+}
+
+export function suggestions(state: GameState, now: number, count = 3): Suggestion[] {
+  return allSuggestions(state, now).slice(0, count)
+}
+
+// The suggestions that spend what has piled up: shown on reports so a player
+// who only sends parties out sees what the haul is for.
+const SPENDING = new Set(['smith', 'alchemy', 'newBuilding', 'build', 'deliver', 'training'])
+export function missedChance(state: GameState, now: number): Suggestion | null {
+  return allSuggestions(state, now).find((entry) => SPENDING.has(entry.id)) ?? null
+}
+
+// How to grow after a hero fell or came home badly hurt (2026-12-02): read
+// from the trip itself and the village as it is now.
+export type Advice = { id: string; screen: AdviceScreen | null; params?: Record<string, string | number> }
+
+const TELLING = new Set(['noTank', 'noHealer', 'poisoned', 'paralyzed', 'silenced', 'trapped', 'ambushed', 'blasted'])
+
+export function growthAdvice(state: GameState, report: DungeonReport): Advice[] {
+  const out: Advice[] = []
+  const ids = new Set((report.growth ?? []).map((entry) => entry.id).concat(report.units.filter((unit) => unit.side === 'hero').map((unit) => unit.id)))
+  const party = state.roster.filter((hero) => ids.has(hero.id))
+  const dungeon = dungeons.find((entry) => entry.id === report.dungeonId)
+  // Only the defeat reasons that already say what to do; "wiped" says nothing new.
+  if (report.defeatReason && TELLING.has(report.defeatReason)) out.push({ id: `defeat.${report.defeatReason}`, screen: null })
+  const roles = new Set(party.map((hero) => classById(hero.classId).role))
+  // One at home goes into the party; with none, the inn.
+  const where = (role: string): AdviceScreen => (adults(state).some((hero) => !ids.has(hero.id) && classById(hero.classId).role === role) ? 'battle' : 'inn')
+  if (party.length && !roles.has('healer') && report.defeatReason !== 'noHealer') out.push({ id: 'noHealer', screen: where('healer') })
+  if (party.length && !roles.has('tank') && report.defeatReason !== 'noTank') out.push({ id: 'noTank', screen: where('tank') })
+  if (dungeon) {
+    const avg = averageLevel(party)
+    if (party.length && avg < dungeon.recommendedLevel) {
+      out.push({ id: 'underLevel', screen: state.buildings.training > 0 ? 'training' : 'battle', params: { level: Math.floor(avg), recommended: dungeon.recommendedLevel } })
+    }
+    // Plain gear past the first tiers.
+    if (dungeon.tier >= 3 && party.some((hero) => worstGrade(hero, 'weapon') <= 0 || worstGrade(hero, 'armor') <= 0)) {
+      out.push({ id: 'oldGear', screen: state.buildings.smith > 0 ? 'smith' : 'town' })
+    }
+  }
+  const used = Object.values(report.potionsUsed ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)
+  const stock = Object.values(state.potions ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)
+  if (used === 0 && stock === 0) out.push({ id: 'noPotions', screen: state.buildings.alchemy > 0 ? 'alchemy' : 'town' })
+  const worn = party.filter((hero) => lowMorale(hero))
+  if (worn.length) out.push({ id: 'morale', screen: state.buildings.tavern > 0 ? 'tavern' : null })
+  return out.slice(0, 3)
+}

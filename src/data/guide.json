@@ -220,5 +220,31 @@
         "gold": 150
       }
     }
-  ]
+  ],
+  "firstTries": {
+    "guild": {
+      "gold": 30
+    },
+    "smith": {
+      "gold": 40
+    },
+    "training": {
+      "gold": 30
+    },
+    "alchemy": {
+      "gold": 30
+    },
+    "market": {
+      "gold": 40
+    },
+    "tavern": {
+      "gold": 30
+    },
+    "school": {
+      "gold": 50
+    },
+    "magic": {
+      "gold": 60
+    }
+  }
 }

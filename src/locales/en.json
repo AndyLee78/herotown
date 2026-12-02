@@ -2931,5 +2931,54 @@
     "rewards": "Pick a reward",
     "ok": "OK",
     "next": "Next report ({{count}})"
+  },
+  "advice": {
+    "tag": "Worth doing",
+    "growthTitle": "How to grow from this",
+    "suggest": {
+      "treat": "{{name}} is hurt → treat them at the temple",
+      "revive": "{{name}} can be brought back at the temple",
+      "skill": "{{name}} can learn a new skill",
+      "newBuilding": "A new building, the {{building}}, can be built",
+      "build": "There is enough to raise the {{building}}",
+      "smith": "The smith can make better gear for {{name}}",
+      "alchemy": "No potions → brew healing potions at the alchemy workshop",
+      "training": "Send {{name}}, who is falling behind, to training",
+      "deliver": "You have the {{material}} for a guild delivery",
+      "dungeon": "The next dungeon, {{dungeon}}, is worth a try",
+      "tavern": "{{name}} is low → a round at the tavern",
+      "hire": "Hire more heroes at the inn",
+      "underLevel": "Party average Lv {{level}}, recommended Lv {{recommended}} → level up in training or an easier dungeon",
+      "noHealer": "No healer went → put a cleric in the party",
+      "noTank": "No tank held the front → put a warrior in the party",
+      "oldGear": "Some heroes still wear basic gear → make gear at the smith",
+      "noPotions": "The party went without potions → brew healing potions",
+      "morale": "Some heroes were low → rest them or cheer them at the tavern"
+    }
+  },
+  "firstTry": {
+    "tag": "New",
+    "go": "Try it",
+    "paid": "First use of the {{building}}: +{{gold}} gold",
+    "what": {
+      "guild": "Finish contracts for gold and fame. Dungeon contracts fill just by running them.",
+      "smith": "Make and enhance weapons and armour. Better gear makes the same dungeon much easier.",
+      "training": "Heroes who fall behind catch up without going out.",
+      "alchemy": "Potions on the shelf are drunk by heroes on their own when a trip gets dangerous.",
+      "market": "Sell spare materials and buy what you lack. A wandering merchant brings rare goods.",
+      "tavern": "Heroes gather to lift their spirits and grow closer.",
+      "school": "Teach children to raise their potential and stats and choose their path.",
+      "magic": "Make trinkets that guard against ambushes, traps and poison."
+    },
+    "task": {
+      "guild": "First goal: finish a contract",
+      "smith": "First goal: make or enhance a piece",
+      "training": "First goal: send a hero to training",
+      "alchemy": "First goal: brew potions once",
+      "market": "First goal: trade materials once",
+      "tavern": "First goal: gather at the tavern once",
+      "school": "First goal: enrol a child",
+      "magic": "First goal: make a trinket"
+    }
   }
 }

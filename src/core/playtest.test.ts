@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FEATURES } from './firstTry'
 import { adRules, classById, villageRules } from './data'
 import { guideStatus, guideSteps } from './guide'
 import { drillGold } from './drill'
@@ -20,7 +21,7 @@ function hero(id: string, classId: ClassId = 'warrior', level = 3): Hero {
 
 function village(extra: Partial<GameState> = {}): GameState {
   const base = freshState(5, now)
-  return { ...base, gold: 1000, lastTickAt: now, buildings: { ...base.buildings, training: 2 }, roster: [hero('a', 'warrior', 2), hero('b', 'mage', 9), hero('c', 'cleric', 9)], ...extra }
+  return { ...base, tried: [...FEATURES], gold: 1000, lastTickAt: now, buildings: { ...base.buildings, training: 2 }, roster: [hero('a', 'warrior', 2), hero('b', 'mage', 9), hero('c', 'cleric', 9)], ...extra }
 }
 
 describe('training', () => {
