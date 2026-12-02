@@ -411,6 +411,8 @@ export type DungeonReport = {
   // Where an abyss run started and the deepest floor after it (Docs/endgame.md 4a).
   abyss?: { from: number; best: number }
   potionsUsed?: Supplies
+  // What the party met on the road and what came of it (Docs/trail.md).
+  trail?: import('./trail').TrailOutcome
   // Traps met on the way, in dungeons that have them.
   traps?: { sprung: number; disarmed: number }
   // The nest's affixes on this trip (Docs/depth.md 3d).

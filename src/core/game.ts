@@ -39,6 +39,7 @@ import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, f
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
+import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -181,6 +182,8 @@ export type Expedition = {
   challenge?: string
   // Sent by idle mode: settles like an auto run (Docs/idle.md).
   idle?: true
+  // Something met on the road and what the player picked (Docs/trail.md).
+  trail?: TripTrail
 }
 
 // A hero who has hung up their sword. They stay in town, cost no wages,
@@ -517,6 +520,7 @@ export type GameAction =
   | { type: 'declineProposal'; a: string; b: string; now?: number }
   | { type: 'wish'; now: number }
   | { type: 'brew'; potionId: PotionId; now: number }
+  | { type: 'trailChoice'; tripId: string; option: string; now: number }
   | { type: 'supplies'; potionId: PotionId; count: number; presetId?: string }
 
 export function freshState(seed: number, now: number): GameState {
@@ -721,7 +725,15 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, roster, day: state.day + times }
   }
   if (action.type === 'depart') {
-    return startExpedition(state, action.presetId ?? state.presetId, action.confirm === true, action.now ?? state.lastTickAt)
+    const now = action.now ?? state.lastTickAt
+    const sent = startExpedition(state, action.presetId ?? state.presetId, action.confirm === true, now)
+    // A party sent by hand may meet something on the road (Docs/trail.md).
+    const trip = sent.expeditions.length > state.expeditions.length ? sent.expeditions[sent.expeditions.length - 1] : undefined
+    const trail = trip ? rollTrail(state, trip.dungeonId, trip.seed + state.expeditionNonce * 31, now) : undefined
+    return trip && trail ? { ...sent, expeditions: sent.expeditions.map((entry) => (entry === trip ? { ...entry, trail } : entry)) } : sent
+  }
+  if (action.type === 'trailChoice') {
+    return chooseTrail(state, action.tripId, action.option, action.now)
   }
   if (action.type === 'learn') {
     return learnSkill(state, action.id, action.skillId)
@@ -2539,7 +2551,9 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const squadded = settleSquad(cleared, expedition, report.victory)
   const titled = recordTripTitles(squadded, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
   // A win sent by hand leaves a reward to pick (2026-11-30).
-  const next = report.victory && !expedition.idle ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
+  const offered = report.victory && !expedition.idle ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
+  // What the party met on the road lands now (Docs/trail.md).
+  const { state: next, outcome: trail } = settleTrail(offered, expedition, report)
   const materials: Partial<Materials> = {}
   for (const key of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const diff = next.materials[key] - state.materials[key]
@@ -2576,6 +2590,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const record: DungeonReport = {
     ...report,
     ...(titlesEarned.length ? { titlesEarned } : {}),
+    ...(trail ? { trail } : {}),
     tripId: expedition.id,
     growth,
     // The experience as granted, with the statue's share (review 1eeb27b).

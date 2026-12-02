@@ -723,7 +723,7 @@ export function App() {
 
       {save.expeditions.length > 0 ? (
         <Suspense fallback={null}>
-          <ExpeditionPanel save={save} />
+          <ExpeditionPanel save={save} onTrail={(tripId, option) => apply({ type: 'trailChoice', tripId, option, now: gameNow() })} />
         </Suspense>
       ) : null}
 

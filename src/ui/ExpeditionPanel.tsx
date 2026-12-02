@@ -9,6 +9,7 @@ import { BattleScene, raidBossIdOf, raidPoolFromReport, replayLength } from './v
 import { buildSteps } from './voxel/replay'
 import { BattleCallout, useCallouts } from './battleCallout'
 import { releaseWhenGone } from './voxel/kit'
+import { TrailChoice } from './game/trailCard'
 
 type Phase = 'out' | 'battle' | 'back'
 
@@ -21,10 +22,19 @@ function phaseAt(trip: Expedition, now: number): Phase {
 // Shows expeditions in progress over the village: where the party is, the
 // fight playing in time with the clock, the latest log lines and who is
 // carrying the damage and healing.
-export function ExpeditionPanel({ save }: { save: GameState }) {
+export function ExpeditionPanel({ save, onTrail }: { save: GameState; onTrail: (tripId: string, option: string) => void }) {
   const { t } = useTranslation()
   const now = useNow(true)
   const [chosen, setChosen] = useState<string | null>(null)
+  // Something met on the road waits for a pick, whichever trip is shown (Docs/trail.md).
+  const waiting = save.expeditions.find((entry) => entry.trail && !entry.trail.choice && now >= entry.trail.appearAt && now < entry.returnAt)
+  const heard = useRef<string | null>(null)
+  useEffect(() => {
+    if (waiting && heard.current !== waiting.id) {
+      heard.current = waiting.id
+      play('open')
+    }
+  }, [waiting])
   const [collapsed, setCollapsed] = useState(() => {
     try {
       const stored = localStorage.getItem(COLLAPSE_KEY)
@@ -70,6 +80,7 @@ export function ExpeditionPanel({ save }: { save: GameState }) {
           {collapsed ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
       </header>
+      {waiting ? <TrailChoice save={save} trip={waiting} now={now} onPick={(option) => onTrail(waiting.id, option)} /> : <TrailChoice save={save} trip={trip} now={now} onPick={(option) => onTrail(trip.id, option)} />}
       <Stages trip={trip} now={now} />
       {collapsed ? null : <LiveFight key={trip.id} trip={trip} phase={phase} save={save} />}
     </section>

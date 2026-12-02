@@ -4,6 +4,7 @@ import { type DungeonReport, type GameState, type HeroGrowth, type VaultKey } fr
 import { atLevelCap } from '../../core/growth'
 import { Bar, Chip, Portrait, Res, VaultAmount, Window } from './kit'
 import { GrowthAdvice, MissedChance, type GoTo } from './advice'
+import { TrailResult } from './trailCard'
 import { gameNow } from '../clock'
 
 // The report a hand-sent party brings home (2026-12-01): how each hero grew,
@@ -67,6 +68,7 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
       <ul className="growth-list">
         {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} />)}
       </ul>
+      {record.trail ? <TrailResult outcome={record.trail} /> : null}
       {/* A hero lost or badly hurt: how to grow from it; otherwise what the haul is for (2026-12-02). */}
       {(record.growth ?? []).some((entry) => entry.lost || entry.condition === 'dead' || entry.condition === 'critical')
         ? <GrowthAdvice save={save} report={record} onGo={onGo} />

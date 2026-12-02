@@ -1,0 +1,217 @@
+{
+  "chance": 0.45,
+  "firstTrips": 4,
+  "appearMs": 4000,
+  "events": [
+    {
+      "id": "chest",
+      "options": [
+        {
+          "id": "open",
+          "need": {
+            "class": "rogue"
+          },
+          "chance": 0.6,
+          "good": [
+            {
+              "kind": "gold",
+              "amount": 30
+            },
+            {
+              "kind": "material",
+              "amount": 4
+            }
+          ],
+          "bad": [
+            {
+              "kind": "injure"
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    },
+    {
+      "id": "wounded",
+      "options": [
+        {
+          "id": "help",
+          "need": {
+            "role": "healer"
+          },
+          "chance": 0.7,
+          "good": [
+            {
+              "kind": "visitor"
+            },
+            {
+              "kind": "morale",
+              "amount": 6
+            }
+          ],
+          "bad": [
+            {
+              "kind": "fatigue",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "options": [
+        {
+          "id": "take",
+          "need": {
+            "class": "archer"
+          },
+          "chance": 0.5,
+          "good": [
+            {
+              "kind": "xp",
+              "amount": 0.5
+            },
+            {
+              "kind": "material",
+              "amount": 3
+            }
+          ],
+          "bad": [
+            {
+              "kind": "fatigue",
+              "amount": 15
+            },
+            {
+              "kind": "injure"
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    },
+    {
+      "id": "altar",
+      "options": [
+        {
+          "id": "pray",
+          "need": {
+            "class": "cleric"
+          },
+          "chance": 0.5,
+          "good": [
+            {
+              "kind": "morale",
+              "amount": 10
+            }
+          ],
+          "bad": [
+            {
+              "kind": "morale",
+              "amount": -8
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    },
+    {
+      "id": "merchant",
+      "options": [
+        {
+          "id": "buy",
+          "cost": 12,
+          "chance": 1,
+          "good": [
+            {
+              "kind": "potion",
+              "potion": "heal",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    },
+    {
+      "id": "camp",
+      "options": [
+        {
+          "id": "rest",
+          "chance": 1,
+          "good": [
+            {
+              "kind": "fatigue",
+              "amount": -12
+            },
+            {
+              "kind": "affinity",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "need": {
+            "role": "tank"
+          },
+          "chance": 0.5,
+          "good": [
+            {
+              "kind": "gold",
+              "amount": 20
+            }
+          ],
+          "bad": [
+            {
+              "kind": "fatigue",
+              "amount": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bard",
+      "options": [
+        {
+          "id": "listen",
+          "need": {
+            "class": "bard"
+          },
+          "chance": 0.6,
+          "good": [
+            {
+              "kind": "morale",
+              "amount": 5
+            },
+            {
+              "kind": "affinity",
+              "amount": 3
+            }
+          ],
+          "bad": [
+            {
+              "kind": "fatigue",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "pass"
+        }
+      ]
+    }
+  ]
+}

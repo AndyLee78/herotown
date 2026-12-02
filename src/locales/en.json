@@ -2980,5 +2980,129 @@
       "school": "First goal: enrol a child",
       "magic": "First goal: make a trinket"
     }
+  },
+  "trail": {
+    "role": {"tank": "tank", "dps": "damage dealer", "healer": "healer", "support": "support"},
+    "tag": "On the road",
+    "pickHint": "Left alone, the party passes by. You will hear how it went when they are back.",
+    "picked": "Chosen: {{option}} · you will hear how it went when they are back",
+    "sure": "{{who}} along · certain",
+    "chance": "{{chance}}% to go well",
+    "needHint": "Certain with a {{who}}",
+    "cost": "{{gold}} gold",
+    "report": "On the road",
+    "passed": "Nothing was chosen, so the party passed by.",
+    "none": "They passed by without trouble.",
+    "effect": {
+      "gold": "+{{amount}} gold",
+      "material": "+{{amount}} {{material}}",
+      "xp": "+{{amount}} XP",
+      "morale": "Morale {{signed}}",
+      "fatigue": "Fatigue {{signed}}",
+      "affinity": "+{{amount}} closeness",
+      "potion": "+{{amount}} {{potion}}",
+      "injure": "{{name}} was hurt",
+      "visitor": "{{name}} will come to the inn",
+      "cost": "-{{amount}} gold"
+    },
+    "events": {
+      "chest": {
+        "title": "A locked chest",
+        "text": "A chest with a lock sits in the bushes by the road.",
+        "options": {
+          "open": "Open it",
+          "pass": "Walk on"
+        },
+        "good": {
+          "open": "There was treasure inside!"
+        },
+        "bad": {
+          "open": "It was a trap!"
+        }
+      },
+      "wounded": {
+        "title": "A wounded adventurer",
+        "text": "An adventurer lies on the road, asking for help.",
+        "options": {
+          "help": "Tend to them",
+          "pass": "Walk on"
+        },
+        "good": {
+          "help": "They thanked the party and promised to visit the village."
+        },
+        "bad": {
+          "help": "It took long, and the party tired."
+        }
+      },
+      "path": {
+        "title": "A hidden path",
+        "text": "A faint trail leads off through the grass.",
+        "options": {
+          "take": "Take the path",
+          "pass": "Keep to the road"
+        },
+        "good": {
+          "take": "Something precious lay at its end!"
+        },
+        "bad": {
+          "take": "They got lost for a while."
+        }
+      },
+      "altar": {
+        "title": "An old altar",
+        "text": "A faint light hangs over a mossy altar.",
+        "options": {
+          "pray": "Pray",
+          "pass": "Walk on"
+        },
+        "good": {
+          "pray": "A warm glow wrapped the party."
+        },
+        "bad": {
+          "pray": "Something ill made the party shrink back."
+        }
+      },
+      "merchant": {
+        "title": "A lost merchant",
+        "text": "A heavily laden merchant offers potions cheap.",
+        "options": {
+          "buy": "Buy potions",
+          "pass": "Decline"
+        },
+        "good": {
+          "buy": "They packed the healing potions."
+        },
+        "bad": {}
+      },
+      "camp": {
+        "title": "An abandoned camp",
+        "text": "Someone left a fire pit behind.",
+        "options": {
+          "rest": "Rest a while",
+          "search": "Search around"
+        },
+        "good": {
+          "rest": "They talked by the fire.",
+          "search": "They found a hidden purse!"
+        },
+        "bad": {
+          "search": "They found nothing and wore themselves out."
+        }
+      },
+      "bard": {
+        "title": "A wandering bard",
+        "text": "A bard is singing by the road.",
+        "options": {
+          "listen": "Sing along",
+          "pass": "Walk on"
+        },
+        "good": {
+          "listen": "The merry song lifted everyone."
+        },
+        "bad": {
+          "listen": "The song ran long and slowed them down."
+        }
+      }
+    }
   }
 }
