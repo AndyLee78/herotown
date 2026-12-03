@@ -205,6 +205,40 @@
       ]
     },
     {
+      "id": "goblin_warren",
+      "tier": 4,
+      "side": true,
+      "recommendedLevel": 12,
+      "monsterScale": 5.2,
+      "betweenHeal": 0.25,
+      "gold": 110,
+      "xp": 110,
+      "floors": [
+        {
+          "monsters": [
+            "goblin",
+            "goblin",
+            "goblin_shaman"
+          ]
+        },
+        {
+          "monsters": [
+            "hobgoblin",
+            "goblin",
+            "goblin",
+            "goblin_shaman"
+          ]
+        },
+        {
+          "monsters": [
+            "hobgoblin",
+            "goblin_king",
+            "goblin_shaman"
+          ]
+        }
+      ]
+    },
+    {
       "id": "bandit_fort",
       "tier": 5,
       "recommendedLevel": 14,
@@ -235,6 +269,40 @@
             "bandit_chief",
             "bandit_thug",
             "crossbowman"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spider_grove",
+      "tier": 5,
+      "side": true,
+      "recommendedLevel": 14,
+      "monsterScale": 4.15,
+      "betweenHeal": 0.25,
+      "gold": 140,
+      "xp": 140,
+      "floors": [
+        {
+          "monsters": [
+            "web_spider",
+            "web_spider",
+            "spider_spitter"
+          ]
+        },
+        {
+          "monsters": [
+            "web_spider",
+            "spider_spitter",
+            "web_spider",
+            "spider_spitter"
+          ]
+        },
+        {
+          "monsters": [
+            "web_spider",
+            "spider_matriarch",
+            "spider_spitter"
           ]
         }
       ]
@@ -272,6 +340,39 @@
       ]
     },
     {
+      "id": "cursed_library",
+      "tier": 6,
+      "side": true,
+      "recommendedLevel": 16,
+      "monsterScale": 3.8,
+      "betweenHeal": 0.25,
+      "gold": 170,
+      "xp": 170,
+      "floors": [
+        {
+          "monsters": [
+            "ink_golem",
+            "living_tome",
+            "living_tome"
+          ]
+        },
+        {
+          "monsters": [
+            "ink_golem",
+            "ink_golem",
+            "living_tome",
+            "living_tome"
+          ]
+        },
+        {
+          "monsters": [
+            "ink_golem",
+            "lich_scholar"
+          ]
+        }
+      ]
+    },
+    {
       "id": "dragon_nest",
       "tier": 7,
       "recommendedLevel": 20,
@@ -299,6 +400,41 @@
           "monsters": [
             "elder_dragon",
             "wyvern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirate_cove",
+      "tier": 7,
+      "side": true,
+      "recommendedLevel": 20,
+      "monsterScale": 8.45,
+      "betweenHeal": 0.25,
+      "gold": 200,
+      "xp": 200,
+      "floors": [
+        {
+          "monsters": [
+            "pirate",
+            "pirate",
+            "pirate_gunner"
+          ],
+          "trapChance": 0.4
+        },
+        {
+          "monsters": [
+            "sea_serpent",
+            "pirate",
+            "pirate_gunner",
+            "pirate_gunner"
+          ],
+          "trapChance": 0.4
+        },
+        {
+          "monsters": [
+            "sea_serpent",
+            "pirate_captain"
           ]
         }
       ]
@@ -332,6 +468,40 @@
           "monsters": [
             "frost_giant",
             "ice_troll"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crystal_depths",
+      "tier": 8,
+      "side": true,
+      "unlockTown": 8,
+      "recommendedLevel": 24,
+      "monsterScale": 7.55,
+      "betweenHeal": 0.25,
+      "gold": 240,
+      "xp": 250,
+      "floors": [
+        {
+          "monsters": [
+            "crystal_golem",
+            "crystal_crawler",
+            "shard_wisp"
+          ]
+        },
+        {
+          "monsters": [
+            "crystal_golem",
+            "crystal_crawler",
+            "crystal_crawler",
+            "shard_wisp"
+          ]
+        },
+        {
+          "monsters": [
+            "crystal_colossus",
+            "shard_wisp"
           ]
         }
       ]
@@ -372,6 +542,40 @@
       ]
     },
     {
+      "id": "ash_wastes",
+      "tier": 9,
+      "side": true,
+      "unlockTown": 8,
+      "recommendedLevel": 28,
+      "monsterScale": 11,
+      "betweenHeal": 0.25,
+      "gold": 280,
+      "xp": 300,
+      "floors": [
+        {
+          "monsters": [
+            "ash_hound",
+            "ash_hound",
+            "cinder_shaman"
+          ]
+        },
+        {
+          "monsters": [
+            "salamander",
+            "ash_hound",
+            "ash_hound",
+            "cinder_shaman"
+          ]
+        },
+        {
+          "monsters": [
+            "salamander",
+            "phoenix"
+          ]
+        }
+      ]
+    },
+    {
       "id": "sky_ruins",
       "tier": 10,
       "unlockTown": 9,
@@ -400,6 +604,40 @@
           "monsters": [
             "storm_roc",
             "sky_priest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thunder_peak",
+      "tier": 10,
+      "side": true,
+      "unlockTown": 9,
+      "recommendedLevel": 33,
+      "monsterScale": 11.25,
+      "betweenHeal": 0.25,
+      "gold": 330,
+      "xp": 360,
+      "floors": [
+        {
+          "monsters": [
+            "stone_giant",
+            "storm_elemental",
+            "thunder_bird"
+          ]
+        },
+        {
+          "monsters": [
+            "stone_giant",
+            "thunder_bird",
+            "storm_elemental",
+            "storm_elemental"
+          ]
+        },
+        {
+          "monsters": [
+            "thunder_titan",
+            "storm_elemental"
           ]
         }
       ]
@@ -435,6 +673,42 @@
           "monsters": [
             "demon_king",
             "void_caster"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "void_rift",
+      "tier": 11,
+      "side": true,
+      "unlockTown": 9,
+      "recommendedLevel": 40,
+      "monsterScale": 10.25,
+      "betweenHeal": 0.25,
+      "gold": 400,
+      "xp": 440,
+      "floors": [
+        {
+          "monsters": [
+            "void_spawn",
+            "void_knight",
+            "rift_watcher"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "void_knight",
+            "void_spawn",
+            "void_spawn",
+            "rift_watcher"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "void_herald",
+            "rift_watcher"
           ]
         }
       ]

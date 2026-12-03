@@ -114,7 +114,15 @@
     "frost_pass": {"material": "stone", "amount": 18, "fame": 70, "iron": 8, "wood": 18, "crystal": 6, "herb": 6},
     "ember_forge": {"material": "iron", "amount": 14, "fame": 80, "stone": 20, "wood": 16, "crystal": 8},
     "sky_ruins": {"material": "crystal", "amount": 14, "fame": 92, "stone": 20, "bone": 14, "herb": 10},
-    "demon_throne": {"material": "bone", "amount": 22, "fame": 110, "crystal": 12, "iron": 10, "stone": 22, "wood": 18}
+    "demon_throne": {"material": "bone", "amount": 22, "fame": 110, "crystal": 12, "iron": 10, "stone": 22, "wood": 18},
+    "goblin_warren": {"material": "iron", "amount": 10, "fame": 36, "wood": 12, "stone": 10, "bone": 4},
+    "spider_grove": {"material": "herb", "amount": 14, "fame": 44, "wood": 18, "bone": 6, "iron": 4},
+    "cursed_library": {"material": "crystal", "amount": 10, "fame": 52, "wood": 14, "bone": 8, "herb": 6},
+    "pirate_cove": {"material": "iron", "amount": 14, "fame": 60, "wood": 22, "stone": 10, "herb": 6},
+    "crystal_depths": {"material": "crystal", "amount": 16, "fame": 70, "stone": 20, "iron": 8, "bone": 6},
+    "ash_wastes": {"material": "bone", "amount": 18, "fame": 80, "stone": 18, "iron": 10, "herb": 6},
+    "thunder_peak": {"material": "stone", "amount": 24, "fame": 92, "iron": 14, "crystal": 8, "wood": 12},
+    "void_rift": {"material": "crystal", "amount": 20, "fame": 110, "bone": 16, "iron": 12, "herb": 12}
   },
   "buildings": [
     {

@@ -214,6 +214,9 @@ export type DungeonDef = {
   difficulty?: 1 | 2 | 3
   // The town level a late normal dungeon also waits for (2026-12-01).
   unlockTown?: number
+  // A side dungeon (2026-12-03): opens with its tier but is never needed to
+  // open the next one.
+  side?: boolean
 }
 
 // The weekday essences (Docs/endgame.md 4a).

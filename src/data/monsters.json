@@ -575,6 +575,591 @@
     {"id": "demon_knight", "tier": 11, "boss": false, "row": "front", "reach": "melee", "hp": 330, "attack": 22, "defense": 20, "speed": 10, "dot": 0, "weakHoly": true, "kind": "spirit", "traits": ["armor", "thorns"]},
     {"id": "shadow_fiend", "tier": 11, "boss": false, "row": "front", "reach": "melee", "hp": 220, "attack": 24, "defense": 8, "speed": 16, "dot": 0, "ambush": true, "weakHoly": true, "kind": "spirit", "traits": ["evasive"]},
     {"id": "void_caster", "tier": 11, "boss": false, "row": "back", "reach": "ranged", "hp": 150, "attack": 20, "defense": 7, "speed": 12, "dot": 8, "silence": 0.2, "weakHoly": true, "kind": "human", "traits": ["healer"]},
-    {"id": "demon_king", "tier": 11, "boss": true, "row": "front", "reach": "melee", "hp": 2000, "attack": 25, "defense": 20, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "weakHoly": true, "kind": "spirit", "traits": ["purge"], "phases": [{"at": 0.7, "summon": ["demon_knight", "void_caster"], "blastEvery": 4}, {"at": 0.35, "summon": ["shadow_fiend"], "blastEvery": 3, "attackUp": 0.25}]}
+    {"id": "demon_king", "tier": 11, "boss": true, "row": "front", "reach": "melee", "hp": 2000, "attack": 25, "defense": 20, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "weakHoly": true, "kind": "spirit", "traits": ["purge"], "phases": [{"at": 0.7, "summon": ["demon_knight", "void_caster"], "blastEvery": 4}, {"at": 0.35, "summon": ["shadow_fiend"], "blastEvery": 3, "attackUp": 0.25}]},
+    {
+      "id": "goblin",
+      "tier": 4,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 120,
+      "attack": 12,
+      "defense": 5,
+      "speed": 14,
+      "dot": 0,
+      "kind": "human",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "goblin_shaman",
+      "tier": 4,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 90,
+      "attack": 10,
+      "defense": 3,
+      "speed": 12,
+      "dot": 0,
+      "silence": 0.1,
+      "kind": "human",
+      "traits": [
+        "healer"
+      ]
+    },
+    {
+      "id": "hobgoblin",
+      "tier": 4,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 230,
+      "attack": 14,
+      "defense": 10,
+      "speed": 8,
+      "dot": 0,
+      "kind": "human",
+      "traits": [
+        "armor"
+      ]
+    },
+    {
+      "id": "goblin_king",
+      "tier": 4,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 780,
+      "attack": 19,
+      "defense": 10,
+      "speed": 11,
+      "dot": 0,
+      "aoeEvery": 4,
+      "phases": [
+        {
+          "at": 0.5,
+          "summon": [
+            "goblin",
+            "goblin"
+          ],
+          "attackUp": 0.15
+        }
+      ],
+      "kind": "human"
+    },
+    {
+      "id": "web_spider",
+      "tier": 5,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 140,
+      "attack": 15,
+      "defense": 7,
+      "speed": 12,
+      "dot": 6,
+      "poisonCap": 30,
+      "slow": 0.3,
+      "kind": "beast"
+    },
+    {
+      "id": "spider_spitter",
+      "tier": 5,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 100,
+      "attack": 16,
+      "defense": 4,
+      "speed": 12,
+      "dot": 10,
+      "poisonCap": 40,
+      "kind": "beast",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "spider_matriarch",
+      "tier": 5,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 720,
+      "attack": 20,
+      "defense": 11,
+      "speed": 11,
+      "dot": 12,
+      "poisonCap": 50,
+      "slow": 0.3,
+      "aoeEvery": 4,
+      "phases": [
+        {
+          "at": 0.6,
+          "summon": [
+            "web_spider",
+            "web_spider"
+          ]
+        }
+      ],
+      "kind": "beast"
+    },
+    {
+      "id": "living_tome",
+      "tier": 6,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 110,
+      "attack": 16,
+      "defense": 4,
+      "speed": 13,
+      "dot": 0,
+      "silence": 0.15,
+      "kind": "spirit",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "ink_golem",
+      "tier": 6,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 260,
+      "attack": 16,
+      "defense": 14,
+      "speed": 7,
+      "dot": 0,
+      "kind": "construct",
+      "traits": [
+        "thorns",
+        "nodot"
+      ]
+    },
+    {
+      "id": "lich_scholar",
+      "tier": 6,
+      "boss": true,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 900,
+      "attack": 19,
+      "defense": 9,
+      "speed": 11,
+      "dot": 0,
+      "silence": 0.25,
+      "blastEvery": 5,
+      "blastPower": 2,
+      "weakHoly": true,
+      "phases": [
+        {
+          "at": 0.5,
+          "summon": [
+            "living_tome",
+            "living_tome"
+          ],
+          "blastEvery": 4
+        }
+      ],
+      "kind": "undead",
+      "traits": [
+        "purge"
+      ]
+    },
+    {
+      "id": "pirate",
+      "tier": 7,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 180,
+      "attack": 19,
+      "defense": 10,
+      "speed": 12,
+      "dot": 0,
+      "kind": "human",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "pirate_gunner",
+      "tier": 7,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 110,
+      "attack": 21,
+      "defense": 5,
+      "speed": 10,
+      "dot": 0,
+      "kind": "human"
+    },
+    {
+      "id": "sea_serpent",
+      "tier": 7,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 260,
+      "attack": 18,
+      "defense": 12,
+      "speed": 10,
+      "dot": 0,
+      "slow": 0.25,
+      "kind": "beast",
+      "traits": [
+        "armor"
+      ]
+    },
+    {
+      "id": "pirate_captain",
+      "tier": 7,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 1000,
+      "attack": 22,
+      "defense": 13,
+      "speed": 12,
+      "dot": 0,
+      "aoeEvery": 4,
+      "phases": [
+        {
+          "at": 0.5,
+          "summon": [
+            "pirate",
+            "pirate_gunner"
+          ],
+          "attackUp": 0.15
+        }
+      ],
+      "kind": "human"
+    },
+    {
+      "id": "crystal_golem",
+      "tier": 8,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 300,
+      "attack": 17,
+      "defense": 17,
+      "speed": 7,
+      "dot": 0,
+      "kind": "construct",
+      "traits": [
+        "armor",
+        "thorns",
+        "nodot"
+      ]
+    },
+    {
+      "id": "shard_wisp",
+      "tier": 8,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 110,
+      "attack": 15,
+      "defense": 4,
+      "speed": 13,
+      "dot": 0,
+      "paralyze": 0.15,
+      "kind": "spirit",
+      "traits": [
+        "healer"
+      ]
+    },
+    {
+      "id": "crystal_crawler",
+      "tier": 8,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 170,
+      "attack": 18,
+      "defense": 10,
+      "speed": 14,
+      "dot": 0,
+      "ambush": true,
+      "kind": "beast",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "crystal_colossus",
+      "tier": 8,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 1350,
+      "attack": 22,
+      "defense": 18,
+      "speed": 8,
+      "dot": 0,
+      "blastEvery": 5,
+      "blastPower": 2,
+      "phases": [
+        {
+          "at": 0.5,
+          "summon": [
+            "crystal_golem"
+          ],
+          "blastEvery": 4
+        }
+      ],
+      "kind": "construct",
+      "traits": [
+        "thorns"
+      ]
+    },
+    {
+      "id": "ash_hound",
+      "tier": 9,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 200,
+      "attack": 19,
+      "defense": 10,
+      "speed": 15,
+      "dot": 8,
+      "kind": "beast",
+      "traits": [
+        "fireproof"
+      ]
+    },
+    {
+      "id": "salamander",
+      "tier": 9,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 260,
+      "attack": 19,
+      "defense": 14,
+      "speed": 10,
+      "dot": 10,
+      "kind": "dragon",
+      "traits": [
+        "fireproof",
+        "armor"
+      ]
+    },
+    {
+      "id": "cinder_shaman",
+      "tier": 9,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 120,
+      "attack": 17,
+      "defense": 5,
+      "speed": 12,
+      "dot": 0,
+      "kind": "human",
+      "traits": [
+        "healer",
+        "fireproof"
+      ]
+    },
+    {
+      "id": "phoenix",
+      "tier": 9,
+      "boss": true,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 1400,
+      "attack": 23,
+      "defense": 14,
+      "speed": 13,
+      "dot": 12,
+      "aoeEvery": 3,
+      "phases": [
+        {
+          "at": 0.4,
+          "summon": [
+            "ash_hound",
+            "ash_hound"
+          ],
+          "attackUp": 0.2
+        }
+      ],
+      "kind": "beast",
+      "traits": [
+        "fireproof"
+      ]
+    },
+    {
+      "id": "storm_elemental",
+      "tier": 10,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 140,
+      "attack": 20,
+      "defense": 6,
+      "speed": 13,
+      "dot": 0,
+      "paralyze": 0.2,
+      "kind": "spirit",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "thunder_bird",
+      "tier": 10,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 150,
+      "attack": 21,
+      "defense": 6,
+      "speed": 17,
+      "dot": 0,
+      "ambush": true,
+      "kind": "beast",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "stone_giant",
+      "tier": 10,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 360,
+      "attack": 20,
+      "defense": 19,
+      "speed": 8,
+      "dot": 0,
+      "kind": "human",
+      "traits": [
+        "armor"
+      ]
+    },
+    {
+      "id": "thunder_titan",
+      "tier": 10,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 1650,
+      "attack": 24,
+      "defense": 17,
+      "speed": 10,
+      "dot": 0,
+      "paralyze": 0.25,
+      "blastEvery": 4,
+      "blastPower": 2.2,
+      "phases": [
+        {
+          "at": 0.5,
+          "summon": [
+            "storm_elemental",
+            "storm_elemental"
+          ]
+        }
+      ],
+      "kind": "construct"
+    },
+    {
+      "id": "void_spawn",
+      "tier": 11,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 240,
+      "attack": 23,
+      "defense": 10,
+      "speed": 15,
+      "dot": 0,
+      "weakHoly": true,
+      "kind": "spirit",
+      "traits": [
+        "evasive"
+      ]
+    },
+    {
+      "id": "rift_watcher",
+      "tier": 11,
+      "boss": false,
+      "row": "back",
+      "reach": "ranged",
+      "hp": 160,
+      "attack": 21,
+      "defense": 7,
+      "speed": 12,
+      "dot": 0,
+      "silence": 0.2,
+      "weakHoly": true,
+      "kind": "spirit",
+      "traits": [
+        "healer"
+      ]
+    },
+    {
+      "id": "void_knight",
+      "tier": 11,
+      "boss": false,
+      "row": "front",
+      "reach": "melee",
+      "hp": 340,
+      "attack": 22,
+      "defense": 20,
+      "speed": 10,
+      "dot": 0,
+      "weakHoly": true,
+      "kind": "spirit",
+      "traits": [
+        "armor",
+        "thorns"
+      ]
+    },
+    {
+      "id": "void_herald",
+      "tier": 11,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 2050,
+      "attack": 25,
+      "defense": 19,
+      "speed": 11,
+      "dot": 0,
+      "blastEvery": 5,
+      "blastPower": 2.4,
+      "weakHoly": true,
+      "phases": [
+        {
+          "at": 0.7,
+          "summon": [
+            "void_knight"
+          ],
+          "blastEvery": 4
+        },
+        {
+          "at": 0.35,
+          "summon": [
+            "void_spawn",
+            "void_spawn"
+          ],
+          "blastEvery": 3,
+          "attackUp": 0.25
+        }
+      ],
+      "kind": "spirit",
+      "traits": [
+        "purge"
+      ]
+    }
   ]
 }

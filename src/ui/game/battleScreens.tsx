@@ -192,6 +192,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
                 <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
                 <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
               </span>
+              {entry.side && unlocked ? <Chip>{t('dungeon.side')}</Chip> : null}
               {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
               {!unlocked ? <Lock size={16} /> : null}
             </button>
@@ -210,10 +211,12 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
                 <span className="chips">
                   <Chip>{t('dungeon.recommended', { level: dungeon.recommendedLevel })}</Chip>
                   <Chip>{t('battle.floors', { count: dungeon.floors.length })}</Chip>
+                  {dungeon.side ? <Chip>{t('dungeon.side')}</Chip> : null}
                 </span>
               </div>
             </div>
             <p>{t(`dungeon.${dungeon.id}.hint`)}</p>
+            {dungeon.side ? <p className="muted">{t('dungeon.sideHint')}</p> : null}
             <DungeonRumor dungeonId={dungeon.id} cleared={save.cleared.includes(dungeon.id)} />
             <DungeonLootHint id={dungeon.id} tier={dungeon.tier} />
             {isNest(dungeon.id) ? (

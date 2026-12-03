@@ -2368,7 +2368,8 @@ export function dungeonUnlocked(state: GameState, id: string): boolean {
   if (dungeon.unlockTown != null && townLevelOf(state).level < dungeon.unlockTown) {
     return false
   }
-  const previous = dungeons.filter((entry) => entry.tier === dungeon.tier - 1)
+  // Side dungeons never hold the next tier back (Docs/dungeons.md, 2026-12-03).
+  const previous = dungeons.filter((entry) => entry.tier === dungeon.tier - 1 && !entry.side)
   // From tier 4 on, every dungeon of the tier before must be cleared (Docs/depth.md).
   if (dungeon.tier >= 4) {
     return previous.every((entry) => state.cleared.includes(entry.id))

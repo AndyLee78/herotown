@@ -156,6 +156,114 @@ const HUMANOIDS: Record<string, Omit<BodySpec, 'head' | 'stoop' | 'style' | 'bea
     shoe: '#1a1620',
     scale: 1.55,
   },
+  // Side dungeons (Docs/dungeons.md, 2026-12-03).
+  goblin: {
+    outfit: { body: '#5a4a30', trim: '#8a6a3a', pants: '#3a3020', weapon: 'dagger', scarf: true },
+    skin: '#6a9a3a',
+    eye: '#ffd23a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    scale: 0.7,
+  },
+  goblin_shaman: {
+    outfit: { body: '#4a3a5a', trim: '#7dff9a', pants: '#2e2438', weapon: 'staff', robe: true, hat: 'wizard' },
+    skin: '#6a9a3a',
+    eye: '#7dff9a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.08,
+    scale: 0.72,
+  },
+  hobgoblin: {
+    outfit: { body: '#5a3a2a', trim: '#3a2a20', pants: '#3a2a20', weapon: 'axe', pads: true, hat: 'helmet' },
+    skin: '#4a7a3a',
+    eye: '#ff8a3d',
+    hair: null,
+    scale: 1.1,
+  },
+  goblin_king: {
+    outfit: { body: '#6a2a2a', trim: '#d9b54a', pants: '#3a2020', weapon: 'mace', pads: true, robe: true, hat: 'crown' },
+    skin: '#5a8a3a',
+    eye: '#ffd23a',
+    eyeGlow: true,
+    hair: null,
+    scale: 1.3,
+  },
+  lich_scholar: {
+    outfit: { body: '#2a2040', trim: '#c79bff', pants: '#1a1428', weapon: 'tome', robe: true, hat: 'wizard' },
+    skin: '#c8c4b4',
+    eye: '#9fd8ff',
+    eyeGlow: true,
+    eyeSize: 1.4,
+    hair: null,
+    style: 'bald',
+    stoop: 0.1,
+    scale: 1.3,
+  },
+  pirate: {
+    outfit: { body: '#2a3a5a', trim: '#c0392b', pants: '#3a2e24', weapon: 'sword', scarf: true },
+    skin: '#d49d6e',
+    eye: '#2a2522',
+    hair: '#2a2020',
+    style: 'spiky',
+    scale: 1,
+  },
+  pirate_gunner: {
+    outfit: { body: '#e8e0cc', trim: '#2a3a5a', pants: '#3a2e24', weapon: 'crossbow', hat: 'hood' },
+    skin: '#c99470',
+    eye: '#2a2522',
+    hair: null,
+    scale: 0.95,
+  },
+  pirate_captain: {
+    outfit: { body: '#3a1e2e', trim: '#d9b54a', pants: '#2a1a20', weapon: 'sword', pads: true, robe: true, hat: 'feather' },
+    skin: '#d49d6e',
+    eye: '#2a2522',
+    hair: '#1a1210',
+    beard: true,
+    scale: 1.3,
+  },
+  cinder_shaman: {
+    outfit: { body: '#4a2a20', trim: '#ff8a3d', pants: '#2e1a14', weapon: 'staff', robe: true, hat: 'wizard' },
+    skin: '#a86a4a',
+    eye: '#ffb04a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    scale: 0.95,
+  },
+  stone_giant: {
+    outfit: { body: '#6a6458', trim: '#9fe8ff', pants: '#4a463e', weapon: 'pick', pads: true },
+    skin: '#8a8478',
+    eye: '#9fe8ff',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    scale: 1.55,
+  },
+  void_knight: {
+    outfit: { body: '#1a1428', trim: '#9b6bff', pants: '#120e1c', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+    skin: '#4a3a6a',
+    eye: '#c79bff',
+    eyeGlow: true,
+    eyeSize: 1.3,
+    hair: null,
+    shoe: '#0e0a14',
+    scale: 1.2,
+  },
+  void_herald: {
+    outfit: { body: '#140e22', trim: '#c79bff', pants: '#0e0a18', weapon: 'scepter', pads: true, robe: true, hat: 'crown' },
+    skin: '#5a4a7a',
+    eye: '#e6d4ff',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    style: 'bald',
+    shoe: '#0a0610',
+    scale: 1.6,
+  },
   kobold_mystic: {
     outfit: { body: '#6a8a3a', trim: '#d9b54a', pants: '#4a6a2e', weapon: 'staff', robe: true, hat: 'wizard' },
     skin: '#8ab84a',
@@ -281,10 +389,10 @@ export function buildEnemy(refId: string): Actor {
     if (refId === 'demon_knight') {
       addShield(rig)
     }
-    if (refId === 'shadow_fiend') {
+    if (refId === 'shadow_fiend' || refId === 'goblin') {
       addOffhandDagger(rig)
     }
-    if (refId === 'necromancer') {
+    if (refId === 'necromancer' || refId === 'lich_scholar') {
       addNecromancerGlow(rig)
     }
     return rig
@@ -338,6 +446,43 @@ export function buildEnemy(refId: string): Actor {
       return flyerOf({ body: '#8a6ab0', belly: '#c9b4e0', tail: '#6a4a90', head: '#e8d4c0', snout: '#d9b54a', horn: '#5a3a78', wing: '#7a5aa0', wing2: '#a88ac8', glow: '#e6d4ff', eye: '#ffe27a' })
     case 'storm_roc':
       return grown(flyerOf({ body: '#4a5a78', belly: '#c9d4e8', tail: '#3a4a68', head: '#e8eef6', snout: '#d9b54a', horn: '#2a3a58', wing: '#3a4a68', wing2: '#6a7a98', glow: '#7fe3ff', eye: '#ffe27a' }), 2)
+    // Side dungeons (Docs/dungeons.md, 2026-12-03).
+    case 'web_spider':
+      return grown(spiderOf({ body: '#4a4a52', back: '#5a5a64', mark: '#e8e4da', eye: '#ff4b4b', leg: '#3a3a42' }), 1.3)
+    case 'spider_spitter':
+      return grown(spiderOf({ body: '#3a4a2a', back: '#4a5a34', mark: '#b6ff4a', eye: '#b6ff4a', leg: '#2a3420' }), 1.15)
+    case 'spider_matriarch':
+      return grown(spiderOf({ body: '#2a1a2e', back: '#3a243e', mark: '#c0392b', eye: '#ff4b4b', leg: '#1e1422' }), 2.4)
+    case 'living_tome':
+      return wispOf({ core: '#7a4a2a', inner: '#f2e6c8', a: '#c79bff', b: '#9b6bff', c: '#e6d4ff' })
+    case 'ink_golem':
+      return golemOf({ body: '#1e1e2a', crack: '#4a6aff', head: '#2a2a3a', limb: '#16161e', foot: '#20202a', moss: '#7a8aff', eye: '#e6eaff' })
+    case 'sea_serpent':
+      return beast({ fur: '#2a6a7a', belly: '#9fd8c8', eye: '#ffe27a', legHeight: 0.12, size: 1.35, ears: 'small' })
+    case 'crystal_golem':
+      return golemOf({ body: '#5a4a8a', crack: '#d4a8ff', head: '#6a5a9a', limb: '#4a3a7a', foot: '#3a2e62', moss: '#f0d8ff', eye: '#ffffff' })
+    case 'shard_wisp':
+      return wispOf({ core: '#e6d4ff', inner: '#ffffff', a: '#c79bff', b: '#9fd8ff', c: '#f0e6ff' })
+    case 'crystal_crawler':
+      return spiderOf({ body: '#6a5a9a', back: '#8a7ab8', mark: '#f0d8ff', eye: '#ffffff', leg: '#4a3a7a' })
+    case 'crystal_colossus':
+      return grown(golemOf({ body: '#4a3a7a', crack: '#f0d8ff', head: '#5a4a8a', limb: '#3a2e62', foot: '#2e2452', moss: '#ffffff', eye: '#ffe27a' }), 1.75)
+    case 'ash_hound':
+      return beast({ fur: '#3a2a26', belly: '#ff6a3a', eye: '#ffb04a', legHeight: 0.3, size: 1.1, ears: 'pointed' })
+    case 'salamander':
+      return beast({ fur: '#c0392b', belly: '#ffb04a', eye: '#ffe27a', legHeight: 0.14, size: 1.3, ears: 'small' })
+    case 'phoenix':
+      return grown(flyerOf({ body: '#e0502a', belly: '#ffd23a', tail: '#ff8a3d', head: '#ff6a3a', snout: '#ffd23a', horn: '#ffb04a', wing: '#ff6a3a', wing2: '#ffd23a', glow: '#ffe27a', eye: '#ffffff' }), 1.9)
+    case 'storm_elemental':
+      return wispOf({ core: '#9fd8ff', inner: '#ffffff', a: '#ffe27a', b: '#7fe3ff', c: '#e6f4ff' })
+    case 'thunder_bird':
+      return flyerOf({ body: '#2a3a6a', belly: '#9fd8ff', tail: '#1e2a52', head: '#3a4a7a', snout: '#ffe27a', horn: '#ffe27a', wing: '#2a3a6a', wing2: '#7fe3ff', glow: '#ffe27a', eye: '#ffffff' })
+    case 'thunder_titan':
+      return grown(golemOf({ body: '#4a5468', crack: '#ffe27a', head: '#5a6478', limb: '#3a4458', foot: '#2e3648', moss: '#7fe3ff', eye: '#ffffff' }), 1.8)
+    case 'void_spawn':
+      return beast({ fur: '#1e1430', belly: '#6a4a9a', eye: '#e6d4ff', legHeight: 0.24, size: 1.05, ears: 'pointed' })
+    case 'rift_watcher':
+      return wispOf({ core: '#2a1a3a', inner: '#e6d4ff', a: '#9b6bff', b: '#c79bff', c: '#4a2a6a' })
     default:
       return blob('#c96b6b', '#d98f8f', 1)
   }
@@ -491,25 +636,31 @@ function toad(): Creature {
   return c
 }
 
+type SpiderPalette = { body: string; back: string; mark: string; eye: string; leg: string }
+
 function spider(): Creature {
+  return spiderOf({ body: '#3a2f38', back: '#4a3d48', mark: '#c0392b', eye: '#ff4b4b', leg: '#2e252c' })
+}
+
+function spiderOf(p: SpiderPalette): Creature {
   const c = creature('spider', 0.6)
   c.body.add(
     new Builder()
-      .box(0.5, 0.38, 0.52, '#3a2f38', 0, 0.36, -0.24)
-      .box(0.14, 0.14, 0.02, '#c0392b', 0, 0.44, -0.5)
-      .box(0.32, 0.24, 0.32, '#4a3d48', 0, 0.3, 0.16)
-      .box(0.05, 0.05, 0.02, '#ff4b4b', -0.08, 0.36, 0.32, { glow: true })
-      .box(0.05, 0.05, 0.02, '#ff4b4b', 0.08, 0.36, 0.32, { glow: true })
-      .box(0.04, 0.04, 0.02, '#ff4b4b', -0.04, 0.3, 0.32, { glow: true })
-      .box(0.04, 0.04, 0.02, '#ff4b4b', 0.04, 0.3, 0.32, { glow: true })
+      .box(0.5, 0.38, 0.52, p.body, 0, 0.36, -0.24)
+      .box(0.14, 0.14, 0.02, p.mark, 0, 0.44, -0.5)
+      .box(0.32, 0.24, 0.32, p.back, 0, 0.3, 0.16)
+      .box(0.05, 0.05, 0.02, p.eye, -0.08, 0.36, 0.32, { glow: true })
+      .box(0.05, 0.05, 0.02, p.eye, 0.08, 0.36, 0.32, { glow: true })
+      .box(0.04, 0.04, 0.02, p.eye, -0.04, 0.3, 0.32, { glow: true })
+      .box(0.04, 0.04, 0.02, p.eye, 0.04, 0.3, 0.32, { glow: true })
       .build(),
   )
   const legs = new THREE.Group()
   const leg = new Builder()
   for (const side of [-1, 1]) {
     for (const [z, spread] of [[0.26, 0.5], [0.12, 0.2], [-0.02, -0.15], [-0.16, -0.45]] as const) {
-      leg.box(0.34, 0.05, 0.05, '#2e252c', side * 0.3, 0.38, z, { ry: side * spread, rz: side * -0.5 })
-      leg.box(0.05, 0.34, 0.05, '#2e252c', side * 0.48, 0.17, z + side * 0, { rz: side * 0.25 })
+      leg.box(0.34, 0.05, 0.05, p.leg, side * 0.3, 0.38, z, { ry: side * spread, rz: side * -0.5 })
+      leg.box(0.05, 0.34, 0.05, p.leg, side * 0.48, 0.17, z + side * 0, { rz: side * 0.25 })
     }
   }
   legs.add(leg.build({ castShadow: false }))

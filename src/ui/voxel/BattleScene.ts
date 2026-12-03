@@ -208,6 +208,15 @@ export function battleTheme(tier: number, dungeonId?: string, backdrop?: BattleB
   if (dungeonId === 'ember_forge') return { ...THEMES.flame, intensity: 2 }
   if (dungeonId === 'sky_ruins') return { ...THEMES.light, intensity: 2 }
   if (dungeonId === 'demon_throne') return { ...THEMES.abyss, intensity: 2 }
+  // Side dungeons (2026-12-03).
+  if (dungeonId === 'goblin_warren') return { ...THEMES[2], intensity: 2 }
+  if (dungeonId === 'spider_grove') return { ...THEMES.spring, intensity: 2 }
+  if (dungeonId === 'cursed_library') return THEMES.lich
+  if (dungeonId === 'pirate_cove') return { ...THEMES.summer, intensity: 2 }
+  if (dungeonId === 'crystal_depths') return { ...THEMES[3], intensity: 2 }
+  if (dungeonId === 'ash_wastes') return { ...THEMES.flame, intensity: 2 }
+  if (dungeonId === 'thunder_peak') return THEMES.titan
+  if (dungeonId === 'void_rift') return { ...THEMES.abyss, intensity: 2 }
   if (backdrop?.special === 'weekday' && backdrop.element) {
     const base = THEMES[backdrop.element]
     return { ...base, intensity: backdrop.difficulty ?? 1 }
