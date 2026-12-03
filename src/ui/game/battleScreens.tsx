@@ -48,6 +48,7 @@ import { autoStatus,
   type Supplies,
   type TargetPriority,
   townLevelOf,
+  tripRoom,
   lowMorale,
   lifeRules,
 } from '../../core'
@@ -1008,9 +1009,11 @@ function SuppliesPicker({ save, preset, onAction }: { save: GameState; preset: P
   const { t } = useTranslation()
   const wanted = preset.supplies ?? {}
   const carried = POTION_IDS.reduce((sum, id) => sum + (wanted[id] ?? 0), 0)
+  // An alchemist in the party packs more (Docs/combat-depth.md 7).
+  const room = tripRoom(preset.slots.flatMap(({ id }) => save.roster.find((hero) => hero.id === id)?.classId ?? []))
   const setCount = (id: PotionId, next: number) => {
     const others = carried - (wanted[id] ?? 0)
-    const count = Math.max(0, Math.min(next, save.potions[id] ?? 0, alchemyRules.potionsPerTrip - others))
+    const count = Math.max(0, Math.min(next, save.potions[id] ?? 0, room - others))
     onAction({ type: 'supplies', potionId: id, count, presetId: preset.id })
   }
   return (
@@ -1018,12 +1021,12 @@ function SuppliesPicker({ save, preset, onAction }: { save: GameState; preset: P
     <details className="fold supplies-picker">
       <summary>
         <strong>{t('battle.supplies')}</strong>
-        <span className="muted">{t('battle.carry', { count: carried, max: alchemyRules.potionsPerTrip })}</span>
+        <span className="muted">{t('battle.carry', { count: carried, max: room })}</span>
         {POTION_IDS.filter((id) => (wanted[id] ?? 0) > 0).map((id) => (
           <Chip key={id}>{t(`potion.${id}`)} {wanted[id]}</Chip>
         ))}
       </summary>
-      <span className="muted">{t('potion.rules', { max: alchemyRules.potionsPerTrip })}</span>
+      <span className="muted">{t('potion.rules', { max: room })}</span>
       {POTION_IDS.map((id) => (
         <span key={id} className="supply-row">
           {/* What each potion does, right where it is chosen (2026-11-30). */}

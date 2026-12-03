@@ -3,7 +3,7 @@ import { addSupplies } from './alchemy'
 import { classById, dungeonById, lifeRules, villageRules } from './data'
 import { gainXp } from './dungeon'
 import { addAffinity, femaleChance } from './family'
-import { townLevelOf, visitorCap, type Expedition, type GameState, type MaterialName } from './game'
+import { openClasses, townLevelOf, visitorCap, type Expedition, type GameState, type MaterialName } from './game'
 import { distinctNames, generateHero, takenNames } from './hero'
 import { shiftMorale } from './morale'
 import { createRng } from './rng'
@@ -178,7 +178,7 @@ export function settleTrail(state: GameState, trip: Expedition, report: DungeonR
         if (next.visitors.length >= visitorCap(next.buildings.inn)) break
         const nonce = next.visitorNonce + 1
         const level = townLevelOf(next)
-        const [drawn] = distinctNames([generateHero(rng, `${next.seed}-t${nonce}`, level.visitorPotential, femaleChance(next))], takenNames(next), next.seed + nonce * 11 + 401)
+        const [drawn] = distinctNames([generateHero(rng, `${next.seed}-t${nonce}`, level.visitorPotential, femaleChance(next), undefined, 0, false, false, 1, openClasses(next))], takenNames(next), next.seed + nonce * 11 + 401)
         const visitor = { ...arrive(drawn!, rng, level.level), arrivedAt: trip.returnAt }
         next = { ...next, visitorNonce: nonce, visitors: [...next.visitors, visitor] }
         landed.push({ kind: 'visitor', name: visitor.name })

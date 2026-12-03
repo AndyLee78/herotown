@@ -95,6 +95,10 @@ export type BattleUnit = {
   // Learned skills (Docs/skills.md).
   guard: number
   volleyEvery: number
+  // New classes (Docs/combat-depth.md 7): mending, free bombs, stronger potions.
+  mendEvery: number
+  brewEvery: number
+  potionPower: number
   weaken: number
   cleanse: boolean
   regen: number
@@ -229,6 +233,9 @@ const STATUS_FREE = {
   ambushPower: 1,
   guard: 0,
   volleyEvery: 0,
+  mendEvery: 0,
+  brewEvery: 0,
+  potionPower: 0,
   weaken: 0,
   cleanse: false,
   regen: 0,
@@ -385,7 +392,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     weakSilver: false,
     weakFlame: false,
     element,
-    holy: hero.classId === 'cleric',
+    holy: klass.holy ?? false,
     ...STATUS_FREE,
     disarm: Math.max(hero.classId === 'rogue' ? magicRules.disarm : 0, trinkets.has('trapSense') ? magicRules.senseDisarm : 0),
     alert: trinkets.has('alert') || learned.alert,
@@ -405,6 +412,9 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     interrupt: klass.interrupt ?? false,
     guard: learned.guard,
     volleyEvery: learned.volleyEvery,
+    mendEvery: learned.mendEvery,
+    brewEvery: learned.brewEvery,
+    potionPower: learned.potionPower,
     weaken: learned.weaken * (1 + learned.weakenPower),
     cleanse: learned.cleanse,
     regen: learned.regen,
@@ -803,6 +813,14 @@ function heroAct(
       return
     }
   }
+  // A paladin lays hands on the weakest ally every few actions (Docs/combat-depth.md 7).
+  if (actor.mendEvery > 0 && (actor.actions + 1) % actor.mendEvery === 0) {
+    const patient = lowestRatio(living(heroes))
+    if (patient && patient.hp / patient.maxHp < tactics.healBelow / 100) {
+      heal(actor, patient, rng, tick, log)
+      return
+    }
+  }
   if (actor.role === 'support' && !actor.opened && (actor.hasBuff || actor.hasDebuff)) {
     actor.opened = true
     if (actor.hasBuff) {
@@ -826,6 +844,11 @@ function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng:
   if (!pool.length) {
     return
   }
+  // An alchemist throws a free bomb every few actions (Docs/combat-depth.md 7).
+  if (actor.brewEvery > 0 && (actor.actions + 1) % actor.brewEvery === 0 && throwBomb(actor, enemies, rng, tick, log)) {
+    actor.struck = true
+    return
+  }
   // Slam and volley: every few actions the hit lands on everyone in reach.
   if (actor.aoe || (actor.volleyEvery > 0 && (actor.actions + 1) % actor.volleyEvery === 0)) {
     if (!actor.aoe) {
@@ -847,9 +870,38 @@ function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng:
   actor.struck = true
 }
 
+// What an alchemist throws without spending the party's stock: acid on a
+// shell, a corrosive on a mending boss, else fire on the crowd.
+function throwBomb(actor: BattleUnit, enemies: BattleUnit[], rng: Rng, tick: number, log: LogEntry[]): boolean {
+  const power = 1 + actor.potionPower
+  const shelled = living(enemies).find((enemy) => enemy.shell > 0 && enemy.acid <= 0)
+  if (shelled) {
+    shelled.acid = Math.round(tests.acidActions * power)
+    push(log, tick, 'log.brew', { ...actorParams(actor), ...targetParams(shelled), potion: 'acid' })
+    return true
+  }
+  const mending = living(enemies).find((enemy) => enemy.regenShare > 0 && enemy.corroded <= 0 && enemy.hp < enemy.maxHp)
+  if (mending) {
+    mending.corroded = Math.round(tests.corrodeActions * power)
+    push(log, tick, 'log.brew', { ...actorParams(actor), ...targetParams(mending), potion: 'corrosive' })
+    return true
+  }
+  const pool = living(enemies)
+  if (!pool.length) {
+    return false
+  }
+  push(log, tick, 'log.brew', { ...actorParams(actor), ...targetParams(pool[0]!), potion: 'firebomb' })
+  for (const target of pool) {
+    strike(actor, target, rng, tick, log, tests.brewPower * power, true)
+  }
+  return true
+}
+
 // A hero drinks at most one potion instead of acting: cures first, then healing.
+// An alchemist in the party makes each one stronger (Docs/combat-depth.md 7).
 function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number, log: LogEntry[], heroes: BattleUnit[], enemies: BattleUnit[]): boolean {
   const has = (id: PotionId) => (kit.stock[id] ?? 0) > 0
+  const power = 1 + Math.max(0, ...living(heroes).map((hero) => hero.potionPower))
   const drink = (id: PotionId) => {
     kit.stock[id] = (kit.stock[id] ?? 0) - 1
     kit.used[id] = (kit.used[id] ?? 0) + 1
@@ -882,26 +934,26 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
     drink('holy')
     for (const hero of living(heroes)) {
       hero.cursed = 0
-      hero.immuneCurse = tests.holyImmune + 1
+      hero.immuneCurse = Math.round(tests.holyImmune * power) + 1
     }
     return true
   }
   const shelled = living(enemies).find((enemy) => enemy.shell > 0 && enemy.acid <= 0)
   if (shelled && has('acid')) {
     drink('acid')
-    shelled.acid = tests.acidActions
+    shelled.acid = Math.round(tests.acidActions * power)
     return true
   }
   const mending = living(enemies).find((enemy) => enemy.regenShare > 0 && enemy.corroded <= 0 && enemy.hp < enemy.maxHp)
   if (mending && has('corrosive')) {
     drink('corrosive')
-    mending.corroded = tests.corrodeActions
+    mending.corroded = Math.round(tests.corrodeActions * power)
     return true
   }
   if (living(enemies).some((enemy) => enemy.boss && enemy.enrageAt > 0) && !heroes.some((hero) => hero.might > 0) && has('might')) {
     drink('might')
     for (const hero of heroes) {
-      hero.might = tests.mightAttack
+      hero.might = tests.mightAttack * power
     }
     return true
   }
@@ -909,14 +961,14 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
   if (adds.length >= tests.firebombAt && has('firebomb')) {
     drink('firebomb')
     for (const enemy of adds) {
-      hurt(enemy, Math.max(1, Math.round(enemy.maxHp * tests.firebombShare)), tick, log, 'log.attack', actor)
+      hurt(enemy, Math.max(1, Math.round(enemy.maxHp * Math.min(1, tests.firebombShare * power))), tick, log, 'log.attack', actor)
     }
     return true
   }
   const below = tactics.potionBelow ?? alchemyRules.potionBelow
   if (actor.hp / actor.maxHp < below / 100 && has('heal')) {
     drink('heal')
-    const amount = Math.round(actor.maxHp * (potionById('heal')?.heal ?? 0) * healFactor(actor))
+    const amount = Math.round(actor.maxHp * (potionById('heal')?.heal ?? 0) * power * healFactor(actor))
     const healed = Math.min(actor.maxHp - actor.hp, amount)
     actor.hp += healed
     push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(actor), amount: healed })

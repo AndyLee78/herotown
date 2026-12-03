@@ -787,7 +787,9 @@
     "mage": "마법사",
     "cleric": "성직자",
     "bard": "음유시인",
-    "dancer": "무희"
+    "dancer": "무희",
+    "paladin": "성기사",
+    "alchemist": "연금술사"
   },
   "gender": {
     "male": "남",
@@ -998,6 +1000,16 @@
         "charm": "매혹",
         "blade": "칼날",
         "wind": "바람"
+      },
+      "paladin": {
+        "aegis": "수호",
+        "mercy": "자비",
+        "judgment": "심판"
+      },
+      "alchemist": {
+        "brewing": "조제",
+        "throwing": "투척",
+        "elixirs": "영약"
       }
     },
     "mastery": {
@@ -1035,6 +1047,16 @@
         "charm": "매혹 숙련",
         "blade": "칼날 숙련",
         "wind": "바람 숙련"
+      },
+      "paladin": {
+        "aegis": "수호 숙련",
+        "mercy": "자비 숙련",
+        "judgment": "심판 숙련"
+      },
+      "alchemist": {
+        "brewing": "조제 숙련",
+        "throwing": "투척 숙련",
+        "elixirs": "영약 숙련"
       }
     },
     "skill": {
@@ -1093,6 +1115,22 @@
         "climax": "절정",
         "gale": "질풍",
         "whirl": "회오리"
+      },
+      "paladin": {
+        "shelter": "방패 막기",
+        "sanctity": "신성한 가호",
+        "purge": "정화의 손길",
+        "grace": "은총",
+        "radiance": "광휘",
+        "verdict": "심판의 일격"
+      },
+      "alchemist": {
+        "salve": "방호 연고",
+        "philter": "비약",
+        "bomb": "폭탄 제조",
+        "volatile": "휘발성 배합",
+        "quicksilver": "수은 촉진제",
+        "elixir": "영약"
       }
     },
     "effect": {
@@ -1145,6 +1183,9 @@
       "curseGuard": "파티 저주 효과 −{{percent}}%",
       "charmGuard": "파티 매혹 확률 −{{percent}}%",
       "intercept": "표식 일격을 대신 받음(−50%)",
+      "mendEvery": "{{value}}번째 행동마다 가장 약한 동료 치유",
+      "brewEvery": "{{value}}번째 행동마다 폭탄 투척(물약 소모 없음)",
+      "potionPower": "파티 물약 효과 +{{percent}}%",
       "steadfast": "기절 면역",
       "alert": "기습 경고",
       "farsight": "파티 함정·기습 면역",
@@ -1316,6 +1357,18 @@
       "veil": "장막",
       "flourish": "피날레",
       "encore": "앵콜"
+    },
+    "paladin": {
+      "strike": "성검",
+      "oath": "맹세",
+      "mend": "안수",
+      "smite": "성스러운 일격"
+    },
+    "alchemist": {
+      "toss": "병 던지기",
+      "tincture": "팅크",
+      "flask": "화염 병",
+      "draught": "활력 물약"
     }
   },
   "gear": {
@@ -1340,6 +1393,14 @@
     "dancer": {
       "weapon": "리본",
       "armor": "천옷"
+    },
+    "paladin": {
+      "weapon": "성검",
+      "armor": "판금"
+    },
+    "alchemist": {
+      "weapon": "지팡이",
+      "armor": "앞치마"
     }
   },
   "promotion": {
@@ -2465,6 +2526,7 @@
     "phase": "{{actor}}, {{phase}}단계로 바뀐다",
     "summon": "{{actor}}, {{summoned}} 소환",
     "volley": "{{actor}}, 휩쓸기!",
+    "brew": "{{actor}}, {{target}}에게 {{potion}} 투척",
     "weaken": "{{target}}, 약화",
     "cleanse": "{{target}}, 중독 정화"
   },
@@ -2830,7 +2892,9 @@
       "mage": "대마법사",
       "cleric": "대사제",
       "bard": "음유 대가",
-      "dancer": "바람의 무희"
+      "dancer": "바람의 무희",
+      "paladin": "성전 기사",
+      "alchemist": "대연금술사"
     },
     "effect": {
       "warrior": "모든 잠재력 +3 · 받는 피해 −6%",
@@ -2839,7 +2903,9 @@
       "mage": "모든 잠재력 +3 · 광역 공격 +10%",
       "cleric": "모든 잠재력 +3 · 회복 +10%",
       "bard": "모든 잠재력 +3 · 파티 공격 +2%",
-      "dancer": "모든 잠재력 +3 · 회피 +5%"
+      "dancer": "모든 잠재력 +3 · 회피 +5%",
+      "paladin": "모든 잠재력 +3 · 받는 피해 −4%",
+      "alchemist": "모든 잠재력 +3 · 물약 효과 +10%"
     }
   },
   "marks": {

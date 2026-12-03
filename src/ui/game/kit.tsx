@@ -235,7 +235,7 @@ export function recoveryText(t: TFunction, hero: Hero, now: number): string | nu
 
 export function itemLabel(t: TFunction, item: Gear, fallback: Hero['classId'], heirBonus = 0): string {
   const owner = item.id.split('.')[0] ?? fallback
-  const classes = ['warrior', 'rogue', 'archer', 'mage', 'cleric', 'bard', 'dancer']
+  const classes = ['warrior', 'rogue', 'archer', 'mage', 'cleric', 'bard', 'dancer', 'paladin', 'alchemist']
   const classId = classes.includes(owner) ? owner : fallback
   // Uniques go by their own name (Docs/identity.md 5c).
   const name = item.unique ? t(`unique.${item.unique}`) : item.recipeId === 'starter' ? t(`gear.${classId}.${item.slot}`) : recipeLabel(t, item.recipeId, item.type)

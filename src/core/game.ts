@@ -31,14 +31,14 @@ import { autoFormation } from './formation'
 import { forgetSkill, readDrills, runDrills, startDrill, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
-import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, type AlchemyJob } from './alchemy'
+import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
+import { BASE_CLASSES, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -941,6 +941,9 @@ function apply(state: GameState, action: GameAction): GameState {
       femaleChance(state),
       neededClasses(state, []),
       giftBonus(state),
+      false,
+      1,
+      openClasses(state),
     ).map((hero) => ({ ...hero, arrivedAt: now }))
     return {
       ...state,
@@ -1637,7 +1640,7 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   // A talent manager at the inn brings one more and doubles the gifted chance (Docs/growth.md).
   const scout = postHolder(state, 'talent')
   const count = visitorCap(state.buildings.inn) + (scout ? postRules.talent.extraVisitors : 0)
-  const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1)
+  const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1, openClasses(state))
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
   // No two in the village share a name (2026-12-02).
@@ -1703,9 +1706,20 @@ function neededClasses(state: GameState, visitors: Hero[]): ClassId[] {
   const present = [...state.roster.filter((hero) => hero.condition !== 'dead' && !isChild(hero)), ...visitors]
   // One per party: at least three, or as many as the guild sends out at once.
   const wanted = Math.max((progression as { neededPerRole?: number }).neededPerRole ?? 1, expeditionSlots(state.buildings.guild))
-  return (progression.neededRoles as Role[])
+  const roles = (progression.neededRoles as Role[])
     .filter((role) => present.filter((hero) => classById(hero.classId).role === role).length < wanted)
     .flatMap((role) => classList.find((klass) => klass.role === role && !klass.femaleOnly)?.id ?? [])
+  // A class the village has just opened comes to the inn until one is hired (Docs/combat-depth.md 7).
+  const fresh = openClasses(state).filter((id) => !BASE_CLASSES.includes(id) && !present.some((hero) => hero.classId === id) && !state.visitors.some((hero) => hero.classId === id))
+  return [...roles, ...fresh]
+}
+
+// Classes that may come to the inn: the first seven, and the rest once the
+// village reaches their mark (Docs/combat-depth.md 7).
+export function openClasses(state: Pick<GameState, 'chapter' | 'buildings'>): ClassId[] {
+  return classList.filter(({ unlock }) => !unlock
+    || ((unlock.chapter == null || (state.chapter ?? 0) >= unlock.chapter) && (unlock.alchemy == null || state.buildings.alchemy >= unlock.alchemy)))
+    .map(({ id }) => id)
 }
 
 // Exported for the advice, which tries it on a copy (2026-12-02).
@@ -1991,7 +2005,7 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
   next = { ...next, auto: { ...next.auto, nonce } }
   const battleSeed = next.seed + 9000 + nonce
   // Auto runs carry the preset's potions too, and bring back the rest.
-  const carry = takeSupplies(next.potions, preset?.supplies)
+  const carry = takeSupplies(next.potions, preset?.supplies, tripRoom(members.map(({ hero }) => hero.classId)))
   const result = runDungeon(members, dungeonId, preset?.tactics ?? DEFAULT_TACTICS, battleSeed, carry.taken, nestVariant(next, dungeonId))
   if (!result.ok) {
     return next
@@ -2498,7 +2512,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   }
   // The first expedition of a day keeps the old seed so earlier results replay.
   const battleSeed = state.seedLocked ? state.seed : state.seed + state.day + state.expeditionNonce * 7919
-  const carry = takeSupplies(state.potions, preset.supplies)
+  const carry = takeSupplies(state.potions, preset.supplies, tripRoom(party.map(({ hero }) => hero.classId)))
   // The abyss is laid out below its checkpoint as the party sets out.
   const abyssFrom = dungeon.special === 'endless' ? state.abyss.checkpoint : undefined
   // The raid: this week's boss, with whatever health it has left (Docs/endgame.md 4c).

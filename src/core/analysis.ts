@@ -512,6 +512,7 @@ export function timelineOf(report: DungeonReport, samples = 120): Timeline {
         marks.push({ log: at, kind: 'phase' })
         break
       case 'log.potion':
+      case 'log.brew':
         marks.push({ log: at, kind: 'potion', ...(actor ? { heroId: actor } : {}) })
         break
       case 'log.retreat':

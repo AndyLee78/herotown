@@ -586,6 +586,7 @@
       "femaleOnly": false,
       "reach": "ranged",
       "aoe": false,
+      "holy": true,
       "hpBase": 26,
       "hpPerVit": 4.5,
       "attackStat": "wil",
@@ -1015,6 +1016,312 @@
           "id": "dancer.wind",
           "mastery": {
             "speed": 0.04
+          }
+        }
+      ]
+    },
+    {
+      "id": "paladin",
+      "role": "tank",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "interrupt": true,
+      "holy": true,
+      "unlock": {
+        "chapter": 5
+      },
+      "hpBase": 32,
+      "hpPerVit": 6.5,
+      "attackStat": "str",
+      "attackScale": 1.05,
+      "defenseScale": 0.45,
+      "healScale": 3.0,
+      "skills": [
+        {
+          "id": "paladin.strike",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "mendEvery": 4
+          }
+        },
+        {
+          "id": "paladin.oath",
+          "kind": "taunt",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "threat": 25
+          }
+        },
+        {
+          "id": "paladin.shelter",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "intercept": true,
+            "hp": 0.05
+          }
+        },
+        {
+          "id": "paladin.sanctity",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "curseGuard": 0.5
+          }
+        },
+        {
+          "id": "paladin.mend",
+          "kind": "heal",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "mendEvery": 2,
+            "heal": 0.1
+          }
+        },
+        {
+          "id": "paladin.purge",
+          "kind": "heal",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "cleanse": true
+          }
+        },
+        {
+          "id": "paladin.grace",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "shield": 0.04
+          },
+          "when": {
+            "personality": "gentle",
+            "bonus": {
+              "shield": 0.01
+            }
+          }
+        },
+        {
+          "id": "paladin.smite",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "holy": 0.2
+          }
+        },
+        {
+          "id": "paladin.radiance",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "partyHoly": 0.05
+          }
+        },
+        {
+          "id": "paladin.verdict",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "bossDamage": 0.1
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 12,
+        "agi": 6,
+        "vit": 13,
+        "int": 4,
+        "wil": 9,
+        "wis": 9
+      },
+      "branches": [
+        {
+          "id": "paladin.aegis",
+          "mastery": {
+            "guard": 0.04
+          }
+        },
+        {
+          "id": "paladin.mercy",
+          "mastery": {
+            "heal": 0.15
+          }
+        },
+        {
+          "id": "paladin.judgment",
+          "mastery": {
+            "holy": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "alchemist",
+      "role": "support",
+      "femaleOnly": false,
+      "reach": "ranged",
+      "aoe": false,
+      "carry": 2,
+      "unlock": {
+        "alchemy": 4
+      },
+      "hpBase": 22,
+      "hpPerVit": 3.5,
+      "attackStat": "int",
+      "attackScale": 0.85,
+      "defenseScale": 0.22,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "alchemist.toss",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "potionPower": 0.2
+          }
+        },
+        {
+          "id": "alchemist.tincture",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "potionPower": 0.15
+          }
+        },
+        {
+          "id": "alchemist.salve",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "partyGuard": 0.03
+          }
+        },
+        {
+          "id": "alchemist.philter",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "potionPower": 0.15
+          },
+          "when": {
+            "personality": "gentle",
+            "bonus": {
+              "potionPower": 0.05
+            }
+          }
+        },
+        {
+          "id": "alchemist.flask",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "burn": 2
+          }
+        },
+        {
+          "id": "alchemist.bomb",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "brewEvery": 5
+          }
+        },
+        {
+          "id": "alchemist.volatile",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "burnPower": 0.5,
+            "aoePower": 0.1
+          }
+        },
+        {
+          "id": "alchemist.draught",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "partyAttack": 0.03
+          }
+        },
+        {
+          "id": "alchemist.quicksilver",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "partySpeed": 0.03
+          }
+        },
+        {
+          "id": "alchemist.elixir",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "partyCrit": 0.03
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 5,
+        "agi": 9,
+        "vit": 8,
+        "int": 14,
+        "wil": 8,
+        "wis": 10
+      },
+      "branches": [
+        {
+          "id": "alchemist.brewing",
+          "mastery": {
+            "potionPower": 0.1
+          }
+        },
+        {
+          "id": "alchemist.throwing",
+          "mastery": {
+            "burn": 2
+          }
+        },
+        {
+          "id": "alchemist.elixirs",
+          "mastery": {
+            "partyAttack": 0.02
           }
         }
       ]

@@ -1,6 +1,6 @@
-import { alchemyRules, potionById, retirementRules } from './data'
+import { alchemyRules, classById, potionById, retirementRules } from './data'
 import type { GameState } from './game'
-import type { PotionId, Supplies } from './types'
+import type { ClassId, PotionId, Supplies } from './types'
 
 // The alchemy workshop and the village potion stock (Docs/depth.md 3a).
 // Potions are brewed in batches, kept in the village, carried on an
@@ -56,9 +56,14 @@ export function finishBrew(state: GameState, now: number, brewed: string[]): Gam
   return { ...state, alchemy: null, potions: addSupplies(state.potions, { [id]: alchemyRules.batch }) }
 }
 
+// How many potions a party may carry: an alchemist packs more (Docs/combat-depth.md 7).
+export function tripRoom(classIds: ClassId[] = []): number {
+  return alchemyRules.potionsPerTrip + Math.max(0, ...classIds.map((id) => classById(id).carry ?? 0))
+}
+
 // What a party asks to carry, cut to the stock and the per-trip limit.
-export function takeSupplies(stock: Supplies, wanted: Supplies = {}): { stock: Supplies; taken: Supplies } {
-  let room = alchemyRules.potionsPerTrip
+export function takeSupplies(stock: Supplies, wanted: Supplies = {}, limit = alchemyRules.potionsPerTrip): { stock: Supplies; taken: Supplies } {
+  let room = limit
   const taken: Supplies = {}
   const left: Supplies = { ...stock }
   for (const id of POTION_IDS) {

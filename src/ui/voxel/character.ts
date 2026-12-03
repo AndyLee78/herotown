@@ -70,6 +70,8 @@ const OUTFITS: Record<ClassId, Outfit> = {
   cleric: { body: '#eeeae0', trim: '#d2ad46', pants: '#d9d3c3', weapon: 'mace', robe: true },
   bard: { body: '#a9453b', trim: '#e0c26a', pants: '#4b3b5c', weapon: 'lute', hat: 'feather' },
   dancer: { body: '#8c4fa3', trim: '#f0c75e', pants: '#c76cb6', weapon: 'fan', skirt: true, bareArms: true },
+  paladin: { body: '#dfe3ea', trim: '#d4a83a', pants: '#3d5a8a', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+  alchemist: { body: '#5b6e3c', trim: '#c98a2e', pants: '#4a3a2a', weapon: 'staff', hat: 'hood', leather: true },
 }
 
 // Everything needed to build a box person. Heroes fill it from their look;

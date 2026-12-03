@@ -69,8 +69,8 @@ export type GameData = {
 }
 
 export function validateGameData(data: GameData): void {
-  if (data.classes.length !== 7) {
-    throw new Error(`Expected 7 classes, found ${data.classes.length}`)
+  if (data.classes.length !== 9) {
+    throw new Error(`Expected 9 classes, found ${data.classes.length}`)
   }
   const classIds = new Set<string>()
   for (const klass of data.classes) {

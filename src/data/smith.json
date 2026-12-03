@@ -24,7 +24,8 @@
       "classes": [
         "warrior",
         "rogue",
-        "dancer"
+        "dancer",
+        "paladin"
       ],
       "effect": {}
     },
@@ -41,7 +42,8 @@
     {
       "id": "shieldsword",
       "classes": [
-        "warrior"
+        "warrior",
+        "paladin"
       ],
       "effect": {
         "attack": -0.15,
@@ -81,14 +83,16 @@
       "id": "staff",
       "classes": [
         "mage",
-        "cleric"
+        "cleric",
+        "alchemist"
       ],
       "effect": {}
     },
     {
       "id": "tome",
       "classes": [
-        "mage"
+        "mage",
+        "alchemist"
       ],
       "effect": {
         "attack": -0.1,
@@ -98,7 +102,8 @@
     {
       "id": "scepter",
       "classes": [
-        "cleric"
+        "cleric",
+        "paladin"
       ],
       "effect": {
         "heal": 0.1

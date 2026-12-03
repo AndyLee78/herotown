@@ -15,6 +15,8 @@ const adult: Record<ClassId, Stats> = {
   cleric: { str: 5, agi: 8, vit: 10, int: 7, wil: 11, wis: 16 },
   bard: { str: 5, agi: 10, vit: 9, int: 8, wil: 14, wis: 8 },
   dancer: { str: 5, agi: 15, vit: 8, int: 6, wil: 12, wis: 7 },
+  paladin: { str: 13, agi: 8, vit: 14, int: 4, wil: 10, wis: 10 },
+  alchemist: { str: 5, agi: 10, vit: 9, int: 15, wil: 8, wis: 11 },
 }
 
 function made(classId: ClassId, row: Row, index: number): PartyMember {

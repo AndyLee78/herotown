@@ -92,6 +92,12 @@
       },
       "dancer": {
         "dodge": 0.05
+      },
+      "paladin": {
+        "guard": 0.04
+      },
+      "alchemist": {
+        "potionPower": 0.1
       }
     }
   },

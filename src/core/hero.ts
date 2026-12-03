@@ -301,12 +301,17 @@ export function restHero(hero: Hero, bonus = 0): Hero {
   return { ...hero, fatigue }
 }
 
+// Classes that come to the inn from the start; the rest wait for the village
+// to reach their mark (Docs/combat-depth.md 7).
+export const BASE_CLASSES: ClassId[] = classList.filter((klass) => !klass.unlock).map((klass) => klass.id)
+
 // `forced` sets the class (the inn sending what the village lacks); the
 // draws stay the same so other visitors from the seed are unchanged.
-export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false, talentScale = 1): Hero {
+// `open` is every class that may come; by default the first seven.
+export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false, talentScale = 1, open: ClassId[] = BASE_CLASSES): Hero {
   const drawn: Gender = rng.next() < 1 - femaleChance ? 'male' : 'female'
   const gender: Gender = forced && classById(forced).femaleOnly ? 'female' : drawn
-  const pool = classList.filter((klass) => gender === 'female' || !klass.femaleOnly)
+  const pool = classList.filter((klass) => open.includes(klass.id) && (gender === 'female' || !klass.femaleOnly))
   const picked = rng.pick(pool).id
   const classId = forced ?? picked
   const classDef = classById(classId)
@@ -382,9 +387,10 @@ export function generateVisitors(
   giftBonus = 0,
   fresh = false,
   talentScale = 1,
+  open: ClassId[] = BASE_CLASSES,
 ): Hero[] {
   const rng = createRng(seed)
-  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh, talentScale))
+  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh, talentScale, open))
 }
 
 function clampAge(age: number): number {

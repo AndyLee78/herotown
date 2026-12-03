@@ -4,7 +4,7 @@ export const STAT_KEYS = ['str', 'agi', 'vit', 'int', 'wil', 'wis'] as const
 
 export type StatKey = (typeof STAT_KEYS)[number]
 export type Stats = Record<StatKey, number>
-export type ClassId = 'warrior' | 'rogue' | 'archer' | 'mage' | 'cleric' | 'bard' | 'dancer'
+export type ClassId = 'warrior' | 'rogue' | 'archer' | 'mage' | 'cleric' | 'bard' | 'dancer' | 'paladin' | 'alchemist'
 export type Gender = 'male' | 'female'
 export type Role = 'tank' | 'dps' | 'healer' | 'support'
 export type Reach = 'melee' | 'ranged'
@@ -95,6 +95,12 @@ export type SkillEffect = {
   curseGuard?: number
   charmGuard?: number
   intercept?: boolean
+  // New classes (Docs/combat-depth.md 7): a paladin mends the weakest ally
+  // every few actions, an alchemist throws a free bomb every few and makes
+  // the party's potions stronger.
+  mendEvery?: number
+  brewEvery?: number
+  potionPower?: number
 }
 
 // A condition on a skill: when it holds as the party sets out, `bonus` adds on (Docs/identity.md 5a).
@@ -142,6 +148,12 @@ export type ClassDef = {
   healScale: number
   // Can break a boss's charged blast (Docs/depth.md 3c).
   interrupt?: boolean
+  // Strikes with holy power, as a cleric does.
+  holy?: boolean
+  // Potions the party may carry on top of the per-trip limit.
+  carry?: number
+  // Comes to the inn only once the village has reached this (Docs/combat-depth.md 7).
+  unlock?: { chapter?: number; alchemy?: number }
   skills: SkillDef[]
   branches: BranchDef[]
   potentialBias: Stats

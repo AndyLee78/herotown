@@ -158,6 +158,7 @@ export function buildSteps(report: DungeonReport): ReplayStep[] {
         steps.push({ type: 'status', targetId, status: 'silence', on: true, log: index, downs: [] })
         break
       case 'log.potion':
+      case 'log.brew':
         steps.push({ type: 'potion', actorId, potion: text(entry, 'potion'), log: index, downs: [] })
         break
       case 'log.trap':

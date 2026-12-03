@@ -1,4 +1,5 @@
 // A fixed lineup for comparison and starter lineups drawn from the real game.
+import { tripRoom } from '../src/core/alchemy'
 import { classById, combatRules, nestRules, progression } from '../src/core/data'
 import { DEFAULT_TACTICS, runDungeon } from '../src/core/dungeon'
 import { freshState, presetById, reduce } from '../src/core/game'
@@ -8,7 +9,6 @@ import { AFFIX_IDS } from '../src/core/nest'
 import { skillPicks } from '../src/core/skills'
 import type { AffixId, ClassId, DungeonFloor, Hero, PartyMember, PotionId, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
 import { dungeonThreats, type ThreatId } from '../src/core/intel'
-import { alchemyRules } from '../src/core/data'
 
 const LINEUP: [ClassId, Row][] = [
   ['warrior', 'front'],
@@ -30,6 +30,7 @@ type SkillMode = typeof skillModes[number]
 const recommendedSkills: Record<ClassId, [string, string]> = {
   warrior: ['guard', 'slam'], rogue: ['bleed', 'shadow'], archer: ['aim', 'volley'],
   mage: ['ward', 'burst'], cleric: ['purify', 'heal'], bard: ['anthem', 'hymn'], dancer: ['veil', 'flourish'],
+  paladin: ['mend', 'oath'], alchemist: ['tincture', 'draught'],
 }
 
 export function skillChoices(classId: ClassId, mode: SkillMode) {
@@ -251,14 +252,14 @@ const POTION_FOR: Partial<Record<ThreatId, [PotionId, number]>> = {
 }
 const POTION_ORDER: ThreatId[] = ['regen', 'shell', 'mark', 'curse', 'charm', 'enrage', 'poison', 'silence', 'stun', 'summon']
 const ANSWER_SKILLS: Partial<Record<ThreatId, string[]>> = {
-  regen: ['rogue.poison', 'rogue.toxin'], mark: ['warrior.guard', 'warrior.wall'], curse: ['cleric.purify', 'bard.lullaby', 'bard.solace'],
-  charm: ['dancer.veil', 'dancer.charm'], shell: ['archer.aim', 'archer.weakspot', 'archer.pierce'], armor: ['archer.aim', 'archer.weakspot', 'archer.pierce'],
+  regen: ['rogue.poison', 'rogue.toxin', 'alchemist.flask', 'alchemist.bomb'], mark: ['warrior.guard', 'warrior.wall', 'paladin.oath', 'paladin.shelter'], curse: ['cleric.purify', 'bard.lullaby', 'bard.solace'],
+  charm: ['dancer.veil', 'dancer.charm'], shell: ['archer.aim', 'archer.weakspot', 'archer.pierce', 'alchemist.flask', 'alchemist.bomb'], armor: ['archer.aim', 'archer.weakspot', 'archer.pierce'],
 }
 
 export function preparedPlan(dungeonId: string, heroes: Hero[], floors?: DungeonFloor[]) {
   const threats = new Set(dungeonThreats(dungeonId, floors).map((threat) => threat.id))
   const supplies: Supplies = {}
-  let room = alchemyRules.potionsPerTrip
+  let room = tripRoom(heroes.map((hero) => hero.classId))
   for (const threat of POTION_ORDER) {
     const pick = POTION_FOR[threat]
     if (!pick || !threats.has(threat) || room <= 0) continue

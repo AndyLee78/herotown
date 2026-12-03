@@ -161,7 +161,7 @@ const DURATION: Record<ReplayStep['type'], number> = {
   retreat: 1.4,
   end: 0,
 }
-const CASTERS = new Set(['mage', 'cleric', 'bard', 'crypt_lord', 'wraith', 'necromancer', 'kobold_mystic'])
+const CASTERS = new Set(['mage', 'cleric', 'bard', 'alchemist', 'crypt_lord', 'wraith', 'necromancer', 'kobold_mystic'])
 const BURN_COLOR = '#ff8a3d'
 const SHIELD_COLOR = '#7fe3ff'
 const ELITE_SCALE = 1.12

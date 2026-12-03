@@ -88,19 +88,21 @@ const NUMBER_KEYS = [
   'hp', 'crit', 'critDamage', 'pierce', 'lifesteal', 'execute', 'bossDamage', 'counter', 'dodge', 'stun', 'slow', 'burn',
   'shield', 'firstStrike', 'lastStand', 'revive', 'partySpeed', 'partyCrit', 'enemyMiss', 'holy', 'partyHoly', 'aoePower',
   'weakenPower', 'burnPower', 'partyFirstStrike', 'fatigueCut', 'selfFatigueCut', 'healTaken', 'dotGuard', 'twinStrike', 'lucky', 'trapGuard', 'blastGuard', 'xpGain',
-  'wound', 'curseGuard', 'charmGuard',
+  'wound', 'curseGuard', 'charmGuard', 'potionPower',
 ] as const
 const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian', 'intercept'] as const
 
 type NumberKey = (typeof NUMBER_KEYS)[number]
 type FlagKey = (typeof FLAG_KEYS)[number]
-export type SkillTotals = Record<NumberKey, number> & Record<FlagKey, boolean> & { volleyEvery: number }
+const EVERY_KEYS = ['volleyEvery', 'mendEvery', 'brewEvery'] as const
+type EveryKey = (typeof EVERY_KEYS)[number]
+export type SkillTotals = Record<NumberKey, number> & Record<FlagKey, boolean> & Record<EveryKey, number>
 
 // Who the hero sets out with, for skills with a condition.
 export type SkillContext = { allies?: ClassId[]; bonded?: boolean }
 
 function emptyTotals(): SkillTotals {
-  const totals = { volleyEvery: 0 } as SkillTotals
+  const totals = { volleyEvery: 0, mendEvery: 0, brewEvery: 0 } as SkillTotals
   for (const key of NUMBER_KEYS) {
     totals[key] = 0
   }
@@ -121,9 +123,12 @@ function addEffect(totals: SkillTotals, effect: SkillEffect | undefined, scale =
       totals[key] += key === 'threat' || key === 'bleed' || key === 'burn' ? Math.round(value * scale) : value * scale
     }
   }
-  // The shortest volley wins.
-  if (effect.volleyEvery) {
-    totals.volleyEvery = totals.volleyEvery ? Math.min(totals.volleyEvery, effect.volleyEvery) : effect.volleyEvery
+  // The shortest volley, mend or throw wins.
+  for (const key of EVERY_KEYS) {
+    const every = effect[key]
+    if (every) {
+      totals[key] = totals[key] ? Math.min(totals[key], every) : every
+    }
   }
   for (const key of FLAG_KEYS) {
     if (effect[key]) {

@@ -787,7 +787,9 @@
     "mage": "Mage",
     "cleric": "Cleric",
     "bard": "Bard",
-    "dancer": "Dancer"
+    "dancer": "Dancer",
+    "paladin": "Paladin",
+    "alchemist": "Alchemist"
   },
   "gender": {
     "male": "Male",
@@ -998,6 +1000,16 @@
         "charm": "Charm",
         "blade": "Blade",
         "wind": "Wind"
+      },
+      "paladin": {
+        "aegis": "Aegis",
+        "mercy": "Mercy",
+        "judgment": "Judgment"
+      },
+      "alchemist": {
+        "brewing": "Brewing",
+        "throwing": "Throwing",
+        "elixirs": "Elixirs"
       }
     },
     "mastery": {
@@ -1035,6 +1047,16 @@
         "charm": "Charm mastery",
         "blade": "Blade mastery",
         "wind": "Wind mastery"
+      },
+      "paladin": {
+        "aegis": "Aegis mastery",
+        "mercy": "Mercy mastery",
+        "judgment": "Judgment mastery"
+      },
+      "alchemist": {
+        "brewing": "Brewing mastery",
+        "throwing": "Throwing mastery",
+        "elixirs": "Elixirs mastery"
       }
     },
     "skill": {
@@ -1093,6 +1115,22 @@
         "climax": "Climax",
         "gale": "Gale",
         "whirl": "Whirlwind"
+      },
+      "paladin": {
+        "shelter": "Shield Cover",
+        "sanctity": "Sanctity",
+        "purge": "Purging Touch",
+        "grace": "Grace",
+        "radiance": "Radiance",
+        "verdict": "Verdict"
+      },
+      "alchemist": {
+        "salve": "Warding Salve",
+        "philter": "Philter",
+        "bomb": "Bombcraft",
+        "volatile": "Volatile Mix",
+        "quicksilver": "Quicksilver",
+        "elixir": "Elixir"
       }
     },
     "effect": {
@@ -1145,6 +1183,9 @@
       "curseGuard": "Party curse effect −{{percent}}%",
       "charmGuard": "Party charm chance −{{percent}}%",
       "intercept": "Takes the marked blow instead (−50%)",
+      "mendEvery": "Heals the weakest ally every {{value}} actions",
+      "brewEvery": "Throws a bomb every {{value}} actions (no potion used)",
+      "potionPower": "Party potion effect +{{percent}}%",
       "steadfast": "Immune to stun",
       "alert": "Warn the party of ambushes",
       "farsight": "Party avoids traps and ambushes",
@@ -1316,6 +1357,18 @@
       "veil": "Veil",
       "flourish": "Flourish",
       "encore": "Encore"
+    },
+    "paladin": {
+      "strike": "Holy Blade",
+      "oath": "Oath",
+      "mend": "Laying on Hands",
+      "smite": "Holy Smite"
+    },
+    "alchemist": {
+      "toss": "Toss",
+      "tincture": "Tincture",
+      "flask": "Fire Flask",
+      "draught": "Vigor Draught"
     }
   },
   "gear": {
@@ -1340,6 +1393,14 @@
     "dancer": {
       "weapon": "Ribbon",
       "armor": "Cloth"
+    },
+    "paladin": {
+      "weapon": "Holy Sword",
+      "armor": "Plate"
+    },
+    "alchemist": {
+      "weapon": "Staff",
+      "armor": "Apron"
     }
   },
   "promotion": {
@@ -2465,6 +2526,7 @@
     "phase": "{{actor}} enters phase {{phase}}",
     "summon": "{{actor}} calls {{summoned}}",
     "volley": "{{actor}} sweeps the field!",
+    "brew": "{{actor}} throws {{potion}} at {{target}}",
     "weaken": "{{target}} is weakened",
     "cleanse": "{{target}} is cleansed of poison"
   },
@@ -2830,7 +2892,9 @@
       "mage": "Archmage",
       "cleric": "High Priest",
       "bard": "Master Bard",
-      "dancer": "Wind Dancer"
+      "dancer": "Wind Dancer",
+      "paladin": "Templar",
+      "alchemist": "Grand Alchemist"
     },
     "effect": {
       "warrior": "All potentials +3 · damage taken −6%",
@@ -2839,7 +2903,9 @@
       "mage": "All potentials +3 · area attack +10%",
       "cleric": "All potentials +3 · healing +10%",
       "bard": "All potentials +3 · party attack +2%",
-      "dancer": "All potentials +3 · dodge +5%"
+      "dancer": "All potentials +3 · dodge +5%",
+      "paladin": "All potentials +3 · damage taken −4%",
+      "alchemist": "All potentials +3 · potion effect +10%"
     }
   },
   "marks": {
