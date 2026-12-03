@@ -10,6 +10,7 @@ import { gearMods, optionRange } from '../src/core/gear'
 import { canPromote, hireCost, levelLimit, growthRules } from '../src/core/growth'
 import { meetsRule } from '../src/core/squad'
 import { guideStatus } from '../src/core/guide'
+import { chapterReady } from '../src/core/chapters'
 import { canDeploy, isChild, xpToNext } from '../src/core/hero'
 import { warned } from '../src/core/invasion'
 import { MARKET_MATERIALS, buyQuote } from '../src/core/market'
@@ -107,6 +108,13 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const lateActivity = { minutes: 0, routine: 0, surplus: 0, eventRuns: 0 }
   const nextPromotion = () => endgameRules.promotions.find(({ level }) => level === state.promoted + 1)
   const vaultShort = (cost: Partial<Vault>) => vaultKeys.some((key) => state.vault[key] < (cost[key] ?? 0))
+  // SIM_SAVE_PROMOTION=1 (2026-12-03): a story-first player keeps the next
+  // promotion's offering aside and spends only what is left on buildings,
+  // monuments and enhancing.
+  const cannotSpend = (cost: Partial<Vault>) => {
+    const keep: Partial<Vault> = process.env.SIM_SAVE_PROMOTION ? nextPromotion()?.offering ?? {} : {}
+    return vaultKeys.some((key) => (cost[key] ?? 0) > 0 && state.vault[key] - (keep[key] ?? 0) < (cost[key] ?? 0))
+  }
   function raidSample(week: string) {
     const earlier = raidWeeks.get(week)
     if (earlier) return earlier
@@ -169,7 +177,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     for (const def of endgameRules.monuments.list) {
       const id = def.id as MonumentId
       const cost = monumentCost(id, monumentStage(state, id) + 1)
-      if (!cost || vaultShort(cost)) continue
+      if (!cost || cannotSpend(cost)) continue
       buyMissing({ ...cost, gold: cost.gold ?? 0 })
       cast({ type: 'raiseMonument', id })
     }
@@ -202,7 +210,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       const { gear, hero } = candidate
       if (gear.enhance >= enhanceLimit(gear)) continue
       const cost = enhanceCostFor(gear)
-      if (vaultShort(cost)) continue
+      if (cannotSpend(cost)) continue
       buyMissing(cost)
       if (state.gold < cost.gold || state.materials.iron < cost.iron) continue
       if (hero && !cast({ type: 'unequip', heroId: hero.id, slot, gearId: gear.id })) continue
@@ -307,6 +315,12 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   }
   function upkeep() {
     while (fountainWishes(state, now) > 0) if (!cast({ type: 'wish', now })) break
+    // Close each story chapter once its goal is met (2026-12-03): a player
+    // reads it and takes the first reward; the paladin opens at chapter 5.
+    for (let ready = chapterReady(state); ready; ready = chapterReady(state)) {
+      if (!cast({ type: 'closeChapter', choice: ready.choices[0]!.id, now })) break
+      mark(`chapter ${state.chapter}`)
+    }
     for (const proposal of state.proposals) cast({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now })
     const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
     const goal = Math.min(simParties > 1 && state.buildings.guild >= 3 ? simParties * combatRules.maxParty : state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
@@ -410,7 +424,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         blocks.add('guild record')
         continue
       }
-      if (lateGame && vaultShort(next as Cost)) continue
+      if (lateGame && cannotSpend(next as Cost)) continue
       buyMissing(next)
       const material = MARKET_MATERIALS.find((key) => state.materials[key] < ((next as Cost)[key] ?? 0))
       if (state.gold < next.gold) blocks.add('gold')
@@ -445,7 +459,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (!recipe || worn.filter(({ recipeId }) => recipeId === recipe.id).length + state.stash.filter(({ recipeId }) => recipeId === recipe.id).length
         + Number(state.smith?.recipeId === recipe.id) + state.automation.queues.smith.filter((id) => id === recipe.id).length >= Math.min(3, members.length)) continue
       if (state.automation.queues.smith.length >= state.buildings.smith) continue
-      if (lateGame && (vaultShort(recipe as Cost) || (recipe.smithLevel >= 4 && state.smith))) continue
+      if (lateGame && (cannotSpend(recipe as Cost) || (recipe.smithLevel >= 4 && state.smith))) continue
       buyMissing(recipe)
       const waiting = state.smith != null
       if (cast({ type: 'craft', recipeId: recipe.id, now }) && waiting) queued += 1
