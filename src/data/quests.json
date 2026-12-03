@@ -1,0 +1,159 @@
+{
+  "startLevel": 6,
+  "hardMargin": 2,
+  "reward": {
+    "potentials": 2,
+    "skillPoints": 1,
+    "morale": 20
+  },
+  "quests": [
+    {
+      "id": "lostSibling",
+      "steps": [
+        {
+          "type": "wins",
+          "count": 3
+        },
+        {
+          "type": "hardWin",
+          "count": 1
+        },
+        {
+          "type": "deliver",
+          "cost": {
+            "gold": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "oldRival",
+      "steps": [
+        {
+          "type": "level",
+          "offset": 3
+        },
+        {
+          "type": "hardWin",
+          "count": 2
+        },
+        {
+          "type": "wins",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "familySword",
+      "steps": [
+        {
+          "type": "deliver",
+          "cost": {
+            "iron": 20
+          }
+        },
+        {
+          "type": "wins",
+          "count": 4
+        },
+        {
+          "type": "hardWin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "homeland",
+      "steps": [
+        {
+          "type": "wins",
+          "count": 3
+        },
+        {
+          "type": "deliver",
+          "cost": {
+            "wood": 30,
+            "stone": 20
+          }
+        },
+        {
+          "type": "level",
+          "offset": 4
+        }
+      ]
+    },
+    {
+      "id": "masterTeaching",
+      "steps": [
+        {
+          "type": "level",
+          "offset": 2
+        },
+        {
+          "type": "wins",
+          "count": 5
+        },
+        {
+          "type": "hardWin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "cursedMark",
+      "steps": [
+        {
+          "type": "hardWin",
+          "count": 1
+        },
+        {
+          "type": "deliver",
+          "cost": {
+            "herb": 20,
+            "crystal": 5
+          }
+        },
+        {
+          "type": "wins",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "promise",
+      "steps": [
+        {
+          "type": "wins",
+          "count": 2
+        },
+        {
+          "type": "deliver",
+          "cost": {
+            "gold": 50
+          }
+        },
+        {
+          "type": "hardWin",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "legendHunt",
+      "steps": [
+        {
+          "type": "hardWin",
+          "count": 1
+        },
+        {
+          "type": "level",
+          "offset": 3
+        },
+        {
+          "type": "hardWin",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

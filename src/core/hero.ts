@@ -18,6 +18,7 @@ import {
   type PersonalityId,
   type GiftId,
 } from './types'
+import { readQuest } from './quests'
 
 export type HeroDraft = import('./types').TitleHistory & {
   id: string
@@ -48,6 +49,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   favorite?: true
   nickname?: string
   story?: Hero['story']
+  quest?: Hero['quest']
   losses?: number
   benched?: number
   gear?: Array<Partial<Gear>>
@@ -162,6 +164,7 @@ export function createHero(draft: HeroDraft): Hero {
     ...(readChronicle(draft.chronicle) ? { chronicle: readChronicle(draft.chronicle) } : {}),
     ...(draft.favorite ? { favorite: true as const } : {}),
     ...(draft.story && typeof draft.story.heroId === 'string' && ['sibling', 'friend', 'mentor', 'rival'].includes(draft.story.kind) ? { story: { heroId: draft.story.heroId, kind: draft.story.kind } } : {}),
+    ...(readQuest(draft.quest) ? { quest: readQuest(draft.quest) } : {}),
     ...(cleanNickname(draft.nickname) ? { nickname: cleanNickname(draft.nickname) } : {}),
     ...(draft.losses ? { losses: draft.losses } : {}),
     ...(draft.benched ? { benched: draft.benched } : {}),

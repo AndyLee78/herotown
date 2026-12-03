@@ -3,14 +3,14 @@ import type { Hero } from './types'
 // A hero's own chronicle (Docs/growth.md, 2026-11-30): the moments the player
 // lived through with this hero, kept so attachment has something to hold.
 
-export type ChronicleKind = 'joined' | 'firstClear' | 'level' | 'fell' | 'title' | 'promoted' | 'married' | 'child' | 'born' | 'reunion'
+export type ChronicleKind = 'joined' | 'firstClear' | 'level' | 'fell' | 'title' | 'promoted' | 'married' | 'child' | 'born' | 'reunion' | 'quest'
 export type ChronicleEntry = { at: number; kind: ChronicleKind; params?: Record<string, string | number> }
 
 export const CHRONICLE_CAP = 40
 export const NICKNAME_MAX = 12
 export const LEVEL_MILESTONES = [5, 10, 15, 20, 25, 30]
 
-const KINDS = new Set<ChronicleKind>(['joined', 'firstClear', 'level', 'fell', 'title', 'promoted', 'married', 'child', 'born', 'reunion'])
+const KINDS = new Set<ChronicleKind>(['joined', 'firstClear', 'level', 'fell', 'title', 'promoted', 'married', 'child', 'born', 'reunion', 'quest'])
 
 export function chronicle(hero: Hero, kind: ChronicleKind, at: number, params?: ChronicleEntry['params']): Hero {
   const entry: ChronicleEntry = { at, kind, ...(params ? { params } : {}) }

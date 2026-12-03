@@ -2783,6 +2783,7 @@
     "save": "Save"
   },
   "chronicle": {
+    "quest": "Finished a story · {{title}}",
     "heading": "Chronicle ({{count}})",
     "title": "Earned the title \"{{title}}\"",
     "empty": "No story together yet.",
@@ -3315,6 +3316,7 @@
     "tag": "Worth doing",
     "growthTitle": "How to grow from this",
     "suggest": {
+      "quest": "What {{name}}'s story needs is ready → hand it over on the hero screen",
       "treat": "{{name}} is hurt → treat them at the temple",
       "revive": "{{name}} can be brought back at the temple",
       "skill": "{{name}} can learn a new skill",
@@ -3481,6 +3483,108 @@
         "bad": {
           "listen": "The song ran long and slowed them down."
         }
+      }
+    }
+  },
+  "quests": {
+    "heading": "Story",
+    "none": "This hero's story begins at Lv{{level}}.",
+    "step": "Step {{now}} of {{total}}",
+    "reward": "Finish it for +{{bonus}} to every potential and a big lift in morale.",
+    "doneLabel": "Story finished",
+    "deliver": "Hand over",
+    "goal": {
+      "wins": "Win expeditions ({{now}}/{{need}})",
+      "hardWin": "Win in a dungeon of recommended Lv{{level}} or higher ({{now}}/{{need}})",
+      "level": "Grow to Lv{{need}} (now Lv{{now}})",
+      "deliver": "Hand over what is needed from the village"
+    },
+    "report": {
+      "heading": "Hero stories",
+      "started": "{{name}}'s story begins · {{title}}",
+      "step": "{{name}}'s story moves on · {{title}}",
+      "done": "{{name}} finished their story · {{title}} · every potential +{{bonus}}"
+    },
+    "list": {
+      "lostSibling": {
+        "title": "The lost sibling",
+        "intro": "{{name}} lost a younger sibling long ago. Pedlars say they have seen them.",
+        "steps": [
+          "Gather word of the sibling on the road.",
+          "Drive off the bandits holding them.",
+          "Pay off the sibling's debt."
+        ],
+        "done": "The sibling settled near the village. {{name}} smiles more these days."
+      },
+      "oldRival": {
+        "title": "The old rival",
+        "intro": "Word has come that {{name}}'s old rival is making a name.",
+        "steps": [
+          "Train so as not to fall behind.",
+          "Defeat a foe the rival shied away from.",
+          "Win again and again to make your name."
+        ],
+        "done": "The rival came in person to shake hands. Each now respects the other."
+      },
+      "familySword": {
+        "title": "The family sword",
+        "intro": "{{name}}'s family keeps a broken sword. They want it forged again.",
+        "steps": [
+          "Gather iron to reforge the sword.",
+          "Break in the new blade in battle.",
+          "Cut down a foe worthy of the family name."
+        ],
+        "done": "The sword shines again. {{name}} stands proud before their ancestors."
+      },
+      "homeland": {
+        "title": "The burned home",
+        "intro": "Monsters burned {{name}}'s home village. They want to raise it again.",
+        "steps": [
+          "Clear the monsters near home.",
+          "Send wood and stone to rebuild.",
+          "Grow strong enough to guard it."
+        ],
+        "done": "Smoke rises from the old village again. Its people sing {{name}}'s name."
+      },
+      "masterTeaching": {
+        "title": "The master's teaching",
+        "intro": "{{name}}'s master's last words were: go all the way.",
+        "steps": [
+          "Train with the teaching in mind.",
+          "Prove the teaching in battle.",
+          "Climb the wall the master never could."
+        ],
+        "done": "{{name}} laid a victory at the master's grave."
+      },
+      "cursedMark": {
+        "title": "The cursed mark",
+        "intro": "A black mark has been spreading on {{name}}'s arm.",
+        "steps": [
+          "Hunt down the monster that left the mark.",
+          "Brew a cure from herbs and crystal.",
+          "Rebuild strength while the cure works."
+        ],
+        "done": "The mark is gone without a trace. {{name}} is tougher than before."
+      },
+      "promise": {
+        "title": "The broken promise",
+        "intro": "{{name}} once promised to look after a fallen friend's family, and never did.",
+        "steps": [
+          "Open the road to the family's village.",
+          "Send money to see them through winter.",
+          "Defeat the monster that threatened them."
+        ],
+        "done": "The promise is kept at last. A weight lifts from {{name}}."
+      },
+      "legendHunt": {
+        "title": "Chasing a legend",
+        "intro": "{{name}} wants to see a monster from the hero tales of childhood.",
+        "steps": [
+          "Follow the legend's trail against a strong foe.",
+          "Grow strong enough to face a legend.",
+          "Bring down a foe out of legend."
+        ],
+        "done": "{{name}} has become a legend in turn. Children tell the tale."
       }
     }
   }

@@ -40,6 +40,7 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
+import { advanceQuests, deliverQuest } from './quests'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -523,6 +524,7 @@ export type GameAction =
   | { type: 'wish'; now: number }
   | { type: 'brew'; potionId: PotionId; now: number }
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
+  | { type: 'questDeliver'; heroId: string }
   | { type: 'supplies'; potionId: PotionId; count: number; presetId?: string }
 
 export function freshState(seed: number, now: number): GameState {
@@ -1056,6 +1058,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
+  }
+  if (action.type === 'questDeliver') {
+    return deliverQuest(state, action.heroId, state.lastTickAt)
   }
   if (action.type === 'favorite' || action.type === 'nickname') {
     if (!state.roster.some((hero) => hero.id === action.heroId)) {
@@ -1972,6 +1977,7 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
   const goldGain = report.victory ? Math.floor(result.report.gold * scale * (1 + rewardBonus(next))) : 0
   next = dropFromPresets(grantVictoryRewards(afterTrip(bondParty({ ...next, ...settled, gold: next.gold + goldGain }, heroIds, report.victory), heroIds, report.victory), report, dungeonId, scale))
   next = recordTripTitles(next, report, heroIds, at)
+  next = advanceQuests(next, heroIds, dungeonId, report.victory, state, at).state
   tally.runs += 1
   tally.gold += goldGain
   if (tally.details) {
@@ -2557,7 +2563,9 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   // A win sent by hand leaves a reward to pick (2026-11-30).
   const offered = report.victory && !expedition.idle ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
   // What the party met on the road lands now (Docs/trail.md).
-  const { state: next, outcome: trail } = settleTrail(offered, expedition, report)
+  const { state: trailed, outcome: trail } = settleTrail(offered, expedition, report)
+  // Hero quests move with the trip (Docs/quests.md).
+  const { state: next, events: questEvents } = advanceQuests(trailed, expedition.heroIds, dungeonId, report.victory, state, expedition.returnAt)
   const materials: Partial<Materials> = {}
   for (const key of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const diff = next.materials[key] - state.materials[key]
@@ -2595,6 +2603,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     ...report,
     ...(titlesEarned.length ? { titlesEarned } : {}),
     ...(trail ? { trail } : {}),
+    ...(questEvents.length ? { quests: questEvents } : {}),
     tripId: expedition.id,
     growth,
     // The experience as granted, with the statue's share (review 1eeb27b).

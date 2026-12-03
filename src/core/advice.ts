@@ -1,3 +1,4 @@
+import { deliverQuest, questGoal } from './quests'
 import { startBrew } from './alchemy'
 import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
@@ -106,6 +107,13 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
 
   const student = adults(state).find(learnable)
   if (student) out.push({ id: 'skill', screen: 'roster', heroId: student.id, params: { name: student.name } })
+
+  // A hero's quest waits for something the village already has (Docs/quests.md).
+  const story = adults(state).find((hero) => {
+    const goal = questGoal(hero.quest)
+    return goal?.type === 'deliver' && hero.condition !== 'dead' && deliverQuest(state, hero.id, now).notice == null
+  })
+  if (story) out.push({ id: 'quest', screen: 'roster', heroId: story.id, params: { name: story.nickname ?? story.name } })
 
   // A building never built comes before raising one.
   if (!state.construction) {

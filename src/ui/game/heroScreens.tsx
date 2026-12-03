@@ -4,6 +4,7 @@ import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
 import { TitleBadges, DeedProgress } from './titleBadges'
+import { QuestPanel } from './questPanel'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -148,6 +149,7 @@ function Chronicle({ hero }: { hero: Hero }) {
     const params = { ...(entry.params ?? {}) } as Record<string, string | number>
     if (typeof params.dungeon === 'string') params.dungeon = t(`dungeon.${params.dungeon}.name`)
     if (typeof params.title === 'string') params.title = t(`deeds.names.${params.title}`)
+    if (entry.kind === 'quest') return t('chronicle.quest', { title: t(`quests.list.${String(params.quest)}.title`) })
     if (entry.kind === 'reunion') return t(`story.chronicle.${params.side === 'host' ? 'host' : 'guest'}.${params.kind}`, { name: params.name })
     return t(`chronicle.${entry.kind}`, { ...params, rank: t(`growth.rank.${hero.classId}`) })
   }
@@ -630,6 +632,7 @@ function HeroDetail({
       <TitleBadges hero={hero} />
       <DeedProgress hero={hero} />
       <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
+      {!isChild(hero) ? <QuestPanel save={save} hero={hero} editable={inRoster} onAction={onAction} /> : null}
       <Chronicle hero={hero} />
       <div className="personality-detail">
         <span>{t(`personality.descriptions.${personality}`)}</span>

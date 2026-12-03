@@ -2992,3 +2992,14 @@ button.chip {
 .trail-result.good { background: #eef7e6; border-color: #a9d38f; }
 .trail-result.bad { background: #fdeee9; border-color: #e2a597; }
 .trail-effects { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Hero quests (Docs/quests.md, 2026-12-03). */
+.quest-panel { display: flex; flex-direction: column; gap: 6px; }
+.quest-panel p { margin: 0; }
+.quest-panel .chip { align-self: flex-start; }
+.quest-panel.done { border-color: var(--green); }
+.quest-goal { font-weight: 600; }
+.quest-bar { display: block; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.12); overflow: hidden; }
+.quest-bar > span { display: block; height: 100%; background: var(--gold); }
+.quest-report { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: rgba(217, 164, 65, 0.12); }
+.quest-report li.good { font-weight: 600; }

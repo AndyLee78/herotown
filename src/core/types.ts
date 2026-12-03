@@ -293,6 +293,8 @@ export type Hero = TitleHistory & {
   nickname?: string
   // A visitor who came looking for one of the village's heroes (Docs/growth.md).
   story?: { heroId: string; kind: 'sibling' | 'friend' | 'mentor' | 'rival' }
+  // The hero's own three-step quest (Docs/quests.md).
+  quest?: import('./quests').HeroQuest
   // Defeats in a row, and trips watched from home while friends went (Docs/personality.md).
   losses?: number
   benched?: number
@@ -416,6 +418,8 @@ export type DungeonReport = {
   potionsUsed?: Supplies
   // What the party met on the road and what came of it (Docs/trail.md).
   trail?: import('./trail').TrailOutcome
+  // Hero quests that began, moved or ended on this trip (Docs/quests.md).
+  quests?: import('./quests').QuestEvent[]
   // Traps met on the way, in dungeons that have them.
   traps?: { sprung: number; disarmed: number }
   // The nest's affixes on this trip (Docs/depth.md 3d).
