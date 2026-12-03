@@ -6,6 +6,7 @@ import { dungeonById, type DungeonReport, type Gear } from '../core'
 import { play } from './sound'
 import { BattleScene, raidPoolFromReport } from './voxel/BattleScene'
 import { buildSteps } from './voxel/replay'
+import { ReplayTimeline } from './game/analysisViews'
 
 const SPEEDS = [1, 2, 4] as const
 
@@ -13,10 +14,15 @@ export function BattleView({
   report,
   describe,
   gearByHero,
+  jump,
+  timeline = false,
 }: {
   report: DungeonReport
   describe: (index: number) => string
   gearByHero?: Record<string, Pick<Gear, 'grade' | 'slot' | 'type' | 'unique'>[]>
+  // A log line to jump to, from the timeline or the defeat analysis (Docs/combat-depth.md 8-2).
+  jump?: { log: number; at: number }
+  timeline?: boolean
 }) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -70,6 +76,18 @@ export function BattleView({
     sceneRef.current?.setSpeed(speed)
   }, [speed])
 
+  const seekLog = (log: number) => {
+    const scene = sceneRef.current
+    if (!scene) return
+    scene.seekLog(log)
+    scene.setPlaying(false)
+    setDone(false)
+    setPlaying(false)
+  }
+  useEffect(() => {
+    if (jump) seekLog(jump.log)
+  }, [jump])
+
   useEffect(() => {
     const canvas = canvasRef.current
     return () => releaseWhenGone(canvas)
@@ -106,6 +124,7 @@ export function BattleView({
           {t('battle.skip')}
         </button>
       </div>
+      {timeline ? <ReplayTimeline report={report} onJump={seekLog} /> : null}
     </div>
   )
 }

@@ -3661,5 +3661,116 @@
         "ending": "마왕이 쓰러졌다. 영웅의 마을이라는 이름이 온 땅에 퍼졌다."
       }
     }
+  },
+  "analysis": {
+    "timeline": "파티 체력 흐름",
+    "mark": {
+      "floor": "다음 층",
+      "down": "{{name}} 쓰러짐",
+      "blast": "광역기",
+      "summon": "소환",
+      "potion": "{{name}} 물약",
+      "retreat": "후퇴",
+      "phase": "보스 페이즈"
+    },
+    "short": {
+      "noTank": "탱커 없음",
+      "noHealer": "치유 담당 없음",
+      "underLevel": "레벨 부족",
+      "poison": "중독",
+      "burn": "화상",
+      "stun": "마비·둔화",
+      "silence": "침묵",
+      "trap": "함정",
+      "ambush": "기습",
+      "blast": "광역기",
+      "sweep": "광역 공격",
+      "thorns": "가시",
+      "bossLeft": "화력 부족",
+      "stalled": "보스 전에 멈춤",
+      "focused": "앞줄 붕괴",
+      "healing": "회복 부족",
+      "timeout": "시간 초과",
+      "retreat": "후퇴"
+    },
+    "heading": "패배 분석",
+    "where": "{{floor}}/{{floors}}층에서 무너졌다.",
+    "whereBoss": "{{floor}}/{{floors}}층 보스전에서 무너졌다.",
+    "retreated": "{{floor}}/{{floors}}층에서 후퇴했다.",
+    "timedOut": "{{floor}}/{{floors}}층에서 시간이 다 됐다.",
+    "firstDown": "{{hero}}이(가) 먼저 쓰러졌다 — {{by}}의 {{kind}} {{amount}}.",
+    "firstDownSelf": "{{hero}}이(가) 먼저 쓰러졌다 — {{kind}} {{amount}}.",
+    "bossLeft": "{{boss}}의 체력이 {{left}}% 남았다.",
+    "enemiesLeft": "이 층 적의 체력이 {{left}}% 남았다.",
+    "damageHeading": "받은 피해",
+    "healed": "회복 {{healed}} · 받은 피해 {{taken}} · 준 피해 {{dealt}}",
+    "lostTurns": "마비·둔화로 놓친 행동 {{turns}}번",
+    "causesHeading": "원인과 답",
+    "have": "마을에 있음",
+    "next": "다음 시도: 하나만 바꿔 보자 — {{answer}}",
+    "jump": "그 장면 보기",
+    "cause": {
+      "noTank": "탱커가 없어 적의 공격이 후열로 갔다.",
+      "noHealer": "치유 담당이 없어 피해를 되돌리지 못했다.",
+      "underLevel": "평균 Lv {{level}}로 권장 Lv {{recommended}}보다 낮았다.",
+      "poison": "중독 피해가 받은 피해의 {{share}}%였다.",
+      "burn": "화상 피해가 받은 피해의 {{share}}%였다.",
+      "stun": "마비·둔화로 행동을 {{turns}}번 놓쳤다.",
+      "silence": "침묵에 {{count}}번 걸렸다.",
+      "trap": "함정 피해가 받은 피해의 {{share}}%였다.",
+      "ambush": "기습 피해가 받은 피해의 {{share}}%였다.",
+      "blast": "보스 광역기 피해가 받은 피해의 {{share}}%였다.",
+      "sweep": "광역 공격 피해가 받은 피해의 {{share}}%였다.",
+      "thorns": "가시에 되돌아온 피해가 받은 피해의 {{share}}%였다.",
+      "bossLeft": "보스 체력이 {{left}}% 남았다. 화력이 모자랐다.",
+      "stalled": "{{floor}}/{{floors}}층에서 멈춰 보스까지 가지 못했다.",
+      "focused": "탱커가 아닌 영웅이 일반 공격에 먼저 쓰러졌다. 앞줄이 적을 붙잡지 못했다.",
+      "healing": "회복이 받은 피해의 {{share}}%뿐이었다.",
+      "timeout": "제한 시간 안에 끝내지 못했다.",
+      "retreat": "후퇴 기준에 닿아 돌아왔다."
+    },
+    "damage": {
+      "attack": "일반 공격",
+      "sweep": "광역 공격",
+      "blast": "광역기",
+      "ambush": "기습",
+      "poison": "중독",
+      "burn": "화상",
+      "trap": "함정",
+      "thorns": "가시"
+    },
+    "tactic": {
+      "interrupt": "작전: 광역기 끊기",
+      "brace": "작전: 광역기 버티기",
+      "potionBelow": "작전: 회복 물약 기준 올리기",
+      "retreatBelow": "작전: 후퇴 기준 낮추기",
+      "targetBoss": "작전: 보스 먼저"
+    },
+    "place": {
+      "training": "훈련소에서 레벨 올리기",
+      "smith": "대장간에서 장비 강화",
+      "temple": "신전에서 치료"
+    },
+    "kind": {
+      "potion": "물약",
+      "trinket": "장신구",
+      "skill": "스킬",
+      "class": "직업",
+      "tactic": "작전",
+      "place": "마을"
+    },
+    "notes": {
+      "heading": "연구 노트",
+      "empty": "아직 시도한 기록이 없다.",
+      "win": "승리",
+      "loss": "패배",
+      "floor": "{{floor}}/{{floors}}층",
+      "boss": "보스 {{left}}% 남음",
+      "level": "평균 Lv {{level}}",
+      "better": "지난 시도보다 보스 체력을 {{diff}}% 더 깎았다.",
+      "worse": "지난 시도보다 보스 체력을 {{diff}}% 덜 깎았다.",
+      "deeper": "지난 시도보다 {{diff}}층 더 들어갔다.",
+      "same": "지난 시도와 비슷했다."
+    }
   }
 }

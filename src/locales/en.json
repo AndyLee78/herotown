@@ -3661,5 +3661,116 @@
         "ending": "The demon king has fallen. The village of heroes is known across the land."
       }
     }
+  },
+  "analysis": {
+    "timeline": "Party health over the fight",
+    "mark": {
+      "floor": "Next floor",
+      "down": "{{name}} down",
+      "blast": "Blast",
+      "summon": "Summon",
+      "potion": "{{name}} potion",
+      "retreat": "Retreat",
+      "phase": "Boss phase"
+    },
+    "short": {
+      "noTank": "No tank",
+      "noHealer": "No healer",
+      "underLevel": "Low level",
+      "poison": "Poison",
+      "burn": "Burns",
+      "stun": "Paralysis",
+      "silence": "Silence",
+      "trap": "Traps",
+      "ambush": "Ambush",
+      "blast": "Blast",
+      "sweep": "Sweeps",
+      "thorns": "Thorns",
+      "bossLeft": "Not enough damage",
+      "stalled": "Stopped before the boss",
+      "focused": "Front row broke",
+      "healing": "Too little healing",
+      "timeout": "Out of time",
+      "retreat": "Retreat"
+    },
+    "heading": "Why the party lost",
+    "where": "Broke on floor {{floor}} of {{floors}}.",
+    "whereBoss": "Broke at the boss, floor {{floor}} of {{floors}}.",
+    "retreated": "Retreated on floor {{floor}} of {{floors}}.",
+    "timedOut": "Ran out of time on floor {{floor}} of {{floors}}.",
+    "firstDown": "{{hero}} fell first — {{kind}} from {{by}}, {{amount}}.",
+    "firstDownSelf": "{{hero}} fell first — {{kind}}, {{amount}}.",
+    "bossLeft": "{{boss}} had {{left}}% health left.",
+    "enemiesLeft": "Enemies on this floor had {{left}}% health left.",
+    "damageHeading": "Damage taken",
+    "healed": "Healed {{healed}} · taken {{taken}} · dealt {{dealt}}",
+    "lostTurns": "Turns lost to paralysis or slow: {{turns}}",
+    "causesHeading": "Causes and answers",
+    "have": "in the village",
+    "next": "Next try: change one thing — {{answer}}",
+    "jump": "Show that moment",
+    "cause": {
+      "noTank": "No tank, so enemies struck the back row.",
+      "noHealer": "No healer to win back the damage.",
+      "underLevel": "Average Lv {{level}}, below the recommended Lv {{recommended}}.",
+      "poison": "Poison was {{share}}% of the damage taken.",
+      "burn": "Burns were {{share}}% of the damage taken.",
+      "stun": "Lost {{turns}} turns to paralysis or slow.",
+      "silence": "Silenced {{count}} times.",
+      "trap": "Traps were {{share}}% of the damage taken.",
+      "ambush": "Ambushes were {{share}}% of the damage taken.",
+      "blast": "The boss's blast was {{share}}% of the damage taken.",
+      "sweep": "Sweeping attacks were {{share}}% of the damage taken.",
+      "thorns": "Thorns sent back {{share}}% of the damage taken.",
+      "bossLeft": "The boss had {{left}}% health left. Not enough damage.",
+      "stalled": "Stopped on floor {{floor}} of {{floors}}, short of the boss.",
+      "focused": "A hero who is not the tank fell to plain blows first. The front row did not hold the enemy.",
+      "healing": "Healing covered only {{share}}% of the damage taken.",
+      "timeout": "Could not finish in time.",
+      "retreat": "Reached the retreat line and came home."
+    },
+    "damage": {
+      "attack": "Attacks",
+      "sweep": "Sweeps",
+      "blast": "Blasts",
+      "ambush": "Ambush",
+      "poison": "Poison",
+      "burn": "Burns",
+      "trap": "Traps",
+      "thorns": "Thorns"
+    },
+    "tactic": {
+      "interrupt": "Tactic: break the blast",
+      "brace": "Tactic: brace for the blast",
+      "potionBelow": "Tactic: drink healing potions sooner",
+      "retreatBelow": "Tactic: lower the retreat line",
+      "targetBoss": "Tactic: boss first"
+    },
+    "place": {
+      "training": "Train at the training ground",
+      "smith": "Upgrade gear at the smith",
+      "temple": "Heal at the temple"
+    },
+    "kind": {
+      "potion": "Potion",
+      "trinket": "Trinket",
+      "skill": "Skill",
+      "class": "Class",
+      "tactic": "Tactic",
+      "place": "Village"
+    },
+    "notes": {
+      "heading": "Research notes",
+      "empty": "No tries yet.",
+      "win": "Win",
+      "loss": "Loss",
+      "floor": "Floor {{floor}}/{{floors}}",
+      "boss": "Boss {{left}}% left",
+      "level": "Avg Lv {{level}}",
+      "better": "Took {{diff}}% more of the boss's health than last time.",
+      "worse": "Took {{diff}}% less of the boss's health than last time.",
+      "deeper": "Went {{diff}} floors deeper than last time.",
+      "same": "About the same as last time."
+    }
   }
 }

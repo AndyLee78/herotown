@@ -1,3 +1,4 @@
+import { attemptOf, readResearch, recordAttempt } from './analysis'
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
 import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
@@ -307,6 +308,8 @@ export type GameState = {
   // The story chapter under way and the rewards picked (Docs/chapters.md).
   chapter: number
   chapterLog?: import('./chapters').ChapterLog[]
+  // The last tries at each dungeon (Docs/combat-depth.md 3).
+  research?: import('./analysis').Research
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -542,6 +545,7 @@ export function freshState(seed: number, now: number): GameState {
     incidentFlags: [],
     chapter: 0,
     chapterLog: [],
+    research: {},
     discoveredTitles: [], titleLog: [],
     incidentLog: [],
     gold: progression.startGold,
@@ -2626,7 +2630,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   }
   // A trip sent by hand waits for its return report (2026-12-01).
   const returns = expedition.idle ? next.returns : [...(next.returns ?? []), expedition.id].slice(-RETURNS_KEEP)
-  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns }
+  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns, research: recordAttempt(next.research, dungeonId, attemptOf(record, expedition.returnAt)) }
 }
 
 const RETURNS_KEEP = 5
@@ -3166,6 +3170,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
   return {
     ...state,
     chapter: readChapter(record.chapter, state),
+    research: readResearch(record.research),
     chapterLog: Array.isArray(record.chapterLog) ? (record.chapterLog as ChapterLog[]).filter((entry) => entry && typeof entry.id === 'string' && typeof entry.choice === 'string' && typeof entry.at === 'number' && Array.isArray(entry.changes)) : [],
   }
 }

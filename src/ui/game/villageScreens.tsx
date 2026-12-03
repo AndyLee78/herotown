@@ -8,7 +8,7 @@ import { TitleBadges, TitleAwards } from './titleBadges'
 import { Lock } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { IconSheet, UiIcon } from './icons'
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   rewardRules,
@@ -86,6 +86,7 @@ import { loadSoundPrefs, saveSoundPrefs, SOUND_NAMES } from '../sound'
 import { canReplay } from '../voxel/replay'
 import { dungeonPreviewUrl } from '../voxel/portrait'
 import { GraveFace, bonusValue } from './heroScreens'
+import { DefeatAnalysisCard } from './analysisViews'
 import { Bar, Chip, CostList, Portrait, Res, SchoolInfo, VaultAmount, Window, affordable, formatEntry, gearGradeClass, gearNameClass, itemLabel, recipeLabel, useNow, vaultKinds, waitLabel } from './kit'
 import { GearOptions, GearTypePicker } from './gearDetails'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
@@ -1341,9 +1342,11 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
   )
 }
 
-export function Report({ report }: { report: DungeonReport | null }) {
+export function Report({ report, save }: { report: DungeonReport | null; save?: GameState }) {
   const { t } = useTranslation()
   const [shown, setShown] = useState(20)
+  const [jump, setJump] = useState<{ log: number; at: number } | undefined>()
+  const replayRef = useRef<HTMLDivElement>(null)
   if (!report) {
     return <p className="empty">{t('ui.noReport')}</p>
   }
@@ -1405,10 +1408,18 @@ export function Report({ report }: { report: DungeonReport | null }) {
       </div>
       <EliteMonsters report={report} />
       <ReportLoot report={report} />
+      {!report.victory ? (
+        <DefeatAnalysisCard save={save} report={report} onJump={canReplay(report) ? (log) => {
+          setJump({ log, at: Date.now() })
+          replayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        } : undefined} />
+      ) : null}
       {canReplay(report) ? (
-        <Suspense fallback={<div className="battle-canvas" />}>
-          <BattleView report={report} describe={describe} />
-        </Suspense>
+        <div ref={replayRef}>
+          <Suspense fallback={<div className="battle-canvas" />}>
+            <BattleView report={report} describe={describe} jump={jump} timeline />
+          </Suspense>
+        </div>
       ) : null}
       <h3 className="section-title">{t('label.report')}</h3>
       <div className="unit-table">

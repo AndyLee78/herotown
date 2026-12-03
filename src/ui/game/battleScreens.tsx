@@ -1,3 +1,4 @@
+import { ResearchNotes } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
@@ -150,7 +151,7 @@ export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { sav
             <button type="button" className="btn small back-link" onClick={() => setOpened(null)}>
               <ChevronLeft size={16} /> {t('battle.backToHistory')}
             </button>
-            <Report report={opened} />
+            <Report report={opened} save={save} />
           </>
         ) : (
           <History save={save} onOpen={setOpened} />
@@ -245,6 +246,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
                 </span>
               </>
             )}
+            {save.research?.[dungeon.id]?.length ? <ResearchNotes save={save} dungeonId={dungeon.id} /> : null}
           </>
         ) : (
           <p className="empty">

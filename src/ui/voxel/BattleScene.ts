@@ -455,6 +455,18 @@ export class BattleScene {
     }
   }
 
+  // Starts over and jumps to the step that shows log line `log` (the
+  // timeline under the replay, Docs/combat-depth.md 8-2).
+  seekLog(log: number) {
+    this.restart()
+    let seconds = 0
+    for (const step of this.steps) {
+      if (step.log >= log) break
+      seconds += DURATION[step.type]
+    }
+    if (seconds > 0) this.seek(seconds)
+  }
+
   // Jumps to the final state without animation.
   skip() {
     // Already at the end: let whatever is playing (the walk out) finish.
