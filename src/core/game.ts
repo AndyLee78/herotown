@@ -38,7 +38,7 @@ import { claimReward, offerReward, readRewardChoices, type RewardChoice } from '
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
-import { BASE_CLASSES, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
+import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1714,13 +1714,6 @@ function neededClasses(state: GameState, visitors: Hero[]): ClassId[] {
   return [...roles, ...fresh]
 }
 
-// Classes that may come to the inn: the first seven, and the rest once the
-// village reaches their mark (Docs/combat-depth.md 7).
-export function openClasses(state: Pick<GameState, 'chapter' | 'buildings'>): ClassId[] {
-  return classList.filter(({ unlock }) => !unlock
-    || ((unlock.chapter == null || (state.chapter ?? 0) >= unlock.chapter) && (unlock.alchemy == null || state.buildings.alchemy >= unlock.alchemy)))
-    .map(({ id }) => id)
-}
 
 // Exported for the advice, which tries it on a copy (2026-12-02).
 export function startBuild(state: GameState, id: BuildingId, now: number): GameState {

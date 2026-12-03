@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { takeSupplies, tripRoom } from './alchemy'
 import { createHeroUnit, simulateFloor, type BattleUnit } from './combat'
-import { alchemyRules, classById, monsterById } from './data'
+import { ANSWERS, answerOpen } from './analysis'
+import { alchemyRules, classById, monsterById, testsOf } from './data'
 import { DEFAULT_TACTICS } from './dungeon'
-import { freshState, openClasses } from './game'
-import { BASE_CLASSES, createHero, generateHero } from './hero'
+import { freshState } from './game'
+import { scoutReport } from './intel'
+import { BASE_CLASSES, createHero, generateHero, openClasses } from './hero'
 import { createRng } from './rng'
 import type { ClassId, LogEntry, MonsterDef, PartyMember } from './types'
 
@@ -84,5 +86,24 @@ describe('new classes', () => {
     const brew = log.find((entry) => entry.key === 'log.brew')
     expect(brew?.params.potion).toBe('acid')
     expect(log.some((entry) => entry.key === 'log.potion')).toBe(false)
+  })
+
+  it('suggest a new class’s answers only once it comes to the inn', () => {
+    const shelter = { kind: 'skill' as const, id: 'paladin.shelter' }
+    expect(ANSWERS.mark).toContainEqual(shelter)
+    expect(answerOpen(shelter, BASE_CLASSES)).toBe(false)
+    expect(answerOpen(shelter, [...BASE_CLASSES, 'paladin'])).toBe(true)
+    expect(answerOpen({ kind: 'potion', id: 'ward' }, BASE_CLASSES)).toBe(true)
+    const state = { ...freshState(1, 0), cleared: ['frost_pass'] }
+    const marks = (chapter: number) => scoutReport({ ...state, chapter }, 'bandit_fort').find((threat) => threat.id === 'mark')!.answers.map(({ answer }) => answer.id)
+    expect(marks(0)).not.toContain('paladin.shelter')
+    expect(marks(5)).toContain('paladin.shelter')
+  })
+
+  it('give the forge tyrant a heated shell from its second phase', () => {
+    const tyrant = monsterById('forge_tyrant')
+    expect(tyrant.shell ?? 0).toBe(0)
+    expect(tyrant.phases![0]!.tests?.shell).toBeGreaterThan(0)
+    expect(testsOf(tyrant).shell).toBeGreaterThan(0)
   })
 })

@@ -27,7 +27,7 @@ export type Answer =
 // What answers each cause; kept here with the rules they come from.
 export const ANSWERS: Record<CauseId, Answer[]> = {
   noTank: [{ kind: 'class', id: 'warrior' }],
-  noHealer: [{ kind: 'class', id: 'cleric' }, { kind: 'potion', id: 'heal' }],
+  noHealer: [{ kind: 'class', id: 'cleric' }, { kind: 'potion', id: 'heal' }, { kind: 'class', id: 'paladin' }],
   underLevel: [{ kind: 'place', id: 'training' }],
   poison: [{ kind: 'potion', id: 'antidote' }, { kind: 'trinket', id: 'poisonWard' }, { kind: 'skill', id: 'cleric.purify' }],
   burn: [{ kind: 'trinket', id: 'poisonWard' }, { kind: 'skill', id: 'cleric.renew' }, { kind: 'potion', id: 'heal' }],
@@ -41,15 +41,22 @@ export const ANSWERS: Record<CauseId, Answer[]> = {
   bossLeft: [{ kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'place', id: 'smith' }],
   stalled: [{ kind: 'place', id: 'training' }, { kind: 'place', id: 'smith' }],
   focused: [{ kind: 'skill', id: 'warrior.taunt' }, { kind: 'skill', id: 'warrior.guard' }, { kind: 'place', id: 'smith' }],
-  healing: [{ kind: 'skill', id: 'cleric.heal' }, { kind: 'potion', id: 'heal' }, { kind: 'tactic', id: 'potionBelow' }],
+  healing: [{ kind: 'skill', id: 'cleric.heal' }, { kind: 'potion', id: 'heal' }, { kind: 'tactic', id: 'potionBelow' }, { kind: 'skill', id: 'paladin.mend' }],
   timeout: [{ kind: 'skill', id: 'archer.beast' }, { kind: 'place', id: 'smith' }],
   retreat: [{ kind: 'tactic', id: 'retreatBelow' }],
-  mark: [{ kind: 'potion', id: 'ward' }, { kind: 'trinket', id: 'markWard' }, { kind: 'skill', id: 'warrior.wall' }],
+  mark: [{ kind: 'potion', id: 'ward' }, { kind: 'trinket', id: 'markWard' }, { kind: 'skill', id: 'warrior.wall' }, { kind: 'skill', id: 'paladin.shelter' }],
   charm: [{ kind: 'potion', id: 'clarity' }, { kind: 'trinket', id: 'calm' }, { kind: 'skill', id: 'dancer.charm' }],
-  curse: [{ kind: 'potion', id: 'holy' }, { kind: 'trinket', id: 'curseWard' }, { kind: 'skill', id: 'cleric.purify' }, { kind: 'skill', id: 'bard.solace' }],
-  regen: [{ kind: 'potion', id: 'corrosive' }, { kind: 'skill', id: 'rogue.toxin' }, { kind: 'skill', id: 'archer.beast' }],
-  shell: [{ kind: 'potion', id: 'acid' }, { kind: 'class', id: 'mage' }, { kind: 'skill', id: 'archer.pierce' }],
+  curse: [{ kind: 'potion', id: 'holy' }, { kind: 'trinket', id: 'curseWard' }, { kind: 'skill', id: 'cleric.purify' }, { kind: 'skill', id: 'bard.solace' }, { kind: 'skill', id: 'paladin.sanctity' }],
+  regen: [{ kind: 'potion', id: 'corrosive' }, { kind: 'skill', id: 'rogue.toxin' }, { kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'alchemist.bomb' }],
+  shell: [{ kind: 'potion', id: 'acid' }, { kind: 'class', id: 'mage' }, { kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'alchemist.bomb' }],
   enrage: [{ kind: 'potion', id: 'might' }, { kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'rogue.execute' }],
+}
+
+// A class or skill answer counts only once its class comes to the inn
+// (Docs/combat-depth.md 7); potions, trinkets and the rest always do.
+export function answerOpen(answer: Answer, open: readonly ClassId[]): boolean {
+  if (answer.kind !== 'class' && answer.kind !== 'skill') return true
+  return open.includes(answer.id.split('.')[0] as ClassId)
 }
 
 export type UnitRef = { key?: string; name?: string; index?: number; id: string }

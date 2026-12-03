@@ -51,6 +51,8 @@ export type Outfit = {
   pads?: boolean
   scarf?: boolean
   quiver?: boolean
+  // An alchemist's belt of potion flasks (Docs/combat-depth.md 7).
+  flasks?: boolean
   robe?: boolean
   skirt?: boolean
   bareArms?: boolean
@@ -71,7 +73,7 @@ const OUTFITS: Record<ClassId, Outfit> = {
   bard: { body: '#a9453b', trim: '#e0c26a', pants: '#4b3b5c', weapon: 'lute', hat: 'feather' },
   dancer: { body: '#8c4fa3', trim: '#f0c75e', pants: '#c76cb6', weapon: 'fan', skirt: true, bareArms: true },
   paladin: { body: '#dfe3ea', trim: '#d4a83a', pants: '#3d5a8a', weapon: 'shieldsword', pads: true, hat: 'helmet' },
-  alchemist: { body: '#5b6e3c', trim: '#c98a2e', pants: '#4a3a2a', weapon: 'staff', hat: 'hood', leather: true },
+  alchemist: { body: '#5b6e3c', trim: '#c98a2e', pants: '#4a3a2a', weapon: 'staff', hat: 'hood', leather: true, flasks: true },
 }
 
 // Everything needed to build a box person. Heroes fill it from their look;
@@ -292,6 +294,13 @@ export function buildBody(spec: BodySpec): Rig {
   }
   if (outfit.quiver) {
     body.box(0.12, 0.34, 0.1, '#7a5236', 0.08, 0.22, -0.17, { rz: 0.3 }).box(0.1, 0.06, 0.08, '#f2efe6', 0.13, 0.4, -0.17, { rz: 0.3 })
+  }
+  if (outfit.flasks) {
+    // A belt with three corked flasks: green, red and blue, glowing a little.
+    body.box(0.4, 0.04, 0.26, '#5a3b26', 0, 0.04, 0)
+    for (const [x, glass] of [[-0.12, '#5fd068'], [0, '#e0524a'], [0.12, '#4aa3e0']] as const) {
+      body.box(0.07, 0.09, 0.05, glass, x, 0.01, 0.15, { glow: true }).box(0.03, 0.03, 0.03, '#b08a5a', x, 0.07, 0.15)
+    }
   }
   decorateUniqueArmor(body, outfit.uniqueArmor)
   torso.add(body.build())

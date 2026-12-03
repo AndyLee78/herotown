@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { FlaskConical, NotebookPen, Search, Star, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ANSWERS, analyzeDefeat, DAMAGE_KINDS, timelineOf, type Answer, type Attempt, type UnitRef } from '../../core/analysis'
+import { ANSWERS, analyzeDefeat, answerOpen, DAMAGE_KINDS, timelineOf, type Answer, type Attempt, type CauseId, type UnitRef } from '../../core/analysis'
+import { BASE_CLASSES, openClasses } from '../../core/hero'
 import { dungeonById, monsterById } from '../../core/data'
 import type { PartyPreset } from '../../core/game'
 import { intelCost, intelRules, monsterStage, scoutReport } from '../../core/intel'
@@ -60,7 +61,10 @@ export function DefeatAnalysisCard({ save, report, compact = false, onJump }: { 
   const where = analysis.outcome === 'retreat' ? 'retreated' : analysis.outcome === 'timeout' ? 'timedOut' : analysis.bossFloor && floor === floors ? 'whereBoss' : 'where'
   const down = analysis.firstDown
   const top = analysis.causes[0]
-  const nextAnswer = top ? (save ? ANSWERS[top.id].find((answer) => answerAtHand(save, answer)) : undefined) ?? ANSWERS[top.id][0] : undefined
+  // New classes' answers show once the class comes to the inn (Docs/combat-depth.md 7).
+  const open = save ? openClasses(save) : BASE_CLASSES
+  const answersFor = (id: CauseId) => ANSWERS[id].filter((answer) => answerOpen(answer, open))
+  const nextAnswer = top ? (save ? answersFor(top.id).find((answer) => answerAtHand(save, answer)) : undefined) ?? answersFor(top.id)[0] : undefined
   const kinds = DAMAGE_KINDS.filter((kind) => analysis.damage[kind] > 0).sort((a, b) => analysis.damage[b] - analysis.damage[a])
   return (
     <section className="card defeat-analysis">
@@ -97,7 +101,7 @@ export function DefeatAnalysisCard({ save, report, compact = false, onJump }: { 
               <li key={cause.id}>
                 <span>{t(`analysis.cause.${cause.id}`, cause.params)}</span>
                 <span className="chips">
-                  {ANSWERS[cause.id].map((answer) => {
+                  {answersFor(cause.id).map((answer) => {
                     const have = save ? answerAtHand(save, answer) : false
                     return (
                       <Chip key={`${answer.kind}-${answer.id}`} tone={have ? 'good' : undefined}>

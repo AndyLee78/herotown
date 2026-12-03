@@ -305,6 +305,14 @@ export function restHero(hero: Hero, bonus = 0): Hero {
 // to reach their mark (Docs/combat-depth.md 7).
 export const BASE_CLASSES: ClassId[] = classList.filter((klass) => !klass.unlock).map((klass) => klass.id)
 
+// Classes that may come to the inn: the first seven, and the rest once the
+// village reaches their mark.
+export function openClasses(state: { chapter?: number; buildings: { alchemy: number } }): ClassId[] {
+  return classList.filter(({ unlock }) => !unlock
+    || ((unlock.chapter == null || (state.chapter ?? 0) >= unlock.chapter) && (unlock.alchemy == null || state.buildings.alchemy >= unlock.alchemy)))
+    .map(({ id }) => id)
+}
+
 // `forced` sets the class (the inn sending what the village lacks); the
 // draws stay the same so other visitors from the seed are unchanged.
 // `open` is every class that may come; by default the first seven.

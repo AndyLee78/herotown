@@ -2,7 +2,8 @@ import rules from '../data/intel.json'
 import { classById, combatRules, dungeonById, monsterById, testsOf, withBossTests } from './data'
 import type { GameState, PartyPreset } from './game'
 import { heroTrinkets } from './magic'
-import { ANSWERS, type Answer, type CauseId } from './analysis'
+import { ANSWERS, answerOpen, type Answer, type CauseId } from './analysis'
+import { openClasses } from './hero'
 import type { BossTests, DungeonFloor, DungeonReport, Hero, MonsterDef, Supplies } from './types'
 import { hasTest } from './veteran'
 
@@ -215,7 +216,8 @@ export function scoutReport(state: GameState, dungeonId: string, heroes: readonl
   const tried = (state.research?.[dungeonId]?.length ?? 0) > 0 || state.cleared.includes(dungeonId)
   return dungeonThreats(dungeonId, planned).map((threat) => {
     const known = threat.id === 'trap' ? tried || (state.intel ?? []).includes(dungeonId) : threat.monsters.some((id) => monsterStage(state, id, dungeonId) >= 3)
-    const options = THREAT_ANSWERS[threat.id]
+    const open = openClasses(state)
+    const options = THREAT_ANSWERS[threat.id]?.filter((answer) => answerOpen(answer, open))
     if (!options) return { ...threat, known, readiness: 'info' as const, answers: [] }
     const answers = options.map((answer) => ({ answer, ready: heroes.length > 0 && answerReady(answer, heroes, supplies, state.potions ?? {}, preset) }))
     const count = answers.filter((entry) => entry.ready).length
