@@ -1,3 +1,4 @@
+import { buyDungeonIntel, readBestiary, readIntel, studyReport } from './intel'
 import { attemptOf, readResearch, recordAttempt } from './analysis'
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
@@ -310,6 +311,9 @@ export type GameState = {
   chapterLog?: import('./chapters').ChapterLog[]
   // The last tries at each dungeon (Docs/combat-depth.md 3).
   research?: import('./analysis').Research
+  // How well the village knows each monster, and dungeons whose intel it bought (Docs/combat-depth.md 8-1).
+  bestiary?: import('./intel').Bestiary
+  intel?: string[]
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -532,6 +536,7 @@ export type GameAction =
   | { type: 'brew'; potionId: PotionId; now: number }
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
   | { type: 'questDeliver'; heroId: string }
+  | { type: 'dungeonIntel'; dungeonId: string }
   | { type: 'closeChapter'; choice: string; now: number }
   | { type: 'supplies'; potionId: PotionId; count: number; presetId?: string }
 
@@ -546,6 +551,8 @@ export function freshState(seed: number, now: number): GameState {
     chapter: 0,
     chapterLog: [],
     research: {},
+    bestiary: {},
+    intel: [],
     discoveredTitles: [], titleLog: [],
     incidentLog: [],
     gold: progression.startGold,
@@ -1072,6 +1079,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'closeChapter') {
     return closeChapter(state, action.choice, action.now)
+  }
+  if (action.type === 'dungeonIntel') {
+    return buyDungeonIntel(state, action.dungeonId)
   }
   if (action.type === 'questDeliver') {
     return deliverQuest(state, action.heroId, state.lastTickAt)
@@ -2630,7 +2640,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   }
   // A trip sent by hand waits for its return report (2026-12-01).
   const returns = expedition.idle ? next.returns : [...(next.returns ?? []), expedition.id].slice(-RETURNS_KEEP)
-  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns, research: recordAttempt(next.research, dungeonId, attemptOf(record, expedition.returnAt)) }
+  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns, research: recordAttempt(next.research, dungeonId, attemptOf(record, expedition.returnAt)), bestiary: studyReport(next.bestiary, record) }
 }
 
 const RETURNS_KEEP = 5
@@ -3171,6 +3181,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     ...state,
     chapter: readChapter(record.chapter, state),
     research: readResearch(record.research),
+    bestiary: readBestiary(record.bestiary, readCodex(record.codex).monsters, Array.isArray(record.cleared) ? record.cleared.filter((id): id is string => typeof id === 'string') : []),
+    intel: readIntel(record.intel),
     chapterLog: Array.isArray(record.chapterLog) ? (record.chapterLog as ChapterLog[]).filter((entry) => entry && typeof entry.id === 'string' && typeof entry.choice === 'string' && typeof entry.at === 'number' && Array.isArray(entry.changes)) : [],
   }
 }

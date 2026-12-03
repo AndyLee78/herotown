@@ -3,8 +3,11 @@ import { FlaskConical, NotebookPen, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { ANSWERS, analyzeDefeat, DAMAGE_KINDS, timelineOf, type Answer, type Attempt, type UnitRef } from '../../core/analysis'
-import type { DungeonReport, GameState } from '../../core'
-import { Chip } from './kit'
+import { dungeonById, monsterById } from '../../core/data'
+import type { PartyPreset } from '../../core/game'
+import { intelCost, intelRules, monsterStage, scoutReport } from '../../core/intel'
+import type { DungeonReport, GameState, Hero } from '../../core'
+import { Chip, Res } from './kit'
 
 // Defeat analysis, research notes and the replay timeline
 // (Docs/combat-depth.md 3 and 8-2, 2026-12-03).
@@ -190,4 +193,73 @@ export function ReplayTimeline({ report, onJump }: { report: DungeonReport; onJu
       </span>
     </div>
   )
+}
+
+// The scouting report before a trip (Docs/combat-depth.md 2).
+export function ScoutReport({ save, dungeonId, heroes, preset, partyLabel, onBuy }: {
+  save: GameState
+  dungeonId: string
+  heroes: Hero[]
+  preset?: PartyPreset
+  partyLabel?: string
+  onBuy?: () => void
+}) {
+  const { t } = useTranslation()
+  const checks = scoutReport(save, dungeonId, heroes, preset)
+  const monsterIds = [...new Set(dungeonById(dungeonId).floors.flatMap((floor) => floor.monsters))]
+  const hidden = monsterIds.filter((id) => monsterStage(save, id, dungeonId) < 3).length
+  const known = checks.filter((check) => check.known)
+  const order: Record<string, number> = { bad: 0, warn: 1, good: 2, info: 3 }
+  known.sort((a, b) => order[a.readiness]! - order[b.readiness]!)
+  const bought = (save.intel ?? []).includes(dungeonId)
+  return (
+    <section className="card scout-report">
+      <strong><Search size={15} aria-hidden="true" /> {t('intel.heading')}</strong>
+      {heroes.length ? (partyLabel ? <span className="muted small">{t('intel.partyFor', { party: partyLabel })}</span> : null) : <span className="muted small">{t('intel.noParty')}</span>}
+      <ul className="plain column">
+        {known.map((check) => (
+          <li key={check.id} className={`threat threat-${check.readiness}`}>
+            <span className="threat-head">
+              <Chip tone={check.readiness === 'good' ? 'good' : check.readiness === 'warn' ? 'warn' : check.readiness === 'bad' ? 'bad' : 'info'}>
+                {t(`intel.threat.${check.id}.name`)}
+              </Chip>
+              {heroes.length && check.readiness !== 'info' ? <span className="small">{t(`intel.readiness.${check.readiness}`)}</span> : null}
+              {check.monsters.length ? <span className="muted small">{check.monsters.map((id) => t(`enemy.${id}`)).join(', ')}</span> : null}
+            </span>
+            <span className="muted small">{t(`intel.threat.${check.id}.hint`)}</span>
+            {check.answers.length ? (
+              <span className="chips">
+                {check.answers.map(({ answer, ready }) => (
+                  <span key={`${answer.kind}-${answer.id}`} className={ready ? 'answer ready' : 'answer'}>
+                    {ready ? '✓ ' : ''}{answerLabel(t, answer)}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 && !bought ? (
+        <>
+          <p className="muted small">{t('intel.hiddenCount', { count: hidden })} · {t('intel.unknown')}</p>
+          {onBuy && (save.buildings.guild ?? 0) >= intelRules.intelGuild ? (
+            <button type="button" className="btn small" disabled={save.gold < intelCost(dungeonId)} onClick={onBuy}>
+              {t('intel.buy')} <Res kind="gold" amount={intelCost(dungeonId)} light />
+            </button>
+          ) : onBuy ? <span className="muted small">{t('intel.needGuild')}</span> : null}
+        </>
+      ) : <p className="muted small">{t('intel.allKnown')}</p>}
+    </section>
+  )
+}
+
+export function StageChip({ save, id, dungeonId }: { save: GameState; id: string; dungeonId: string }) {
+  const { t } = useTranslation()
+  const stage = monsterStage(save, id, dungeonId)
+  const study = save.bestiary?.[id] ?? { fights: 0, kills: 0 }
+  const boss = monsterById(id).boss
+  const hint = boss
+    ? t('intel.stageHint.boss', { fights: study.fights })
+    : t('intel.stageHint.regular', { kills: study.kills, known: intelRules.regular.known, studied: intelRules.regular.studied })
+  return <span className={`chip stage stage-${stage}`} title={hint} tabIndex={0} aria-label={`${t(`intel.stage.${stage}`)} · ${hint}`}>{t(`intel.stage.${stage}`)}</span>
 }

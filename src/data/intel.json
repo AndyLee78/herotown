@@ -1,0 +1,6 @@
+{
+  "regular": { "known": 3, "studied": 10 },
+  "boss": { "studiedFights": 2, "studiedKills": 1 },
+  "intelGold": 2,
+  "intelGuild": 1
+}

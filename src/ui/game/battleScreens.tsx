@@ -1,4 +1,5 @@
-import { ResearchNotes } from './analysisViews'
+import { monsterStage } from '../../core/intel'
+import { ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
@@ -171,6 +172,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
   const revealed = isNest(dungeon.id) && nestRevealed(save)
   const monsterIds = [...new Set((revealed && season ? season.floors : dungeon.floors).flatMap((floor) => floor.monsters))]
   const bosses = monsterIds.filter((id) => monsterById(id).boss)
+  const boardPreset = save.presets.find((entry) => entry.id === save.presetId) ?? save.presets[0]
   const regulars = monsterIds.filter((id) => !monsterById(id).boss)
   const repeat = villageRules.repeatReward
   const auto = repeat * villageRules.auto.rewardScale
@@ -226,26 +228,19 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               <>
                 <h3 className="section-title">{t('battle.boss')}</h3>
                 <span className="chips">
-                  {bosses.map((id) => (
-                    <span className="card monster-profile" key={id}>
-                      <span className="chips"><MonsterFace refId={id} large />
-                      {t(`enemy.${id}`)}</span>
-                      <MonsterIdentity id={id} />
-                    </span>
-                  ))}
+                  {bosses.map((id) => <MonsterCard key={id} save={save} id={id} dungeonId={dungeon.id} large />)}
                 </span>
                 <h3 className="section-title">{t('battle.monsters')}</h3>
                 <span className="chips">
-                  {regulars.map((id) => (
-                    <span className="card monster-profile" key={id}>
-                      <span className="chips"><MonsterFace refId={id} />
-                      {t(`enemy.${id}`)}</span>
-                      <MonsterIdentity id={id} />
-                    </span>
-                  ))}
+                  {regulars.map((id) => <MonsterCard key={id} save={save} id={id} dungeonId={dungeon.id} />)}
                 </span>
               </>
             )}
+            {!isNest(dungeon.id) ? (
+              <ScoutReport save={save} dungeonId={dungeon.id} heroes={boardPreset ? presetHeroes(save, boardPreset) : []} preset={boardPreset}
+                partyLabel={boardPreset ? t('battle.preset', { number: save.presets.indexOf(boardPreset) + 1 }) : undefined}
+                onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} />
+            ) : null}
             {save.research?.[dungeon.id]?.length ? <ResearchNotes save={save} dungeonId={dungeon.id} /> : null}
           </>
         ) : (
@@ -275,6 +270,22 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
       </div>
     </div>
     </div>
+  )
+}
+
+// A monster as far as the village knows it (Docs/combat-depth.md 8-1).
+function MonsterCard({ save, id, dungeonId, large = false }: { save: GameState; id: string; dungeonId: string; large?: boolean }) {
+  const { t } = useTranslation()
+  const stage = monsterStage(save, id, dungeonId)
+  return (
+    <span className={stage === 0 ? 'card monster-profile unknown' : 'card monster-profile'}>
+      <span className="chips">
+        {stage === 0 ? <span className={large ? 'monster-unknown large' : 'monster-unknown'} aria-hidden="true">?</span> : <MonsterFace refId={id} large={large} />}
+        {stage === 0 ? '???' : t(`enemy.${id}`)}
+        <StageChip save={save} id={id} dungeonId={dungeonId} />
+      </span>
+      {stage >= 2 ? <MonsterIdentity id={id} /> : null}
+    </span>
   )
 }
 
@@ -705,6 +716,7 @@ export function Prep({
       <SuppliesPicker save={save} preset={preset} onAction={onAction} />
       {dungeon.id === 'raid' ? <RaidCard save={save} now={now} /> : null}
 
+      {!isNest(dungeon.id) ? <ScoutReport save={save} dungeonId={dungeon.id} heroes={heroes} preset={preset} onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} /> : null}
       <FortReady dungeonId={dungeon.id} heroes={heroes} />
       <CitadelReady dungeonId={dungeon.id} heroes={heroes} blast={preset.tactics.blast ?? 'interrupt'} />
       <NestReady

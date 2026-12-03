@@ -3046,3 +3046,21 @@ button.chip {
 .tl-legend, .tl-marks { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .tl-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
 .tl-chip.tl-down { border-color: var(--red); }
+
+/* Scouting report and monster research stages (Docs/combat-depth.md 2, 8-1). */
+.scout-report { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.scout-report p { margin: 0; }
+.scout-report .threat { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; border-top: 1px dashed var(--line); }
+.scout-report .threat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.scout-report .threat-bad .threat-head > span.small { color: var(--red-dark); font-weight: 600; }
+.scout-report .threat-warn .threat-head > span.small { color: var(--gold-dark); font-weight: 600; }
+.scout-report .threat-good .threat-head > span.small { color: var(--green-dark); font-weight: 600; }
+.scout-report .answer { font-size: 12px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+.scout-report .answer.ready { border-color: var(--green); color: var(--green-dark); font-weight: 600; }
+.scout-report .btn { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; }
+.chip.stage { font-size: 11px; opacity: 0.85; }
+.chip.stage-0 { background: rgba(0, 0, 0, 0.08); }
+.chip.stage-3 { background: rgba(98, 179, 71, 0.2); }
+.monster-profile.unknown { opacity: 0.75; }
+.monster-unknown { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: rgba(0, 0, 0, 0.12); font-weight: 700; }
+.monster-unknown.large { width: 40px; height: 40px; font-size: 20px; }

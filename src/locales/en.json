@@ -3772,5 +3772,114 @@
       "deeper": "Went {{diff}} floors deeper than last time.",
       "same": "About the same as last time."
     }
+  },
+  "intel": {
+    "heading": "Scouting report",
+    "unknown": "There may be threats you do not know yet. Fight here or buy intel at the guild to learn them.",
+    "hiddenCount": "{{count}} monster kinds not yet studied",
+    "allKnown": "You know every threat in this dungeon.",
+    "buy": "Buy intel at the guild",
+    "needGuild": "Build a guild to buy dungeon intel.",
+    "partyFor": "For {{party}}",
+    "noParty": "Pick a party to see how ready it is.",
+    "from": "{{monsters}}",
+    "readiness": {
+      "good": "Ready",
+      "warn": "One answer",
+      "bad": "Not ready",
+      "info": "Note"
+    },
+    "stage": {
+      "0": "Unknown",
+      "1": "Met",
+      "2": "Known",
+      "3": "Studied"
+    },
+    "stageHint": {
+      "regular": "Felled {{kills}} · traits at {{known}}, threats at {{studied}}",
+      "boss": "Fought {{fights}} times · threats show after two fights or one win"
+    },
+    "threat": {
+      "poison": {
+        "name": "Poison",
+        "hint": "Blows stack poison."
+      },
+      "stun": {
+        "name": "Paralysis/slow",
+        "hint": "Heroes lose or slow their turns."
+      },
+      "silence": {
+        "name": "Silence",
+        "hint": "Stops healer and support skills, and goes for healers first."
+      },
+      "ambush": {
+        "name": "Ambush",
+        "hint": "Strikes the back row as the floor begins."
+      },
+      "trap": {
+        "name": "Traps",
+        "hint": "A trap may go off before the fight."
+      },
+      "blast": {
+        "name": "Blast",
+        "hint": "The boss charges up, then hits the whole party hard."
+      },
+      "sweep": {
+        "name": "Sweep",
+        "hint": "Every few turns it hits the whole party."
+      },
+      "thorns": {
+        "name": "Thorns",
+        "hint": "Sends part of melee damage back."
+      },
+      "summon": {
+        "name": "Summons",
+        "hint": "The boss calls help as its health drops."
+      },
+      "armor": {
+        "name": "Armour",
+        "hint": "Cuts plain blows. Piercing and critical hits get through."
+      },
+      "enrage": {
+        "name": "Enrage",
+        "hint": "Hits harder the longer the fight lasts. Kill it fast."
+      },
+      "evasive": {
+        "name": "Evasive",
+        "hint": "Often dodges single blows."
+      },
+      "healer": {
+        "name": "Healer",
+        "hint": "Heals its hurt allies."
+      },
+      "purge": {
+        "name": "Purge",
+        "hint": "Clears weaken and slow from time to time."
+      },
+      "nodot": {
+        "name": "No bleeding",
+        "hint": "Bleeding and poison do not work."
+      },
+      "fireproof": {
+        "name": "Fireproof",
+        "hint": "Flame weapons and burns are weak."
+      },
+      "resist": {
+        "name": "Physical resist",
+        "hint": "Cuts damage without an element. Silver, flame or a cleric's holy power gets through."
+      },
+      "weakHoly": {
+        "name": "Weak to holy",
+        "hint": "A cleric's blows hit hard."
+      },
+      "weakSilver": {
+        "name": "Weak to silver",
+        "hint": "Silver weapons hit hard."
+      },
+      "weakFlame": {
+        "name": "Weak to flame",
+        "hint": "Flame weapons hit hard."
+      }
+    }
   }
 }
