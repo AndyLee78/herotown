@@ -10,8 +10,9 @@ import { freshState, migrate, reduce, type GameState } from './game'
 const now = 1_800_000_000_000
 
 describe('story chapters', () => {
-  it('has ten chapters over the main dungeons, with text in both languages', () => {
-    expect(chapters).toHaveLength(10)
+  it('has twelve chapters over the main dungeons, with text in both languages', () => {
+    // Chapters 11 and 12 follow the late dungeons (Docs/combat-depth.md 4).
+    expect(chapters).toHaveLength(12)
     for (const chapter of chapters) {
       for (const id of chapter.dungeons) expect(dungeonById(id).side).toBeFalsy()
       expect(chapter.choices.map((choice) => choice.id)).toEqual(['feast', 'store'])

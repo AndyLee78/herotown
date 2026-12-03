@@ -217,6 +217,13 @@ export function battleTheme(tier: number, dungeonId?: string, backdrop?: BattleB
   if (dungeonId === 'ash_wastes') return { ...THEMES.flame, intensity: 2 }
   if (dungeonId === 'thunder_peak') return THEMES.titan
   if (dungeonId === 'void_rift') return { ...THEMES.abyss, intensity: 2 }
+  // Late dungeons, tiers 12-14 (Docs/combat-depth.md 4).
+  if (dungeonId === 'sunken_capital') return { ...THEMES.lich, intensity: 3 }
+  if (dungeonId === 'coral_prison') return { ...THEMES.summer, intensity: 3 }
+  if (dungeonId === 'starfall_forest') return { ...THEMES[3], intensity: 3 }
+  if (dungeonId === 'mirror_maze') return { ...THEMES.frost, intensity: 3 }
+  if (dungeonId === 'world_root') return { ...THEMES.spring, intensity: 3 }
+  if (dungeonId === 'time_tomb') return { ...THEMES.light, intensity: 3 }
   if (backdrop?.special === 'weekday' && backdrop.element) {
     const base = THEMES[backdrop.element]
     return { ...base, intensity: backdrop.difficulty ?? 1 }

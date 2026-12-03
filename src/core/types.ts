@@ -153,7 +153,7 @@ export type TraitDef = {
 
 export type MonsterDef = {
   id: string
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
   boss: boolean
   row: Row
   reach: Reach
@@ -189,6 +189,9 @@ export type MonsterDef = {
   markPower?: number
   curseEvery?: number
   charmEvery?: number
+  // Harder versions of a test for late bosses (Docs/combat-depth.md 4).
+  curseCut?: number
+  charmActions?: number
   enrage?: { at: number; power: number }
 }
 
@@ -197,8 +200,14 @@ export type BossPhase = {
   at: number
   summon?: string[]
   blastEvery?: number
+  // Multiplies the boss's attack (1.25 = a quarter harder).
   attackUp?: number
+  // Swaps the boss's tests for these (Docs/combat-depth.md 4): any test not
+  // named here stops.
+  tests?: PhaseTests
 }
+
+export type PhaseTests = Partial<Pick<MonsterDef, 'regen' | 'shell' | 'markEvery' | 'markPower' | 'curseEvery' | 'charmEvery'>>
 
 export type DungeonFloor = {
   monsters: string[]
@@ -210,7 +219,7 @@ export type DungeonFloor = {
 
 export type DungeonDef = {
   id: string
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
   recommendedLevel: number
   // Multiplies monster health and attack in this dungeon (1 = as listed).
   monsterScale?: number

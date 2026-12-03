@@ -1,4 +1,4 @@
-import { classById, combatRules, dungeonById, monsterById } from './data'
+import { classById, combatRules, dungeonById, monsterById, testsOf } from './data'
 import type { ClassId, DungeonReport, LogEntry, PotionId, TrinketId } from './types'
 
 // Why a trip failed, read from its report alone (Docs/combat-depth.md 3,
@@ -342,7 +342,7 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
 function monsterShell(id: string | undefined): number {
   if (!id) return 0
   try {
-    return monsterById(id).shell ?? 0
+    return testsOf(monsterById(id)).shell ?? 0
   } catch {
     return 0
   }

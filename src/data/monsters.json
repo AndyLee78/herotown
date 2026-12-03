@@ -1170,6 +1170,30 @@
       "traits": [
         "purge"
       ]
-    }
+    },
+    {"id": "drowned_guard", "tier": 12, "boss": false, "row": "front", "reach": "melee", "hp": 350, "attack": 23, "defense": 21, "speed": 10, "dot": 0, "weakHoly": true, "kind": "undead", "traits": ["armor"]},
+    {"id": "abyss_eel", "tier": 12, "boss": false, "row": "front", "reach": "melee", "hp": 240, "attack": 25, "defense": 9, "speed": 17, "dot": 0, "ambush": true, "kind": "beast", "traits": ["evasive"]},
+    {"id": "tide_priest", "tier": 12, "boss": false, "row": "back", "reach": "ranged", "hp": 160, "attack": 20, "defense": 7, "speed": 12, "dot": 0, "silence": 0.15, "kind": "human", "traits": ["healer"]},
+    {"id": "drowned_king", "regen": 0.045, "tier": 12, "boss": true, "row": "front", "reach": "melee", "hp": 2200, "attack": 26, "defense": 20, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "weakHoly": true, "kind": "undead", "phases": [{"at": 0.7, "summon": ["drowned_guard", "tide_priest"], "blastEvery": 4}, {"at": 0.35, "summon": ["abyss_eel", "abyss_eel"], "attackUp": 1.25}]},
+    {"id": "coral_warden", "tier": 12, "boss": false, "row": "front", "reach": "melee", "hp": 360, "attack": 22, "defense": 22, "speed": 9, "dot": 0, "kind": "construct", "traits": ["armor", "thorns"]},
+    {"id": "reef_crab", "tier": 12, "boss": false, "row": "front", "reach": "melee", "hp": 300, "attack": 24, "defense": 18, "speed": 11, "dot": 0, "kind": "beast", "traits": ["armor"]},
+    {"id": "siren", "tier": 12, "boss": false, "row": "back", "reach": "ranged", "hp": 150, "attack": 21, "defense": 7, "speed": 13, "dot": 0, "silence": 0.2, "kind": "spirit", "traits": ["evasive"]},
+    {"id": "coral_jailer", "curseEvery": 3, "curseCut": 1, "charmEvery": 2, "charmActions": 6, "tier": 12, "boss": true, "row": "front", "reach": "melee", "hp": 2200, "attack": 26, "defense": 21, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "kind": "human", "traits": ["thorns", "armor"], "phases": [{"at": 0.7, "summon": ["coral_warden"], "blastEvery": 4}, {"at": 0.35, "summon": ["siren"], "blastEvery": 3, "attackUp": 1.25}]},
+    {"id": "star_stag", "tier": 13, "boss": false, "row": "front", "reach": "melee", "hp": 280, "attack": 26, "defense": 12, "speed": 16, "dot": 0, "kind": "beast", "traits": ["evasive"]},
+    {"id": "meteor_golem", "tier": 13, "boss": false, "row": "front", "reach": "melee", "hp": 400, "attack": 23, "defense": 23, "speed": 8, "dot": 0, "kind": "construct", "traits": ["armor", "fireproof"]},
+    {"id": "fallen_sprite", "tier": 13, "boss": false, "row": "back", "reach": "ranged", "hp": 160, "attack": 23, "defense": 7, "speed": 13, "dot": 0, "silence": 0.2, "kind": "spirit", "traits": ["healer"]},
+    {"id": "astral_hart", "charmEvery": 2, "charmActions": 7, "enrage": {"at": 12, "power": 2.2}, "tier": 13, "boss": true, "row": "front", "reach": "melee", "hp": 2400, "attack": 27, "defense": 19, "speed": 12, "dot": 0, "aoeEvery": 3, "kind": "beast", "phases": [{"at": 0.7, "summon": ["star_stag", "fallen_sprite"]}, {"at": 0.35, "summon": ["meteor_golem"], "attackUp": 1.25}]},
+    {"id": "mirror_knight", "tier": 13, "boss": false, "row": "front", "reach": "melee", "hp": 380, "attack": 23, "defense": 22, "speed": 10, "dot": 0, "kind": "construct", "traits": ["armor", "thorns"]},
+    {"id": "shard_imp", "tier": 13, "boss": false, "row": "front", "reach": "melee", "hp": 250, "attack": 26, "defense": 9, "speed": 17, "dot": 0, "ambush": true, "kind": "spirit", "traits": ["evasive"]},
+    {"id": "glass_seer", "tier": 13, "boss": false, "row": "back", "reach": "ranged", "hp": 160, "attack": 22, "defense": 7, "speed": 12, "dot": 0, "paralyze": 0.2, "kind": "spirit", "traits": ["healer"]},
+    {"id": "mirror_queen", "shell": 0.55, "markEvery": 3, "markPower": 1.6, "tier": 13, "boss": true, "row": "front", "reach": "melee", "hp": 2400, "attack": 27, "defense": 20, "speed": 11, "dot": 0, "blastEvery": 5, "blastPower": 2.4, "kind": "human", "traits": ["purge"], "phases": [{"at": 0.7, "summon": ["mirror_knight"], "blastEvery": 4}, {"at": 0.35, "summon": ["shard_imp", "shard_imp"], "attackUp": 1.2}]},
+    {"id": "root_warden", "tier": 14, "boss": false, "row": "front", "reach": "melee", "hp": 420, "attack": 24, "defense": 23, "speed": 9, "dot": 0, "weakFlame": true, "kind": "construct", "traits": ["armor"]},
+    {"id": "rot_treant", "tier": 14, "boss": false, "row": "front", "reach": "melee", "hp": 380, "attack": 26, "defense": 18, "speed": 10, "dot": 0, "paralyze": 0.15, "weakFlame": true, "kind": "construct", "traits": ["thorns"]},
+    {"id": "blight_moth", "tier": 14, "boss": false, "row": "back", "reach": "ranged", "hp": 170, "attack": 23, "defense": 7, "speed": 15, "dot": 10, "kind": "beast", "traits": ["evasive"]},
+    {"id": "world_heart", "regen": 0.03, "curseEvery": 3, "tier": 14, "boss": true, "row": "front", "reach": "melee", "hp": 2700, "attack": 28, "defense": 21, "speed": 10, "dot": 0, "blastEvery": 5, "blastPower": 2.5, "weakFlame": true, "kind": "construct", "phases": [{"at": 0.66, "summon": ["root_warden"], "tests": {"shell": 0.5, "markEvery": 3, "markPower": 1.6}}, {"at": 0.33, "summon": ["blight_moth", "blight_moth"], "attackUp": 1.25, "tests": {"charmEvery": 2, "curseEvery": 3}}]},
+    {"id": "clock_golem", "tier": 14, "boss": false, "row": "front", "reach": "melee", "hp": 420, "attack": 24, "defense": 23, "speed": 9, "dot": 0, "paralyze": 0.3, "kind": "construct", "traits": ["armor"]},
+    {"id": "hour_specter", "tier": 14, "boss": false, "row": "front", "reach": "melee", "hp": 260, "attack": 27, "defense": 9, "speed": 17, "dot": 0, "slow": 0.3, "ambush": true, "weakHoly": true, "kind": "spirit", "traits": ["evasive"]},
+    {"id": "sand_wraith", "tier": 14, "boss": false, "row": "back", "reach": "ranged", "hp": 180, "attack": 23, "defense": 7, "speed": 13, "dot": 10, "silence": 0.2, "weakHoly": true, "kind": "undead", "traits": ["healer"]},
+    {"id": "time_keeper", "enrage": {"at": 11, "power": 2.5}, "tier": 14, "boss": true, "row": "front", "reach": "melee", "hp": 2700, "attack": 28, "defense": 21, "speed": 11, "dot": 18, "paralyze": 0.45, "silence": 0.35, "slow": 0.4, "aoeEvery": 4, "kind": "construct", "traits": ["purge"], "phases": [{"at": 0.7, "summon": ["clock_golem", "sand_wraith"]}, {"at": 0.35, "summon": ["hour_specter"], "attackUp": 1.25}]}
   ]
 }

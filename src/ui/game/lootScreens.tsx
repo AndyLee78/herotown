@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { raidBoss, type DungeonReport, type GameAction, type GameState, type Gear } from '../../core'
 import { lootRules } from '../../core/data'
-import { canExchange, exchangeCost, uniqueGear, type LootEntry } from '../../core/loot'
+import { canExchange, exchangeCost, gradeOdds, uniqueGear, type LootEntry } from '../../core/loot'
 import { GearOptions } from './gearDetails'
 import { Chip, CostList, affordable, gearNameClass, itemLabel } from './kit'
 
@@ -97,7 +97,7 @@ export function GearExchange({ save, onAction }: { save: GameState; onAction: (a
 
 export function DungeonLootHint({ id, tier }: { id: string; tier: number }) {
   const { t } = useTranslation()
-  const grades = Object.keys(lootRules.grades[String(tier) as keyof typeof lootRules.grades] ?? {})
+  const grades = Object.keys(gradeOdds(tier))
   const boss = lootRules.uniques.find((def) => 'dungeon' in def && def.dungeon === id)
   return <div className="column">
     <span>{t('loot.first', { grades: grades.map((grade) => t(`grade.${grade}`)).join(' · ') })}</span>

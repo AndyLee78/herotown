@@ -24,6 +24,12 @@
     "sky_ruins": "noHealer",
     "thunder_peak": "small",
     "demon_throne": "underLevel",
-    "void_rift": "noHealer"
+    "void_rift": "noHealer",
+    "sunken_capital": "small",
+    "coral_prison": "noHealer",
+    "starfall_forest": "underLevel",
+    "mirror_maze": "small",
+    "world_root": "noHealer",
+    "time_tomb": "underLevel"
   }
 }

@@ -635,6 +635,12 @@
     "ash_wastes": {"name": "Ash Wastes", "hint": "Everything here resists fire. The phoenix burns and strikes all at once."},
     "thunder_peak": {"name": "Thunder Peak", "hint": "Lightning paralyses. Break the thunder titan's blast."},
     "void_rift": {"name": "Void Rift", "hint": "Void creatures fear holy power. The herald calls help twice."},
+    "sunken_capital": {"name": "Sunken Capital", "hint": "The drowned king mends a little every turn and calls help twice. Cut the healing and sweep the minions together."},
+    "coral_prison": {"name": "Coral Prison", "hint": "The jailer's curse stops healing outright, and the siren's song charms heroes for long. Bring holy water, clarity and a steady mind."},
+    "starfall_forest": {"name": "Starfall Forest", "hint": "The astral hart charms heroes into striking allies and grows furious in a long fight. Guard minds and finish fast."},
+    "mirror_maze": {"name": "Mirror Maze", "hint": "The mirror queen's shell turns blows aside and she marks the frailest hero. Bring spells or acid, and a guard."},
+    "world_root": {"name": "World Tree Roots", "hint": "The rotten heart changes its tests each phase: mending and curses, shell and marks, then charm. Spread your answers."},
+    "time_tomb": {"name": "Tomb of Time", "hint": "Poison, paralysis, slows and silence all at once, and the timekeeper rages in a long fight. Ward against every ailment."},
     "event_spring": {
       "name": "Spirits of spring",
       "hint": "Spirits of spring"
@@ -2245,6 +2251,30 @@
     "rift_watcher": "Rift watcher",
     "void_knight": "Void knight",
     "void_herald": "Void herald",
+    "drowned_guard": "Drowned guard",
+    "abyss_eel": "Abyss eel",
+    "tide_priest": "Tide priest",
+    "drowned_king": "Drowned king",
+    "coral_warden": "Coral warden",
+    "reef_crab": "Reef crab",
+    "siren": "Siren",
+    "coral_jailer": "Coral jailer",
+    "star_stag": "Star stag",
+    "meteor_golem": "Meteor golem",
+    "fallen_sprite": "Fallen star sprite",
+    "astral_hart": "Astral hart",
+    "mirror_knight": "Mirror knight",
+    "shard_imp": "Shard imp",
+    "glass_seer": "Glass seer",
+    "mirror_queen": "Mirror queen",
+    "root_warden": "Root warden",
+    "rot_treant": "Rot treant",
+    "blight_moth": "Blight moth",
+    "world_heart": "Rotten world-tree heart",
+    "clock_golem": "Clockwork golem",
+    "hour_specter": "Hour specter",
+    "sand_wraith": "Sand wraith",
+    "time_keeper": "Timekeeper",
     "necromancer": "Necromancer",
     "wolf": "Wolf",
     "bat": "Bat",
@@ -3227,6 +3257,30 @@
           "0": "The demon king… has fallen. {{names}}, songs will carry this village's name for a long time.",
           "1": "The road that began at the hill cave ends at the demon throne. Now anyone would call this a town of heroes."
         }
+      },
+      "sunken_capital": {
+        "title": "The capital sleeps again",
+        "rumor": "Since the demon king fell the sea has drawn back, and the spires of the old capital stand above the water.",
+        "lines": {
+          "0": "{{names}}, the drowned king can rest at last. The coast folk sent salt to say thanks.",
+          "1": "The jewel in his crown glows every night. They say it is a piece of a fallen star…"
+        }
+      },
+      "starfall_forest": {
+        "title": "The star returns to the sky",
+        "rumor": "Since a star fell in the eastern wood, hunters who go in come back with their minds gone.",
+        "lines": {
+          "0": "The astral hart has bowed its head. {{names}}, you held on without being charmed.",
+          "1": "The star it guarded broke off the world tree's roots, they say. Are the roots rotting?"
+        }
+      },
+      "world_root": {
+        "title": "The world tree breathes again",
+        "rumor": "Trees across the land have begun to wither. Something is rotting in the world tree's roots below.",
+        "lines": {
+          "0": "{{names}}, the world tree's heart beats clear again. Every withered tree is putting out shoots.",
+          "1": "The road from the hill cave ran all the way to the roots of the world. This is the village of the heroes who saved it."
+        }
       }
     },
     "replies": {
@@ -3695,6 +3749,16 @@
         "title": "The demon's throne",
         "summary": "The end of it all: face the demon king.",
         "ending": "The demon king has fallen. The village of heroes is known across the land."
+      },
+      "ch11": {
+        "title": "Sea and stars",
+        "summary": "Calm the two wonders left after the demon king: the sunken capital and the starfall forest.",
+        "ending": "The star in the crown and the star in the wood point to one place: the world tree's roots."
+      },
+      "ch12": {
+        "title": "World Tree Roots",
+        "summary": "Bring the rotting heart of the world tree back to life.",
+        "ending": "The world tree breathes again. The village of heroes is the name that saved the roots of the world."
       }
     }
   },

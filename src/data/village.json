@@ -122,7 +122,13 @@
     "crystal_depths": {"material": "crystal", "amount": 16, "fame": 70, "stone": 20, "iron": 8, "bone": 6},
     "ash_wastes": {"material": "bone", "amount": 18, "fame": 80, "stone": 18, "iron": 10, "herb": 6},
     "thunder_peak": {"material": "stone", "amount": 24, "fame": 92, "iron": 14, "crystal": 8, "wood": 12},
-    "void_rift": {"material": "crystal", "amount": 20, "fame": 110, "bone": 16, "iron": 12, "herb": 12}
+    "void_rift": {"material": "crystal", "amount": 20, "fame": 110, "bone": 16, "iron": 12, "herb": 12},
+    "sunken_capital": {"material": "bone", "amount": 24, "fame": 125, "crystal": 14, "iron": 12, "stone": 24, "herb": 12},
+    "coral_prison": {"material": "stone", "amount": 28, "fame": 125, "iron": 14, "crystal": 10, "herb": 14},
+    "starfall_forest": {"material": "crystal", "amount": 24, "fame": 140, "wood": 26, "herb": 16, "iron": 12},
+    "mirror_maze": {"material": "crystal", "amount": 26, "fame": 140, "stone": 24, "iron": 14, "bone": 10},
+    "world_root": {"material": "herb", "amount": 26, "fame": 160, "wood": 32, "crystal": 16, "bone": 14},
+    "time_tomb": {"material": "bone", "amount": 26, "fame": 160, "stone": 28, "iron": 16, "crystal": 14}
   },
   "buildings": [
     {

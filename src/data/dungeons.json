@@ -714,6 +714,219 @@
       ]
     },
     {
+      "id": "sunken_capital",
+      "tier": 12,
+      "unlockTown": 10,
+      "recommendedLevel": 44,
+      "monsterScale": 6.35,
+      "betweenHeal": 0.25,
+      "gold": 480,
+      "xp": 520,
+      "floors": [
+        {
+          "monsters": [
+            "drowned_guard",
+            "abyss_eel",
+            "tide_priest"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "drowned_guard",
+            "drowned_guard",
+            "abyss_eel",
+            "tide_priest"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "drowned_king",
+            "tide_priest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coral_prison",
+      "tier": 12,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 44,
+      "monsterScale": 7,
+      "betweenHeal": 0.25,
+      "gold": 480,
+      "xp": 520,
+      "floors": [
+        {
+          "monsters": [
+            "coral_warden",
+            "reef_crab",
+            "siren"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "coral_warden",
+            "reef_crab",
+            "reef_crab",
+            "siren"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "coral_jailer",
+            "siren"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "starfall_forest",
+      "tier": 13,
+      "unlockTown": 10,
+      "recommendedLevel": 48,
+      "monsterScale": 4.15,
+      "betweenHeal": 0.25,
+      "gold": 560,
+      "xp": 600,
+      "floors": [
+        {
+          "monsters": [
+            "star_stag",
+            "meteor_golem",
+            "fallen_sprite"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "meteor_golem",
+            "star_stag",
+            "star_stag",
+            "fallen_sprite"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "astral_hart",
+            "fallen_sprite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mirror_maze",
+      "tier": 13,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 48,
+      "monsterScale": 5.6,
+      "betweenHeal": 0.25,
+      "gold": 560,
+      "xp": 600,
+      "floors": [
+        {
+          "monsters": [
+            "mirror_knight",
+            "shard_imp",
+            "glass_seer"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "mirror_knight",
+            "shard_imp",
+            "shard_imp",
+            "glass_seer"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "mirror_queen",
+            "glass_seer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world_root",
+      "tier": 14,
+      "unlockTown": 10,
+      "recommendedLevel": 52,
+      "monsterScale": 5.2,
+      "betweenHeal": 0.25,
+      "gold": 650,
+      "xp": 690,
+      "floors": [
+        {
+          "monsters": [
+            "root_warden",
+            "rot_treant",
+            "blight_moth"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "root_warden",
+            "rot_treant",
+            "blight_moth",
+            "blight_moth"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "world_heart",
+            "blight_moth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time_tomb",
+      "tier": 14,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 52,
+      "monsterScale": 3.2,
+      "betweenHeal": 0.25,
+      "gold": 650,
+      "xp": 690,
+      "floors": [
+        {
+          "monsters": [
+            "clock_golem",
+            "hour_specter",
+            "sand_wraith"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "clock_golem",
+            "clock_golem",
+            "hour_specter",
+            "sand_wraith"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "time_keeper",
+            "sand_wraith"
+          ]
+        }
+      ]
+    },
+    {
       "id": "trial_flame_1",
       "tier": 6,
       "recommendedLevel": 14,

@@ -13,6 +13,8 @@ export const STORY_DUNGEONS = [
   'hill_cave', 'moss_path', 'abandoned_mine', 'deep_shaft', 'barrow',
   'sunken_crypt', 'venom_marsh', 'bandit_fort', 'haunted_citadel', 'dragon_nest',
   'frost_pass', 'ember_forge', 'sky_ruins', 'demon_throne',
+  // The late dungeons go on past the throne (Docs/combat-depth.md 4).
+  'sunken_capital', 'starfall_forest', 'world_root',
 ] as const
 export type StoryDungeon = (typeof STORY_DUNGEONS)[number]
 

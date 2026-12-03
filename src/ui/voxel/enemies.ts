@@ -371,6 +371,96 @@ const HUMANOIDS: Record<string, Omit<BodySpec, 'head' | 'stoop' | 'style' | 'bea
     shoe: '#0e0808',
     scale: 1.8,
   },
+  // Late dungeons, tiers 12-14 (Docs/combat-depth.md 4).
+  drowned_guard: {
+    outfit: { body: '#2a4a52', trim: '#7fd8c8', pants: '#1e363c', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+    skin: '#7a9a94',
+    eye: '#9fe8d8',
+    eyeGlow: true,
+    hair: null,
+    shoe: '#162a2e',
+    scale: 1.2,
+  },
+  tide_priest: {
+    outfit: { body: '#1e5a6a', trim: '#e8d48a', pants: '#163e4a', weapon: 'staff', robe: true, hat: 'hood' },
+    skin: '#8ab0a8',
+    eye: '#bff4e8',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.05,
+    scale: 1.05,
+  },
+  drowned_king: {
+    outfit: { body: '#1a3a42', trim: '#d9b54a', pants: '#122a30', weapon: 'scepter', pads: true, robe: true, hat: 'crown' },
+    skin: '#6a8a84',
+    eye: '#bff4e8',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    style: 'bald',
+    shoe: '#0e2024',
+    scale: 1.75,
+  },
+  coral_jailer: {
+    outfit: { body: '#7a2e2a', trim: '#ff8a6a', pants: '#4a1c1a', weapon: 'mace', pads: true, hat: 'helmet' },
+    skin: '#c07a6a',
+    eye: '#ffd2a8',
+    eyeGlow: true,
+    eyeSize: 1.4,
+    hair: null,
+    shoe: '#2a1210',
+    scale: 1.7,
+  },
+  shard_imp: {
+    outfit: { body: '#9ab4c8', trim: '#ffffff', pants: '#6a8498', weapon: 'dagger', scarf: true, hat: 'hood' },
+    skin: '#c8dcea',
+    eye: '#ffffff',
+    eyeGlow: true,
+    eyeSize: 1.3,
+    hair: null,
+    scale: 0.85,
+  },
+  mirror_knight: {
+    outfit: { body: '#a8b8c8', trim: '#e6f4ff', pants: '#7a8a9a', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+    skin: '#c8d4e0',
+    eye: '#9fd8ff',
+    eyeGlow: true,
+    hair: null,
+    shoe: '#5a6878',
+    scale: 1.2,
+  },
+  glass_seer: {
+    outfit: { body: '#c8d8e8', trim: '#9fd8ff', pants: '#8a9aaa', weapon: 'tome', robe: true, hat: 'wizard' },
+    skin: '#dce6f0',
+    eye: '#9fd8ff',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.04,
+    scale: 1.05,
+  },
+  mirror_queen: {
+    outfit: { body: '#dce6f0', trim: '#c79bff', pants: '#9aaab8', weapon: 'fan', robe: true, hat: 'crown' },
+    skin: '#e6eef6',
+    eye: '#c79bff',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: '#f0f4ff',
+    style: 'long',
+    shoe: '#6a7888',
+    scale: 1.7,
+  },
+  sand_wraith: {
+    outfit: { body: '#8a7a5a', trim: '#e8d48a', pants: '#6a5a3e', weapon: 'staff', robe: true, hat: 'hood' },
+    skin: '#b8a880',
+    eye: '#ffe27a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.08,
+    scale: 1.05,
+  },
 }
 
 export function buildEnemy(refId: string): Actor {
@@ -483,6 +573,37 @@ export function buildEnemy(refId: string): Actor {
       return beast({ fur: '#1e1430', belly: '#6a4a9a', eye: '#e6d4ff', legHeight: 0.24, size: 1.05, ears: 'pointed' })
     case 'rift_watcher':
       return wispOf({ core: '#2a1a3a', inner: '#e6d4ff', a: '#9b6bff', b: '#c79bff', c: '#4a2a6a' })
+    // Late dungeons, tiers 12-14 (Docs/combat-depth.md 4).
+    case 'abyss_eel':
+      return beast({ fur: '#1e3a4a', belly: '#7fd8c8', eye: '#ffe27a', legHeight: 0.1, size: 1.3, ears: 'small' })
+    case 'coral_warden':
+      return golemOf({ body: '#c0604a', crack: '#ffb4a0', head: '#d0705a', limb: '#a04a3a', foot: '#8a3a2e', moss: '#ff8a6a', eye: '#fff2e0' })
+    case 'reef_crab':
+      return grown(spiderOf({ body: '#c0392b', back: '#e0502a', mark: '#ffd2a8', eye: '#1a1414', leg: '#a02a20' }), 1.2)
+    case 'siren':
+      return flyerOf({ body: '#2a7a8a', belly: '#bff4e8', tail: '#1e5a6a', head: '#e8d4c0', snout: '#e8d48a', horn: '#1e5a6a', wing: '#2a7a8a', wing2: '#7fd8c8', glow: '#bff4e8', eye: '#ffe27a' })
+    case 'star_stag':
+      return beast({ fur: '#3a3a6a', belly: '#c8c8ff', eye: '#ffe27a', legHeight: 0.34, size: 1.15, ears: 'pointed' })
+    case 'meteor_golem':
+      return golemOf({ body: '#3a3440', crack: '#ffb04a', head: '#4a4250', limb: '#2e2834', foot: '#241e2a', moss: '#ffe27a', eye: '#ffffff' })
+    case 'fallen_sprite':
+      return wispOf({ core: '#fff4c8', inner: '#ffffff', a: '#ffe27a', b: '#c8c8ff', c: '#fff8e0' })
+    case 'astral_hart':
+      return grown(beast({ fur: '#2a2a5a', belly: '#e6e6ff', eye: '#ffe27a', legHeight: 0.36, size: 1.2, ears: 'pointed' }), 1.8)
+    case 'root_warden':
+      return golemOf({ body: '#5a4430', crack: '#9fe86a', head: '#6a5038', limb: '#4a3828', foot: '#3a2c1e', moss: '#7ab84a', eye: '#e6ff9a' })
+    case 'rot_treant':
+      return golemOf({ body: '#3a3a24', crack: '#b6c84a', head: '#4a4a2e', limb: '#2e2e1c', foot: '#242414', moss: '#6a7a2a', eye: '#e8ff6a' })
+    case 'blight_moth':
+      return flyerOf({ body: '#5a4a2a', belly: '#b6c84a', tail: '#4a3a1e', head: '#6a5a34', snout: '#b6c84a', horn: '#3a2e18', wing: '#7a6a3a', wing2: '#b6c84a', glow: '#e8ff6a', eye: '#ff4b4b' })
+    case 'world_heart':
+      return grown(golemOf({ body: '#4a3424', crack: '#ff6a5a', head: '#5a4030', limb: '#3a281a', foot: '#2e2014', moss: '#7ab84a', eye: '#ffe27a' }), 1.9)
+    case 'clock_golem':
+      return golemOf({ body: '#8a6a2e', crack: '#ffe27a', head: '#9a7a3a', limb: '#6a5022', foot: '#5a421a', moss: '#d9b54a', eye: '#ffffff' })
+    case 'hour_specter':
+      return wispOf({ core: '#4a3e2a', inner: '#ffe27a', a: '#d9b54a', b: '#8a7a5a', c: '#e8d48a' })
+    case 'time_keeper':
+      return grown(golemOf({ body: '#6a5022', crack: '#9fd8ff', head: '#8a6a2e', limb: '#5a421a', foot: '#4a3614', moss: '#ffe27a', eye: '#9fd8ff' }), 1.85)
     default:
       return blob('#c96b6b', '#d98f8f', 1)
   }

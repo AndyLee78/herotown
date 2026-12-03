@@ -37,6 +37,7 @@ import type {
   ClassId,
   DungeonDef,
   MonsterDef,
+  PhaseTests,
   SkillKind,
   StatKey,
   Stats,
@@ -353,6 +354,19 @@ export function monsterById(id: string): MonsterDef {
     throw new Error(`Unknown monster ${id}`)
   }
   return found
+}
+
+// Every test a monster puts, in any phase (Docs/combat-depth.md 4): the
+// strongest value each one reaches.
+export function testsOf(monster: MonsterDef): PhaseTests {
+  const out: PhaseTests = {}
+  for (const source of [monster, ...(monster.phases ?? []).map((phase) => phase.tests ?? {})]) {
+    for (const key of ['regen', 'shell', 'markEvery', 'markPower', 'curseEvery', 'charmEvery'] as const) {
+      const value = source[key]
+      if (value && value > (out[key] ?? 0)) out[key] = value
+    }
+  }
+  return out
 }
 
 export function dungeonById(id: string): DungeonDef {

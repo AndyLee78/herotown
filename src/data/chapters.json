@@ -394,6 +394,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch11",
+      "dungeons": [
+        "sunken_capital",
+        "starfall_forest"
+      ],
+      "townLevel": 10,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 1000
+            },
+            {
+              "kind": "morale",
+              "amount": 15,
+              "target": "town",
+              "emotion": "joy"
+            },
+            {
+              "kind": "fame",
+              "amount": 35
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch12",
+      "dungeons": [
+        "world_root"
+      ],
+      "townLevel": 10,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 1400
+            },
+            {
+              "kind": "morale",
+              "amount": 20,
+              "target": "town",
+              "emotion": "joy"
+            },
+            {
+              "kind": "fame",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 60
+            }
+          ]
+        }
+      ]
     }
   ]
 }

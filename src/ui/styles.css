@@ -1533,6 +1533,9 @@ button,
 .tier-9 { background: #a0353a; }
 .tier-10 { background: #b0541c; }
 .tier-11 { color: #f4bd3a; background: #2a2018; }
+.tier-12 { color: #9fe8d8; background: #0e2a30; }
+.tier-13 { color: #c8c8ff; background: #16163a; }
+.tier-14 { color: #ffe27a; background: #3a1418; }
 
 .summary {
   flex-direction: row;

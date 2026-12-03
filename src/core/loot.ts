@@ -43,9 +43,15 @@ function weighted<T extends string>(table: Partial<Record<T, number>>, roll: num
   return entries.at(-1)?.[0] ?? null
 }
 
+// The grade odds of a tier; tiers past the table use its last row.
+export function gradeOdds(tier: number): Partial<Record<GearGrade, number>> {
+  const top = Math.max(...Object.keys(lootRules.grades).map(Number))
+  return lootRules.grades[String(Math.max(1, Math.min(top, tier))) as keyof typeof lootRules.grades] as Partial<Record<GearGrade, number>>
+}
+
 // One piece of the dungeon's tier, or null when nothing fits.
 export function rollDrop(tier: number, id: string, rng: Rng): Gear | null {
-  const table = lootRules.grades[String(Math.max(1, Math.min(11, tier))) as keyof typeof lootRules.grades] as Partial<Record<GearGrade, number>>
+  const table = gradeOdds(tier)
   const grade = weighted(table, rng.next())
   if (!grade) {
     return null

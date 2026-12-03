@@ -1,5 +1,5 @@
 import rules from '../data/mastery.json'
-import { monsterById } from './data'
+import { monsterById, testsOf } from './data'
 import type { DungeonReport, Hero, MonsterDef, TestId } from './types'
 
 // What heroes learn from boss tests (Docs/combat-depth.md 8-4): each test a
@@ -12,7 +12,9 @@ const LOG_TEST: Record<string, TestId> = {
 }
 
 export function hasTest(monster: MonsterDef | undefined): boolean {
-  return Boolean(monster && (monster.markEvery || monster.curseEvery || monster.charmEvery || monster.regen || monster.shell || monster.enrage))
+  if (!monster) return false
+  const tests = testsOf(monster)
+  return Boolean(tests.markEvery || tests.curseEvery || tests.charmEvery || tests.regen || tests.shell || monster.enrage)
 }
 
 export function seasonedOf(hero: Pick<Hero, 'trials'>): Partial<Record<TestId, number>> {
@@ -42,7 +44,8 @@ export function testsMet(report: Pick<DungeonReport, 'log' | 'floors'>): TestId[
   // A shell is met by meeting its boss.
   for (const floor of report.floors ?? []) {
     for (const unit of floor) {
-      if (unit.side === 'enemy' && (safeMonster(unit.refId)?.shell ?? 0) > 0) met.add('shell')
+      const monster = unit.side === 'enemy' ? safeMonster(unit.refId) : undefined
+      if (monster && (testsOf(monster).shell ?? 0) > 0) met.add('shell')
     }
   }
   return TEST_IDS.filter((id) => met.has(id))

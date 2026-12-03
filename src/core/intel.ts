@@ -1,5 +1,5 @@
 import rules from '../data/intel.json'
-import { classById, combatRules, dungeonById, monsterById } from './data'
+import { classById, combatRules, dungeonById, monsterById, testsOf } from './data'
 import type { GameState, PartyPreset } from './game'
 import { heroTrinkets } from './magic'
 import { ANSWERS, type Answer, type CauseId } from './analysis'
@@ -144,11 +144,12 @@ export function monsterThreats(monster: MonsterDef): ThreatId[] {
   if ((monster.aoeEvery ?? 0) > 0) out.push('sweep')
   if ((monster.phases ?? []).some((phase) => phase.summon?.length)) out.push('summon')
   if (monster.boss && (monster.enrage || monster.tier >= combatRules.enrageTier)) out.push('enrage')
-  if ((monster.regen ?? 0) > 0) out.push('regen')
-  if ((monster.markEvery ?? 0) > 0) out.push('mark')
-  if ((monster.curseEvery ?? 0) > 0) out.push('curse')
-  if ((monster.charmEvery ?? 0) > 0) out.push('charm')
-  if ((monster.shell ?? 0) > 0) out.push('shell')
+  const tests = testsOf(monster)
+  if ((tests.regen ?? 0) > 0) out.push('regen')
+  if ((tests.markEvery ?? 0) > 0) out.push('mark')
+  if ((tests.curseEvery ?? 0) > 0) out.push('curse')
+  if ((tests.charmEvery ?? 0) > 0) out.push('charm')
+  if ((tests.shell ?? 0) > 0) out.push('shell')
   for (const trait of ['thorns', 'armor', 'evasive', 'healer', 'purge', 'nodot', 'fireproof'] as const) if (traits.has(trait)) out.push(trait)
   if ((monster.resist ?? 1) < 1) out.push('resist')
   if (monster.weakHoly) out.push('weakHoly')

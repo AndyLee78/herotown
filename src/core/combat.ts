@@ -160,6 +160,8 @@ export type BattleUnit = {
   curseWard: number
   might: number
   cursed: number
+  // How much of a cursed hero's healing this curse takes (its boss's, or the rule's).
+  curseCut: number
   immuneCurse: number
   charmed: number
   marked: boolean
@@ -178,6 +180,9 @@ export type BattleUnit = {
   markTarget: string
   curseEvery: number
   charmEvery: number
+  // Late bosses put harder tests (Docs/combat-depth.md 4); 0 keeps the rule.
+  bossCurseCut: number
+  bossCharmActions: number
   enragePower: number
 }
 
@@ -284,6 +289,7 @@ const STATUS_FREE = {
   curseWard: 1,
   might: 0,
   cursed: 0,
+  curseCut: 0,
   immuneCurse: 0,
   charmed: 0,
   marked: false,
@@ -301,6 +307,8 @@ const STATUS_FREE = {
   markTarget: '',
   curseEvery: 0,
   charmEvery: 0,
+  bossCurseCut: 0,
+  bossCharmActions: 0,
   enragePower: 1,
 }
 
@@ -945,7 +953,7 @@ const tests = combatRules.tests
 
 // Healing a cursed hero gets is cut, less with a singer's or dancer's guard.
 function healFactor(target: BattleUnit): number {
-  return target.cursed > 0 ? 1 - tests.curseCut * (1 - target.curseGuard) * (1 - (target.seasoned.curse ?? 0)) : 1
+  return target.cursed > 0 ? 1 - (target.curseCut || tests.curseCut) * (1 - target.curseGuard) * (1 - (target.seasoned.curse ?? 0)) : 1
 }
 
 function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[], allies: BattleUnit[] = []) {
@@ -1279,6 +1287,7 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
     for (const hero of living(heroes)) {
       if (hero.immuneCurse <= 0) {
         hero.cursed = Math.max(1, Math.round(tests.curseActions * hero.curseWard)) + 1
+        hero.curseCut = actor.bossCurseCut
       }
     }
     push(log, tick, 'log.curse', actorParams(actor))
@@ -1289,7 +1298,7 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
     const target = others[Math.floor(rng.next() * others.length)]
     if (target) {
       if (rng.next() < tests.charmChance * target.calm * (1 - target.charmGuard) * (1 - (target.seasoned.charm ?? 0))) {
-        target.charmed = tests.charmActions + 1
+        target.charmed = (actor.bossCharmActions || tests.charmActions) + 1
         push(log, tick, 'log.charm', { ...actorParams(actor), ...targetParams(target) })
       } else {
         push(log, tick, 'log.charmResist', { ...actorParams(actor), ...targetParams(target) })
@@ -1367,6 +1376,8 @@ function enemyUnit(monster: MonsterDef, index: number, scale: number): BattleUni
     markPower: monster.markPower ?? 0,
     curseEvery: monster.curseEvery ?? 0,
     charmEvery: monster.charmEvery ?? 0,
+    bossCurseCut: monster.curseCut ?? 0,
+    bossCharmActions: monster.charmActions ?? 0,
   }
 }
 
@@ -1483,6 +1494,15 @@ function advancePhases(enemies: BattleUnit[], scale: number, tick: number, log: 
       }
       if (phase.attackUp) {
         boss.attack *= phase.attackUp
+      }
+      if (phase.tests) {
+        const next = phase.tests
+        boss.regenShare = next.regen ?? 0
+        boss.shell = next.shell ?? 0
+        boss.markEvery = next.markEvery ?? 0
+        boss.markPower = next.markPower ?? boss.markPower
+        boss.curseEvery = next.curseEvery ?? 0
+        boss.charmEvery = next.charmEvery ?? 0
       }
       if (phase.summon?.length) {
         const called = phase.summon.map((id) => enemyUnit(monsterById(id), enemies.length, scale))

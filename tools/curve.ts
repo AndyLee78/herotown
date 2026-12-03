@@ -21,7 +21,7 @@ const LINEUP: [ClassId, Row][] = [
 export const DEFAULT_PARTY_SAMPLES = 40
 export const BATTLES_PER_PARTY = 10
 export const MARSH_ID = 'venom_marsh'
-type Loadout = { supplies: Supplies; withoutHealer?: boolean; prepare?: (party: PartyMember[]) => PartyMember[]; blast?: Tactics['blast']; affixes?: AffixId[]; prepareNest?: boolean }
+export type Loadout = { supplies: Supplies; withoutHealer?: boolean; prepare?: (party: PartyMember[]) => PartyMember[]; blast?: Tactics['blast']; affixes?: AffixId[]; prepareNest?: boolean }
 export const FORT_ID = 'bandit_fort'
 export const CITADEL_ID = 'haunted_citadel'
 export const NEST_ID = 'dragon_nest'
@@ -91,7 +91,7 @@ export const citadelLoadouts = Object.fromEntries([0, 1, 2].flatMap((extra) =>
   }]),
 ))
 
-function wear(member: PartyMember, ids: readonly TrinketId[]): PartyMember {
+export function wear(member: PartyMember, ids: readonly TrinketId[]): PartyMember {
   const gear = ids.map((id) => ({ id: `${member.hero.id}-${id}`, recipeId: `trinket.${id}`, slot: 'trinket' as const, grade: 'common' as const, enhance: 0 }))
   return { ...member, hero: createHero({ ...member.hero, gear: [...member.hero.gear, ...gear] }) }
 }
