@@ -4,6 +4,7 @@ import type { GameState, PartyPreset } from './game'
 import { heroTrinkets } from './magic'
 import { ANSWERS, type Answer, type CauseId } from './analysis'
 import type { DungeonReport, Hero, MonsterDef, Supplies } from './types'
+import { hasTest } from './veteran'
 
 // What the village knows of each monster, and the scouting report before a
 // trip (Docs/combat-depth.md 2 and 8-1, 2026-12-03).
@@ -19,11 +20,13 @@ import type { DungeonReport, Hero, MonsterDef, Supplies } from './types'
 export const intelRules = rules
 export type Study = { fights: number; kills: number }
 export type Bestiary = Record<string, Study>
-export type Stage = 0 | 1 | 2 | 3
+export type Stage = 0 | 1 | 2 | 3 | 4
 
 export function monsterStage(state: Pick<GameState, 'bestiary' | 'intel' | 'codex'>, id: string, dungeonId?: string): Stage {
-  if (dungeonId && (state.intel ?? []).includes(dungeonId)) return 3
   const study = state.bestiary?.[id]
+  // A boss whose test the village has beaten (Docs/combat-depth.md 8-1).
+  if ((study?.kills ?? 0) > 0 && hasTest(safeMonster(id) ?? undefined)) return 4
+  if (dungeonId && (state.intel ?? []).includes(dungeonId)) return 3
   const met = (study?.fights ?? 0) > 0 || (state.codex?.monsters ?? []).includes(id)
   if (!met) return 0
   const monster = safeMonster(id)
@@ -126,7 +129,7 @@ export const THREAT_ANSWERS: Partial<Record<ThreatId, Answer[]>> = {
   // Only a heal on hand helps between sweeps as well; the tactic answers of a blast need their class.
   thorns: [{ kind: 'trinket', id: 'thornGuard' }, ...ANSWERS.thorns],
   summon: [{ kind: 'potion', id: 'firebomb' }, { kind: 'skill', id: 'warrior.slam' }, { kind: 'skill', id: 'archer.volley' }, { kind: 'skill', id: 'bard.scream' }, { kind: 'skill', id: 'dancer.whirl' }],
-  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
+  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
   weakHoly: [{ kind: 'class', id: 'cleric' }],
 }
 

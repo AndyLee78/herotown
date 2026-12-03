@@ -1,3 +1,4 @@
+import { seasonedOf, TEST_IDS, veteranCap } from '../../core/veteran'
 import { xpToNext } from '../../core/hero'
 import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
@@ -630,6 +631,7 @@ function HeroDetail({
       </div>
       <GiftBadge hero={hero} />
       <TitleBadges hero={hero} />
+      <TrialsLine hero={hero} />
       <DeedProgress hero={hero} />
       <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
       {!isChild(hero) ? <QuestPanel save={save} hero={hero} editable={inRoster} onAction={onAction} /> : null}
@@ -1163,4 +1165,24 @@ export function bonusValue(id: BuildingId): number {
     return value
   }
   return Math.round(value * 100)
+}
+
+// Boss tests the hero has lived through (Docs/combat-depth.md 8-4).
+function TrialsLine({ hero }: { hero: Hero }) {
+  const { t } = useTranslation()
+  const tests = TEST_IDS.filter((id) => (hero.trials?.[id] ?? 0) > 0)
+  if (!tests.length) return null
+  const cap = veteranCap()
+  return (
+    <p className="trials-line small">
+      {tests.map((id) => {
+        const count = hero.trials![id]!
+        return (
+          <span key={id} className={count >= cap ? 'chip good' : 'chip'} title={t('mastery.veteranHint', { percent: Math.round(seasonedOf(hero)[id]! * 100) })}>
+            {t('mastery.veteran', { test: t(`intel.threat.${id}.name`), count })}
+          </span>
+        )
+      })}
+    </p>
+  )
 }

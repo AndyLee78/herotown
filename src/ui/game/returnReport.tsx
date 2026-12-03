@@ -70,6 +70,8 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
       <ul className="growth-list">
         {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} />)}
       </ul>
+      {record.stars?.length ? <p className="stars-earned">{record.stars.map((star) => <span key={star}><span className="stars">{'★'.repeat(star)}</span> {t(`mastery.short${star}`)}</span>)}</p> : null}
+      {record.tests?.length ? <p className="muted small">{t('mastery.testsMet', { tests: record.tests.map((id) => t(`intel.threat.${id}.name`)).join(', ') })}</p> : null}
       {!record.victory ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
       {record.trail ? <TrailResult outcome={record.trail} /> : null}
       {record.quests?.length ? <QuestReport events={record.quests} /> : null}

@@ -1,3 +1,4 @@
+import { readTrials } from './veteran'
 import { cleanNickname, readChronicle } from './chronicle'
 import { arrivalLevel, growthRules, levelLimit, rollPotential } from './growth'
 import { readTitles } from './titles'
@@ -52,6 +53,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   quest?: Hero['quest']
   losses?: number
   benched?: number
+  trials?: Hero['trials']
   gear?: Array<Partial<Gear>>
   clears?: string[]
   deaths?: number
@@ -168,6 +170,7 @@ export function createHero(draft: HeroDraft): Hero {
     ...(cleanNickname(draft.nickname) ? { nickname: cleanNickname(draft.nickname) } : {}),
     ...(draft.losses ? { losses: draft.losses } : {}),
     ...(draft.benched ? { benched: draft.benched } : {}),
+    ...(readTrials(draft.trials) ? { trials: readTrials(draft.trials) } : {}),
     gear: draft.gear ? draft.gear.map((item) => normalizeGear(item, draft.classId)) : [normalizeGear(undefined, draft.classId)],
     clears: [...(draft.clears ?? [])],
     deaths: draft.deaths ?? 0,

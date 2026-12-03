@@ -1,4 +1,6 @@
-import { buyDungeonIntel, readBestiary, readIntel, studyReport } from './intel'
+import { buyDungeonIntel, monsterStage, readBestiary, readIntel, studyReport } from './intel'
+import { awardStars, masteryRules, mockCost, mockFight, readMastery, readMock, starsOf, type Mastery, type MockState } from './mastery'
+import { addTrials, testsMet } from './veteran'
 import { attemptOf, readResearch, recordAttempt } from './analysis'
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
@@ -30,7 +32,7 @@ import { forgetSkill, readDrills, runDrills, startDrill, type Drill, cancelDrill
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, type AlchemyJob } from './alchemy'
-import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules } from './data'
+import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
@@ -259,6 +261,7 @@ export type GameNotice =
   | 'adOnly'
   | 'keepGear'
   | 'challengeRule'
+  | 'mockLocked'
   | 'wrongClass'
   | 'noLegends'
   | 'shrineFull'
@@ -314,6 +317,9 @@ export type GameState = {
   // How well the village knows each monster, and dungeons whose intel it bought (Docs/combat-depth.md 8-1).
   bestiary?: import('./intel').Bestiary
   intel?: string[]
+  // Dungeon mastery stars and the war room (Docs/combat-depth.md 8-3, 8-5).
+  mastery?: Mastery
+  mock?: MockState
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -537,6 +543,7 @@ export type GameAction =
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
   | { type: 'questDeliver'; heroId: string }
   | { type: 'dungeonIntel'; dungeonId: string }
+  | { type: 'mockBattle'; dungeonId: string; presetId: string; now?: number }
   | { type: 'closeChapter'; choice: string; now: number }
   | { type: 'supplies'; potionId: PotionId; count: number; presetId?: string }
 
@@ -1082,6 +1089,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'dungeonIntel') {
     return buyDungeonIntel(state, action.dungeonId)
+  }
+  if (action.type === 'mockBattle') {
+    return mockBattle(state, action.dungeonId, action.presetId, action.now ?? state.lastTickAt)
   }
   if (action.type === 'questDeliver') {
     return deliverQuest(state, action.heroId, state.lastTickAt)
@@ -2589,7 +2599,16 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   // What the party met on the road lands now (Docs/trail.md).
   const { state: trailed, outcome: trail } = settleTrail(offered, expedition, report)
   // Hero quests move with the trip (Docs/quests.md).
-  const { state: next, events: questEvents } = advanceQuests(trailed, expedition.heroIds, dungeonId, report.victory, state, expedition.returnAt)
+  const { state: quested, events: questEvents } = advanceQuests(trailed, expedition.heroIds, dungeonId, report.victory, state, expedition.returnAt)
+  // Boss tests lived through stay with the heroes; mastery stars pay once (Docs/combat-depth.md 8-4, 8-5).
+  const met = testsMet(report)
+  const party = expedition.heroIds.flatMap((id) => state.roster.filter((hero) => hero.id === id))
+  const stars = dungeonById(dungeonId).special || expedition.idle ? null : awardStars(quested.mastery, dungeonId, starsOf(report, dungeonId, party))
+  const next: GameState = {
+    ...quested,
+    roster: met.length ? quested.roster.map((hero) => (expedition.heroIds.includes(hero.id) ? addTrials(hero, met) : hero)) : quested.roster,
+    ...(stars?.fresh.length ? { mastery: stars.mastery, gold: quested.gold + stars.gold, fame: quested.fame + stars.fame } : {}),
+  }
   const materials: Partial<Materials> = {}
   for (const key of ['wood', 'stone', 'iron', 'bone', 'herb', 'crystal'] as const) {
     const diff = next.materials[key] - state.materials[key]
@@ -2630,6 +2649,8 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     ...(questEvents.length ? { quests: questEvents } : {}),
     tripId: expedition.id,
     growth,
+    ...(stars?.fresh.length ? { stars: stars.fresh } : {}),
+    ...(met.length ? { tests: met } : {}),
     // The experience as granted, with the statue's share (review 1eeb27b).
     xp: Math.round(report.xp * (1 + statueXp(state))),
     dungeonId,
@@ -2644,6 +2665,47 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
 }
 
 const RETURNS_KEEP = 5
+
+// The war room (Docs/combat-depth.md 8-3): a boss's first phase on paper,
+// free as many times a season as the guild's level, then for gold.
+function mockBattle(state: GameState, dungeonId: string, presetId: string, now: number): GameState {
+  const preset = presetById(state, presetId)
+  if (state.buildings.guild < 1) return { ...state, notice: 'noGuild' }
+  if (!preset || !dungeonExists(dungeonId)) return { ...state, notice: 'missing' }
+  const boss = bossOf(dungeonId)
+  if (!boss || dungeonById(dungeonId).special || !dungeonUnlocked(state, dungeonId) || monsterStage(state, boss, dungeonId) < masteryRules.mock.minStage) {
+    return { ...state, notice: 'mockLocked' }
+  }
+  const season = seasonKey(state.calendar)
+  const used = state.mock?.season === season ? state.mock.used : 0
+  const cost = used >= state.buildings.guild ? mockCost(dungeonId) : 0
+  if (cost > state.gold) return { ...state, notice: 'resources' }
+  const party = preset.slots.flatMap((slot) => {
+    const hero = state.roster.find((entry) => entry.id === slot.id)
+    return hero && canDeploy(hero) ? [{ hero, row: slot.row }] : []
+  })
+  const result = mockFight(party, dungeonId, preset.tactics, preset.supplies ?? {}, state.seed + state.day * 31 + used * 977)
+  if ('error' in result) return { ...state, notice: result.error as GameNotice }
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - cost,
+    mock: { season, used: used + 1, last: { dungeonId, bossId: result.bossId, passed: result.passed, dealt: result.dealt, at: now } },
+  }
+}
+
+function dungeonExists(id: string): boolean {
+  try {
+    dungeonById(id)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function bossOf(dungeonId: string): string | undefined {
+  return dungeonById(dungeonId).floors.flatMap((floor) => floor.monsters).find((id) => monsterById(id).boss)
+}
 
 function learnSkill(state: GameState, id: string, skillId: string): GameState {
   const hero = state.roster.find((entry) => entry.id === id)
@@ -3183,6 +3245,9 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     research: readResearch(record.research),
     bestiary: readBestiary(record.bestiary, readCodex(record.codex).monsters, Array.isArray(record.cleared) ? record.cleared.filter((id): id is string => typeof id === 'string') : []),
     intel: readIntel(record.intel),
+    // Older saves hold a star for each dungeon already cleared.
+    mastery: readMastery(record.mastery) ?? readMastery(Object.fromEntries((Array.isArray(record.cleared) ? record.cleared : []).filter((id): id is string => typeof id === 'string' && dungeonExists(id) && !dungeonById(id).special).map((id) => [id, [1]]))),
+    mock: readMock(record.mock),
     chapterLog: Array.isArray(record.chapterLog) ? (record.chapterLog as ChapterLog[]).filter((entry) => entry && typeof entry.id === 'string' && typeof entry.choice === 'string' && typeof entry.at === 'number' && Array.isArray(entry.changes)) : [],
   }
 }

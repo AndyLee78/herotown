@@ -311,6 +311,8 @@ export type Hero = TitleHistory & {
   // Defeats in a row, and trips watched from home while friends went (Docs/personality.md).
   losses?: number
   benched?: number
+  // Boss tests lived through, by kind (Docs/combat-depth.md 8-4).
+  trials?: Partial<Record<TestId, number>>
   gear: Gear[]
   clears: string[]
   deaths: number
@@ -392,6 +394,9 @@ export type UnitReport = {
   healed: number
 }
 
+// Boss tests (Docs/combat-depth.md 1).
+export type TestId = 'mark' | 'curse' | 'charm' | 'regen' | 'shell' | 'enrage'
+
 // A unit as it stood when a floor began, for replaying the battle.
 export type ReplayUnit = {
   id: string
@@ -415,6 +420,9 @@ export type ReplayHero = {
 
 export type DungeonReport = {
   titlesEarned?: TitleRecord[]
+  // Mastery stars won on this trip, and the boss tests met (Docs/combat-depth.md 8-4, 8-5).
+  stars?: (1 | 2 | 3)[]
+  tests?: TestId[]
   // Replay data. Missing on reports saved before replays existed.
   dungeonId?: string
   party?: ReplayHero[]

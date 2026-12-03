@@ -550,6 +550,7 @@
     "keepGear": "Unique pieces and heirlooms cannot be melted down.",
     "adOnly": "With this many heroes, new visitors come only for an ad.",
     "challengeRule": "The party does not meet the challenge's rule.",
+    "mockLocked": "You can only rehearse a boss you have met.",
     "adLimit": "You’ve used today’s ad rewards.",
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
@@ -3846,7 +3847,8 @@
       "0": "Unknown",
       "1": "Met",
       "2": "Known",
-      "3": "Studied"
+      "3": "Studied",
+      "4": "Test passed"
     },
     "stageHint": {
       "regular": "Felled {{kills}} · traits at {{known}}, threats at {{studied}}",
@@ -3953,6 +3955,31 @@
         "name": "Shell",
         "hint": "Shrugs off plain blows. Acid, spells and piercing get through."
       }
+    }
+  },
+  "mastery": {
+    "heading": "Mastery stars",
+    "star1": "Clear it",
+    "star2": "Clear it with nobody falling",
+    "star3": "Clear it {{rule}}",
+    "won": "Won",
+    "reward": "Fame +{{fame}}",
+    "count": "{{count}} mastery stars",
+    "short1": "First star: cleared",
+    "short2": "Second star: nobody fell",
+    "short3": "Third star: cleared under the rule",
+    "testsMet": "Tests met: {{tests}} (the heroes learned from them)",
+    "veteran": "{{test}} ×{{count}}",
+    "veteranHint": "−{{percent}}% from this test",
+    "mock": {
+      "heading": "War room rehearsal",
+      "hint": "Fight only the boss’s first phase. No rewards, fatigue or wounds; packed potions count as owned.",
+      "needGuild": "Needs a guild.",
+      "needStage": "Meet the boss once before rehearsing it.",
+      "passed": "Got past the first phase of {{boss}}.",
+      "failed": "Took {{dealt}}% off {{boss}} before breaking.",
+      "run": "Rehearse with {{party}}",
+      "free": "{{count}} free"
     }
   }
 }

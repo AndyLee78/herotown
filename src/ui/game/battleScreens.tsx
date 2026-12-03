@@ -1,5 +1,5 @@
 import { monsterStage } from '../../core/intel'
-import { ResearchNotes, ScoutReport, StageChip } from './analysisViews'
+import { MasteryCard, MockCard, ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
@@ -197,6 +197,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               </span>
               {entry.side && unlocked ? <Chip>{t('dungeon.side')}</Chip> : null}
               {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
+              {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
               {!unlocked ? <Lock size={16} /> : null}
             </button>
           )
@@ -242,6 +243,12 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
                 onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} />
             ) : null}
             {save.research?.[dungeon.id]?.length ? <ResearchNotes save={save} dungeonId={dungeon.id} /> : null}
+            {!isNest(dungeon.id) ? (
+              <MockCard save={save} dungeonId={dungeon.id} preset={boardPreset}
+                partyLabel={boardPreset ? t('battle.preset', { number: save.presets.indexOf(boardPreset) + 1 }) : undefined}
+                onMock={() => boardPreset && onAction({ type: 'mockBattle', dungeonId: dungeon.id, presetId: boardPreset.id })} />
+            ) : null}
+            <MasteryCard save={save} dungeonId={dungeon.id} />
           </>
         ) : (
           <p className="empty">

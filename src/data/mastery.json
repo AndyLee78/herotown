@@ -1,0 +1,29 @@
+{
+  "veteran": { "per": 0.02, "cap": 0.1 },
+  "stars": { "fame": [3, 6, 12], "goldShare": [0, 0, 0] },
+  "mock": { "minStage": 2, "goldShare": 0.3 },
+  "rules": {
+    "hill_cave": "small",
+    "moss_path": "small",
+    "abandoned_mine": "young",
+    "deep_shaft": "small",
+    "barrow": "noHealer",
+    "sunken_crypt": "underLevel",
+    "venom_marsh": "small",
+    "goblin_warren": "noHealer",
+    "bandit_fort": "underLevel",
+    "spider_grove": "young",
+    "haunted_citadel": "small",
+    "cursed_library": "noHealer",
+    "dragon_nest": "underLevel",
+    "pirate_cove": "small",
+    "frost_pass": "underLevel",
+    "crystal_depths": "noHealer",
+    "ember_forge": "small",
+    "ash_wastes": "underLevel",
+    "sky_ruins": "noHealer",
+    "thunder_peak": "small",
+    "demon_throne": "underLevel",
+    "void_rift": "noHealer"
+  }
+}

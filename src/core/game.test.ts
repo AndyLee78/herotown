@@ -1,3 +1,4 @@
+import { masteryRules } from './mastery'
 import { describe, expect, it } from 'vitest'
 import { adRules, lifeRules, progression, smithRules, timeRules, villageRules } from './data'
 import { createHeroUnit } from './combat'
@@ -370,7 +371,8 @@ describe('game state', () => {
     const again = home(reduce(ready, { type: 'depart' }))
     expect(again.history[0]?.victory).toBe(true)
     expect(again.materials.wood).toBeLessThan(villageRules.drops.hill_cave.amount)
-    expect(again.fame).toBe(12)
+    // Only mastery stars (Docs/combat-depth.md 8-5) add fame on a repeat.
+    expect(again.fame).toBe(12 + (again.history[0]?.stars ?? []).reduce((sum, star) => sum + masteryRules.stars.fame[star - 1]!, 0))
     const watching = reduce(again, { type: 'autoDungeon', id: 'hill_cave' })
     const running = reduce({ ...watching, auto: { ...watching.auto, enabled: true } }, { type: 'catchUp', now: watching.lastTickAt + villageRules.auto.runMs })
     expect(running.gold).toBeGreaterThan(watching.gold)

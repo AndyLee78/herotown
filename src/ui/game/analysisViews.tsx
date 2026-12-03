@@ -1,11 +1,14 @@
 import { useMemo } from 'react'
-import { FlaskConical, NotebookPen, Search } from 'lucide-react'
+import { FlaskConical, NotebookPen, Search, Star, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { ANSWERS, analyzeDefeat, DAMAGE_KINDS, timelineOf, type Answer, type Attempt, type UnitRef } from '../../core/analysis'
 import { dungeonById, monsterById } from '../../core/data'
 import type { PartyPreset } from '../../core/game'
 import { intelCost, intelRules, monsterStage, scoutReport } from '../../core/intel'
+import { bossFloorOf, masteryRules, mockCost, starRule, type Star as StarCount } from '../../core/mastery'
+import { seasonKey } from '../../core/nest'
+import { squadRules } from '../../core/squad'
 import type { DungeonReport, GameState, Hero } from '../../core'
 import { Chip, Res } from './kit'
 
@@ -262,4 +265,62 @@ export function StageChip({ save, id, dungeonId }: { save: GameState; id: string
     ? t('intel.stageHint.boss', { fights: study.fights })
     : t('intel.stageHint.regular', { kills: study.kills, known: intelRules.regular.known, studied: intelRules.regular.studied })
   return <span className={`chip stage stage-${stage}`} title={hint} tabIndex={0} aria-label={`${t(`intel.stage.${stage}`)} · ${hint}`}>{t(`intel.stage.${stage}`)}</span>
+}
+
+// Mastery stars at one dungeon (Docs/combat-depth.md 8-5).
+export function MasteryCard({ save, dungeonId }: { save: GameState; dungeonId: string }) {
+  const { t } = useTranslation()
+  const rule = starRule(dungeonId)
+  const have = save.mastery?.[dungeonId] ?? []
+  const dungeon = dungeonById(dungeonId)
+  const ruleText = rule ? t(`squad.rule.${rule}`, { age: squadRules.challenge.youngAge, size: squadRules.challenge.maxSize, level: dungeon.recommendedLevel, class: '' }) : ''
+  const rows: { star: StarCount; text: string }[] = [
+    { star: 1, text: t('mastery.star1') },
+    { star: 2, text: t('mastery.star2') },
+    ...(rule ? [{ star: 3 as StarCount, text: t('mastery.star3', { rule: ruleText }) }] : []),
+  ]
+  return (
+    <section className="card mastery-card">
+      <strong><Star size={15} aria-hidden="true" /> {t('mastery.heading')}</strong>
+      <ul className="plain column">
+        {rows.map(({ star, text }) => (
+          <li key={star} className={have.includes(star) ? 'done' : undefined}>
+            <span className="stars">{'★'.repeat(star)}</span> {text}
+            <span className="muted small"> · {have.includes(star) ? t('mastery.won') : t('mastery.reward', { fame: masteryRules.stars.fame[star - 1] })}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// The war room: the boss's first phase on paper (Docs/combat-depth.md 8-3).
+export function MockCard({ save, dungeonId, preset, partyLabel, onMock }: { save: GameState; dungeonId: string; preset?: PartyPreset; partyLabel?: string; onMock: () => void }) {
+  const { t } = useTranslation()
+  const plan = bossFloorOf(dungeonId)
+  if (!plan) return null
+  const stage = monsterStage(save, plan.bossId, dungeonId)
+  const season = seasonKey(save.calendar)
+  const used = save.mock?.season === season ? save.mock.used : 0
+  const free = Math.max(0, save.buildings.guild - used)
+  const cost = free > 0 ? 0 : mockCost(dungeonId)
+  const last = save.mock?.last?.dungeonId === dungeonId ? save.mock.last : undefined
+  const ready = save.buildings.guild >= 1 && stage >= masteryRules.mock.minStage && Boolean(preset?.slots.length)
+  return (
+    <section className="card mock-card">
+      <strong><Swords size={15} aria-hidden="true" /> {t('mastery.mock.heading')}</strong>
+      <span className="muted small">{t('mastery.mock.hint')}</span>
+      {save.buildings.guild < 1 ? <span className="muted small">{t('mastery.mock.needGuild')}</span>
+        : stage < masteryRules.mock.minStage ? <span className="muted small">{t('mastery.mock.needStage')}</span> : null}
+      {last ? (
+        <p className={last.passed ? 'mock-result good' : 'mock-result bad'}>
+          {last.passed ? t('mastery.mock.passed', { boss: t(`enemy.${last.bossId}`) }) : t('mastery.mock.failed', { boss: t(`enemy.${last.bossId}`), dealt: Math.round(last.dealt * 100) })}
+        </p>
+      ) : null}
+      <button type="button" className="btn small" disabled={!ready || save.gold < cost} onClick={onMock}>
+        {t('mastery.mock.run', { party: partyLabel ?? '' })}{' '}
+        {cost > 0 ? <Res kind="gold" amount={cost} light /> : <span className="small">{t('mastery.mock.free', { count: free })}</span>}
+      </button>
+    </section>
+  )
 }

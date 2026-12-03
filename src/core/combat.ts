@@ -5,7 +5,8 @@ import { heroTrinkets } from './magic'
 import { heroSkillEffects } from './skills'
 import { moraleScale } from './morale'
 import type { Rng } from './rng'
-import type { AffixId, BossPhase, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, UnitReport } from './types'
+import type { AffixId, BossPhase, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
+import { seasonedOf } from './veteran'
 
 export type BattleUnit = {
   id: string
@@ -153,6 +154,8 @@ export type BattleUnit = {
   curseGuard: number
   charmGuard: number
   markWard: number
+  // What a hero learned from earlier boss tests: a share off each (Docs/combat-depth.md 8-4).
+  seasoned: Partial<Record<TestId, number>>
   thornGuard: number
   curseWard: number
   might: number
@@ -276,6 +279,7 @@ const STATUS_FREE = {
   curseGuard: 0,
   charmGuard: 0,
   markWard: 1,
+  seasoned: {},
   thornGuard: 1,
   curseWard: 1,
   might: 0,
@@ -387,6 +391,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     curseGuard: learned.curseGuard,
     charmGuard: learned.charmGuard,
     markWard: trinkets.has('markWard') ? 1 - magicRules.markWard : 1,
+    seasoned: seasonedOf(hero),
     thornGuard: trinkets.has('thornGuard') ? magicRules.ward : 1,
     curseWard: trinkets.has('curseWard') ? magicRules.ward : 1,
     interrupt: klass.interrupt ?? false,
@@ -483,6 +488,8 @@ export function simulateFloor(
   affixes: AffixId[] = [],
   raid?: RaidPool,
   elite = 0,
+  // A mock fight in the war room ends once the boss falls to this share of its health (Docs/combat-depth.md 8-3).
+  stopAt?: number,
 ): { outcome: FloorOutcome; ticks: number; trap: TrapResult } {
   const enemies = monsterIds.map((id, index) => enemyUnit(monsterById(id), index, monsterScale))
   // Elites in the deeper dungeons (Docs/identity.md 5a): only where the chance is set, so other fights roll the same.
@@ -557,7 +564,8 @@ export function simulateFloor(
       push(log, tick, 'log.defeat')
       return done({ outcome: 'wipe' as const, ticks: tick, trap })
     }
-    if (!living(enemies).length) {
+    const bossNow = stopAt != null ? enemies.find((enemy) => enemy.boss) : undefined
+    if (!living(enemies).length || (bossNow && bossNow.hp <= bossNow.maxHp * stopAt!)) {
       push(log, tick, 'log.floorClear', { floor: floorNumber })
       return done({ outcome: 'victory' as const, ticks: tick, trap })
     }
@@ -937,7 +945,7 @@ const tests = combatRules.tests
 
 // Healing a cursed hero gets is cut, less with a singer's or dancer's guard.
 function healFactor(target: BattleUnit): number {
-  return target.cursed > 0 ? 1 - tests.curseCut * (1 - target.curseGuard) : 1
+  return target.cursed > 0 ? 1 - tests.curseCut * (1 - target.curseGuard) * (1 - (target.seasoned.curse ?? 0)) : 1
 }
 
 function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[], allies: BattleUnit[] = []) {
@@ -1073,6 +1081,13 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   if (!actor.element && !actor.holy) {
     multiplier *= target.resist
   }
+  // Veterans of a test hit a mending boss a little harder and brace for its fury.
+  if (target.regenShare > 0) {
+    multiplier *= 1 + (actor.seasoned.regen ?? 0)
+  }
+  if (actor.enraged) {
+    multiplier *= 1 - (target.seasoned.enrage ?? 0)
+  }
   if (actor.holy && target.weakHoly) {
     multiplier *= 1.6
   }
@@ -1087,7 +1102,7 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   }
   // A shell turns blows aside until acid eats it; spells and piercing get through (Docs/combat-depth.md 1).
   if (target.shell > 0 && target.acid <= 0 && !actor.spell) {
-    multiplier *= 1 - target.shell * (1 - Math.min(1, actor.pierce))
+    multiplier *= 1 - target.shell * (1 - Math.min(1, actor.pierce)) * (1 - (actor.seasoned.shell ?? 0))
   }
   if (actor.might > 0) {
     multiplier *= 1 + actor.might
@@ -1238,7 +1253,7 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
       const guard = living(heroes).find((hero) => hero.intercept && hero !== marked)
       const victim = guard ?? marked
       // A heavy blow, so armour and levels still soften it.
-      let power = actor.markPower * victim.markWard
+      let power = actor.markPower * victim.markWard * (1 - (victim.seasoned.mark ?? 0))
       if (guard) power *= 1 - tests.interceptCut
       if (marked.markGuard) power *= 1 - tests.markGuardCut
       marked.markGuard = false
@@ -1273,7 +1288,7 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
     const others = living(heroes).filter((hero) => hero.role !== 'tank' && hero.charmed <= 0)
     const target = others[Math.floor(rng.next() * others.length)]
     if (target) {
-      if (rng.next() < tests.charmChance * target.calm * (1 - target.charmGuard)) {
+      if (rng.next() < tests.charmChance * target.calm * (1 - target.charmGuard) * (1 - (target.seasoned.charm ?? 0))) {
         target.charmed = tests.charmActions + 1
         push(log, tick, 'log.charm', { ...actorParams(actor), ...targetParams(target) })
       } else {

@@ -15,7 +15,7 @@ export const DEFAULT_TACTICS: Tactics = {
 
 // The nest passes this season's lineup and affixes (Docs/depth.md 3d).
 // `raid` carries a raid boss's health pool in and out of the fight (Docs/endgame.md 4c).
-export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool }
+export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool; stopAt?: number }
 
 export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tactics, seed: number, supplies: Supplies = {}, variant: DungeonVariant = {}): DungeonResult {
   if (party.length === 0) {
@@ -67,7 +67,7 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
       break
     }
     const logStart = log.length
-    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite)
+    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt)
     if (elite > 0) {
       // Enemy IDs may recur on later floors. Count defeats in this floor's log only.
       const remainingElites = new Set(floors[floor]?.filter((unit) => unit.side === 'enemy' && unit.elite).map(({ id }) => id))
