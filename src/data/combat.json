@@ -51,5 +51,23 @@
     "evasive",
     "thorns",
     "nodot"
-  ]
+  ],
+  "tests": {
+    "woundCut": 0.6,
+    "woundActions": 6,
+    "corrodeCut": 0.5,
+    "corrodeActions": 8,
+    "acidActions": 8,
+    "curseCut": 0.7,
+    "curseActions": 6,
+    "charmChance": 0.8,
+    "charmActions": 3,
+    "charmPower": 1,
+    "markGuardCut": 0.5,
+    "interceptCut": 0.5,
+    "mightAttack": 0.3,
+    "firebombAt": 3,
+    "firebombShare": 0.5,
+    "holyImmune": 6
+  }
 }

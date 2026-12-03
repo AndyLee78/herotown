@@ -47,6 +47,28 @@
       "gold": 60,
       "crystal": 8,
       "ms": 1500000
+    },
+    {
+      "id": "thornGuard",
+      "magicLevel": 2,
+      "gold": 45,
+      "crystal": 6,
+      "ms": 1200000
+    },
+    {
+      "id": "markWard",
+      "magicLevel": 2,
+      "gold": 45,
+      "crystal": 6,
+      "ms": 1200000
+    },
+    {
+      "id": "curseWard",
+      "magicLevel": 3,
+      "gold": 60,
+      "crystal": 8,
+      "ms": 1500000
     }
-  ]
+  ],
+  "markWard": 0.3
 }

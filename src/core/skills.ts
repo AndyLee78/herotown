@@ -88,8 +88,9 @@ const NUMBER_KEYS = [
   'hp', 'crit', 'critDamage', 'pierce', 'lifesteal', 'execute', 'bossDamage', 'counter', 'dodge', 'stun', 'slow', 'burn',
   'shield', 'firstStrike', 'lastStand', 'revive', 'partySpeed', 'partyCrit', 'enemyMiss', 'holy', 'partyHoly', 'aoePower',
   'weakenPower', 'burnPower', 'partyFirstStrike', 'fatigueCut', 'selfFatigueCut', 'healTaken', 'dotGuard', 'twinStrike', 'lucky', 'trapGuard', 'blastGuard', 'xpGain',
+  'wound', 'curseGuard', 'charmGuard',
 ] as const
-const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian'] as const
+const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian', 'intercept'] as const
 
 type NumberKey = (typeof NUMBER_KEYS)[number]
 type FlagKey = (typeof FLAG_KEYS)[number]

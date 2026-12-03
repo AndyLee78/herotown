@@ -11,7 +11,7 @@ export type AlchemyJob = {
   finishAt: number
 }
 
-export const POTION_IDS: PotionId[] = ['heal', 'antidote', 'tonic', 'clarity']
+export const POTION_IDS: PotionId[] = ['heal', 'antidote', 'tonic', 'clarity', 'might', 'ward', 'firebomb', 'holy', 'corrosive', 'acid']
 
 export function brewTime(state: GameState, potionId: PotionId): number {
   const potion = potionById(potionId)

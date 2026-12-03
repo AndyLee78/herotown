@@ -16,11 +16,11 @@ export type PersonalityId = 'social' | 'loner' | 'ambitious' | 'gentle' | 'hothe
 export type Condition = 'healthy' | 'fatigued' | 'injured' | 'critical' | 'dead'
 export type TargetPriority = 'lowestHp' | 'backRow' | 'boss'
 export type DefeatReason = 'noTank' | 'noHealer' | 'retreated' | 'wiped' | 'outmatched' | 'tooWeak' | 'poisoned' | 'paralyzed' | 'silenced' | 'trapped' | 'ambushed' | 'blasted'
-export type PotionId = 'heal' | 'antidote' | 'tonic' | 'clarity'
+export type PotionId = 'heal' | 'antidote' | 'tonic' | 'clarity' | 'might' | 'ward' | 'firebomb' | 'holy' | 'corrosive' | 'acid'
 // Trinkets from the magic workshop (Docs/depth.md 3b).
 // Seasonal dungeon modifiers in the dragon's nest (Docs/depth.md 3d).
 export type AffixId = 'venom' | 'traps' | 'ambush' | 'charged' | 'silence' | 'paralyze' | 'swift' | 'noRest'
-export type TrinketId = 'alert' | 'trapSense' | 'poisonWard' | 'steady' | 'calm'
+export type TrinketId = 'alert' | 'trapSense' | 'poisonWard' | 'steady' | 'calm' | 'thornGuard' | 'markWard' | 'curseWard'
 // Potions by kind: the village stock, what a party carries, or what it used.
 export type Supplies = Partial<Record<PotionId, number>>
 export type CombatError = 'emptyParty' | 'partyTooLarge' | 'underage' | 'badFormation' | 'dead'
@@ -90,6 +90,11 @@ export type SkillEffect = {
   undying?: boolean
   vanguard?: boolean
   guardian?: boolean
+  // Answers to boss tests (Docs/combat-depth.md 1).
+  wound?: number
+  curseGuard?: number
+  charmGuard?: number
+  intercept?: boolean
 }
 
 // A condition on a skill: when it holds as the party sets out, `bonus` adds on (Docs/identity.md 5a).
@@ -177,6 +182,14 @@ export type MonsterDef = {
   blastEvery?: number
   blastPower?: number
   phases?: BossPhase[]
+  // Boss tests (Docs/combat-depth.md 1).
+  regen?: number
+  shell?: number
+  markEvery?: number
+  markPower?: number
+  curseEvery?: number
+  charmEvery?: number
+  enrage?: { at: number; power: number }
 }
 
 export type BossPhase = {

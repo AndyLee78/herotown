@@ -10,7 +10,7 @@ export type MagicJob = {
   finishAt: number
 }
 
-export const TRINKET_IDS: TrinketId[] = ['alert', 'trapSense', 'poisonWard', 'steady', 'calm']
+export const TRINKET_IDS: TrinketId[] = ['alert', 'trapSense', 'poisonWard', 'steady', 'calm', 'thornGuard', 'markWard', 'curseWard']
 
 export function trinketRecipe(id: TrinketId): string {
   return `trinket.${id}`

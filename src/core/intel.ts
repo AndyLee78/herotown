@@ -112,18 +112,21 @@ export function buyDungeonIntel(state: GameState, dungeonId: string): GameState 
 export type ThreatId =
   | 'poison' | 'stun' | 'silence' | 'ambush' | 'trap' | 'blast' | 'sweep' | 'thorns' | 'summon' | 'armor' | 'enrage'
   | 'evasive' | 'healer' | 'purge' | 'nodot' | 'fireproof' | 'resist' | 'weakHoly' | 'weakSilver' | 'weakFlame'
+  // Boss tests (Docs/combat-depth.md 1).
+  | 'regen' | 'mark' | 'curse' | 'charm' | 'shell'
 export type Threat = { id: ThreatId; monsters: string[] }
 
 // Threats a party can prepare for, and the answers that count.
 const THREAT_CAUSE: Partial<Record<ThreatId, CauseId>> = {
   poison: 'poison', stun: 'stun', silence: 'silence', ambush: 'ambush', trap: 'trap', blast: 'blast', sweep: 'sweep', thorns: 'thorns',
+  enrage: 'enrage', regen: 'regen', mark: 'mark', curse: 'curse', charm: 'charm', shell: 'shell',
 }
 export const THREAT_ANSWERS: Partial<Record<ThreatId, Answer[]>> = {
   ...Object.fromEntries(Object.entries(THREAT_CAUSE).map(([threat, cause]) => [threat, ANSWERS[cause]])),
   // Only a heal on hand helps between sweeps as well; the tactic answers of a blast need their class.
-  summon: [{ kind: 'skill', id: 'warrior.slam' }, { kind: 'skill', id: 'archer.volley' }, { kind: 'skill', id: 'bard.scream' }, { kind: 'skill', id: 'dancer.whirl' }],
-  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
-  enrage: [{ kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'rogue.execute' }, { kind: 'potion', id: 'heal' }],
+  thorns: [{ kind: 'trinket', id: 'thornGuard' }, ...ANSWERS.thorns],
+  summon: [{ kind: 'potion', id: 'firebomb' }, { kind: 'skill', id: 'warrior.slam' }, { kind: 'skill', id: 'archer.volley' }, { kind: 'skill', id: 'bard.scream' }, { kind: 'skill', id: 'dancer.whirl' }],
+  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
   weakHoly: [{ kind: 'class', id: 'cleric' }],
 }
 
@@ -137,7 +140,12 @@ export function monsterThreats(monster: MonsterDef): ThreatId[] {
   if ((monster.blastEvery ?? 0) > 0 || (monster.phases ?? []).some((phase) => phase.blastEvery)) out.push('blast')
   if ((monster.aoeEvery ?? 0) > 0) out.push('sweep')
   if ((monster.phases ?? []).some((phase) => phase.summon?.length)) out.push('summon')
-  if (monster.boss && monster.tier >= combatRules.enrageTier) out.push('enrage')
+  if (monster.boss && (monster.enrage || monster.tier >= combatRules.enrageTier)) out.push('enrage')
+  if ((monster.regen ?? 0) > 0) out.push('regen')
+  if ((monster.markEvery ?? 0) > 0) out.push('mark')
+  if ((monster.curseEvery ?? 0) > 0) out.push('curse')
+  if ((monster.charmEvery ?? 0) > 0) out.push('charm')
+  if ((monster.shell ?? 0) > 0) out.push('shell')
   for (const trait of ['thorns', 'armor', 'evasive', 'healer', 'purge', 'nodot', 'fireproof'] as const) if (traits.has(trait)) out.push(trait)
   if ((monster.resist ?? 1) < 1) out.push('resist')
   if (monster.weakHoly) out.push('weakHoly')

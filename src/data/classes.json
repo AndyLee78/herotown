@@ -37,7 +37,8 @@
           "tier": 2,
           "effect": {
             "hp": 0.08,
-            "guard": 0.03
+            "guard": 0.03,
+            "intercept": true
           }
         },
         {
@@ -190,7 +191,8 @@
           "branch": 0,
           "tier": 2,
           "effect": {
-            "bleed": 4
+            "bleed": 4,
+            "wound": 0.6
           }
         },
         {
@@ -807,7 +809,8 @@
           "branch": 1,
           "tier": 3,
           "effect": {
-            "fatigueCut": 0.1
+            "fatigueCut": 0.1,
+            "curseGuard": 0.5
           }
         },
         {
@@ -905,7 +908,8 @@
           "branch": 0,
           "tier": 2,
           "effect": {
-            "enemyMiss": 0.04
+            "enemyMiss": 0.04,
+            "charmGuard": 0.5
           },
           "when": {
             "personality": "social",

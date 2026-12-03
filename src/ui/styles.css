@@ -3031,6 +3031,8 @@ button.chip {
 .dmg-burn { background: #ff7a2e; }
 .dmg-trap { background: var(--wood-dark); }
 .dmg-thorns { background: #4f8a6e; }
+.dmg-mark { background: #b0413e; }
+.dmg-charm { background: #c46fb0; }
 .cause-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .cause-list li > span:first-child { display: block; }
 .research-notes { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -3043,6 +3045,9 @@ button.chip {
 .tl-mark.tl-blast { stroke: #e08a3c; stroke-width: 2; }
 .tl-mark.tl-floor { stroke-dasharray: 4 3; }
 .tl-mark.tl-potion { stroke: var(--green); }
+.tl-mark.tl-mark, .tl-mark.tl-enrage { stroke: #b0413e; stroke-width: 2; }
+.tl-mark.tl-curse { stroke: #6a4fa0; stroke-width: 2; }
+.tl-mark.tl-charm { stroke: #c46fb0; stroke-width: 2; }
 .tl-legend, .tl-marks { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .tl-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
 .tl-chip.tl-down { border-color: var(--red); }

@@ -146,6 +146,36 @@ export type BattleUnit = {
   enrageAt: number
   enraged: boolean
   elite: boolean
+  // Boss tests (Docs/combat-depth.md 1). Hero side: what answers them.
+  spell: boolean
+  wound: number
+  intercept: boolean
+  curseGuard: number
+  charmGuard: number
+  markWard: number
+  thornGuard: number
+  curseWard: number
+  might: number
+  cursed: number
+  immuneCurse: number
+  charmed: number
+  marked: boolean
+  markGuard: boolean
+  markTaken: number
+  charmTaken: number
+  // Enemy side: the tests a boss sets.
+  regenShare: number
+  regenHealed: number
+  wounded: number
+  corroded: number
+  shell: number
+  acid: number
+  markEvery: number
+  markPower: number
+  markTarget: string
+  curseEvery: number
+  charmEvery: number
+  enragePower: number
 }
 
 // Potions a party carries into a fight and what it has drunk.
@@ -240,6 +270,34 @@ const STATUS_FREE = {
   enrageAt: 0,
   enraged: false,
   elite: false,
+  spell: false,
+  wound: 0,
+  intercept: false,
+  curseGuard: 0,
+  charmGuard: 0,
+  markWard: 1,
+  thornGuard: 1,
+  curseWard: 1,
+  might: 0,
+  cursed: 0,
+  immuneCurse: 0,
+  charmed: 0,
+  marked: false,
+  markGuard: false,
+  markTaken: 0,
+  charmTaken: 0,
+  regenShare: 0,
+  regenHealed: 0,
+  wounded: 0,
+  corroded: 0,
+  shell: 0,
+  acid: 0,
+  markEvery: 0,
+  markPower: 0,
+  markTarget: '',
+  curseEvery: 0,
+  charmEvery: 0,
+  enragePower: 1,
 }
 
 export type FloorOutcome = 'victory' | 'wipe' | 'retreat' | 'timeout'
@@ -323,6 +381,14 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     // Steadfast heroes cannot be stunned or slowed.
     steady: learned.steadfast ? 0 : trinkets.has('steady') ? magicRules.ward : 1,
     calm: trinkets.has('calm') ? magicRules.ward : 1,
+    spell: hero.classId === 'mage',
+    wound: learned.wound,
+    intercept: learned.intercept,
+    curseGuard: learned.curseGuard,
+    charmGuard: learned.charmGuard,
+    markWard: trinkets.has('markWard') ? 1 - magicRules.markWard : 1,
+    thornGuard: trinkets.has('thornGuard') ? magicRules.ward : 1,
+    curseWard: trinkets.has('curseWard') ? magicRules.ward : 1,
     interrupt: klass.interrupt ?? false,
     guard: learned.guard,
     volleyEvery: learned.volleyEvery,
@@ -378,6 +444,9 @@ export function applyAuras(heroes: BattleUnit[]) {
   const shield = total('shieldShare', cap.shield)
   const holy = total('partyHoly', cap.holy)
   const first = total('partyFirstStrike', cap.firstStrike)
+  // One singer or dancer is enough to steady the whole party against curses and charms.
+  const curseGuard = Math.max(0, ...heroes.map((hero) => hero.curseGuard))
+  const charmGuard = Math.max(0, ...heroes.map((hero) => hero.charmGuard))
   for (const hero of heroes) {
     if (guard > 0) {
       hero.guard = 1 - (1 - hero.guard) * (1 - guard)
@@ -391,6 +460,8 @@ export function applyAuras(heroes: BattleUnit[]) {
     hero.shieldShare = shield
     hero.holyBonus += holy
     hero.firstStrike += first
+    hero.curseGuard = curseGuard
+    hero.charmGuard = charmGuard
   }
 }
 
@@ -446,6 +517,12 @@ export function simulateFloor(
     hero.reviveUsed = false
     hero.undyingUsed = false
     hero.barrier = hero.hp > 0 && hero.shieldShare > 0 ? Math.round(hero.maxHp * hero.shieldShare) : 0
+    hero.might = 0
+    hero.marked = false
+    hero.markGuard = false
+    hero.cursed = 0
+    hero.immuneCurse = 0
+    hero.charmed = 0
   }
   const trap = springTrap(heroes, trapChance, rng, log)
   // Ambushers start ready to strike, unless a hero on watch spots them.
@@ -501,92 +578,115 @@ export function simulateFloor(
       advancePhases(enemies, monsterScale, tick, log, affixes)
       continue
     }
-    const actor = ready[0]
-    if (!actor) {
-      continue
-    }
-    actor.gauge -= combatRules.gaugeThreshold
-    if (actor.dot > 0) {
-      const dotDamage = Math.max(1, Math.round(actor.dot * (actor.ironWill ? combatRules.ironWillDot : 1) * actor.poisonWard))
-      actor.poisonTaken += dotDamage
-      hurt(actor, dotDamage, tick, log, 'log.dot')
-      advancePhases(enemies, monsterScale, tick, log, affixes)
-      if (actor.hp <= 0) {
-        continue
+    // Everyone whose gauge is full acts this tick, fullest first, so fast
+    // parties cannot starve slower enemies of their turns.
+    for (const actor of ready) {
+      if (!living(heroes).length || !living(enemies).length) break
+      if (actor.hp <= 0 || actor.gauge < combatRules.gaugeThreshold) continue
+      actor.gauge -= combatRules.gaugeThreshold
+      if (actor.dot > 0) {
+        const dotDamage = Math.max(1, Math.round(actor.dot * (actor.ironWill ? combatRules.ironWillDot : 1) * actor.poisonWard))
+        actor.poisonTaken += dotDamage
+        hurt(actor, dotDamage, tick, log, 'log.dot')
+        advancePhases(enemies, monsterScale, tick, log, affixes)
+        if (actor.hp <= 0) {
+          continue
+        }
       }
-    }
-    if (actor.burn > 0) {
-      hurt(actor, Math.max(1, Math.round(actor.burn * actor.poisonWard)), tick, log, 'log.burn')
-      advancePhases(enemies, monsterScale, tick, log, affixes)
-      if (actor.hp <= 0) {
-        continue
+      if (actor.burn > 0) {
+        hurt(actor, Math.max(1, Math.round(actor.burn * actor.poisonWard)), tick, log, 'log.burn')
+        advancePhases(enemies, monsterScale, tick, log, affixes)
+        if (actor.hp <= 0) {
+          continue
+        }
       }
-    }
-    if (actor.side === 'hero') {
-      const average = averageHpRatio(heroes)
-      if (average * 100 < tactics.retreatBelow) {
-        push(log, tick, 'log.retreat', { hp: Math.round(average * 100) })
-        return done({ outcome: 'retreat' as const, ticks: tick, trap })
-      }
-      // A paralysed hero with a tonic drinks it instead of losing the turn
-      // blankly: the turn still goes, but paralysis and slow wear off and
-      // the hero is guarded for a while (Docs/depth.md 3a).
-      if (actor.paralyzed && kit && (kit.stock.tonic ?? 0) > 0) {
+      if (actor.side === 'hero') {
+        const average = averageHpRatio(heroes)
+        if (average * 100 < tactics.retreatBelow) {
+          push(log, tick, 'log.retreat', { hp: Math.round(average * 100) })
+          return done({ outcome: 'retreat' as const, ticks: tick, trap })
+        }
+        // A paralysed hero with a tonic drinks it instead of losing the turn
+        // blankly: the turn still goes, but paralysis and slow wear off and
+        // the hero is guarded for a while (Docs/depth.md 3a).
+        if (actor.paralyzed && kit && (kit.stock.tonic ?? 0) > 0) {
+          actor.paralyzed = false
+          actor.paralyzeGuard = true
+          actor.stunned += 1
+          drinkTonic(actor, kit, tick, log)
+          endTurn(actor, true)
+          continue
+        }
+        // Paralysis takes this turn; the next one cannot be paralysed again.
+        if (actor.paralyzed) {
+          actor.paralyzed = false
+          actor.paralyzeGuard = true
+          actor.stunned += 1
+          push(log, tick, 'log.paralyzed', actorParams(actor))
+          endTurn(actor, true)
+          continue
+        }
+        // A charmed hero strikes an ally, unless a clarity potion clears the head (Docs/combat-depth.md 1).
+        if (actor.charmed > 0) {
+          if (kit && (kit.stock.clarity ?? 0) > 0) {
+            kit.stock.clarity = (kit.stock.clarity ?? 0) - 1
+            kit.used.clarity = (kit.used.clarity ?? 0) + 1
+            push(log, tick, 'log.potion', { ...actorParams(actor), potion: 'clarity' })
+            actor.charmed = 0
+          } else {
+            const allies = living(heroes).filter((hero) => hero !== actor)
+            const victim = allies[Math.floor(rng.next() * allies.length)]
+            if (victim) {
+              push(log, tick, 'log.charmed', { ...actorParams(actor), ...targetParams(victim) })
+              const before = victim.taken
+              strike(actor, victim, rng, tick, log, tests.charmPower, true)
+              victim.charmTaken += victim.taken - before
+            }
+          }
+          endTurn(actor, false)
+          advancePhases(enemies, monsterScale, tick, log, affixes)
+          continue
+        }
+        // A bracing hero holds still: no potions until the blast lands (review 7eaca30).
+        if (!(kit && !actor.braced && drinkPotion(actor, kit, tactics, tick, log, heroes, enemies))) {
+          heroAct(actor, heroes, enemies, tactics, rng, tick, log)
+        }
+        // The vanguard's first turn of a floor comes round again at once.
+        if (actor.vanguard && !actor.vanguardUsed) {
+          actor.vanguardUsed = true
+          actor.gauge += combatRules.gaugeThreshold
+        }
+        // Hymn: a little healing for everyone on each of the singer's turns.
+        if (actor.regen > 0) {
+          for (const ally of living(heroes)) {
+            const healed = Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen * healFactor(ally))))
+            if (healed > 0) {
+              ally.hp += healed
+              actor.healed += healed
+              push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(ally), amount: healed })
+            }
+          }
+        }
+      } else if (actor.paralyzed) {
+        // A stunned monster loses this turn; the next one cannot be stunned again.
         actor.paralyzed = false
         actor.paralyzeGuard = true
-        actor.stunned += 1
-        drinkTonic(actor, kit, tick, log)
-        endTurn(actor, true)
-        continue
-      }
-      // Paralysis takes this turn; the next one cannot be paralysed again.
-      if (actor.paralyzed) {
-        actor.paralyzed = false
-        actor.paralyzeGuard = true
-        actor.stunned += 1
         push(log, tick, 'log.paralyzed', actorParams(actor))
         endTurn(actor, true)
         continue
-      }
-      // A bracing hero holds still: no potions until the blast lands (review 7eaca30).
-      if (!(kit && !actor.braced && drinkPotion(actor, kit, tactics, tick, log))) {
-        heroAct(actor, heroes, enemies, tactics, rng, tick, log)
-      }
-      // The vanguard's first turn of a floor comes round again at once.
-      if (actor.vanguard && !actor.vanguardUsed) {
-        actor.vanguardUsed = true
-        actor.gauge += combatRules.gaugeThreshold
-      }
-      // Hymn: a little healing for everyone on each of the singer's turns.
-      if (actor.regen > 0) {
-        for (const ally of living(heroes)) {
-          const healed = Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen)))
-          if (healed > 0) {
-            ally.hp += healed
-            actor.healed += healed
-            push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(ally), amount: healed })
+      } else {
+        enemyAct(actor, heroes, rng, tick, log, enemies)
+        // With the brace tactic the whole party takes its stance at the warning.
+        if (tactics.blast === 'brace' && actor.charging && actor.blastAt === tick + combatRules.chargeTicks) {
+          for (const hero of living(heroes)) {
+            hero.braced = true
+            push(log, tick, 'log.brace', actorParams(hero))
           }
         }
       }
-    } else if (actor.paralyzed) {
-      // A stunned monster loses this turn; the next one cannot be stunned again.
-      actor.paralyzed = false
-      actor.paralyzeGuard = true
-      push(log, tick, 'log.paralyzed', actorParams(actor))
-      endTurn(actor, true)
-      continue
-    } else {
-      enemyAct(actor, heroes, rng, tick, log, enemies)
-      // With the brace tactic the whole party takes its stance at the warning.
-      if (tactics.blast === 'brace' && actor.charging && actor.blastAt === tick + combatRules.chargeTicks) {
-        for (const hero of living(heroes)) {
-          hero.braced = true
-          push(log, tick, 'log.brace', actorParams(hero))
-        }
-      }
+      endTurn(actor, false)
+      advancePhases(enemies, monsterScale, tick, log, affixes)
     }
-    endTurn(actor, false)
-    advancePhases(enemies, monsterScale, tick, log, affixes)
   }
   push(log, tick, 'log.defeat')
   return done({ outcome: 'timeout' as const, ticks: tick, trap })
@@ -730,7 +830,7 @@ function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng:
 }
 
 // A hero drinks at most one potion instead of acting: cures first, then healing.
-function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number, log: LogEntry[]): boolean {
+function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number, log: LogEntry[], heroes: BattleUnit[], enemies: BattleUnit[]): boolean {
   const has = (id: PotionId) => (kit.stock[id] ?? 0) > 0
   const drink = (id: PotionId) => {
     kit.stock[id] = (kit.stock[id] ?? 0) - 1
@@ -753,10 +853,52 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
     actor.silenced = 0
     return true
   }
+  // Answers to the boss tests (Docs/combat-depth.md 1): a ward against the
+  // marked blow, holy water against a curse, and things thrown at the boss.
+  if (actor.marked && !actor.markGuard && has('ward')) {
+    drink('ward')
+    actor.markGuard = true
+    return true
+  }
+  if (actor.cursed > 0 && has('holy')) {
+    drink('holy')
+    for (const hero of living(heroes)) {
+      hero.cursed = 0
+      hero.immuneCurse = tests.holyImmune + 1
+    }
+    return true
+  }
+  const shelled = living(enemies).find((enemy) => enemy.shell > 0 && enemy.acid <= 0)
+  if (shelled && has('acid')) {
+    drink('acid')
+    shelled.acid = tests.acidActions
+    return true
+  }
+  const mending = living(enemies).find((enemy) => enemy.regenShare > 0 && enemy.corroded <= 0 && enemy.hp < enemy.maxHp)
+  if (mending && has('corrosive')) {
+    drink('corrosive')
+    mending.corroded = tests.corrodeActions
+    return true
+  }
+  if (living(enemies).some((enemy) => enemy.boss && enemy.enrageAt > 0) && !heroes.some((hero) => hero.might > 0) && has('might')) {
+    drink('might')
+    for (const hero of heroes) {
+      hero.might = tests.mightAttack
+    }
+    return true
+  }
+  const adds = living(enemies).filter((enemy) => !enemy.boss)
+  if (adds.length >= tests.firebombAt && has('firebomb')) {
+    drink('firebomb')
+    for (const enemy of adds) {
+      hurt(enemy, Math.max(1, Math.round(enemy.maxHp * tests.firebombShare)), tick, log, 'log.attack', actor)
+    }
+    return true
+  }
   const below = tactics.potionBelow ?? alchemyRules.potionBelow
   if (actor.hp / actor.maxHp < below / 100 && has('heal')) {
     drink('heal')
-    const amount = Math.round(actor.maxHp * (potionById('heal')?.heal ?? 0))
+    const amount = Math.round(actor.maxHp * (potionById('heal')?.heal ?? 0) * healFactor(actor))
     const healed = Math.min(actor.maxHp - actor.hp, amount)
     actor.hp += healed
     push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(actor), amount: healed })
@@ -783,6 +925,19 @@ function endTurn(actor: BattleUnit, skipped: boolean) {
   actor.silenced = Math.max(0, actor.silenced - 1)
   actor.immunePoison = Math.max(0, actor.immunePoison - 1)
   actor.immuneStun = Math.max(0, actor.immuneStun - 1)
+  actor.cursed = Math.max(0, actor.cursed - 1)
+  actor.immuneCurse = Math.max(0, actor.immuneCurse - 1)
+  actor.charmed = Math.max(0, actor.charmed - 1)
+  actor.wounded = Math.max(0, actor.wounded - 1)
+  actor.corroded = Math.max(0, actor.corroded - 1)
+  actor.acid = Math.max(0, actor.acid - 1)
+}
+
+const tests = combatRules.tests
+
+// Healing a cursed hero gets is cut, less with a singer's or dancer's guard.
+function healFactor(target: BattleUnit): number {
+  return target.cursed > 0 ? 1 - tests.curseCut * (1 - target.curseGuard) : 1
 }
 
 function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[], allies: BattleUnit[] = []) {
@@ -793,7 +948,7 @@ function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
   // Bosses grow furious in a long fight (Docs/identity.md 5a).
   if (actor.enrageAt > 0 && !actor.enraged && actor.actions + 1 >= actor.enrageAt) {
     actor.enraged = true
-    actor.attack *= combatRules.enrageAttack
+    actor.attack *= actor.enragePower
     push(log, tick, 'log.enrage', actorParams(actor))
   }
   // Some bosses shake off weakness and slow every few turns.
@@ -812,6 +967,14 @@ function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
       push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(patient), amount: healed })
       return
     }
+  }
+  // Boss tests (Docs/combat-depth.md 1): a mending boss heals on each of its turns.
+  if (actor.regenShare > 0 && actor.hp < actor.maxHp && !actor.charging) {
+    const share = actor.regenShare * (actor.wounded > 0 ? 1 - tests.woundCut : 1) * (actor.corroded > 0 ? 1 - tests.corrodeCut : 1)
+    const healed = Math.min(actor.maxHp - actor.hp, Math.max(1, Math.round(actor.maxHp * share)))
+    actor.hp += healed
+    actor.regenHealed += healed
+    push(log, tick, 'log.regen', { ...actorParams(actor), amount: healed })
   }
   // Boss pattern: every few actions it charges, and the next one blasts everyone.
   if (actor.blastEvery > 0) {
@@ -841,6 +1004,9 @@ function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
       return
     }
     actor.sinceBlast += 1
+  }
+  if (bossTest(actor, heroes, rng, tick, log)) {
+    return
   }
   // An ambusher's first strike goes past the front row (Docs/depth.md 3b).
   if (actor.ambushing) {
@@ -919,6 +1085,13 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   if (actor.element === 'flame' && target.fireproof) {
     multiplier *= 1 - combatRules.fireproofCut
   }
+  // A shell turns blows aside until acid eats it; spells and piercing get through (Docs/combat-depth.md 1).
+  if (target.shell > 0 && target.acid <= 0 && !actor.spell) {
+    multiplier *= 1 - target.shell * (1 - Math.min(1, actor.pierce))
+  }
+  if (actor.might > 0) {
+    multiplier *= 1 + actor.might
+  }
   // Branch and gift bonuses (Docs/identity.md 5a).
   const low = combatRules.lowHp
   if (target.boss) {
@@ -967,7 +1140,7 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
     }
   }
   if (target.thorns && actor.hp > 0) {
-    hurt(actor, Math.max(1, Math.round(amount * combatRules.thorns)), tick, log, 'log.thorns', target)
+    hurt(actor, Math.max(1, Math.round(amount * combatRules.thorns * actor.thornGuard)), tick, log, 'log.thorns', target)
   }
   if (!spread && target.counter > 0 && target.hp > 0 && actor.hp > 0 && rng.next() < target.counter) {
     push(log, tick, 'log.counter', actorParams(target))
@@ -975,6 +1148,9 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   }
   if (target.hp > 0 && actor.dotOnHit > 0 && target.immunePoison <= 0 && !target.nodot) {
     target.dot = Math.min(Math.max(combatRules.dotCap, actor.poisonCap), target.dot + actor.dotOnHit)
+  }
+  if (target.hp > 0 && actor.wound > 0 && target.side === 'enemy') {
+    target.wounded = tests.woundActions
   }
   if (target.hp > 0 && actor.burnOnHit > 0 && !target.fireproof) {
     target.burn = Math.min(combatRules.dotCap, target.burn + actor.burnOnHit)
@@ -1037,16 +1213,76 @@ function hurt(
 }
 
 function heal(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, log: LogEntry[]) {
-  const amount = Math.max(1, Math.round(vary(rng, actor.heal) * (1 + target.healTaken)))
+  const amount = Math.max(1, Math.round(vary(rng, actor.heal) * (1 + target.healTaken) * healFactor(target)))
   const healed = Math.min(target.maxHp - target.hp, amount)
   target.hp += healed
   actor.healed += healed
   push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(target), amount: healed })
   // Purify eases poison by half; antidotes still clear it (Docs/skills.md).
-  if (actor.cleanse && target.dot > 0) {
+  if (actor.cleanse && (target.dot > 0 || target.cursed > 0)) {
     target.dot = Math.floor(target.dot / 2)
+    // Purify lifts a curse too (Docs/combat-depth.md 1).
+    target.cursed = 0
     push(log, tick, 'log.cleanse', targetParams(target))
   }
+}
+
+// The marked blow, curses and charms (Docs/combat-depth.md 1). True when the turn is spent.
+function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[]): boolean {
+  if (actor.markTarget) {
+    const marked = heroes.find((hero) => hero.id === actor.markTarget && hero.hp > 0)
+    actor.markTarget = ''
+    if (marked) {
+      marked.marked = false
+      // A guardian steps in front of the blow and takes it softened.
+      const guard = living(heroes).find((hero) => hero.intercept && hero !== marked)
+      const victim = guard ?? marked
+      // A heavy blow, so armour and levels still soften it.
+      let power = actor.markPower * victim.markWard
+      if (guard) power *= 1 - tests.interceptCut
+      if (marked.markGuard) power *= 1 - tests.markGuardCut
+      marked.markGuard = false
+      push(log, tick, 'log.markHit', { ...actorParams(actor), ...targetParams(victim) })
+      const before = victim.taken
+      strike(actor, victim, rng, tick, log, power, true)
+      victim.markTaken += victim.taken - before
+      return true
+    }
+  }
+  const turn = actor.actions + 1
+  if (actor.markEvery > 0 && turn % actor.markEvery === 0) {
+    const others = living(heroes).filter((hero) => hero.role !== 'tank')
+    const target = [...(others.length ? others : living(heroes))].sort((a, b) => a.maxHp - b.maxHp || a.index - b.index)[0]
+    if (target) {
+      actor.markTarget = target.id
+      target.marked = true
+      push(log, tick, 'log.mark', { ...actorParams(actor), ...targetParams(target) })
+      return true
+    }
+  }
+  if (actor.curseEvery > 0 && turn % actor.curseEvery === 0) {
+    for (const hero of living(heroes)) {
+      if (hero.immuneCurse <= 0) {
+        hero.cursed = Math.max(1, Math.round(tests.curseActions * hero.curseWard)) + 1
+      }
+    }
+    push(log, tick, 'log.curse', actorParams(actor))
+    return true
+  }
+  if (actor.charmEvery > 0 && turn % actor.charmEvery === 0) {
+    const others = living(heroes).filter((hero) => hero.role !== 'tank' && hero.charmed <= 0)
+    const target = others[Math.floor(rng.next() * others.length)]
+    if (target) {
+      if (rng.next() < tests.charmChance * target.calm * (1 - target.charmGuard)) {
+        target.charmed = tests.charmActions + 1
+        push(log, tick, 'log.charm', { ...actorParams(actor), ...targetParams(target) })
+      } else {
+        push(log, tick, 'log.charmResist', { ...actorParams(actor), ...targetParams(target) })
+      }
+      return true
+    }
+  }
+  return false
 }
 
 function vary(rng: Rng, amount: number): number {
@@ -1108,6 +1344,14 @@ function enemyUnit(monster: MonsterDef, index: number, scale: number): BattleUni
     huntsCasters: (monster.silence ?? 0) > 0,
     ambushPower: magicRules.ambushPower,
     ...monsterTraits(monster),
+    ...(monster.enrage ? { enrageAt: monster.enrage.at } : {}),
+    enragePower: monster.enrage?.power ?? combatRules.enrageAttack,
+    regenShare: monster.regen ?? 0,
+    shell: monster.shell ?? 0,
+    markEvery: monster.markEvery ?? 0,
+    markPower: monster.markPower ?? 0,
+    curseEvery: monster.curseEvery ?? 0,
+    charmEvery: monster.charmEvery ?? 0,
   }
 }
 

@@ -6,7 +6,9 @@ import { createHero, generateHero } from '../src/core/hero'
 import { createRng } from '../src/core/rng'
 import { AFFIX_IDS } from '../src/core/nest'
 import { skillPicks } from '../src/core/skills'
-import type { AffixId, ClassId, Hero, PartyMember, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
+import type { AffixId, ClassId, Hero, PartyMember, PotionId, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
+import { dungeonThreats, type ThreatId } from '../src/core/intel'
+import { alchemyRules } from '../src/core/data'
 
 const LINEUP: [ClassId, Row][] = [
   ['warrior', 'front'],
@@ -162,7 +164,7 @@ function typicalParty(sample: number): Hero[] {
   })
 }
 
-function partyAtLevel(party: PartyMember[], level: number): PartyMember[] {
+export function partyAtLevel(party: PartyMember[], level: number): PartyMember[] {
   return party.map(({ hero, row }) => ({
     row,
     hero: createHero({ ...hero, level, training: (level - 1) * progression.trainingPerLevel }),
@@ -203,7 +205,8 @@ export function starterWinRates(parties: PartyMember[][], dungeonId: string, lev
     if (plan) prepared = prepared.map((member) => wear(member, plan.trinkets.filter(({ heroId }) => heroId === member.hero.id).map(({ id }) => id)))
     const lineup = loadout?.withoutHealer ? prepared.filter(({ hero }) => classById(hero.classId).role !== 'healer') : prepared
     const leveled = partyAtLevel(lineup, level)
-    const chosenTactics = plan ? { ...tactics, blast: plan.blast } : tactics
+    // A prepared loadout picks its blast tactic while it prepares the party.
+    const chosenTactics = plan ? { ...tactics, blast: plan.blast } : loadout?.blast ? { ...DEFAULT_TACTICS, blast: loadout.blast } : tactics
     let wins = 0
     for (let seed = 1; seed <= battles; seed += 1) {
       const variant = loadout?.affixes ? {
@@ -235,4 +238,89 @@ export function starterWinRates(parties: PartyMember[][], dungeonId: string, lev
     charges,
     interrupts,
   }
+}
+
+// What a player does after reading the scouting report (Docs/combat-depth.md 1):
+// potions for each threat (test answers first, then cures, then healing),
+// trinkets on the heroes they protect, answer skills where the class is
+// there, and the blast tactic the party can use.
+const POTION_FOR: Partial<Record<ThreatId, [PotionId, number]>> = {
+  regen: ['corrosive', 2], shell: ['acid', 2], enrage: ['might', 1], mark: ['ward', 2], curse: ['holy', 2], charm: ['clarity', 2],
+  summon: ['firebomb', 1], poison: ['antidote', 2], stun: ['tonic', 2], silence: ['clarity', 2],
+}
+const POTION_ORDER: ThreatId[] = ['regen', 'shell', 'mark', 'curse', 'charm', 'enrage', 'poison', 'silence', 'stun', 'summon']
+const ANSWER_SKILLS: Partial<Record<ThreatId, string[]>> = {
+  regen: ['rogue.poison', 'rogue.toxin'], mark: ['warrior.guard', 'warrior.wall'], curse: ['cleric.purify', 'bard.lullaby', 'bard.solace'],
+  charm: ['dancer.veil', 'dancer.charm'], shell: ['archer.aim', 'archer.weakspot', 'archer.pierce'], armor: ['archer.aim', 'archer.weakspot', 'archer.pierce'],
+}
+
+export function preparedPlan(dungeonId: string, heroes: Hero[]) {
+  const threats = new Set(dungeonThreats(dungeonId).map((threat) => threat.id))
+  const supplies: Supplies = {}
+  let room = alchemyRules.potionsPerTrip
+  for (const threat of POTION_ORDER) {
+    const pick = POTION_FOR[threat]
+    if (!pick || !threats.has(threat) || room <= 0) continue
+    const [id, count] = pick
+    const add = Math.min(room, count - (supplies[id] ?? 0))
+    if (add > 0) {
+      supplies[id] = (supplies[id] ?? 0) + add
+      room -= add
+    }
+  }
+  if (room > 0) supplies.heal = (supplies.heal ?? 0) + room
+  const byRole = (role: string) => heroes.filter((hero) => classById(hero.classId).role === role)
+  const tank = byRole('tank')[0] ?? heroes[0]
+  const healer = byRole('healer')[0] ?? byRole('support')[0] ?? tank
+  const trinkets: { id: TrinketId; heroId: string }[] = []
+  const worn = new Map<string, number>()
+  const equip = (id: TrinketId, hero: Hero | undefined) => {
+    if (!hero || (worn.get(hero.id) ?? 0) >= 2 || trinkets.some((entry) => entry.id === id && entry.heroId === hero.id)) return
+    worn.set(hero.id, (worn.get(hero.id) ?? 0) + 1)
+    trinkets.push({ id, heroId: hero.id })
+  }
+  const frail = [...heroes].filter((hero) => hero !== tank).sort((a, b) => a.stats.vit - b.stats.vit).slice(0, 2)
+  if (threats.has('ambush')) equip('alert', tank)
+  if (threats.has('trap') && !heroes.some((hero) => hero.classId === 'rogue')) equip('trapSense', tank)
+  if (threats.has('poison')) equip('poisonWard', tank)
+  if (threats.has('stun')) equip('steady', tank)
+  if (threats.has('silence') || threats.has('charm')) equip('calm', healer)
+  if (threats.has('curse')) equip('curseWard', healer)
+  if (threats.has('mark')) for (const hero of frail) equip('markWard', hero)
+  if (threats.has('thorns')) for (const hero of heroes.filter((entry) => classById(entry.classId).reach === 'melee')) equip('thornGuard', hero)
+  const skills = new Map<string, string[]>()
+  for (const [threat, ids] of Object.entries(ANSWER_SKILLS)) {
+    if (!threats.has(threat as ThreatId)) continue
+    for (const id of ids!) {
+      const classId = id.split('.')[0]!
+      skills.set(classId, [...new Set([...(skills.get(classId) ?? []), id])])
+    }
+  }
+  const breakers = heroes.filter((hero) => classById(hero.classId).interrupt).length
+  const blast: Tactics['blast'] = breakers >= 1 ? 'interrupt' : 'brace'
+  return { supplies, trinkets, skills, blast, threats }
+}
+
+export function preparedLoadout(dungeonId: string, level: number): Loadout {
+  const base = skillLoadout(level, 'recommended')
+  let lastPlan: ReturnType<typeof preparedPlan> | null = null
+  const loadout: Loadout = {
+    supplies: {},
+    prepare(party) {
+      const skilled = base.prepare!(party)
+      const plan = preparedPlan(dungeonId, skilled.map(({ hero }) => hero))
+      lastPlan = plan
+      loadout.supplies = plan.supplies
+      loadout.blast = plan.blast
+      const picks = skillPicks(level)
+      return skilled.map((member) => {
+        const answer = plan.skills.get(member.hero.classId)
+        const learned = answer ? [...answer, ...member.hero.learned.filter((id) => !answer.includes(id))].slice(0, picks) : member.hero.learned
+        const hero = { ...member.hero, learned }
+        return wear({ ...member, hero }, plan.trinkets.filter(({ heroId }) => heroId === hero.id).map(({ id }) => id))
+      })
+    },
+  }
+  void lastPlan
+  return loadout
 }

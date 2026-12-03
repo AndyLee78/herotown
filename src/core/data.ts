@@ -231,6 +231,7 @@ export const magicRules = magicFile as {
   trapDamage: number
   ambushPower: number
   ward: number
+  markWard: number
   trinkets: { id: TrinketId; magicLevel: number; gold: number; crystal: number; ms: number }[]
 }
 

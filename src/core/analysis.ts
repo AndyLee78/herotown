@@ -1,4 +1,4 @@
-import { classById, combatRules, dungeonById } from './data'
+import { classById, combatRules, dungeonById, monsterById } from './data'
 import type { ClassId, DungeonReport, LogEntry, PotionId, TrinketId } from './types'
 
 // Why a trip failed, read from its report alone (Docs/combat-depth.md 3,
@@ -7,12 +7,14 @@ import type { ClassId, DungeonReport, LogEntry, PotionId, TrinketId } from './ty
 // by how much each one cost, each with its answers (skills, potions, gear,
 // tactics, party). Older reports without replay data give what they can.
 
-export type DamageKind = 'attack' | 'sweep' | 'blast' | 'ambush' | 'poison' | 'burn' | 'trap' | 'thorns'
-export const DAMAGE_KINDS: DamageKind[] = ['attack', 'sweep', 'blast', 'ambush', 'poison', 'burn', 'trap', 'thorns']
+export type DamageKind = 'attack' | 'sweep' | 'blast' | 'ambush' | 'poison' | 'burn' | 'trap' | 'thorns' | 'mark' | 'charm'
+export const DAMAGE_KINDS: DamageKind[] = ['attack', 'sweep', 'blast', 'ambush', 'poison', 'burn', 'trap', 'thorns', 'mark', 'charm']
 
 export type CauseId =
   | 'noTank' | 'noHealer' | 'underLevel' | 'poison' | 'burn' | 'stun' | 'silence' | 'trap' | 'ambush'
   | 'blast' | 'sweep' | 'thorns' | 'bossLeft' | 'stalled' | 'focused' | 'healing' | 'timeout' | 'retreat'
+  // Boss tests (Docs/combat-depth.md 1)
+  | 'mark' | 'charm' | 'curse' | 'regen' | 'shell' | 'enrage'
 
 export type Answer =
   | { kind: 'potion'; id: PotionId }
@@ -42,6 +44,12 @@ export const ANSWERS: Record<CauseId, Answer[]> = {
   healing: [{ kind: 'skill', id: 'cleric.heal' }, { kind: 'potion', id: 'heal' }, { kind: 'tactic', id: 'potionBelow' }],
   timeout: [{ kind: 'skill', id: 'archer.beast' }, { kind: 'place', id: 'smith' }],
   retreat: [{ kind: 'tactic', id: 'retreatBelow' }],
+  mark: [{ kind: 'potion', id: 'ward' }, { kind: 'trinket', id: 'markWard' }, { kind: 'skill', id: 'warrior.wall' }],
+  charm: [{ kind: 'potion', id: 'clarity' }, { kind: 'trinket', id: 'calm' }, { kind: 'skill', id: 'dancer.charm' }],
+  curse: [{ kind: 'potion', id: 'holy' }, { kind: 'trinket', id: 'curseWard' }, { kind: 'skill', id: 'cleric.purify' }, { kind: 'skill', id: 'bard.solace' }],
+  regen: [{ kind: 'potion', id: 'corrosive' }, { kind: 'skill', id: 'rogue.toxin' }, { kind: 'skill', id: 'archer.beast' }],
+  shell: [{ kind: 'potion', id: 'acid' }, { kind: 'class', id: 'mage' }, { kind: 'skill', id: 'archer.pierce' }],
+  enrage: [{ kind: 'potion', id: 'might' }, { kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'rogue.execute' }],
 }
 
 export type UnitRef = { key?: string; name?: string; index?: number; id: string }
@@ -64,12 +72,17 @@ export type DefeatAnalysis = {
   // Enemies still standing on the last floor, as a share of their total health.
   enemiesLeft: number
   lostTurns: number
+  // Boss tests: health the boss won back, curses and charms cast, and whether it enraged.
+  bossRegen: number
+  curses: number
+  charms: number
+  enraged: boolean
   actions: number
   silenced: number
   causes: Cause[]
 }
 
-const MARKS: Record<string, DamageKind> = { 'log.blast': 'blast', 'log.sweep': 'sweep', 'log.ambush': 'ambush' }
+const MARKS: Record<string, DamageKind> = { 'log.blast': 'blast', 'log.sweep': 'sweep', 'log.ambush': 'ambush', 'log.markHit': 'mark', 'log.charmed': 'charm' }
 
 function text(entry: LogEntry, key: string): string | undefined {
   const value = entry.params[key]
@@ -101,6 +114,10 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
   let dealt = 0
   let lostTurns = 0
   let silenced = 0
+  let bossRegen = 0
+  let curses = 0
+  let charms = 0
+  let enraged = false
   const acted = new Set<string>()
   let firstDown: DefeatAnalysis['firstDown']
   // Enemy health on the floor now under way, to read what was left of it.
@@ -127,6 +144,8 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
       case 'log.blast':
       case 'log.sweep':
       case 'log.ambush':
+      case 'log.markHit':
+      case 'log.charmed':
         if (actor) mark = { actor: actor.id, tick: entry.tick, kind: MARKS[entry.key]! }
         break
       case 'log.attack': {
@@ -192,6 +211,24 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
       }
       case 'log.paralyzed':
         if (actor && heroIds.has(actor.id)) lostTurns += 1
+        break
+      case 'log.regen': {
+        const amount = num(entry, 'amount')
+        const enemy = actor ? enemyHp.get(actor.id) : undefined
+        if (enemy) {
+          enemy.hp = Math.min(enemy.max, enemy.hp + amount)
+          if (enemy.boss) bossRegen += amount
+        }
+        break
+      }
+      case 'log.curse':
+        curses += 1
+        break
+      case 'log.charm':
+        charms += 1
+        break
+      case 'log.enrage':
+        if (actor && enemyHp.get(actor.id)?.boss) enraged = true
         break
       case 'log.silence':
         if (target && heroIds.has(target.id)) silenced += 1
@@ -262,6 +299,19 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
   // A hero who is not the tank fell to plain blows: the front did not hold them.
   if (firstDown && firstDown.kind === 'attack' && roleOf.get(firstDown.hero.id) !== 'tank' && roles.has('tank')) add('focused', 0.35)
   if (roles.has('healer') && taken > 0 && healed / taken < 0.25) add('healing', 0.3 + (0.25 - healed / taken), { share: Math.round((healed / taken) * 100) })
+  // Boss tests (Docs/combat-depth.md 1): what the boss did that the party had no answer for.
+  shareCause('mark', 'mark', 0.1)
+  shareCause('charm', 'charm', 0.06)
+  if (charms >= 2 && share('charm') < 0.06) add('charm', 0.25 + charms * 0.05, { count: charms })
+  if (curses >= 2) add('curse', 0.3 + curses * 0.06, { count: curses })
+  if (boss && bossEntry && boss.left > 0) {
+    const bossMax = bossEntry[1].max
+    const regenShare = bossMax > 0 ? bossRegen / bossMax : 0
+    if (regenShare >= 0.1) add('regen', 0.35 + regenShare, { percent: Math.round(regenShare * 100) })
+    if (enraged) add('enrage', 0.45 + boss.left * 0.4, { left: Math.round(boss.left * 100) })
+    const shell = monsterShell(boss.ref.key)
+    if (shell > 0) add('shell', 0.3 + shell * 0.6 + boss.left * 0.2, { percent: Math.round(shell * 100) })
+  }
   if (outcome === 'timeout') add('timeout', 0.6)
   if (outcome === 'retreat') add('retreat', 0.5)
   causes.sort((a, b) => b.score - a.score)
@@ -281,7 +331,20 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
     lostTurns,
     actions,
     silenced,
+    bossRegen,
+    curses,
+    charms,
+    enraged,
     causes: causes.slice(0, 3),
+  }
+}
+
+function monsterShell(id: string | undefined): number {
+  if (!id) return 0
+  try {
+    return monsterById(id).shell ?? 0
+  } catch {
+    return 0
   }
 }
 
@@ -367,7 +430,7 @@ export function readResearch(value: unknown): Research {
 // The party's health over a trip, for the timeline under the replay
 // (Docs/combat-depth.md 8-2): a point every few log lines and a mark at
 // each turning point, both by log index so the replay can jump there.
-export type TimelineMark = { log: number; kind: 'floor' | 'down' | 'blast' | 'summon' | 'potion' | 'retreat' | 'phase'; heroId?: string }
+export type TimelineMark = { log: number; kind: 'floor' | 'down' | 'blast' | 'summon' | 'potion' | 'retreat' | 'phase' | 'mark' | 'curse' | 'charm' | 'enrage'; heroId?: string }
 export type Timeline = { heroes: string[]; points: { log: number; hp: number[] }[]; marks: TimelineMark[]; length: number }
 
 export function timelineOf(report: DungeonReport, samples = 120): Timeline {
@@ -432,6 +495,18 @@ export function timelineOf(report: DungeonReport, samples = 120): Timeline {
         break
       case 'log.summon':
         marks.push({ log: at, kind: 'summon' })
+        break
+      case 'log.mark':
+        marks.push({ log: at, kind: 'mark', ...(target ? { heroId: target } : {}) })
+        break
+      case 'log.curse':
+        marks.push({ log: at, kind: 'curse' })
+        break
+      case 'log.charm':
+        marks.push({ log: at, kind: 'charm', ...(target ? { heroId: target } : {}) })
+        break
+      case 'log.enrage':
+        marks.push({ log: at, kind: 'enrage' })
         break
       case 'log.phase':
         marks.push({ log: at, kind: 'phase' })

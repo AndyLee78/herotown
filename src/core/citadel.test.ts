@@ -70,7 +70,7 @@ describe('boss phases', () => {
     const lord = monsterById('citadel_lord')
     expect(lord.phases?.[0]).toMatchObject({ at: 0.7 })
     expect(lord.phases?.[1]?.blastEvery).toBeLessThan(lord.phases?.[0]?.blastEvery ?? 99)
-    const { log } = fight([member('w', 'warrior'), member('r', 'rogue'), member('a', 'archer', 'back'), member('m', 'mage', 'back'), member('c', 'cleric', 'back')], DEFAULT_TACTICS, 4.5)
+    const { log } = fight([member('w', 'warrior'), member('r', 'rogue'), member('a', 'archer', 'back'), member('m', 'mage', 'back'), member('c', 'cleric', 'back')], DEFAULT_TACTICS, dungeonById('haunted_citadel').monsterScale)
     const phases = log.filter((entry) => entry.key === 'log.phase').map((entry) => entry.params.phase)
     expect(phases).toEqual([2, 3])
     const summon = log.find((entry) => entry.key === 'log.summon')

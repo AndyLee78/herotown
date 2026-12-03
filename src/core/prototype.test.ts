@@ -3,7 +3,7 @@ import { createHeroUnit, simulateFloor } from './combat'
 import { dungeonById, dungeons, monsterById, progression } from './data'
 import { DEFAULT_TACTICS, defeatReason, runDungeon } from './dungeon'
 import { createHero } from './hero'
-import { winRate } from '../../tools/curve'
+import { preparedLoadout, starterParties, starterWinRates, winRate } from '../../tools/curve'
 import { createRng } from './rng'
 import type { ClassId, Hero, PartyMember, Row, Stats, Tactics } from './types'
 
@@ -107,8 +107,20 @@ describe('dungeon battles', () => {
     for (let index = 1; index < sorted.length; index += 1) {
       expect(sorted[index]!.recommendedLevel).toBeGreaterThanOrEqual(sorted[index - 1]!.recommendedLevel)
     }
+    // A boss test (Docs/combat-depth.md 1) is passed by preparing for it, not by
+    // the plain lineup: those dungeons are checked with a prepared party.
+    const parties = starterParties(12)
+    const tested = (id: string) => {
+      const monster = monsterById(id)
+      return Boolean(monster.markEvery || monster.curseEvery || monster.charmEvery || monster.regen || monster.shell || monster.enrage)
+    }
     for (const dungeon of dungeons) {
-      expect(winRate(dungeon.id, dungeon.recommendedLevel, 12), dungeon.id).toBeGreaterThanOrEqual(0.5)
+      const level = dungeon.recommendedLevel
+      if (dungeon.floors.some((floor) => floor.monsters.some(tested))) {
+        expect(starterWinRates(parties, dungeon.id, level, preparedLoadout(dungeon.id, level), 3).median, dungeon.id).toBeGreaterThanOrEqual(0.5)
+      } else {
+        expect(winRate(dungeon.id, level, 12), dungeon.id).toBeGreaterThanOrEqual(0.5)
+      }
       // Boss-pattern dungeons turn on who can break the blast more than on level
       // (Docs/depth.md 3c): the fixed lineup has three breakers, so the lower
       // bound is checked in citadel.test.ts with a party that has none.
@@ -117,5 +129,5 @@ describe('dungeon battles', () => {
         expect(winRate(dungeon.id, dungeon.recommendedLevel - 3, 12), dungeon.id).toBeLessThan(0.5)
       }
     }
-  })
+  }, 30_000)
 })

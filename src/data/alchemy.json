@@ -35,6 +35,54 @@
       "herb": 3,
       "bone": 2,
       "ms": 900000
+    },
+    {
+      "id": "might",
+      "alchemyLevel": 2,
+      "gold": 12,
+      "herb": 3,
+      "bone": 1,
+      "ms": 900000
+    },
+    {
+      "id": "ward",
+      "alchemyLevel": 2,
+      "gold": 12,
+      "herb": 3,
+      "bone": 1,
+      "ms": 900000
+    },
+    {
+      "id": "firebomb",
+      "alchemyLevel": 2,
+      "gold": 12,
+      "herb": 2,
+      "bone": 2,
+      "ms": 900000
+    },
+    {
+      "id": "holy",
+      "alchemyLevel": 3,
+      "gold": 14,
+      "herb": 3,
+      "bone": 2,
+      "ms": 1200000
+    },
+    {
+      "id": "corrosive",
+      "alchemyLevel": 3,
+      "gold": 14,
+      "herb": 4,
+      "bone": 2,
+      "ms": 1200000
+    },
+    {
+      "id": "acid",
+      "alchemyLevel": 3,
+      "gold": 14,
+      "herb": 3,
+      "bone": 3,
+      "ms": 1200000
     }
   ],
   "antidoteAt": 8,

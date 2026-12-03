@@ -10,5 +10,13 @@ export function potionDetail(t: TFunction, id: PotionId, healBelow: number = alc
     heal: Math.round((potionById('heal')?.heal ?? 0) * 100),
     stacks: alchemyRules.antidoteAt,
     turns: combatRules.immuneActions,
+    might: Math.round(combatRules.tests.mightAttack * 100),
+    markGuard: Math.round(combatRules.tests.markGuardCut * 100),
+    adds: combatRules.tests.firebombAt,
+    bomb: Math.round(combatRules.tests.firebombShare * 100),
+    immune: combatRules.tests.holyImmune,
+    corrode: combatRules.tests.corrodeActions,
+    corrodeCut: Math.round(combatRules.tests.corrodeCut * 100),
+    acid: combatRules.tests.acidActions,
   })
 }

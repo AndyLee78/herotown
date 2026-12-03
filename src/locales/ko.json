@@ -1100,7 +1100,7 @@
       "partyGuard": "파티 받는 피해 −{{percent}}%",
       "partyAttack": "파티 공격 +{{percent}}%",
       "volleyEvery": "{{value}}번째 행동마다 광역 공격",
-      "cleanse": "회복 시 중독 절반",
+      "cleanse": "회복 시 중독 절반·저주 해제",
       "hp": "최대 체력 +{{percent}}%",
       "crit": "치명타 확률 +{{percent}}%",
       "critDamage": "치명타 피해 +{{percent}}%",
@@ -1133,6 +1133,10 @@
       "twinStrike": "추가 공격 확률 {{percent}}%",
       "lucky": "원정 승리 골드·재료 +{{percent}}%",
       "trapGuard": "함정 피해 −{{percent}}%",
+      "wound": "공격한 적의 재생 −{{percent}}%",
+      "curseGuard": "파티 저주 효과 −{{percent}}%",
+      "charmGuard": "파티 매혹 확률 −{{percent}}%",
+      "intercept": "표식 일격을 대신 받음(−50%)",
       "steadfast": "기절 면역",
       "alert": "기습 경고",
       "farsight": "파티 함정·기습 면역",
@@ -2117,6 +2121,9 @@
       "edge": "은날"
     },
     "trinket": {
+      "thornGuard": "가시 막이 장갑",
+      "markWard": "표식 막이 브로치",
+      "curseWard": "저주 막이 부적",
       "alert": "경계의 부적",
       "trapSense": "함정 감지 반지",
       "poisonWard": "해독의 목걸이",
@@ -2126,17 +2133,35 @@
   },
   "potion": {
     "detail": {
+      "might": "보스가 분노하는 층에서 한 명이 마셔 그 층 동안 파티 공격을 {{might}}% 올린다.",
+      "ward": "보스의 표식을 받은 영웅이 마셔 표식 일격 피해를 {{markGuard}}% 줄인다.",
+      "firebomb": "졸개가 {{adds}}마리 이상이면 던져 졸개마다 최대 체력의 {{bomb}}% 피해를 준다.",
+      "holy": "저주에 걸리면 마셔 파티의 저주를 풀고, {{immune}}번 행동하는 동안 다시 걸리지 않는다.",
+      "corrosive": "재생하는 보스에게 던져 {{corrode}}번 행동하는 동안 재생을 {{corrodeCut}}% 줄인다.",
+      "acid": "껍질이 있는 보스에게 던져 {{acid}}번 행동하는 동안 껍질을 녹인다.",
       "heal": "체력이 {{below}}% 아래로 떨어지면 마셔 최대 체력의 {{heal}}%를 회복한다.",
       "antidote": "독이 {{stacks}}번 이상 쌓이면 마셔 독을 모두 풀고, 이후 {{turns}}번 행동하는 동안 독에 걸리지 않는다.",
       "tonic": "마비·둔화에 걸리면 마셔 바로 풀고, 이후 {{turns}}번 행동하는 동안 다시 걸리지 않는다.",
       "clarity": "힐러·보조 영웅이 침묵에 걸리면 마셔 바로 풀어 회복·지원을 다시 쓰게 한다."
     },
     "rules": "물약은 영웅이 알아서 마신다(그 차례 행동 대신, 해독·각성·명료가 회복보다 먼저). 한 번 출정에 {{max}}개까지 가져가고, 남은 물약은 돌아오면 창고로 돌아온다.",
+    "might": "힘의 물약",
+    "ward": "수호 물약",
+    "firebomb": "화염병",
+    "holy": "성수",
+    "corrosive": "부식 물약",
+    "acid": "산성 병",
     "heal": "회복 물약",
     "antidote": "해독 물약",
     "tonic": "각성 물약",
     "clarity": "명료 물약",
     "hint": {
+      "might": "분노하는 보스를 빨리 잡는다.",
+      "ward": "표식 일격을 줄인다.",
+      "firebomb": "졸개를 한꺼번에 친다.",
+      "holy": "저주를 푼다.",
+      "corrosive": "보스의 재생을 줄인다.",
+      "acid": "보스의 껍질을 녹인다.",
       "heal": "체력을 일부 회복한다.",
       "antidote": "중독을 풀고 잠깐 면역이 된다.",
       "tonic": "마비와 둔화를 푼다.",
@@ -2360,6 +2385,13 @@
     "expectingStays": "출산 예정 · 출정 불가"
   },
   "log": {
+    "regen": "{{actor}}, 체력 {{amount}} 재생",
+    "mark": "{{actor}}이(가) {{target}}에게 표식을 새긴다",
+    "markHit": "{{actor}}의 표식 일격 → {{target}}",
+    "curse": "{{actor}}이(가) 파티를 저주한다",
+    "charm": "{{actor}}이(가) {{target}}을(를) 매혹한다",
+    "charmResist": "{{target}}이(가) 매혹을 떨쳐 낸다",
+    "charmed": "매혹된 {{actor}} → {{target}}",
     "miss": "{{actor}}의 공격이 {{target}}에게 빗나갑니다.",
     "crit": "{{actor}}의 치명타!",
     "burn": "{{actor}}가 화상 피해 {{amount}}를 받습니다.",
@@ -2537,6 +2569,9 @@
   },
   "trinket": {
     "hint": {
+      "thornGuard": "가시에 되돌아오는 피해가 절반이 된다.",
+      "markWard": "표식 일격 피해가 30% 줄어든다.",
+      "curseWard": "저주에 걸리는 시간이 절반이 된다.",
       "alert": "파티가 기습을 당하지 않는다.",
       "trapSense": "함정을 55% 확률로 해제한다.",
       "poisonWard": "받는 중독 피해가 절반이 된다.",
@@ -3671,7 +3706,11 @@
       "summon": "소환",
       "potion": "{{name}} 물약",
       "retreat": "후퇴",
-      "phase": "보스 페이즈"
+      "phase": "보스 페이즈",
+      "mark": "{{name}} 표식",
+      "curse": "저주",
+      "charm": "매혹",
+      "enrage": "격노"
     },
     "short": {
       "noTank": "탱커 없음",
@@ -3691,7 +3730,13 @@
       "focused": "앞줄 붕괴",
       "healing": "회복 부족",
       "timeout": "시간 초과",
-      "retreat": "후퇴"
+      "retreat": "후퇴",
+      "mark": "표식 일격",
+      "charm": "매혹",
+      "curse": "저주",
+      "regen": "보스 재생",
+      "shell": "껍질",
+      "enrage": "격노"
     },
     "heading": "패배 분석",
     "where": "{{floor}}/{{floors}}층에서 무너졌다.",
@@ -3727,7 +3772,13 @@
       "focused": "탱커가 아닌 영웅이 일반 공격에 먼저 쓰러졌다. 앞줄이 적을 붙잡지 못했다.",
       "healing": "회복이 받은 피해의 {{share}}%뿐이었다.",
       "timeout": "제한 시간 안에 끝내지 못했다.",
-      "retreat": "후퇴 기준에 닿아 돌아왔다."
+      "retreat": "후퇴 기준에 닿아 돌아왔다.",
+      "mark": "표식 일격이 받은 피해의 {{share}}%였다.",
+      "charm": "매혹된 동료가 아군을 쳤다(피해의 {{share}}%).",
+      "curse": "저주에 {{count}}번 걸려 회복이 깎였다.",
+      "regen": "보스가 최대 체력의 {{percent}}%를 다시 채웠다.",
+      "shell": "껍질이 일반 공격을 {{percent}}% 막았다.",
+      "enrage": "보스가 격노했을 때 체력이 {{left}}% 남아 있었다."
     },
     "damage": {
       "attack": "일반 공격",
@@ -3737,7 +3788,9 @@
       "poison": "중독",
       "burn": "화상",
       "trap": "함정",
-      "thorns": "가시"
+      "thorns": "가시",
+      "mark": "표식 일격",
+      "charm": "매혹된 동료"
     },
     "tactic": {
       "interrupt": "작전: 광역기 끊기",
@@ -3879,6 +3932,26 @@
       "weakFlame": {
         "name": "화염 약점",
         "hint": "화염 무기가 크게 들어간다."
+      },
+      "regen": {
+        "name": "재생",
+        "hint": "보스가 매 턴 체력을 회복한다. 상처·부식으로 막는다."
+      },
+      "mark": {
+        "name": "표식",
+        "hint": "약한 영웅에게 표식을 남기고 다음 턴 크게 친다."
+      },
+      "curse": {
+        "name": "저주",
+        "hint": "파티 전체의 회복량을 줄인다."
+      },
+      "charm": {
+        "name": "매혹",
+        "hint": "영웅 하나가 잠시 아군을 공격한다."
+      },
+      "shell": {
+        "name": "껍질",
+        "hint": "일반 공격 피해를 크게 줄인다. 산성·마법·관통이 통한다."
       }
     }
   }

@@ -1100,7 +1100,7 @@
       "partyGuard": "Party damage taken −{{percent}}%",
       "partyAttack": "Party attack +{{percent}}%",
       "volleyEvery": "Area attack every {{value}} actions",
-      "cleanse": "Healing halves poison",
+      "cleanse": "Healing halves poison and lifts curses",
       "hp": "Max HP +{{percent}}%",
       "crit": "Critical chance +{{percent}}%",
       "critDamage": "Critical damage +{{percent}}%",
@@ -1133,6 +1133,10 @@
       "twinStrike": "Extra hit chance {{percent}}%",
       "lucky": "Victory gold and materials +{{percent}}%",
       "trapGuard": "Trap damage −{{percent}}%",
+      "wound": "Struck enemies regenerate {{percent}}% less",
+      "curseGuard": "Party curse effect −{{percent}}%",
+      "charmGuard": "Party charm chance −{{percent}}%",
+      "intercept": "Takes the marked blow instead (−50%)",
       "steadfast": "Immune to stun",
       "alert": "Warn the party of ambushes",
       "farsight": "Party avoids traps and ambushes",
@@ -2117,6 +2121,9 @@
       "edge": "Silver edge"
     },
     "trinket": {
+      "thornGuard": "Thornguard gloves",
+      "markWard": "Markward brooch",
+      "curseWard": "Cursebane charm",
       "alert": "Watchful Charm",
       "trapSense": "Trap Sense Ring",
       "poisonWard": "Antidote Amulet",
@@ -2126,17 +2133,35 @@
   },
   "potion": {
     "detail": {
+      "might": "On a floor with an enraging boss one hero drinks it: party attack +{{might}}% for that floor.",
+      "ward": "A hero the boss has marked drinks it: the marked blow hits {{markGuard}}% softer.",
+      "firebomb": "With {{adds}} or more minions it is thrown: each takes {{bomb}}% of its health.",
+      "holy": "When cursed, it lifts the party's curse and keeps it off for {{immune}} actions.",
+      "corrosive": "Thrown at a regenerating boss: {{corrodeCut}}% less regeneration for {{corrode}} of its actions.",
+      "acid": "Thrown at a shelled boss: melts the shell for {{acid}} of its actions.",
       "heal": "Drunk when health falls below {{below}}%: restores {{heal}}% of maximum health.",
       "antidote": "Drunk at {{stacks}} or more poison stacks: clears the poison and wards it off for the next {{turns}} actions.",
       "tonic": "Drunk when paralysed or slowed: cures it at once and wards it off for the next {{turns}} actions.",
       "clarity": "Drunk when a healer or support hero is silenced: lifts it so they can heal and help again."
     },
     "rules": "Heroes drink on their own, instead of acting that turn (cures before healing). A trip carries up to {{max}}; what is left comes back to storage.",
+    "might": "Potion of might",
+    "ward": "Warding potion",
+    "firebomb": "Firebomb",
+    "holy": "Holy water",
+    "corrosive": "Corrosive potion",
+    "acid": "Acid flask",
     "heal": "Healing potion",
     "antidote": "Antidote",
     "tonic": "Tonic",
     "clarity": "Clarity draught",
     "hint": {
+      "might": "Kill an enraging boss faster.",
+      "ward": "Softens the marked blow.",
+      "firebomb": "Hits all minions at once.",
+      "holy": "Lifts curses.",
+      "corrosive": "Cuts a boss's regeneration.",
+      "acid": "Melts a boss's shell.",
       "heal": "Restores some health.",
       "antidote": "Clears poison and grants a short immunity.",
       "tonic": "Clears paralysis and slow.",
@@ -2360,6 +2385,13 @@
     "expectingStays": "Expecting · stays home"
   },
   "log": {
+    "regen": "{{actor}} regenerates {{amount}}",
+    "mark": "{{actor}} marks {{target}}",
+    "markHit": "{{actor}}'s marked blow → {{target}}",
+    "curse": "{{actor}} curses the party",
+    "charm": "{{actor}} charms {{target}}",
+    "charmResist": "{{target}} shakes off the charm",
+    "charmed": "Charmed {{actor}} → {{target}}",
     "miss": "{{actor}} misses {{target}}.",
     "crit": "{{actor}} lands a critical hit!",
     "burn": "{{actor}} takes {{amount}} burn damage.",
@@ -2537,6 +2569,9 @@
   },
   "trinket": {
     "hint": {
+      "thornGuard": "Thorns send back half as much.",
+      "markWard": "The marked blow hits 30% softer.",
+      "curseWard": "Curses last half as long.",
       "alert": "The party cannot be ambushed.",
       "trapSense": "Disarms traps 55% of the time.",
       "poisonWard": "Halves poison damage taken.",
@@ -3671,7 +3706,11 @@
       "summon": "Summon",
       "potion": "{{name}} potion",
       "retreat": "Retreat",
-      "phase": "Boss phase"
+      "phase": "Boss phase",
+      "mark": "{{name}} marked",
+      "curse": "Curse",
+      "charm": "Charm",
+      "enrage": "Enrage"
     },
     "short": {
       "noTank": "No tank",
@@ -3691,7 +3730,13 @@
       "focused": "Front row broke",
       "healing": "Too little healing",
       "timeout": "Out of time",
-      "retreat": "Retreat"
+      "retreat": "Retreat",
+      "mark": "Marked blow",
+      "charm": "Charm",
+      "curse": "Curse",
+      "regen": "Boss regen",
+      "shell": "Shell",
+      "enrage": "Enrage"
     },
     "heading": "Why the party lost",
     "where": "Broke on floor {{floor}} of {{floors}}.",
@@ -3727,7 +3772,13 @@
       "focused": "A hero who is not the tank fell to plain blows first. The front row did not hold the enemy.",
       "healing": "Healing covered only {{share}}% of the damage taken.",
       "timeout": "Could not finish in time.",
-      "retreat": "Reached the retreat line and came home."
+      "retreat": "Reached the retreat line and came home.",
+      "mark": "Marked blows were {{share}}% of the damage taken.",
+      "charm": "Charmed heroes struck their allies ({{share}}% of the damage).",
+      "curse": "Cursed {{count}} times; healing was cut.",
+      "regen": "The boss won back {{percent}}% of its health.",
+      "shell": "The shell turned aside {{percent}}% of plain blows.",
+      "enrage": "The boss enraged with {{left}}% health left."
     },
     "damage": {
       "attack": "Attacks",
@@ -3737,7 +3788,9 @@
       "poison": "Poison",
       "burn": "Burns",
       "trap": "Traps",
-      "thorns": "Thorns"
+      "thorns": "Thorns",
+      "mark": "Marked blows",
+      "charm": "Charmed allies"
     },
     "tactic": {
       "interrupt": "Tactic: break the blast",
@@ -3879,6 +3932,26 @@
       "weakFlame": {
         "name": "Weak to flame",
         "hint": "Flame weapons hit hard."
+      },
+      "regen": {
+        "name": "Regeneration",
+        "hint": "The boss heals every turn. Wounds and corrosion hold it back."
+      },
+      "mark": {
+        "name": "Mark",
+        "hint": "Marks a frail hero, then strikes it hard next turn."
+      },
+      "curse": {
+        "name": "Curse",
+        "hint": "Cuts the healing the whole party gets."
+      },
+      "charm": {
+        "name": "Charm",
+        "hint": "Turns a hero against the party for a moment."
+      },
+      "shell": {
+        "name": "Shell",
+        "hint": "Shrugs off plain blows. Acid, spells and piercing get through."
       }
     }
   }

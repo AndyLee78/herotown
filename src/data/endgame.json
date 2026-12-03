@@ -20,7 +20,7 @@
   "abyss": {
     "unlockTown": 7,
     "floorsPerRun": 5,
-    "baseScale": 8.8,
+    "baseScale": 3.1,
     "shardsFirst": 3,
     "shardsPerFive": 1,
     "shardsRepeat": 1,
@@ -141,7 +141,7 @@
           "wyvern",
           "drake"
         ],
-        "scale": 20.3,
+        "scale": 9.4,
         "hpScale": 30,
         "spoil": "scale"
       },
@@ -152,7 +152,7 @@
           "wraith",
           "specter"
         ],
-        "scale": 24,
+        "scale": 10.2,
         "hpScale": 30,
         "spoil": "crown"
       },
@@ -163,7 +163,7 @@
           "grave_knight",
           "bone_archer"
         ],
-        "scale": 16,
+        "scale": 9.4,
         "hpScale": 30,
         "spoil": "core"
       }
@@ -207,7 +207,7 @@
         "wyvern"
       ]
     ],
-    "scale": 35,
+    "scale": 10,
     "scalePerInvasion": 0.25,
     "maxDefenders": 3,
     "valor": 10,
