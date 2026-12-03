@@ -41,6 +41,7 @@ import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
+import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -303,6 +304,9 @@ export type GameState = {
   recentIncidents: string[]
   // Flags set by incident choices that open follow-ups (Docs/incidents.md).
   incidentFlags: string[]
+  // The story chapter under way and the rewards picked (Docs/chapters.md).
+  chapter: number
+  chapterLog?: import('./chapters').ChapterLog[]
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -525,6 +529,7 @@ export type GameAction =
   | { type: 'brew'; potionId: PotionId; now: number }
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
   | { type: 'questDeliver'; heroId: string }
+  | { type: 'closeChapter'; choice: string; now: number }
   | { type: 'supplies'; potionId: PotionId; count: number; presetId?: string }
 
 export function freshState(seed: number, now: number): GameState {
@@ -535,6 +540,8 @@ export function freshState(seed: number, now: number): GameState {
     nextIncidentAt: nextIncidentTime(seed, 0, now),
     recentIncidents: [],
     incidentFlags: [],
+    chapter: 0,
+    chapterLog: [],
     discoveredTitles: [], titleLog: [],
     incidentLog: [],
     gold: progression.startGold,
@@ -1058,6 +1065,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
+  }
+  if (action.type === 'closeChapter') {
+    return closeChapter(state, action.choice, action.now)
   }
   if (action.type === 'questDeliver') {
     return deliverQuest(state, action.heroId, state.lastTickAt)
@@ -3063,7 +3073,7 @@ function withRecovery(hero: Hero, now: number): Hero {
 function normalize(record: Record<string, unknown>, now: number): GameState {
   const base = freshState(numberOr(record.seed, 1), now)
   const calendar = isCalendar(record.calendar) ? record.calendar : base.calendar
-  return {
+  const state: GameState = {
     ...base,
     ...record,
     version: SAVE_VERSION,
@@ -3151,6 +3161,12 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     promoted: typeof record.promoted === 'number' && Number.isFinite(record.promoted) ? Math.max(PROMOTION_FREE, Math.min(10, Math.floor(record.promoted))) : PROMOTION_FREE,
     auto: isAuto(record.auto) ? readAutoChoice(record.auto) : base.auto,
     notice: null,
+  }
+  // A save from before the chapters starts at the first one it has not met (Docs/chapters.md).
+  return {
+    ...state,
+    chapter: readChapter(record.chapter, state),
+    chapterLog: Array.isArray(record.chapterLog) ? (record.chapterLog as ChapterLog[]).filter((entry) => entry && typeof entry.id === 'string' && typeof entry.choice === 'string' && typeof entry.at === 'number' && Array.isArray(entry.changes)) : [],
   }
 }
 

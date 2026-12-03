@@ -53,6 +53,7 @@ import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { CasualtyAlert } from './game/casualtyAlert'
 import { FestivalCard, festivalSummary } from './game/festivalCard'
+import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { FirstTryCard, SuggestionCard, type GoTo } from './game/advice'
@@ -689,6 +690,7 @@ export function App() {
       </div>
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">
+        <ChapterCard save={save} onPick={(choice) => { play('open'); apply({ type: 'closeChapter', choice, now: gameNow() }) }} />
         <ContractsCard save={save} onOpen={() => open('guild')} />
         <FestivalCard save={save} onOpen={() => open('festival')} />
         <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} />

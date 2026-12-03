@@ -1,3 +1,4 @@
+import { ChapterProgress } from './chapterCard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GameState } from '../../core/game'
@@ -88,6 +89,7 @@ export function LoreArchive({ save, onClose }: { save: GameState; onClose: () =>
   return (
     <Window title={t('lore.archive')} onClose={onClose} small>
       <div className="column lore">
+        <ChapterProgress save={save} />
         <p className="muted">{t('lore.archiveLead')}</p>
         {beats.length === 0 ? <p className="muted">{t('lore.archiveEmpty')}</p> : null}
         {beats.map((beat, index) => (

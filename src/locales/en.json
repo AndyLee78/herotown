@@ -3587,5 +3587,79 @@
         "done": "{{name}} has become a legend in turn. Children tell the tale."
       }
     }
+  },
+  "chapters": {
+    "tag": "Chapter {{n}}",
+    "closed": "{{title}} · chapter done",
+    "now": "Chapter {{n}} of {{total}} · {{title}}",
+    "finished": "Every chapter is done. The village's story goes on.",
+    "goal": {
+      "dungeon": "Clear {{dungeon}}",
+      "town": "Town Lv{{level}}"
+    },
+    "choice": {
+      "feast": "Celebrate with the village",
+      "store": "Keep the spoils"
+    },
+    "effect": {
+      "gold": "Gold {{amount}}",
+      "fame": "Fame +{{amount}}",
+      "material": "{{material}} {{amount}}",
+      "morale": "Village morale +{{amount}}",
+      "xp": "Heroes at home +{{amount}} XP",
+      "gear": "1 piece of gear"
+    },
+    "list": {
+      "ch1": {
+        "title": "Cries on the hill",
+        "summary": "Something howls on the hill every night. The village's first step.",
+        "ending": "The cave has gone quiet. For the first time, the villagers trust their heroes."
+      },
+      "ch2": {
+        "title": "Beasts driven out",
+        "summary": "Follow the beasts that fled the forest to the moss path and the mine.",
+        "ending": "The mine has fallen silent, but what the miners dug up lies deeper still."
+      },
+      "ch3": {
+        "title": "The black tablet",
+        "summary": "The tablet below the shaft bears the same name as the barrow's gravestones.",
+        "ending": "The tracks of whoever woke the dead lead to the sunken crypt."
+      },
+      "ch4": {
+        "title": "The drowned altar",
+        "summary": "Search the depths of the crypt for the necromancer.",
+        "ending": "The necromancer's letter points to the bog queen."
+      },
+      "ch5": {
+        "title": "Bog and bandits",
+        "summary": "Drive out the bandits who sided with the bog queen.",
+        "ending": "The bandit chief confessed: the lord of the haunted citadel planned it all."
+      },
+      "ch6": {
+        "title": "Lord of the citadel",
+        "summary": "Climb the haunted citadel and face its lord.",
+        "ending": "Falling, the lord cried: \"When the dragon wakes…\" Smoke rises in the south."
+      },
+      "ch7": {
+        "title": "The dragon wakes",
+        "summary": "The ancient dragon must be stopped.",
+        "ending": "The dragon has fallen, but a cold wind comes down from the northern pass."
+      },
+      "ch8": {
+        "title": "Ice and fire",
+        "summary": "Calm the frozen pass and the ember forge.",
+        "ending": "The forge's embers point to the ruins in the sky."
+      },
+      "ch9": {
+        "title": "Ruins in the sky",
+        "summary": "Find the storm's source among the ruins above the clouds.",
+        "ending": "As the storm clears, the demon's throne comes into view."
+      },
+      "ch10": {
+        "title": "The demon's throne",
+        "summary": "The end of it all: face the demon king.",
+        "ending": "The demon king has fallen. The village of heroes is known across the land."
+      }
+    }
   }
 }

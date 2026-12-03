@@ -1,0 +1,399 @@
+{
+  "chapters": [
+    {
+      "id": "ch1",
+      "dungeons": [
+        "hill_cave"
+      ],
+      "townLevel": 1,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 60
+            },
+            {
+              "kind": "morale",
+              "amount": 5,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "wood",
+              "amount": 20
+            },
+            {
+              "kind": "materials",
+              "resource": "stone",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "dungeons": [
+        "moss_path",
+        "abandoned_mine"
+      ],
+      "townLevel": 2,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 100
+            },
+            {
+              "kind": "morale",
+              "amount": 5,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "iron",
+              "amount": 12
+            },
+            {
+              "kind": "materials",
+              "resource": "stone",
+              "amount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "dungeons": [
+        "deep_shaft",
+        "barrow"
+      ],
+      "townLevel": 3,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 40,
+              "target": "home"
+            },
+            {
+              "kind": "morale",
+              "amount": 6,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "bone",
+              "amount": 15
+            },
+            {
+              "kind": "materials",
+              "resource": "stone",
+              "amount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "dungeons": [
+        "sunken_crypt"
+      ],
+      "townLevel": 4,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 160
+            },
+            {
+              "kind": "fame",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "bone",
+              "amount": 20
+            },
+            {
+              "kind": "materials",
+              "resource": "herb",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch5",
+      "dungeons": [
+        "venom_marsh",
+        "bandit_fort"
+      ],
+      "townLevel": 5,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 220
+            },
+            {
+              "kind": "morale",
+              "amount": 8,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6",
+      "dungeons": [
+        "haunted_citadel"
+      ],
+      "townLevel": 6,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 80,
+              "target": "home"
+            },
+            {
+              "kind": "morale",
+              "amount": 8,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "bone",
+              "amount": 25
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch7",
+      "dungeons": [
+        "dragon_nest"
+      ],
+      "townLevel": 7,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 320
+            },
+            {
+              "kind": "fame",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "iron",
+              "amount": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch8",
+      "dungeons": [
+        "frost_pass",
+        "ember_forge"
+      ],
+      "townLevel": 8,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 150,
+              "target": "home"
+            },
+            {
+              "kind": "morale",
+              "amount": 10,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "materials",
+              "resource": "iron",
+              "amount": 30
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch9",
+      "dungeons": [
+        "sky_ruins"
+      ],
+      "townLevel": 9,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 450
+            },
+            {
+              "kind": "fame",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch10",
+      "dungeons": [
+        "demon_throne"
+      ],
+      "townLevel": 10,
+      "choices": [
+        {
+          "id": "feast",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 800
+            },
+            {
+              "kind": "morale",
+              "amount": 15,
+              "target": "town",
+              "emotion": "joy"
+            },
+            {
+              "kind": "fame",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "gear",
+              "amount": 1
+            },
+            {
+              "kind": "materials",
+              "resource": "crystal",
+              "amount": 40
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

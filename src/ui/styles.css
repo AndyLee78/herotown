@@ -3003,3 +3003,13 @@ button.chip {
 .quest-bar > span { display: block; height: 100%; background: var(--gold); }
 .quest-report { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: rgba(217, 164, 65, 0.12); }
 .quest-report li.good { font-weight: 600; }
+
+/* Story chapters (Docs/chapters.md, 2026-12-03). */
+.chapter-card { display: flex; flex-direction: column; gap: 6px; }
+.chapter-text { font-size: 0.85em; }
+.chapter-choices { display: flex; flex-direction: column; gap: 4px; }
+.chapter-choice { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.chapter-choice small { opacity: 0.8; }
+.chapter-progress { display: flex; flex-direction: column; gap: 4px; }
+.chapter-progress li { display: flex; align-items: center; gap: 6px; }
+.chapter-progress li.done { color: var(--green-dark); }
