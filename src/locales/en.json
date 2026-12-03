@@ -1371,6 +1371,345 @@
       "gear": "Gear"
     },
     "events": {
+      "travelerGift": {
+        "title": "The old man returns",
+        "story": "The old man who once stayed the night is back. He was a retired adventurer all along, and wants to repay the kindness.",
+        "choices": {
+          "listen": {
+            "label": "Hear his old tales",
+            "hint": "Heroes at home gain experience.",
+            "result0": "The heroes listened to his stories late into the night."
+          },
+          "disciple": {
+            "label": "Ask for a pupil",
+            "hint": "A visitor comes to the inn.",
+            "result0": "He sent his favourite pupil to the village."
+          }
+        }
+      },
+      "springPlanting": {
+        "title": "Spring sowing",
+        "story": "The farmers are short of hands and ask the heroes to help in the fields.",
+        "choices": {
+          "help": {
+            "label": "Work the fields",
+            "hint": "Heroes at home tire a little; you get herbs.",
+            "result0": "The farmers gave a basket of herbs in thanks."
+          },
+          "skip": {
+            "label": "Training comes first",
+            "hint": "Nothing happens.",
+            "result0": "The farmers went back, a little let down."
+          }
+        }
+      },
+      "summerHeat": {
+        "title": "Summer heat",
+        "story": "The midsummer heat has the heroes sprawled in the shade.",
+        "choices": {
+          "ice": {
+            "label": "Buy ice",
+            "hint": "Morale rises for heroes at home.",
+            "result0": "Cold water brought everyone back to life."
+          },
+          "train": {
+            "label": "Train in the heat",
+            "hint": "Gain experience but tire a lot.",
+            "result0": "Soaked in sweat, but tougher for it."
+          }
+        }
+      },
+      "harvestFair": {
+        "title": "Autumn fair",
+        "story": "A harvest fair has opened in the next village. You can set up a stall or just go and look.",
+        "choices": {
+          "stall": {
+            "label": "Set up a stall",
+            "hint": "Turn wood into wares. A good day brings plenty of gold.",
+            "result0": "The wares sold out fast.",
+            "result1": "Few buyers; only a little sold."
+          },
+          "visit": {
+            "label": "Go together",
+            "hint": "Morale rises across the village.",
+            "result0": "Everyone came back full and happy."
+          }
+        }
+      },
+      "winterCold": {
+        "title": "Bitter cold",
+        "story": "This winter is unusually harsh. The cottages outside the village have run out of firewood.",
+        "choices": {
+          "share": {
+            "label": "Share firewood",
+            "hint": "Spend wood; village morale and fame rise.",
+            "result0": "Warm smoke rose from every cottage."
+          },
+          "keep": {
+            "label": "Keep our share",
+            "hint": "Nothing happens.",
+            "result0": "The village shut its doors and waited out the winter."
+          }
+        }
+      },
+      "mysteriousMap": {
+        "title": "An old treasure map",
+        "story": "A pedlar offers an old map. A mark shows something buried on a nearby hill.",
+        "choices": {
+          "buy": {
+            "label": "Buy the map",
+            "hint": "You can go looking for it some day.",
+            "result0": "You folded the map away for when there is time."
+          },
+          "refuse": {
+            "label": "Sounds like a con",
+            "hint": "Nothing happens.",
+            "result0": "The pedlar went off to find another buyer."
+          }
+        }
+      },
+      "mapTreasure": {
+        "title": "The hill on the map",
+        "story": "{{first}} says they found the hill from the map. Dig?",
+        "choices": {
+          "dig": {
+            "label": "Dig",
+            "hint": "Treasure, or nothing but stones.",
+            "result0": "The chest was full of gold and crystals!",
+            "result1": "A whole day of digging turned up only rocks."
+          },
+          "sell": {
+            "label": "Sell the map on",
+            "hint": "A little gold, for certain.",
+            "result0": "Another adventurer bought the map."
+          }
+        }
+      },
+      "ambitiousRequest": {
+        "title": "Wanting more",
+        "story": "{{first}} wants to train twice as hard as everyone else, and means it.",
+        "choices": {
+          "allow": {
+            "label": "Let them",
+            "hint": "Lots of experience, but tiring.",
+            "result0": "{{first}} trained until they dropped."
+          },
+          "rest": {
+            "label": "Tell them to rest",
+            "hint": "Fatigue eases, but they resent it.",
+            "result0": "{{first}} grumbled off to rest."
+          }
+        }
+      },
+      "timidNight": {
+        "title": "Nightmare",
+        "story": "{{first}} woke in the night from a dungeon dream and cannot sleep again.",
+        "choices": {
+          "comfort": {
+            "label": "Stay with them",
+            "hint": "Morale rises and fatigue eases.",
+            "result0": "After a warm cup of tea, {{first}} fell asleep again."
+          },
+          "leave": {
+            "label": "Let them cope",
+            "hint": "Nothing happens.",
+            "result0": "{{first}} tossed and turned until dawn."
+          }
+        }
+      },
+      "lonerHut": {
+        "title": "A hut of one's own",
+        "story": "{{first}} wants to build a small hut at the edge of the village and live alone.",
+        "choices": {
+          "allow": {
+            "label": "Build it",
+            "hint": "Spend wood; morale rises a lot.",
+            "result0": "{{first}} smiled easily for the first time in a while."
+          },
+          "persuade": {
+            "label": "Ask them to stay",
+            "hint": "Morale drops a little.",
+            "result0": "{{first}} reluctantly agreed."
+          }
+        }
+      },
+      "hotheadBrawl": {
+        "title": "Tavern brawl",
+        "story": "{{first}} got into a fistfight after a few drinks. The owner wants the broken chairs paid for.",
+        "choices": {
+          "pay": {
+            "label": "Pay for it",
+            "hint": "Spend gold and let it go.",
+            "result0": "{{first}} scratched their head sheepishly."
+          },
+          "scold": {
+            "label": "Give them a talking-to",
+            "hint": "Morale drops, but the village's name improves.",
+            "result0": "People said the village keeps good order."
+          }
+        }
+      },
+      "socialParty": {
+        "title": "Everyone, gather!",
+        "story": "{{first}} is going door to door asking everyone to eat together tonight.",
+        "choices": {
+          "host": {
+            "label": "Set it up",
+            "hint": "Morale rises for heroes at home.",
+            "result0": "Thanks to {{first}}, it was a lively evening."
+          },
+          "decline": {
+            "label": "Another time",
+            "hint": "Morale drops a little.",
+            "result0": "{{first}} looked crestfallen."
+          }
+        }
+      },
+      "elderStories": {
+        "title": "A veteran's tales",
+        "story": "{{first}} wants to tell the young heroes about old expeditions.",
+        "choices": {
+          "gather": {
+            "label": "Gather round",
+            "hint": "Heroes at home gain experience; the veteran feels proud.",
+            "result0": "The young heroes' eyes shone at {{first}}'s tales."
+          },
+          "rest": {
+            "label": "Let them rest",
+            "hint": "The veteran's fatigue eases.",
+            "result0": "{{first}} napped in the sun."
+          }
+        }
+      },
+      "anniversary": {
+        "title": "Anniversary",
+        "story": "Today is {{first}} and {{second}}'s wedding anniversary. Neither says so, but both are hoping.",
+        "choices": {
+          "gift": {
+            "label": "Throw a small party",
+            "hint": "Both gain morale and affinity.",
+            "result0": "The two beamed as the village cheered them."
+          },
+          "quiet": {
+            "label": "Let them have a quiet day",
+            "hint": "A little morale for both.",
+            "result0": "The two went for a quiet walk."
+          }
+        }
+      },
+      "stormDamage": {
+        "title": "After the storm",
+        "story": "A storm blew all night and took the roofs off a few houses.",
+        "choices": {
+          "repair": {
+            "label": "Repair with materials",
+            "hint": "Spend wood and stone.",
+            "result0": "The carpenters had new roofs on in no time."
+          },
+          "heroes": {
+            "label": "Heroes fix it",
+            "hint": "Heroes at home tire.",
+            "result0": "The heroes spent the day with hammers."
+          }
+        }
+      },
+      "wanderingSmith": {
+        "title": "Travelling smith",
+        "story": "A smith with an anvil on their back stops by and offers to make one piece before moving on.",
+        "choices": {
+          "buy": {
+            "label": "Order one",
+            "hint": "Get a piece of gear.",
+            "result0": "The smith left a piece of gear behind."
+          },
+          "refuse": {
+            "label": "No thanks",
+            "hint": "Nothing happens.",
+            "result0": "The smith went on to the next village."
+          }
+        }
+      },
+      "herbalist": {
+        "title": "The herbalist",
+        "story": "A herbalist grinds bone for medicine and offers herbs in trade.",
+        "choices": {
+          "trade": {
+            "label": "Trade",
+            "hint": "10 bone for 20 herbs.",
+            "result0": "Fragrant bundles of herbs piled up in the store."
+          },
+          "refuse": {
+            "label": "Not needed",
+            "hint": "Nothing happens.",
+            "result0": "The herbalist nodded and left."
+          }
+        }
+      },
+      "crystalCave": {
+        "title": "The glowing cave",
+        "story": "Out on a walk, {{first}} found a cave whose walls glow softly.",
+        "choices": {
+          "explore": {
+            "label": "Go in",
+            "hint": "Tire a little and find crystals. It may go deeper.",
+            "result0": "{{first}} brought back a few crystals. It seemed to go further in."
+          },
+          "seal": {
+            "label": "Block it off",
+            "hint": "Nothing happens.",
+            "result0": "The cave mouth was sealed with stones."
+          }
+        }
+      },
+      "caveDeep": {
+        "title": "Deep in the cave",
+        "story": "{{first}} found a narrow passage leading deeper into the glowing cave.",
+        "choices": {
+          "deeper": {
+            "label": "Go to the end",
+            "hint": "A crystal vein, or a wasted trip.",
+            "result0": "A great crystal vein lay at the end!",
+            "result1": "The way had collapsed; they came back worn out."
+          },
+          "enough": {
+            "label": "Mine near the entrance",
+            "hint": "A few crystals.",
+            "result0": "A few more crystals from near the entrance."
+          }
+        }
+      },
+      "famousBard": {
+        "title": "A famous bard",
+        "story": "Having heard of the village, a well-known bard asks to perform.",
+        "choices": {
+          "host": {
+            "label": "Hold a show",
+            "hint": "Fame and village morale rise.",
+            "result0": "The square filled with song."
+          },
+          "refuse": {
+            "label": "Politely decline",
+            "hint": "Nothing happens.",
+            "result0": "The bard left, promising to come back."
+          }
+        }
+      },
+      "strayDog": {
+        "title": "A stray puppy",
+        "story": "{{first}} came home holding a rain-soaked puppy, eyes shining, wanting to keep it.",
+        "choices": {
+          "keep": {
+            "label": "Let them keep it",
+            "hint": "The child and family gain morale.",
+            "result0": "The puppy follows {{first}} everywhere."
+          },
+          "return": {
+            "label": "Find its owner",
+            "hint": "The child is a little sad.",
+            "result0": "The owner was found, but {{first}} moped for a while."
+          }
+        }
+      },
       "quarrel": {
         "title": "A heated argument",
         "story": "{{first}} and {{second}} are still arguing. Their companions hover nearby, unsure whether to step in.",

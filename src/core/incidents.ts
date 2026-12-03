@@ -14,8 +14,10 @@ import type { Hero } from './types'
 
 type EffectKind = 'gold' | 'materials' | 'vault' | 'fame' | 'morale' | 'affinity' | 'fatigue' | 'xp' | 'visitor' | 'gear' | 'nothing'
 export type IncidentEffect = { kind: EffectKind; amount: number; resource?: string; target?: 'first' | 'second' | 'actors' | 'family' | 'town' | 'home'; emotion?: Emotion }
-type Requirements = { gold?: number; fame?: number; building?: BuildingId; level?: number; noFestival?: boolean; adultsAtHome?: boolean }
-type Choice = { id: string; cost?: Partial<Record<'gold' | MaterialName, number>>; requires?: Requirements; actorCount?: number; effects: IncidentEffect[]; outcomes?: { chance: number; effects: IncidentEffect[] }[] }
+// season / townLevel / flag / notFlag added with the second batch of incidents (2026-12-03).
+type Requirements = { gold?: number; fame?: number; building?: BuildingId; level?: number; noFestival?: boolean; adultsAtHome?: boolean; season?: string[]; townLevel?: number; flag?: string; notFlag?: string }
+// A choice may set a flag that opens a follow-up incident later (a chain).
+type Choice = { id: string; cost?: Partial<Record<'gold' | MaterialName, number>>; requires?: Requirements; actorCount?: number; flag?: string; effects: IncidentEffect[]; outcomes?: { chance: number; effects: IncidentEffect[] }[] }
 type Definition = { id: string; weight: number; actors: string; requires?: Requirements; choices: Choice[]; ignore: IncidentEffect[] }
 export const incidentDefinitions = data.incidents as Definition[]
 
@@ -50,7 +52,11 @@ function meets(state: GameState, rules?: Requirements) {
   return !rules || (state.gold >= (rules.gold ?? 0) && state.fame >= (rules.fame ?? 0)
     && (!rules.building || state.buildings[rules.building] >= (rules.level ?? 1))
     && (!rules.adultsAtHome || hasAdultsAtHome(state))
-    && (!rules.noFestival || state.festival?.season !== seasonKey(state.calendar)))
+    && (!rules.noFestival || state.festival?.season !== seasonKey(state.calendar))
+    && (!rules.season || rules.season.includes(state.calendar.season))
+    && (!rules.townLevel || townLevelOf(state).level >= rules.townLevel)
+    && (!rules.flag || (state.incidentFlags ?? []).includes(rules.flag))
+    && (!rules.notFlag || !(state.incidentFlags ?? []).includes(rules.notFlag)))
 }
 
 function actorGroups(state: GameState, rule: string, now: number): string[][] {
@@ -68,6 +74,12 @@ function actorGroups(state: GameState, rule: string, now: number): string[][] {
     const tanks = adults.filter(({ classId }) => classById(classId).role === 'tank')
     return tanks.length ? tanks.map(({ id }) => [id]) : [[]]
   }
+  if (rule === 'adult') return adults.map(({ id }) => [id])
+  if (rule === 'elder') return adults.filter(({ age }) => age >= data.elderAge).map(({ id }) => [id])
+  if (rule.startsWith('personality:')) {
+    const wanted = rule.slice('personality:'.length)
+    return adults.filter(({ personality }) => personality === wanted).map(({ id }) => [id])
+  }
   if (rule === 'bereaved') return adults.filter((hero) => state.graveyard.some((grave) =>
     (grave.diedAt != null ? now - grave.diedAt >= 0 && now - grave.diedAt < 4 * timeRules.seasonMs
       : grave.year != null && state.calendar.year - grave.year >= 0 && state.calendar.year - grave.year <= 1)
@@ -77,6 +89,7 @@ function actorGroups(state: GameState, rule: string, now: number): string[][] {
   return adults.flatMap((first, index) => adults.slice(index + 1).filter((second) =>
     rule === 'clash' ? partyFit(first, [second]) < 0
       : rule === 'sameClass' ? first.classId === second.classId
+        : rule === 'couple' ? first.spouseId === second.id
         : rule === 'friends' && canCourt(first, second, now) && bondOf(state, first.id, second.id) >= familyRules.friendAt,
   ).map((second) => [first.id, second.id]))
 }
@@ -197,7 +210,8 @@ export function resolveIncident(state: GameState, choiceId: string): GameState {
   }
   const payment: IncidentEffect[] = Object.entries(choice.cost ?? {}).map(([resource, amount]) =>
     ({ kind: resource === 'gold' ? 'gold' : 'materials', resource, amount: -amount }))
-  const applied = applyIncidentEffects(state, incident.actors, [...payment, ...choice.effects, ...(branch == null ? [] : choice.outcomes![branch]!.effects)], rng, at)
+  const flagged = choice.flag && !(state.incidentFlags ?? []).includes(choice.flag) ? { ...state, incidentFlags: [...(state.incidentFlags ?? []), choice.flag] } : state
+  const applied = applyIncidentEffects(flagged, incident.actors, [...payment, ...choice.effects, ...(branch == null ? [] : choice.outcomes![branch]!.effects)], rng, at)
   return closeIncident(applied.state, incident, { id: incident.id, choice: choice.id, at, branch, changes: applied.changes })
 }
 
@@ -260,5 +274,6 @@ export function readIncidentState(record: Record<string, unknown>, now: number) 
     nextIncidentAt: timestamp(record.nextIncidentAt) ? record.nextIncidentAt : now + data.minSeasonShare * timeRules.seasonMs,
     recentIncidents: Array.isArray(record.recentIncidents) ? [...new Set(record.recentIncidents.filter((id): id is string => validIds.has(id)))].slice(-data.recent) : [],
     incidentLog: log,
+    incidentFlags: Array.isArray(record.incidentFlags) ? [...new Set(record.incidentFlags.filter((flag): flag is string => typeof flag === 'string'))] : [],
   }
 }

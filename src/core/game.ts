@@ -300,6 +300,8 @@ export type GameState = {
   incidentNonce: number
   nextIncidentAt: number
   recentIncidents: string[]
+  // Flags set by incident choices that open follow-ups (Docs/incidents.md).
+  incidentFlags: string[]
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -530,6 +532,7 @@ export function freshState(seed: number, now: number): GameState {
     incidentNonce: 0,
     nextIncidentAt: nextIncidentTime(seed, 0, now),
     recentIncidents: [],
+    incidentFlags: [],
     discoveredTitles: [], titleLog: [],
     incidentLog: [],
     gold: progression.startGold,

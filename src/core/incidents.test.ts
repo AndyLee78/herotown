@@ -7,6 +7,9 @@ import { createRng } from './rng'
 
 const now = 1_800_000_000_000
 const season = timeRules.seasonMs
+// These checks were written for the first twelve incidents; the second
+// batch (2026-12-03) is kept out by marking it as recently seen.
+const later = incidentDefinitions.slice(12).map(({ id }) => id)
 function staffedVillage(seed: number): GameState {
   const state = freshState(seed, now)
   return { ...state, roster: state.visitors.slice(0, 2), visitors: [] }
@@ -64,13 +67,13 @@ describe('village incidents', () => {
     const sent = reduce(reduce(town, { type: 'add', id: leader.id }), { type: 'depart' })
     expect(sent.expeditions[0]?.heroIds).toEqual([leader.id])
 
-    const shared = { ...sent, nextIncidentAt: now, gold: 0, fame: 0, recentIncidents: ['oldTraveler', 'wolf', 'quarrel', 'rivalry'] }
+    const shared = { ...sent, nextIncidentAt: now, gold: 0, fame: 0, recentIncidents: [...later, 'oldTraveler', 'wolf', 'quarrel', 'rivalry'] }
     for (const event of ['rainyDay', 'festivalIdea']) {
       const state = { ...shared, recentIncidents: [...shared.recentIncidents, event === 'rainyDay' ? 'festivalIdea' : 'rainyDay'] }
       expect(advanceIncident(state, now).incident).toBeNull()
       expect(advanceIncident({ ...state, expeditions: [] }, now).incident?.id).toBe(event)
     }
-    const traveler = { ...shared, recentIncidents: ['wolf', 'quarrel', 'rivalry'] }
+    const traveler = { ...shared, recentIncidents: [...later, 'wolf', 'quarrel', 'rivalry'] }
     expect(advanceIncident(traveler, now).incident?.id).toBe('oldTraveler')
   })
 
@@ -88,11 +91,11 @@ describe('village incidents', () => {
   })
 
   it('enforces prerequisites, shuffled candidates and the recent limit', () => {
-    const state = { ...staffedVillage(1), gold: 0, nextIncidentAt: now, recentIncidents: ['oldTraveler', 'rainyDay', 'wolf', 'festivalIdea', 'quarrel'] }
+    const state = { ...staffedVillage(1), gold: 0, nextIncidentAt: now, recentIncidents: [...later, 'oldTraveler', 'rainyDay', 'wolf', 'festivalIdea', 'quarrel'] }
     const next = advanceIncident(state, now)
     expect(next.incident).toBeNull()
     expect(next.nextIncidentAt).toBeGreaterThan(now)
-    expect(incidentDefinitions).toHaveLength(12)
+    expect(incidentDefinitions).toHaveLength(33)
     expect(reduce(waiting('rainyDay'), { type: 'resolveIncident', choice: 'treat' }).notice).toBe('locked')
     expect(reduce(waiting('oldTraveler', [], { gold: 9 }), { type: 'resolveIncident', choice: 'host' }).notice).toBe('poor')
   })

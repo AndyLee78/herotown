@@ -4,7 +4,8 @@
   "minAdults": 2,
   "durationSeasons": 1,
   "retrySeasonShare": 0.25,
-  "recent": 5,
+  "recent": 8,
+  "elderAge": 50,
   "logSize": 20,
   "seedStride": 131071,
   "gearMaxTier": 3,
@@ -77,6 +78,7 @@
       "choices": [
         {
           "id": "host",
+          "flag": "travelerHosted",
           "effects": [],
           "cost": {
             "gold": 10
@@ -589,6 +591,941 @@
               "amount": 15,
               "target": "first",
               "emotion": "joy"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "travelerGift",
+      "weight": 8,
+      "actors": "none",
+      "requires": {
+        "flag": "travelerHosted",
+        "notFlag": "travelerThanked"
+      },
+      "choices": [
+        {
+          "id": "listen",
+          "flag": "travelerThanked",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20,
+              "target": "home"
+            }
+          ]
+        },
+        {
+          "id": "disciple",
+          "flag": "travelerThanked",
+          "effects": [
+            {
+              "kind": "visitor",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "springPlanting",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "season": [
+          "spring"
+        ],
+        "adultsAtHome": true
+      },
+      "choices": [
+        {
+          "id": "help",
+          "effects": [
+            {
+              "kind": "fatigue",
+              "amount": 5,
+              "target": "home"
+            },
+            {
+              "kind": "materials",
+              "amount": 15,
+              "resource": "herb"
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "summerHeat",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "season": [
+          "summer"
+        ],
+        "adultsAtHome": true
+      },
+      "choices": [
+        {
+          "id": "ice",
+          "cost": {
+            "gold": 25
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 6,
+              "target": "home",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "train",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 10,
+              "target": "home"
+            },
+            {
+              "kind": "fatigue",
+              "amount": 10,
+              "target": "home"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "fatigue",
+          "amount": 5,
+          "target": "home"
+        }
+      ]
+    },
+    {
+      "id": "harvestFair",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "season": [
+          "autumn"
+        ],
+        "gold": 20
+      },
+      "choices": [
+        {
+          "id": "stall",
+          "cost": {
+            "wood": 10
+          },
+          "effects": [],
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "effects": [
+                {
+                  "kind": "gold",
+                  "amount": 60
+                }
+              ]
+            },
+            {
+              "chance": 0.4,
+              "effects": [
+                {
+                  "kind": "gold",
+                  "amount": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "visit",
+          "cost": {
+            "gold": 15
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 5,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "winterCold",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "season": [
+          "winter"
+        ]
+      },
+      "choices": [
+        {
+          "id": "share",
+          "cost": {
+            "wood": 15
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 8,
+              "target": "town",
+              "emotion": "pride"
+            },
+            {
+              "kind": "fame",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "morale",
+          "amount": -3,
+          "target": "town",
+          "emotion": "anxiety"
+        }
+      ]
+    },
+    {
+      "id": "mysteriousMap",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "townLevel": 3,
+        "gold": 30,
+        "notFlag": "mapBought"
+      },
+      "choices": [
+        {
+          "id": "buy",
+          "cost": {
+            "gold": 30
+          },
+          "flag": "mapBought",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "mapTreasure",
+      "weight": 8,
+      "actors": "adult",
+      "requires": {
+        "flag": "mapBought",
+        "notFlag": "mapDone"
+      },
+      "choices": [
+        {
+          "id": "dig",
+          "flag": "mapDone",
+          "effects": [],
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "effects": [
+                {
+                  "kind": "gold",
+                  "amount": 120
+                },
+                {
+                  "kind": "materials",
+                  "amount": 5,
+                  "resource": "crystal"
+                }
+              ]
+            },
+            {
+              "chance": 0.5,
+              "effects": [
+                {
+                  "kind": "fatigue",
+                  "amount": 10,
+                  "target": "first"
+                },
+                {
+                  "kind": "materials",
+                  "amount": 10,
+                  "resource": "stone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "flag": "mapDone",
+          "effects": [
+            {
+              "kind": "gold",
+              "amount": 40
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "ambitiousRequest",
+      "weight": 3,
+      "actors": "personality:ambitious",
+      "choices": [
+        {
+          "id": "allow",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 30,
+              "target": "first"
+            },
+            {
+              "kind": "fatigue",
+              "amount": 15,
+              "target": "first"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": -5,
+              "target": "first",
+              "emotion": "resentment"
+            },
+            {
+              "kind": "fatigue",
+              "amount": -10,
+              "target": "first"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "timidNight",
+      "weight": 3,
+      "actors": "personality:timid",
+      "choices": [
+        {
+          "id": "comfort",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 10,
+              "target": "first",
+              "emotion": "joy"
+            },
+            {
+              "kind": "fatigue",
+              "amount": -10,
+              "target": "first"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "morale",
+          "amount": -3,
+          "target": "first",
+          "emotion": "anxiety"
+        }
+      ]
+    },
+    {
+      "id": "lonerHut",
+      "weight": 2,
+      "actors": "personality:loner",
+      "choices": [
+        {
+          "id": "allow",
+          "cost": {
+            "wood": 10
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 12,
+              "target": "first",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "persuade",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": -5,
+              "target": "first",
+              "emotion": "resentment"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "hotheadBrawl",
+      "weight": 3,
+      "actors": "personality:hotheaded",
+      "choices": [
+        {
+          "id": "pay",
+          "cost": {
+            "gold": 25
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 3,
+              "target": "first",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "scold",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": -8,
+              "target": "first",
+              "emotion": "resentment"
+            },
+            {
+              "kind": "fame",
+              "amount": 2
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "fame",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "socialParty",
+      "weight": 3,
+      "actors": "personality:social",
+      "requires": {
+        "adultsAtHome": true
+      },
+      "choices": [
+        {
+          "id": "host",
+          "cost": {
+            "gold": 20
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 6,
+              "target": "home",
+              "emotion": "joy"
+            },
+            {
+              "kind": "morale",
+              "amount": 6,
+              "target": "first",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": -5,
+              "target": "first",
+              "emotion": "resentment"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "elderStories",
+      "weight": 3,
+      "actors": "elder",
+      "requires": {
+        "adultsAtHome": true
+      },
+      "choices": [
+        {
+          "id": "gather",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12,
+              "target": "home"
+            },
+            {
+              "kind": "morale",
+              "amount": 8,
+              "target": "first",
+              "emotion": "pride"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "effects": [
+            {
+              "kind": "fatigue",
+              "amount": -15,
+              "target": "first"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "anniversary",
+      "weight": 3,
+      "actors": "couple",
+      "choices": [
+        {
+          "id": "gift",
+          "cost": {
+            "gold": 20
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 12,
+              "target": "actors",
+              "emotion": "joy"
+            },
+            {
+              "kind": "affinity",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 4,
+              "target": "actors",
+              "emotion": "joy"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "morale",
+          "amount": -3,
+          "target": "actors",
+          "emotion": "grief"
+        }
+      ]
+    },
+    {
+      "id": "stormDamage",
+      "weight": 3,
+      "actors": "none",
+      "requires": {
+        "townLevel": 2
+      },
+      "choices": [
+        {
+          "id": "repair",
+          "cost": {
+            "wood": 20,
+            "stone": 10
+          },
+          "effects": [
+            {
+              "kind": "fame",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "heroes",
+          "effects": [
+            {
+              "kind": "fatigue",
+              "amount": 12,
+              "target": "home"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "morale",
+          "amount": -3,
+          "target": "town",
+          "emotion": "anxiety"
+        }
+      ]
+    },
+    {
+      "id": "wanderingSmith",
+      "weight": 2,
+      "actors": "none",
+      "requires": {
+        "townLevel": 3,
+        "gold": 50
+      },
+      "choices": [
+        {
+          "id": "buy",
+          "cost": {
+            "gold": 50
+          },
+          "effects": [
+            {
+              "kind": "gear",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "herbalist",
+      "weight": 3,
+      "actors": "none",
+      "choices": [
+        {
+          "id": "trade",
+          "cost": {
+            "bone": 10
+          },
+          "effects": [
+            {
+              "kind": "materials",
+              "amount": 20,
+              "resource": "herb"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "crystalCave",
+      "weight": 3,
+      "actors": "adult",
+      "requires": {
+        "townLevel": 4,
+        "notFlag": "caveFound"
+      },
+      "choices": [
+        {
+          "id": "explore",
+          "flag": "caveFound",
+          "effects": [
+            {
+              "kind": "fatigue",
+              "amount": 10,
+              "target": "first"
+            },
+            {
+              "kind": "materials",
+              "amount": 8,
+              "resource": "crystal"
+            }
+          ]
+        },
+        {
+          "id": "seal",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "caveDeep",
+      "weight": 8,
+      "actors": "adult",
+      "requires": {
+        "flag": "caveFound",
+        "notFlag": "caveDone"
+      },
+      "choices": [
+        {
+          "id": "deeper",
+          "flag": "caveDone",
+          "effects": [],
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "effects": [
+                {
+                  "kind": "materials",
+                  "amount": 20,
+                  "resource": "crystal"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 20,
+                  "target": "first"
+                }
+              ]
+            },
+            {
+              "chance": 0.4,
+              "effects": [
+                {
+                  "kind": "fatigue",
+                  "amount": 20,
+                  "target": "first"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "flag": "caveDone",
+          "effects": [
+            {
+              "kind": "materials",
+              "amount": 4,
+              "resource": "crystal"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "famousBard",
+      "weight": 2,
+      "actors": "none",
+      "requires": {
+        "fame": 40,
+        "gold": 30
+      },
+      "choices": [
+        {
+          "id": "host",
+          "cost": {
+            "gold": 30
+          },
+          "effects": [
+            {
+              "kind": "fame",
+              "amount": 6
+            },
+            {
+              "kind": "morale",
+              "amount": 5,
+              "target": "town",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "kind": "nothing",
+              "amount": 0
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        {
+          "kind": "nothing",
+          "amount": 0
+        }
+      ]
+    },
+    {
+      "id": "strayDog",
+      "weight": 3,
+      "actors": "child",
+      "choices": [
+        {
+          "id": "keep",
+          "cost": {
+            "gold": 5
+          },
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": 15,
+              "target": "family",
+              "emotion": "joy"
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "effects": [
+            {
+              "kind": "morale",
+              "amount": -5,
+              "target": "first",
+              "emotion": "grief"
             }
           ]
         }
