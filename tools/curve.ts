@@ -232,6 +232,7 @@ export function starterWinRates(parties: PartyMember[][], dungeonId: string, lev
   const lowerMiddle = Math.floor((outcomes.length - 1) / 2)
   return {
     median: (outcomes[lowerMiddle]!.rate + outcomes[middle]!.rate) / 2,
+    mean: outcomes.reduce((sum, { rate }) => sum + rate, 0) / outcomes.length,
     lowerQuartile: outcomes[Math.ceil(outcomes.length / 4) - 1]!.rate,
     weakest: outcomes[0]!,
     defeats,

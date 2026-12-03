@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { analyzeDefeat } from './analysis'
 import { createHeroUnit, simulateFloor, type BattleUnit } from './combat'
-import { monsterById } from './data'
+import { monsterById, monsters } from './data'
 import { DEFAULT_TACTICS } from './dungeon'
 import { createHero } from './hero'
 import { createRng } from './rng'
@@ -135,5 +135,18 @@ describe('defeat analysis of boss tests', () => {
     expect(analysis.bossRegen).toBe(300)
     expect(analysis.curses).toBe(2)
     expect(analysis.causes.map((cause) => cause.id)).toEqual(expect.arrayContaining(['mark', 'regen']))
+  })
+})
+
+describe('boss phases', () => {
+  // attackUp multiplies attack, so a phase that hits harder is above 1; eight
+  // bosses had the increase alone (0.15) and hit a quarter as hard (2026-12-03).
+  it('make a boss hit harder, never softer', () => {
+    const ups = monsters.flatMap((monster) => (monster.phases ?? []).flatMap((phase) => phase.attackUp === undefined ? [] : [[monster.id, phase.attackUp] as const]))
+    expect(ups.length).toBeGreaterThan(10)
+    for (const [id, up] of ups) {
+      expect(up, id).toBeGreaterThan(1)
+      expect(up, id).toBeLessThan(2)
+    }
   })
 })
