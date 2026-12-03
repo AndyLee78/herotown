@@ -54,6 +54,7 @@
     "onReturn": "This expedition’s damage counts when the party returns."
   },
   "invasion": {
+    "leaderTest": "The raiders' leader will test you with: {{tests}}. Set prepared parties on the walls.",
     "twoFronts": "The raiders split over two gates. Each needs its own defenders.",
     "east": "East gate · ",
     "south": "South gate · ",

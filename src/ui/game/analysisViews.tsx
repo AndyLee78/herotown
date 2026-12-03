@@ -6,6 +6,7 @@ import { ANSWERS, analyzeDefeat, DAMAGE_KINDS, timelineOf, type Answer, type Att
 import { dungeonById, monsterById } from '../../core/data'
 import type { PartyPreset } from '../../core/game'
 import { intelCost, intelRules, monsterStage, scoutReport } from '../../core/intel'
+import { plannedFloors } from '../../core/plan'
 import { bossFloorOf, masteryRules, mockCost, starRule, type Star as StarCount } from '../../core/mastery'
 import { seasonKey } from '../../core/nest'
 import { squadRules } from '../../core/squad'
@@ -199,17 +200,20 @@ export function ReplayTimeline({ report, onJump }: { report: DungeonReport; onJu
 }
 
 // The scouting report before a trip (Docs/combat-depth.md 2).
-export function ScoutReport({ save, dungeonId, heroes, preset, partyLabel, onBuy }: {
+export function ScoutReport({ save, dungeonId, heroes, preset, partyLabel, onBuy, now }: {
   save: GameState
   dungeonId: string
+  // With the time, the raid and the abyss show the floors this run will meet.
+  now?: number
   heroes: Hero[]
   preset?: PartyPreset
   partyLabel?: string
   onBuy?: () => void
 }) {
   const { t } = useTranslation()
-  const checks = scoutReport(save, dungeonId, heroes, preset)
-  const monsterIds = [...new Set(dungeonById(dungeonId).floors.flatMap((floor) => floor.monsters))]
+  const planned = now != null ? plannedFloors(save, dungeonId, now) : undefined
+  const checks = scoutReport(save, dungeonId, heroes, preset, planned)
+  const monsterIds = [...new Set((planned ?? dungeonById(dungeonId).floors).flatMap((floor) => floor.monsters))]
   const hidden = monsterIds.filter((id) => monsterStage(save, id, dungeonId) < 3).length
   const known = checks.filter((check) => check.known)
   const order: Record<string, number> = { bad: 0, warn: 1, good: 2, info: 3 }

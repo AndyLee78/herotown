@@ -951,10 +951,13 @@
           "monsters": [
             "bandit_chief",
             "kobold_mystic"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4
+          }
         }
       ],
-      "monsterScale": 4.8,
+      "monsterScale": 5.4,
       "special": "weekday",
       "element": "flame",
       "difficulty": 1
@@ -984,10 +987,16 @@
           "monsters": [
             "bandit_chief",
             "kobold_mystic"
-          ]
+          ],
+          "bossTests": {
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 7.2,
+      "monsterScale": 7.5,
       "special": "weekday",
       "element": "flame",
       "difficulty": 2
@@ -1017,10 +1026,17 @@
           "monsters": [
             "bandit_chief",
             "kobold_mystic"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4,
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 8.45,
+      "monsterScale": 9.4,
       "special": "weekday",
       "element": "flame",
       "difficulty": 3
@@ -1050,10 +1066,13 @@
           "monsters": [
             "crypt_lord",
             "specter"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4
+          }
         }
       ],
-      "monsterScale": 4.85,
+      "monsterScale": 6.7,
       "special": "weekday",
       "element": "frost",
       "difficulty": 1
@@ -1083,10 +1102,16 @@
           "monsters": [
             "crypt_lord",
             "specter"
-          ]
+          ],
+          "bossTests": {
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 8.2,
+      "monsterScale": 10.4,
       "special": "weekday",
       "element": "frost",
       "difficulty": 2
@@ -1116,10 +1141,17 @@
           "monsters": [
             "crypt_lord",
             "specter"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4,
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 9.45,
+      "monsterScale": 12.65,
       "special": "weekday",
       "element": "frost",
       "difficulty": 3
@@ -1150,10 +1182,13 @@
           "monsters": [
             "citadel_lord",
             "wisp"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4
+          }
         }
       ],
-      "monsterScale": 3.3,
+      "monsterScale": 3.4,
       "special": "weekday",
       "element": "light",
       "difficulty": 1
@@ -1184,10 +1219,16 @@
           "monsters": [
             "citadel_lord",
             "wisp"
-          ]
+          ],
+          "bossTests": {
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 7.4,
+      "monsterScale": 6.8,
       "special": "weekday",
       "element": "light",
       "difficulty": 2
@@ -1218,10 +1259,17 @@
           "monsters": [
             "citadel_lord",
             "wisp"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.4,
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 5.9,
+      "monsterScale": 9,
       "special": "weekday",
       "element": "light",
       "difficulty": 3
@@ -1351,10 +1399,13 @@
           "monsters": [
             "bog_queen",
             "moss_golem"
-          ]
+          ],
+          "bossTests": {
+            "regen": 0.03
+          }
         }
       ],
-      "monsterScale": 4.85,
+      "monsterScale": 6.2,
       "special": "event",
       "season": "spring"
     },
@@ -1383,10 +1434,16 @@
           "monsters": [
             "bandit_chief",
             "wyvern"
-          ]
+          ],
+          "bossTests": {
+            "enrage": {
+              "at": 10,
+              "power": 2.3
+            }
+          }
         }
       ],
-      "monsterScale": 7.55,
+      "monsterScale": 8,
       "special": "event",
       "season": "summer"
     },
@@ -1416,10 +1473,30 @@
           "monsters": [
             "mine_boss",
             "boar"
-          ]
+          ],
+          "bossTests": {
+            "phases": [
+              {
+                "at": 0.66,
+                "summon": [
+                  "boar",
+                  "wolf",
+                  "boar"
+                ]
+              },
+              {
+                "at": 0.33,
+                "summon": [
+                  "brigand",
+                  "miner",
+                  "spider"
+                ]
+              }
+            ]
+          }
         }
       ],
-      "monsterScale": 7.05,
+      "monsterScale": 7.95,
       "special": "event",
       "season": "autumn"
     },
@@ -1449,10 +1526,13 @@
           "monsters": [
             "crypt_lord",
             "specter"
-          ]
+          ],
+          "bossTests": {
+            "shell": 0.45
+          }
         }
       ],
-      "monsterScale": 9.65,
+      "monsterScale": 12.05,
       "special": "event",
       "season": "winter"
     }

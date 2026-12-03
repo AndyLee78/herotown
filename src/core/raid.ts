@@ -2,6 +2,7 @@ import { raidLoot } from './loot'
 import { endgameRules } from './data'
 import type { DungeonVariant } from './dungeon'
 import type { GameState } from './game'
+import type { BossTests } from './types'
 import { localDateKey } from './game'
 import { freshVault, type VaultKey } from './trials'
 import { archBonus } from './monuments'
@@ -59,7 +60,8 @@ export function raidVariant(state: GameState, now: number): DungeonVariant & { r
   return {
     floors: [
       { monsters: [...boss.minions], scale: boss.scale * 0.6 * grow },
-      { monsters: [boss.boss, boss.minions[0]!], scale: boss.scale * grow },
+      // A phase of its own tests at each health line (Docs/combat-depth.md 5).
+      { monsters: [boss.boss, boss.minions[0]!], scale: boss.scale * grow, bossTests: boss.tests as BossTests },
     ],
     raid: { hpScale: boss.hpScale * grow, hp: raid.hp },
   }

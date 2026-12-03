@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { MARKET_MATERIALS, busyHeroIds, canDeploy, endgameRules, warned, type GameAction, type GameState } from '../../core'
 import { Chip, Res, VaultAmount, waitLabel } from './kit'
-import { twoFronts } from '../../core/invasion'
+import { invasionTest, twoFronts } from '../../core/invasion'
+import { testThreats } from '../../core/intel'
 
 export function InvasionCard({ save, now, onAction }: { save: GameState; now: number; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
@@ -21,6 +22,8 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       <Chip tone={warning ? 'bad' : 'info'}>{t('invasion.next', { time: waitLabel(invasion.nextAt - now) })}</Chip>
       {warning ? <Chip tone="bad">{t('invasion.warning')}</Chip> : null}
     </div>
+    {/* Told days ahead, so the village can prepare (Docs/combat-depth.md 5). */}
+    <span className="banner warn">{t('invasion.leaderTest', { tests: testThreats(invasionTest(invasion.count)).map((id) => t(`intel.threat.${id}.name`)).join(' · ') })}</span>
     {split ? <span className="banner warn">{t('invasion.twoFronts')}</span> : null}
     <strong>{split ? t('invasion.east') : null}{t('invasion.defenders', { used: selected.length, max: rules.maxDefenders })}</strong>
     <div className="invasion-parties">

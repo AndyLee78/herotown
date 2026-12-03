@@ -38,6 +38,7 @@ import type {
   DungeonDef,
   MonsterDef,
   PhaseTests,
+  BossTests,
   SkillKind,
   StatKey,
   Stats,
@@ -367,6 +368,13 @@ export function testsOf(monster: MonsterDef): PhaseTests {
     }
   }
   return out
+}
+
+// A boss with a special fight's tests in place of its own (Docs/combat-depth.md 5).
+export function withBossTests(monster: MonsterDef, tests: BossTests | undefined): MonsterDef {
+  if (!tests || !monster.boss) return monster
+  const { regen: _regen, shell: _shell, markEvery: _mark, markPower: _power, curseEvery: _curse, charmEvery: _charm, curseCut: _cut, charmActions: _charmActions, enrage: _enrage, ...rest } = monster
+  return { ...rest, ...tests }
 }
 
 export function dungeonById(id: string): DungeonDef {

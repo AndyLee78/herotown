@@ -1,9 +1,9 @@
 import rules from '../data/intel.json'
-import { classById, combatRules, dungeonById, monsterById, testsOf } from './data'
+import { classById, combatRules, dungeonById, monsterById, testsOf, withBossTests } from './data'
 import type { GameState, PartyPreset } from './game'
 import { heroTrinkets } from './magic'
 import { ANSWERS, type Answer, type CauseId } from './analysis'
-import type { DungeonReport, Hero, MonsterDef, Supplies } from './types'
+import type { BossTests, DungeonFloor, DungeonReport, Hero, MonsterDef, Supplies } from './types'
 import { hasTest } from './veteran'
 
 // What the village knows of each monster, and the scouting report before a
@@ -158,16 +158,35 @@ export function monsterThreats(monster: MonsterDef): ThreatId[] {
   return out
 }
 
-export function dungeonThreats(dungeonId: string): Threat[] {
-  const dungeon = dungeonById(dungeonId)
-  const ids = [...new Set(dungeon.floors.flatMap((floor) => floor.monsters))]
+// The tests a set puts, as threats, in the order the scouting report uses.
+export function testThreats(tests: BossTests): ThreatId[] {
+  const all = testsOf({ id: '', tier: 1, boss: true, row: 'front', reach: 'melee', hp: 1, attack: 1, defense: 0, speed: 1, dot: 0, ...tests })
+  const out: ThreatId[] = []
+  if (all.regen) out.push('regen')
+  if (all.shell) out.push('shell')
+  if (all.markEvery) out.push('mark')
+  if (all.curseEvery) out.push('curse')
+  if (all.charmEvery) out.push('charm')
+  if (tests.enrage) out.push('enrage')
+  return out
+}
+
+// The floors given are the ones the party will meet, when a special fight
+// lays them out itself (this week's raid, the abyss below the checkpoint).
+export function dungeonThreats(dungeonId: string, planned?: DungeonFloor[]): Threat[] {
+  const floors = planned ?? dungeonById(dungeonId).floors
   const byThreat = new Map<ThreatId, string[]>()
-  for (const id of ids) {
-    const monster = safeMonster(id)
-    if (!monster) continue
-    for (const threat of monsterThreats(monster)) byThreat.set(threat, [...(byThreat.get(threat) ?? []), id])
+  for (const floor of floors) {
+    for (const id of new Set(floor.monsters)) {
+      const found = safeMonster(id)
+      if (!found) continue
+      for (const threat of monsterThreats(withBossTests(found, floor.bossTests))) {
+        const seen = byThreat.get(threat) ?? []
+        if (!seen.includes(id)) byThreat.set(threat, [...seen, id])
+      }
+    }
   }
-  if (dungeon.floors.some((floor) => (floor.trapChance ?? 0) > 0)) byThreat.set('trap', [])
+  if (floors.some((floor) => (floor.trapChance ?? 0) > 0)) byThreat.set('trap', [])
   return [...byThreat.entries()].map(([id, monsters]) => ({ id, monsters }))
 }
 
@@ -191,10 +210,10 @@ export function answerReady(answer: Answer, heroes: readonly Hero[], supplies: S
 
 // The scouting report: every threat, whether the village knows it yet, and
 // how ready this party is for it. A party left out gives the dungeon alone.
-export function scoutReport(state: GameState, dungeonId: string, heroes: readonly Hero[] = [], preset?: PartyPreset): ThreatCheck[] {
+export function scoutReport(state: GameState, dungeonId: string, heroes: readonly Hero[] = [], preset?: PartyPreset, planned?: DungeonFloor[]): ThreatCheck[] {
   const supplies = preset?.supplies ?? {}
   const tried = (state.research?.[dungeonId]?.length ?? 0) > 0 || state.cleared.includes(dungeonId)
-  return dungeonThreats(dungeonId).map((threat) => {
+  return dungeonThreats(dungeonId, planned).map((threat) => {
     const known = threat.id === 'trap' ? tried || (state.intel ?? []).includes(dungeonId) : threat.monsters.some((id) => monsterStage(state, id, dungeonId) >= 3)
     const options = THREAT_ANSWERS[threat.id]
     if (!options) return { ...threat, known, readiness: 'info' as const, answers: [] }

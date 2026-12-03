@@ -7,7 +7,7 @@ import { canDeploy } from './hero'
 import { feel } from './personality'
 import { freshVault } from './trials'
 import { wallsCut } from './monuments'
-import type { DungeonFloor, PartyMember } from './types'
+import type { BossTests, DungeonFloor, PartyMember } from './types'
 
 // Town invasions (Docs/endgame.md 4c): from town level 9 a raiding band comes
 // every three days, announced six hours ahead. Up to three chosen parties
@@ -42,7 +42,13 @@ function waves(count: number, cut = 0, share = 1): DungeonFloor[] {
   const rules = endgameRules.invasion
   // Walls and towers weaken the raiders (Docs/endgame.md 4d).
   const scale = rules.scale * (1 + rules.scalePerInvasion * count) * (1 - cut) * share
-  return rules.waves.map((monsters) => ({ monsters: [...monsters], scale }))
+  // The raiders' leader in the last wave puts the test told in the warning (Docs/combat-depth.md 5).
+  return rules.waves.map((monsters, index, all) => ({ monsters: [...monsters], scale, ...(index === all.length - 1 ? { bossTests: invasionTest(count) } : {}) }))
+}
+
+export function invasionTest(count: number): BossTests {
+  const tests = endgameRules.invasion.tests as BossTests[]
+  return tests[count % tests.length]!
 }
 
 // The parties that hold the line, chosen as each one's turn comes: the chosen

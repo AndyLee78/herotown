@@ -67,7 +67,7 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
       break
     }
     const logStart = log.length
-    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt)
+    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests)
     if (elite > 0) {
       // Enemy IDs may recur on later floors. Count defeats in this floor's log only.
       const remainingElites = new Set(floors[floor]?.filter((unit) => unit.side === 'enemy' && unit.elite).map(({ id }) => id))

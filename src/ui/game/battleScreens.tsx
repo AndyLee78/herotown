@@ -723,7 +723,7 @@ export function Prep({
       <SuppliesPicker save={save} preset={preset} onAction={onAction} />
       {dungeon.id === 'raid' ? <RaidCard save={save} now={now} /> : null}
 
-      {!isNest(dungeon.id) ? <ScoutReport save={save} dungeonId={dungeon.id} heroes={heroes} preset={preset} onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} /> : null}
+      {!isNest(dungeon.id) ? <ScoutReport save={save} dungeonId={dungeon.id} heroes={heroes} preset={preset} now={now} onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} /> : null}
       <FortReady dungeonId={dungeon.id} heroes={heroes} />
       <CitadelReady dungeonId={dungeon.id} heroes={heroes} blast={preset.tactics.blast ?? 'interrupt'} />
       <NestReady

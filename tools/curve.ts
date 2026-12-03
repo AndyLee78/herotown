@@ -6,7 +6,7 @@ import { createHero, generateHero } from '../src/core/hero'
 import { createRng } from '../src/core/rng'
 import { AFFIX_IDS } from '../src/core/nest'
 import { skillPicks } from '../src/core/skills'
-import type { AffixId, ClassId, Hero, PartyMember, PotionId, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
+import type { AffixId, ClassId, DungeonFloor, Hero, PartyMember, PotionId, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
 import { dungeonThreats, type ThreatId } from '../src/core/intel'
 import { alchemyRules } from '../src/core/data'
 
@@ -254,8 +254,8 @@ const ANSWER_SKILLS: Partial<Record<ThreatId, string[]>> = {
   charm: ['dancer.veil', 'dancer.charm'], shell: ['archer.aim', 'archer.weakspot', 'archer.pierce'], armor: ['archer.aim', 'archer.weakspot', 'archer.pierce'],
 }
 
-export function preparedPlan(dungeonId: string, heroes: Hero[]) {
-  const threats = new Set(dungeonThreats(dungeonId).map((threat) => threat.id))
+export function preparedPlan(dungeonId: string, heroes: Hero[], floors?: DungeonFloor[]) {
+  const threats = new Set(dungeonThreats(dungeonId, floors).map((threat) => threat.id))
   const supplies: Supplies = {}
   let room = alchemyRules.potionsPerTrip
   for (const threat of POTION_ORDER) {
@@ -301,14 +301,14 @@ export function preparedPlan(dungeonId: string, heroes: Hero[]) {
   return { supplies, trinkets, skills, blast, threats }
 }
 
-export function preparedLoadout(dungeonId: string, level: number): Loadout {
+export function preparedLoadout(dungeonId: string, level: number, floors?: DungeonFloor[]): Loadout {
   const base = skillLoadout(level, 'recommended')
   let lastPlan: ReturnType<typeof preparedPlan> | null = null
   const loadout: Loadout = {
     supplies: {},
     prepare(party) {
       const skilled = base.prepare!(party)
-      const plan = preparedPlan(dungeonId, skilled.map(({ hero }) => hero))
+      const plan = preparedPlan(dungeonId, skilled.map(({ hero }) => hero), floors)
       lastPlan = plan
       loadout.supplies = plan.supplies
       loadout.blast = plan.blast

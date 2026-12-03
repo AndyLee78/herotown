@@ -3,7 +3,7 @@ import type { GameState } from './game'
 import { localDateKey, townLevelOf } from './game'
 import { hashString } from './genes'
 import { createRng } from './rng'
-import type { DungeonFloor, Essence } from './types'
+import type { BossTests, DungeonFloor, Essence } from './types'
 
 // Late-game rewards (Docs/endgame.md 4a): weekday trials give essences, the
 // endless abyss gives abyss shards. Both go into the vault, which later stages
@@ -72,11 +72,15 @@ export function abyssFloors(from: number): DungeonFloor[] {
     const band = [...rules.bands].reverse().find((entry) => floor >= entry.from) ?? rules.bands[0]!
     const count = 2 + (floor % 3 === 0 ? 1 : 0)
     const monsters = Array.from({ length: count }, () => rng.pick(band.monsters))
+    // Each floor is a share stronger than the one above: the abyss always has a bottom for a party.
+    const scale = rules.baseScale * Math.pow(rules.scaleGrowth, floor - 1)
     if (floor % 5 === 0) {
       monsters[0] = rules.bosses[Math.floor(floor / 5 - 1) % rules.bosses.length]!
+      // Each boss floor puts one test, the same on every run (Docs/combat-depth.md 5).
+      const bossTests = rng.pick(rules.tests) as BossTests
+      return { monsters, scale, bossTests }
     }
-    // Each floor is a share stronger than the one above: the abyss always has a bottom for a party.
-    return { monsters, scale: rules.baseScale * Math.pow(rules.scaleGrowth, floor - 1) }
+    return { monsters, scale }
   })
 }
 

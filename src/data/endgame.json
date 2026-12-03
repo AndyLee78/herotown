@@ -73,7 +73,31 @@
       "citadel_lord",
       "elder_dragon"
     ],
-    "scaleGrowth": 1.06
+    "scaleGrowth": 1.06,
+    "tests": [
+      {
+        "regen": 0.02
+      },
+      {
+        "shell": 0.4
+      },
+      {
+        "markEvery": 3,
+        "markPower": 1.6
+      },
+      {
+        "curseEvery": 3
+      },
+      {
+        "charmEvery": 3
+      },
+      {
+        "enrage": {
+          "at": 10,
+          "power": 2.3
+        }
+      }
+    ]
   },
   "promotions": [
     {
@@ -141,9 +165,29 @@
           "wyvern",
           "drake"
         ],
-        "scale": 9.4,
+        "scale": 6.3,
         "hpScale": 30,
-        "spoil": "scale"
+        "spoil": "scale",
+        "tests": {
+          "markEvery": 3,
+          "markPower": 1.6,
+          "phases": [
+            {
+              "at": 0.66,
+              "tests": {
+                "shell": 0.4
+              }
+            },
+            {
+              "at": 0.33,
+              "tests": {
+                "markEvery": 3,
+                "markPower": 1.6,
+                "shell": 0.4
+              }
+            }
+          ]
+        }
       },
       {
         "id": "lich",
@@ -152,9 +196,27 @@
           "wraith",
           "specter"
         ],
-        "scale": 10.2,
+        "scale": 13.1,
         "hpScale": 30,
-        "spoil": "crown"
+        "spoil": "crown",
+        "tests": {
+          "curseEvery": 3,
+          "phases": [
+            {
+              "at": 0.66,
+              "tests": {
+                "charmEvery": 3
+              }
+            },
+            {
+              "at": 0.33,
+              "tests": {
+                "curseEvery": 3,
+                "charmEvery": 3
+              }
+            }
+          ]
+        }
       },
       {
         "id": "titan",
@@ -163,9 +225,29 @@
           "grave_knight",
           "bone_archer"
         ],
-        "scale": 9.4,
+        "scale": 6.7,
         "hpScale": 30,
-        "spoil": "core"
+        "spoil": "core",
+        "tests": {
+          "shell": 0.4,
+          "phases": [
+            {
+              "at": 0.66,
+              "tests": {
+                "markEvery": 3,
+                "markPower": 1.6
+              }
+            },
+            {
+              "at": 0.33,
+              "tests": {
+                "markEvery": 3,
+                "markPower": 1.6,
+                "curseEvery": 3
+              }
+            }
+          ]
+        }
       }
     ],
     "spoils": 3,
@@ -214,7 +296,22 @@
     "valorPer": 2,
     "pride": 5,
     "loss": 0.1,
-    "dread": 10
+    "dread": 10,
+    "tests": [
+      {
+        "markEvery": 3,
+        "markPower": 1.6
+      },
+      {
+        "curseEvery": 3
+      },
+      {
+        "charmEvery": 3
+      },
+      {
+        "shell": 0.4
+      }
+    ]
   },
   "event": {
     "unlockTown": 6,

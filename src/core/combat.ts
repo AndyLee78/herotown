@@ -1,11 +1,11 @@
 import { postRules } from './growth'
-import { alchemyRules, classById, combatRules, giftRules, lifeRules, magicRules, monsterById, nestRules, potionById, smithRules, trainingRules } from './data'
+import { alchemyRules, classById, combatRules, giftRules, lifeRules, magicRules, monsterById, nestRules, potionById, smithRules, trainingRules, withBossTests } from './data'
 import { heroGearMods } from './gear'
 import { heroTrinkets } from './magic'
 import { heroSkillEffects } from './skills'
 import { moraleScale } from './morale'
 import type { Rng } from './rng'
-import type { AffixId, BossPhase, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
+import type { AffixId, BossPhase, BossTests, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
 import { seasonedOf } from './veteran'
 
 export type BattleUnit = {
@@ -498,8 +498,10 @@ export function simulateFloor(
   elite = 0,
   // A mock fight in the war room ends once the boss falls to this share of its health (Docs/combat-depth.md 8-3).
   stopAt?: number,
+  // A special fight sets its boss's tests (Docs/combat-depth.md 5).
+  bossTests?: BossTests,
 ): { outcome: FloorOutcome; ticks: number; trap: TrapResult } {
-  const enemies = monsterIds.map((id, index) => enemyUnit(monsterById(id), index, monsterScale))
+  const enemies = monsterIds.map((id, index) => enemyUnit(withBossTests(monsterById(id), bossTests), index, monsterScale))
   // Elites in the deeper dungeons (Docs/identity.md 5a): only where the chance is set, so other fights roll the same.
   if (elite > 0) {
     for (const enemy of enemies) {

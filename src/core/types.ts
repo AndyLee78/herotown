@@ -215,7 +215,12 @@ export type DungeonFloor = {
   trapChance?: number
   // This floor's own monster scale, for the abyss that grows floor by floor (Docs/endgame.md 4a).
   scale?: number
+  // The tests this floor's boss puts, in place of its own (Docs/combat-depth.md 5).
+  bossTests?: BossTests
 }
+
+// A boss's whole set of tests; any not named here it does not put.
+export type BossTests = Partial<Pick<MonsterDef, 'regen' | 'shell' | 'markEvery' | 'markPower' | 'curseEvery' | 'charmEvery' | 'curseCut' | 'charmActions' | 'enrage' | 'phases'>>
 
 export type DungeonDef = {
   id: string
