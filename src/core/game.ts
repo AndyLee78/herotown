@@ -49,7 +49,18 @@ import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
 import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 37
+export const SAVE_VERSION = 38
+// Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
+// and bloodlines change what a hero is, so old villages are not carried over.
+export const RESET_VERSION = 38
+
+export function beforeReset(raw: unknown): boolean {
+  if (raw == null || typeof raw !== 'object') {
+    return false
+  }
+  const version = (raw as { version?: unknown }).version
+  return typeof version === 'number' && version < RESET_VERSION
+}
 
 // Town levels up to here come with fame alone (Docs/endgame.md 4b).
 export const PROMOTION_FREE = 7
@@ -680,7 +691,8 @@ export function importSave(text: string, now: number): GameState {
   if (typeof envelope.version === 'number' && envelope.version > SAVE_VERSION) {
     throw new Error('newer')
   }
-  return migrate(JSON.parse(envelope.body) as unknown, now)
+  const body = JSON.parse(envelope.body) as unknown
+  return beforeReset(body) ? freshState(1, now) : migrate(body, now)
 }
 
 export function migrate(raw: unknown, now: number): GameState {

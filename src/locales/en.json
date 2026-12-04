@@ -919,7 +919,8 @@
   "potential": {
     "low": "Low potential",
     "mid": "Average potential",
-    "high": "High potential"
+    "high": "High potential",
+    "noble": "Bloodline potential"
   },
   "hero": {
     "levelMax": "Lv {{level}} max",

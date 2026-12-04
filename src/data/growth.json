@@ -5,7 +5,9 @@
     "curve": 1.5,
     "talentChance": 0.03,
     "talentMin": 20,
-    "talentMax": 40
+    "talentMax": 40,
+    "visitorMax": 75,
+    "max": 130
   },
   "limit": {
     "base": 20,

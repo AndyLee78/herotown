@@ -1,6 +1,6 @@
 import { readTrials } from './veteran'
 import { cleanNickname, readChronicle } from './chronicle'
-import { arrivalLevel, growthRules, levelLimit, rollPotential } from './growth'
+import { arrivalLevel, growthRules, levelLimit, rollPotential, VISITOR_POTENTIAL_MAX } from './growth'
 import { readTitles } from './titles'
 import { ageBands, ageMultiplier, bandForAge, classById, classList, giftRules, maxAge, names, personalityRules, progression, traits } from './data'
 import { normalizeGear } from './gear'
@@ -63,6 +63,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   recoverAt?: number
   family?: string
   parents?: [string, string]
+  grandparents?: string[]
   spouseId?: string
   widowedAt?: number
   expecting?: { dueAt: number; child: Hero }
@@ -193,6 +194,9 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   if (Array.isArray(draft.parents) && draft.parents.length === 2) {
     fields.parents = [draft.parents[0], draft.parents[1]]
   }
+  if (Array.isArray(draft.grandparents) && draft.grandparents.length) {
+    fields.grandparents = draft.grandparents.filter((id): id is string => typeof id === 'string')
+  }
   if (typeof draft.spouseId === 'string') {
     fields.spouseId = draft.spouseId
   }
@@ -250,14 +254,14 @@ export function statRange(value: number, share = 0.25): { min: number; max: numb
   return { min: Math.max(1, value - spread), max: value + spread }
 }
 
-export function potentialBand(potential: number): 'low' | 'mid' | 'high' {
+export function potentialBand(potential: number): 'low' | 'mid' | 'high' | 'noble' {
   if (potential < 45) {
     return 'low'
   }
   if (potential < 70) {
     return 'mid'
   }
-  return 'high'
+  return potential > VISITOR_POTENTIAL_MAX ? 'noble' : 'high'
 }
 
 export function hireCost(): number {
@@ -328,7 +332,7 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   // A prospect is young (Docs/growth.md); the draw above still happens so other rolls keep their place.
   const age = prospect ? growthRules.prospect.ageMin + (drawnAge % (growthRules.prospect.ageMax - growthRules.prospect.ageMin + 1)) : drawnAge
   // Potential does not follow the town level any more: only player-earned bonuses add.
-  const potential = rollPotential(rng, talentScale) + potentialBonus
+  const potential = Math.min(VISITOR_POTENTIAL_MAX, rollPotential(rng, talentScale) + potentialBonus)
   const scale = 0.75 + potential / 200
   const potentials = {} as Stats
   for (const key of STAT_KEYS) {

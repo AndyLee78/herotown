@@ -351,6 +351,8 @@ export type Hero = TitleHistory & {
   // Family (stage 2). Missing on heroes from before families existed.
   family?: string
   parents?: [string, string]
+  // Both sets of grandparents, so cousins do not marry (Docs/bloodline.md).
+  grandparents?: string[]
   spouseId?: string
   widowedAt?: number
   // A child on the way: decided at conception, born at dueAt.

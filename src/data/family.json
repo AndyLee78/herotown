@@ -24,7 +24,7 @@
   "statSpread": 0.1,
   "geniusChance": 0.03,
   "geniusScale": 1.25,
-  "potentialSpread": 8,
+  "potentialSpread": 6,
   "geniusPotential": 20,
   "traitInherit": 0.3,
   "traitMutation": 0.05,
@@ -36,5 +36,7 @@
   "legendLevel": 12,
   "legendTier": 3,
   "legendPotential": 5,
-  "legendPotentialMax": 15
+  "legendPotentialMax": 15,
+  "potentialHigh": 0.6,
+  "statHigh": 0.7
 }

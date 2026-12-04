@@ -18,6 +18,11 @@ export function rollPotential(rng: Rng, talentScale = 1): number {
   return Math.round(potential + talent)
 }
 
+// Bloodline (Docs/bloodline.md, 2026-12-04): visitors stop at 75, the rest
+// of the way up to 130 is only reached through families.
+export const VISITOR_POTENTIAL_MAX = rules.potential.visitorMax
+export const POTENTIAL_MAX = rules.potential.max
+
 // The level a potential can reach: a hero grows no further (2026-12-01).
 // About 40 on average; potential 30 reaches 31, 90 reaches 53.
 export function levelLimit(potential: number): number {

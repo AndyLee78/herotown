@@ -1,4 +1,5 @@
 import { classById, retirementRules, schoolRules } from './data'
+import { POTENTIAL_MAX } from './growth'
 import type { GameState } from './game'
 import { createHero, isChild } from './hero'
 import type { ClassId, Hero, StatKey } from './types'
@@ -64,8 +65,8 @@ export function teachSeason(state: GameState, only?: Set<string>): GameState {
     }
     gold -= fee
     const school = { ...hero.school, seasons: hero.school.seasons + 1, carry: hero.school.carry }
-    // Up to 100, never below what the child already has.
-    const potential = Math.max(hero.potential, Math.min(100, hero.potential + schoolRules.potentialPerSeason[level]!))
+    // Up to 130, never below what the child already has.
+    const potential = Math.max(hero.potential, Math.min(POTENTIAL_MAX, hero.potential + schoolRules.potentialPerSeason[level]!))
     const potentials = { ...hero.potentials }
     if (school.focus) {
       school.carry += schoolRules.focusPerSeason[level]!

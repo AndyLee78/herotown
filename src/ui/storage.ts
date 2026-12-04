@@ -1,4 +1,4 @@
-import { migrate, type GameState } from '../core/game'
+import { beforeReset, freshState, migrate, type GameState } from '../core/game'
 
 const DB_NAME = 'herotown'
 const STORE = 'saves'
@@ -7,11 +7,12 @@ const LEGACY_KEY = 'herotown.save'
 
 export async function loadGame(now: number): Promise<GameState> {
   const stored = await readRecord()
-  if (stored) {
+  if (stored && !beforeReset(stored)) {
     return migrate(stored, now)
   }
-  const legacy = readLegacy()
-  const state = migrate(legacy, now)
+  // A save from before the bloodline reset (or none) starts a new village.
+  const legacy = stored ? null : readLegacy()
+  const state = stored || beforeReset(legacy) ? freshState(1, now) : migrate(legacy, now)
   await writeRecord(state)
   if (legacy) {
     localStorage.removeItem(LEGACY_KEY)

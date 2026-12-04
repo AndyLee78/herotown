@@ -919,7 +919,8 @@
   "potential": {
     "low": "잠재력 낮음",
     "mid": "잠재력 중간",
-    "high": "잠재력 높음"
+    "high": "잠재력 높음",
+    "noble": "혈통의 잠재력"
   },
   "hero": {
     "levelMax": "Lv {{level}} 최대",

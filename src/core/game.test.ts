@@ -1,3 +1,4 @@
+import { VISITOR_POTENTIAL_MAX } from './growth'
 import { masteryRules } from './mastery'
 import { describe, expect, it } from 'vitest'
 import { adRules, lifeRules, progression, smithRules, timeRules, villageRules } from './data'
@@ -134,7 +135,8 @@ describe('game state', () => {
     expect(townLevel(12).visitorPotential).toBe(0)
     const plain = generateHero(createRng(1), 'a', 0)
     const better = generateHero(createRng(1), 'b', 10)
-    expect(better.potential - plain.potential).toBe(10)
+    // Visitors stop at 75 (Docs/bloodline.md).
+    expect(better.potential).toBe(Math.min(VISITOR_POTENTIAL_MAX, plain.potential + 10))
   })
 
   it('stops hiring when the house has no free beds and warns when wages cannot be paid', () => {

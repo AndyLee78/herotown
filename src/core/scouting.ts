@@ -1,4 +1,5 @@
 import { scoutingRules } from './data'
+import { VISITOR_POTENTIAL_MAX } from './growth'
 import type { GameState } from './game'
 import { createHero, deriveStats } from './hero'
 import { seasonKey } from './nest'
@@ -64,8 +65,8 @@ export function peakStats(hero: Hero): Stats {
 export function arrive(hero: Hero, rng: Rng, townLevel: number): Hero {
   let next = hero
   if (rng.next() < scoutingRules.prodigyChance + scoutingRules.prodigyPerTownLevel * townLevel) {
-    // Up to 100, but never below what the visitor already had (review 8e1fa30).
-    const potential = Math.max(hero.potential, Math.min(100, hero.potential + scoutingRules.prodigyBoost))
+    // Up to the visitor cap (75), but never below what the visitor already had (review 8e1fa30).
+    const potential = Math.max(hero.potential, Math.min(VISITOR_POTENTIAL_MAX, hero.potential + scoutingRules.prodigyBoost))
     const lift = (0.75 + potential / 200) / (0.75 + hero.potential / 200)
     const potentials = Object.fromEntries(Object.entries(hero.potentials).map(([key, value]) => [key, Math.max(1, Math.round(value * lift))])) as Stats
     const age = scoutingRules.prodigyAge[0]! + Math.floor(rng.next() * (scoutingRules.prodigyAge[1]! - scoutingRules.prodigyAge[0]! + 1))

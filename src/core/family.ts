@@ -1,6 +1,7 @@
 import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
+import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
 import { affinityScale, feel, inheritPersonality, partyFit } from './personality'
@@ -65,11 +66,19 @@ export function isSingle(hero: Hero, now: number): boolean {
 }
 
 // Parents and children, and children who share a parent.
+// No marriage within a house or between kin up to cousins (Docs/bloodline.md,
+// 2026-12-04): a bloodline grows by marrying into other houses.
 export function isKin(a: Hero, b: Hero): boolean {
-  if (a.parents?.includes(b.id) || b.parents?.includes(a.id)) {
+  if (a.family != null && a.family === b.family) {
     return true
   }
-  return a.parents != null && b.parents != null && a.parents.some((id) => b.parents?.includes(id))
+  const elders = (hero: Hero) => [...(hero.parents ?? []), ...(hero.grandparents ?? [])]
+  const aElders = elders(a)
+  const bElders = elders(b)
+  if (aElders.includes(b.id) || bElders.includes(a.id)) {
+    return true
+  }
+  return aElders.some((id) => bElders.includes(id))
 }
 
 // Whether two heroes could become lovers: living adults of opposite genders,
@@ -387,14 +396,17 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
   if (classById(classId).femaleOnly && gender === 'male') {
     classId = 'bard'
   }
+  // Leaning toward the stronger parent (Docs/bloodline.md 6.1): a line can be
+  // bred upward instead of settling on the average.
+  const lean = (a: number, b: number, high: number) => Math.max(a, b) * high + Math.min(a, b) * (1 - high)
   const potentials = {} as Stats
   for (const key of STAT_KEYS) {
-    const average = (mother.potentials[key] + father.potentials[key]) / 2
+    const average = lean(mother.potentials[key], father.potentials[key], familyRules.statHigh)
     const drift = 1 + (rng.next() * 2 - 1) * familyRules.statSpread
     potentials[key] = Math.max(1, Math.round(average * drift * (genius ? familyRules.geniusScale : 1)))
   }
   const spread = (rng.next() * 2 - 1) * familyRules.potentialSpread
-  const potential = clamp(Math.round((mother.potential + father.potential) / 2 + spread + (genius ? familyRules.geniusPotential : 0) + bonus), 0, 100)
+  const potential = clamp(Math.round(lean(mother.potential, father.potential, familyRules.potentialHigh) + spread + (genius ? familyRules.geniusPotential : 0) + bonus), 0, POTENTIAL_MAX)
   // A trait both parents share is rolled once, not twice.
   const traitIds: TraitId[] = []
   for (const trait of new Set([...mother.traitIds, ...father.traitIds])) {
@@ -424,6 +436,7 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     personality: inheritPersonality(id, mother, father),
     family: father.family ?? father.name,
     parents: [mother.id, father.id],
+    grandparents: [...(mother.parents ?? []), ...(father.parents ?? [])],
     genes,
   })
 }

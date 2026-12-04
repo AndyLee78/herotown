@@ -1,3 +1,4 @@
+import { POTENTIAL_MAX } from './growth'
 import { describe, expect, it } from 'vitest'
 import { FEATURES } from './firstTry'
 import { familyRules, schoolRules, timeRules } from './data'
@@ -117,10 +118,13 @@ describe('review 62e7837 fixes', () => {
     expect(after.gold).toBeLessThan(base.gold)
   })
 
-  it('never lowers a potential already past 100', () => {
+  it('teaches past 100 up to the bloodline cap, never above it', () => {
     const genius = { ...child('g', 6), potential: 105 }
     const state = reduce(town([genius]), { type: 'enroll', heroId: 'g', focus: null, career: null })
-    expect(teachSeason(state).roster[0]?.potential).toBe(105)
+    expect(teachSeason(state).roster[0]?.potential).toBeGreaterThan(105)
+    const top = { ...child('t', 6), potential: POTENTIAL_MAX }
+    const full = reduce(town([top]), { type: 'enroll', heroId: 't', focus: null, career: null })
+    expect(teachSeason(full).roster[0]?.potential).toBe(POTENTIAL_MAX)
   })
 })
 

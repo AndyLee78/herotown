@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit } from './combat'
 import { familyRules, maxAge, progression, timeRules, villageRules } from './data'
-import { isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
-import { canDeploy, createHero, isChild, type HeroDraft } from './hero'
-import { freshState, migrate, reduce, type GameState } from './game'
+import { isKin, isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
+import { canDeploy, createHero, generateHero, isChild, potentialBand, type HeroDraft } from './hero'
+import { beforeReset, exportSave, freshState, importSave, migrate, reduce, RESET_VERSION, SAVE_VERSION, type GameState } from './game'
+import { POTENTIAL_MAX, VISITOR_POTENTIAL_MAX } from './growth'
 import { createRng } from './rng'
 import type { Hero, Stats } from './types'
 
@@ -192,15 +193,17 @@ describe('children', () => {
     const father = hero('m', 'male', { potentials: { ...stats, str: 30 }, potential: 40, traitIds: ['coward'] })
     for (let seed = 0; seed < 60; seed += 1) {
       const child = makeChild(createRng(seed), `c${seed}`, mother, father)
-      const genius = child.potentials.agi > 20 * 1.1 + 1
+      // Leaning toward the stronger parent (Docs/bloodline.md 6.1).
+      const agi = 30 * familyRules.statHigh + stats.agi * (1 - familyRules.statHigh)
+      const genius = child.potentials.agi > agi * 1.1 + 1
       const scale = genius ? familyRules.geniusScale : 1
-      expect(child.potentials.agi).toBeGreaterThanOrEqual(Math.floor(20 * 0.9 * scale))
-      expect(child.potentials.agi).toBeLessThanOrEqual(Math.ceil(20 * 1.1 * scale))
+      expect(child.potentials.agi).toBeGreaterThanOrEqual(Math.floor(agi * 0.9 * scale))
+      expect(child.potentials.agi).toBeLessThanOrEqual(Math.ceil(agi * 1.1 * scale))
       if (child.gender === 'male') {
         expect(child.classId).toBe('warrior')
       }
       expect(child.traitIds.length).toBeLessThanOrEqual(familyRules.maxTraits)
-      expect(child.potential).toBeGreaterThanOrEqual(60 - familyRules.potentialSpread - 1)
+      expect(child.potential).toBeGreaterThanOrEqual(80 * familyRules.potentialHigh + 40 * (1 - familyRules.potentialHigh) - familyRules.potentialSpread - 1)
       expect(child.parents).toEqual(['f', 'm'])
     }
   })
@@ -450,3 +453,46 @@ describe('children in the hero lists', () => {
   })
 })
 
+
+describe('bloodline G1 (Docs/bloodline.md)', () => {
+  const base = { str: 10, agi: 10, vit: 10, int: 10, wil: 10, wis: 10 }
+  const make = (id: string, gender: 'male' | 'female', extra: Partial<Hero> = {}) =>
+    ({ ...createHero({ id, name: id, gender, classId: 'warrior', age: 25, potentials: base, potential: 50 }), ...extra })
+
+  it('forbids marriage within a house and between cousins', () => {
+    expect(isKin(make('a', 'male', { family: 'Oak' }), make('b', 'female', { family: 'Oak' }))).toBe(true)
+    expect(isKin(make('a', 'male', { family: 'Oak' }), make('b', 'female', { family: 'Ash' }))).toBe(false)
+    const cousinA = make('a', 'male', { parents: ['m1', 'f1'], grandparents: ['gm', 'gf'] })
+    const cousinB = make('b', 'female', { parents: ['m2', 'f2'], grandparents: ['gm', 'gf', 'x', 'y'] })
+    expect(isKin(cousinA, cousinB)).toBe(true)
+    const niece = make('n', 'female', { parents: ['m3', 'f3'], grandparents: ['u-mother', 'u-father'] })
+    const uncle = make('u', 'male', { parents: ['u-mother', 'u-father'] })
+    expect(isKin(niece, uncle)).toBe(true)
+    expect(isKin(make('p', 'male', { parents: ['q', 'r'] }), make('s', 'female', { parents: ['t', 'v'] }))).toBe(false)
+  })
+
+  it('remembers grandparents and leans potential toward the stronger parent', () => {
+    const mother = make('mo', 'female', { parents: ['g1', 'g2'], potential: 90 })
+    const father = make('fa', 'male', { parents: ['g3', 'g4'], potential: 60 })
+    const children = Array.from({ length: 80 }, (_, seed) => makeChild(createRng(seed), `k${seed}`, mother, father))
+    expect(children[0]!.grandparents).toEqual(['g1', 'g2', 'g3', 'g4'])
+    const mean = children.reduce((sum, child) => sum + child.potential, 0) / children.length
+    expect(mean).toBeGreaterThan(75)
+    expect(Math.max(...children.map((child) => child.potential))).toBeLessThanOrEqual(POTENTIAL_MAX)
+  })
+
+  it('caps visitors at 75 and lets bloodline potential show as its own band', () => {
+    for (let seed = 0; seed < 300; seed += 1) expect(generateHero(createRng(seed), `v${seed}`, 30).potential).toBeLessThanOrEqual(VISITOR_POTENTIAL_MAX)
+    expect(potentialBand(VISITOR_POTENTIAL_MAX)).toBe('high')
+    expect(potentialBand(VISITOR_POTENTIAL_MAX + 1)).toBe('noble')
+  })
+
+  it('starts over from a save made before the reset', () => {
+    const old = { ...freshState(3, 0), gold: 9999, version: RESET_VERSION - 1 }
+    expect(beforeReset(old)).toBe(true)
+    expect(beforeReset({ ...old, version: SAVE_VERSION })).toBe(false)
+    expect(importSave(exportSave(old as GameState), 5).gold).toBe(freshState(1, 5).gold)
+    const current = { ...freshState(3, 0), gold: 9999 }
+    expect(importSave(exportSave(current), 5).gold).toBe(9999)
+  })
+})

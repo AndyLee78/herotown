@@ -1,3 +1,4 @@
+import { VISITOR_POTENTIAL_MAX } from './growth'
 import { describe, expect, it } from 'vitest'
 import { scoutingRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
@@ -56,7 +57,7 @@ describe('prodigies and terms', () => {
       if (made.prodigy) found = made
     }
     expect(found).not.toBeNull()
-    expect(found!.potential).toBe(Math.min(100, plain.potential + scoutingRules.prodigyBoost))
+    expect(found!.potential).toBe(Math.min(VISITOR_POTENTIAL_MAX, plain.potential + scoutingRules.prodigyBoost))
     expect(found!.age).toBeGreaterThanOrEqual(scoutingRules.prodigyAge[0]!)
     expect(found!.age).toBeLessThanOrEqual(scoutingRules.prodigyAge[1]!)
     expect(found!.potentials.str).toBeGreaterThan(plain.potentials.str)
