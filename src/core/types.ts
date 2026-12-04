@@ -239,6 +239,8 @@ export type DungeonFloor = {
   scale?: number
   // The tests this floor's boss puts, in place of its own (Docs/combat-depth.md 5).
   bossTests?: BossTests
+  // Bloodline trials on this floor's boss (Docs/bloodline.md 9).
+  ordeals?: import('./ordeals').Ordeal
 }
 
 // A boss's whole set of tests; any not named here it does not put.

@@ -8,6 +8,8 @@ import type { Rng } from './rng'
 import type { AffixId, BossPhase, BossTests, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
 import { seasonedOf } from './veteran'
 import houseData from '../data/houses.json'
+import { awakenRules, ordealRules } from './ordeals'
+import type { OrdealId } from './ordeals'
 
 export type BattleUnit = {
   id: string
@@ -150,6 +152,21 @@ export type BattleUnit = {
   thorns: boolean
   // Less from burning: a dragon house's passive (Docs/bloodline.md 7).
   fireWard?: number
+  // Bloodline trials on a boss, and what they do to the party (Docs/bloodline.md 9).
+  ordeals?: OrdealId[]
+  ordealActs?: number
+  veilTarget?: string
+  fires?: number
+  blightBase?: number
+  blighted?: boolean
+  bound?: boolean
+  // Awakened lines at strength 3 (Docs/bloodline.md 6).
+  shellPierce?: boolean
+  selfRegen?: number
+  purify?: boolean
+  unmarkable?: boolean
+  clearSong?: boolean
+  cutsRegen?: boolean
   purgeEvery: number
   enrageAt: number
   enraged: boolean
@@ -455,7 +472,44 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     partyFirstStrike: learned.partyFirstStrike,
   }
   applyHouse(unit, member, klass.attackStat === 'int')
+  applyAwakening(unit, member)
   return unit
+}
+
+// Awakened lines (Docs/bloodline.md 6): strength 3 opens the line's ability,
+// and a hero born to the line's own class uses it more strongly (8).
+function applyAwakening(unit: BattleUnit, member: PartyMember) {
+  const hero = member.hero
+  const own = classById(hero.classId).bloodline?.line
+  for (const strand of [hero.blood?.main, hero.blood?.side]) {
+    if (!strand || strand.level < 3) continue
+    const born = own === strand.id
+    const power = born ? awakenRules.classPower : 1
+    if (strand.id === 'steel') {
+      unit.guard = 1 - (1 - unit.guard) * (1 - awakenRules.steelGuard * power)
+    } else if (strand.id === 'radiance') {
+      unit.purify = true
+      if (born) unit.cleanse = true
+    } else if (strand.id === 'arcane') {
+      unit.shellPierce = true
+      if (born) unit.pierce = Math.min(1, unit.pierce + awakenRules.arcanePierce)
+    } else if (strand.id === 'hawk') {
+      unit.cutsRegen = true
+      if (born) unit.crit += awakenRules.hawkCrit
+    } else if (strand.id === 'shadow') {
+      unit.unmarkable = true
+      if (born) unit.dodge = Math.min(trainingRules.dodgeCap, unit.dodge + awakenRules.shadowDodge)
+    } else if (strand.id === 'melody') {
+      unit.clearSong = true
+      if (born) unit.calm *= 1 / awakenRules.classPower
+    } else if (strand.id === 'grove') {
+      unit.selfRegen = awakenRules.groveRegen * power
+      unit.poisonWard = 0
+    } else if (strand.id === 'dragon') {
+      unit.fireWard = 0
+      unit.blastGuard = 1 - (1 - unit.blastGuard) * (1 - awakenRules.dragonBlast * power)
+    }
+  }
 }
 
 type PerkTable = Record<string, Record<string, number> | undefined>
@@ -563,6 +617,8 @@ export function simulateFloor(
   stopAt?: number,
   // A special fight sets its boss's tests (Docs/combat-depth.md 5).
   bossTests?: BossTests,
+  // Bloodline trials on this floor and which the party cannot answer (Docs/bloodline.md 9).
+  ordeal?: { ids: OrdealId[]; unsolved: OrdealId[] },
 ): { outcome: FloorOutcome; ticks: number; trap: TrapResult } {
   const enemies = monsterIds.map((id, index) => enemyUnit(withBossTests(monsterById(id), bossTests), index, monsterScale))
   // Elites in the deeper dungeons (Docs/identity.md 5a): only where the chance is set, so other fights roll the same.
@@ -590,7 +646,26 @@ export function simulateFloor(
   applyAffixes(enemies, affixes)
   floors?.push([...heroes, ...enemies].map(replayUnit))
   push(log, 0, 'log.floor', { floor: floorNumber })
+  const holder = ordeal?.ids.length ? (enemies.find((enemy) => enemy.boss) ?? [...enemies].sort((a, b) => b.maxHp - a.maxHp || a.index - b.index)[0]) : undefined
+  if (ordeal && holder) {
+    holder.ordeals = [...ordeal.unsolved]
+    holder.ordealActs = 0
+    holder.fires = 0
+    holder.veilTarget = ''
+    for (const id of ordeal.ids) {
+      push(log, 0, ordeal.unsolved.includes(id) ? 'log.ordealOpen' : 'log.ordealAnswered', { ...actorParams(holder), ordeal: id })
+    }
+  }
   for (const hero of heroes) {
+    if (hero.blightBase != null) {
+      hero.maxHp = hero.blightBase
+      hero.blightBase = undefined
+    }
+    hero.blighted = false
+    if (hero.bound) {
+      hero.bound = false
+      hero.charmed = 0
+    }
     hero.braced = false
     hero.struck = false
     hero.vanguardUsed = false
@@ -603,6 +678,15 @@ export function simulateFloor(
     hero.cursed = 0
     hero.immuneCurse = 0
     hero.charmed = 0
+  }
+  // Mind control: the strongest hero is the boss's for the whole fight.
+  if (holder?.ordeals?.includes('mindControl')) {
+    const strongest = [...living(heroes)].sort((a, b) => b.attack - a.attack || a.index - b.index)[0]
+    if (strongest && living(heroes).length > 1) {
+      strongest.bound = true
+      strongest.charmed = Number.MAX_SAFE_INTEGER
+      push(log, 0, 'log.ordealBound', { ...actorParams(holder), ...targetParams(strongest) })
+    }
   }
   const trap = springTrap(heroes, trapChance, rng, log)
   // Ambushers start ready to strike, unless a hero on watch spots them.
@@ -709,7 +793,7 @@ export function simulateFloor(
         }
         // A charmed hero strikes an ally, unless a clarity potion clears the head (Docs/combat-depth.md 1).
         if (actor.charmed > 0) {
-          if (kit && (kit.stock.clarity ?? 0) > 0) {
+          if (kit && (kit.stock.clarity ?? 0) > 0 && !actor.bound) {
             kit.stock.clarity = (kit.stock.clarity ?? 0) - 1
             kit.used.clarity = (kit.used.clarity ?? 0) + 1
             push(log, tick, 'log.potion', { ...actorParams(actor), potion: 'clarity' })
@@ -737,10 +821,19 @@ export function simulateFloor(
           actor.vanguardUsed = true
           actor.gauge += combatRules.gaugeThreshold
         }
+        // Roots of life: an awakened grove hero mends a little each turn.
+        if ((actor.selfRegen ?? 0) > 0 && actor.hp > 0) {
+          const healed = Math.min(actor.maxHp - actor.hp, Math.round(actor.maxHp * actor.selfRegen! * healFactor(actor)))
+          if (healed > 0) {
+            actor.hp += healed
+            actor.healed += healed
+            push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(actor), amount: healed })
+          }
+        }
         // Hymn: a little healing for everyone on each of the singer's turns.
         if (actor.regen > 0) {
           for (const ally of living(heroes)) {
-            const healed = Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen * healFactor(ally))))
+            const healed = ally.blighted ? 0 : Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen * healFactor(ally))))
             if (healed > 0) {
               ally.hp += healed
               actor.healed += healed
@@ -1054,18 +1147,24 @@ function endTurn(actor: BattleUnit, skipped: boolean) {
   actor.wounded = Math.max(0, actor.wounded - 1)
   actor.corroded = Math.max(0, actor.corroded - 1)
   actor.acid = Math.max(0, actor.acid - 1)
+  // Radiant cleansing: an awakened radiance hero sheds a curse each turn.
+  if (actor.purify) actor.cursed = 0
 }
 
 const tests = combatRules.tests
 
 // Healing a cursed hero gets is cut, less with a singer's or dancer's guard.
 function healFactor(target: BattleUnit): number {
+  if (target.blighted) return 0
   return target.cursed > 0 ? 1 - (target.curseCut || tests.curseCut) * (1 - target.curseGuard) * (1 - (target.seasoned.curse ?? 0)) : 1
 }
 
 function enemyAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[], allies: BattleUnit[] = []) {
   const pool = actor.reach === 'melee' ? frontOrAll(heroes) : living(heroes)
   if (!pool.length) {
+    return
+  }
+  if (actor.ordeals?.length && ordealAct(actor, heroes, rng, tick, log)) {
     return
   }
   // Bosses grow furious in a long fight (Docs/identity.md 5a).
@@ -1216,7 +1315,7 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
     multiplier *= 1 - combatRules.fireproofCut
   }
   // A shell turns blows aside until acid eats it; spells and piercing get through (Docs/combat-depth.md 1).
-  if (target.shell > 0 && target.acid <= 0 && !actor.spell) {
+  if (target.shell > 0 && target.acid <= 0 && !actor.spell && !actor.shellPierce) {
     multiplier *= 1 - target.shell * (1 - Math.min(1, actor.pierce)) * (1 - (actor.seasoned.shell ?? 0))
   }
   if (actor.might > 0) {
@@ -1259,9 +1358,11 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   actor.dealt += amount
   if (crit) {
     push(log, tick, 'log.crit', actorParams(actor))
+    // Severing arrows: an awakened hawk's crits stop a boss mending.
+    if (actor.cutsRegen && target.regenShare > 0) target.wounded = tests.woundActions
   }
   hurt(target, amount, tick, log, 'log.attack', actor)
-  if (actor.lifesteal > 0 && actor.hp > 0) {
+  if (actor.lifesteal > 0 && actor.hp > 0 && !actor.blighted) {
     const healed = Math.min(actor.maxHp - actor.hp, Math.round(amount * actor.lifesteal))
     if (healed > 0) {
       actor.hp += healed
@@ -1320,6 +1421,10 @@ function hurt(
   key: string,
   actor?: BattleUnit,
 ) {
+  // Iron wall: an unanswered boss shrugs off nearly everything (Docs/bloodline.md 9).
+  if (target.ordeals?.includes('ironwall')) {
+    amount = Math.round(amount * (1 - ordealRules.wallCut))
+  }
   // A holy shield soaks blows first (Docs/identity.md 5a).
   const absorbed = target.barrier > 0 ? Math.min(target.barrier, amount) : 0
   if (absorbed > 0) {
@@ -1336,6 +1441,12 @@ function hurt(
   target.hp = Math.max(0, target.hp - amount)
   const params = actor ? { ...actorParams(actor), ...targetParams(target), amount, ...(absorbed ? { absorbed } : {}) } : { ...actorParams(target), amount, ...(absorbed ? { absorbed } : {}) }
   push(log, tick, key, params)
+  // Undying: an unanswered boss stands up whole every time it falls.
+  if (target.hp === 0 && target.ordeals?.includes('undying')) {
+    target.hp = target.maxHp
+    push(log, tick, 'log.ordealRevive', actorParams(target))
+    return
+  }
   if (target.hp === 0) {
     target.overkill = amount
     push(log, tick, 'log.down', { ...actorParams(target), ...(actor ? { killerId: actor.id } : {}), ...(target.side === 'enemy' ? { kind: target.kind ?? '', elite: Number(target.elite ?? false), boss: Number(target.boss) } : {}) })
@@ -1343,7 +1454,7 @@ function hurt(
 }
 
 function heal(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, log: LogEntry[]) {
-  const amount = Math.max(1, Math.round(vary(rng, actor.heal) * (1 + target.healTaken) * healFactor(target)))
+  const amount = target.blighted ? 0 : Math.max(1, Math.round(vary(rng, actor.heal) * (1 + target.healTaken) * healFactor(target)))
   const healed = Math.min(target.maxHp - target.hp, amount)
   target.hp += healed
   actor.healed += healed
@@ -1354,6 +1465,69 @@ function heal(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, log
     // Purify lifts a curse too (Docs/combat-depth.md 1).
     target.cursed = 0
     push(log, tick, 'log.cleanse', targetParams(target))
+  }
+}
+
+// Unanswered bloodline trials (Docs/bloodline.md 9), on each of the boss's
+// actions: the deep curse eats everyone's health, the shadow veil kills the
+// marked hero and marks the next, and the dragon's fire, every few actions,
+// burns the whole party past every guard, hotter each time. True when the turn is spent.
+function ordealAct(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: number, log: LogEntry[]): boolean {
+  const has = (id: OrdealId) => actor.ordeals!.includes(id)
+  actor.ordealActs = (actor.ordealActs ?? 0) + 1
+  if (has('deepCurse')) {
+    push(log, tick, 'log.ordealBlight', actorParams(actor))
+    for (const hero of living(heroes)) {
+      hero.blightBase ??= hero.maxHp
+      hero.blighted = true
+      hero.maxHp = Math.max(0, hero.maxHp - Math.round(hero.blightBase * ordealRules.blightShare))
+      hero.hp = Math.min(hero.hp, hero.maxHp)
+      if (hero.hp <= 0) {
+        hero.hp = 0
+        push(log, tick, 'log.down', { ...actorParams(hero), killerId: actor.id })
+      }
+    }
+  }
+  // The wall mends what little gets through.
+  if (has('ironwall') && actor.hp < actor.maxHp) {
+    actor.hp = Math.min(actor.maxHp, actor.hp + Math.round(actor.maxHp * ordealRules.wallMend))
+  }
+  if (has('shadowVeil')) {
+    const marked = heroes.find((hero) => hero.id === actor.veilTarget && hero.hp > 0)
+    if (marked) {
+      marked.marked = false
+      push(log, tick, 'log.ordealVeilKill', { ...actorParams(actor), ...targetParams(marked) })
+      trueDamage(actor, marked, marked.hp, tick, log)
+    }
+    const open = living(heroes)
+    const next = open[Math.floor(rng.next() * open.length)]
+    if (next) {
+      actor.veilTarget = next.id
+      next.marked = true
+      push(log, tick, 'log.ordealVeil', { ...actorParams(actor), ...targetParams(next) })
+    }
+  }
+  if (has('dragonFire') && actor.ordealActs % ordealRules.fireEvery === 0) {
+    const power = ordealRules.firePower + ordealRules.fireGrowth * (actor.fires ?? 0)
+    actor.fires = (actor.fires ?? 0) + 1
+    push(log, tick, 'log.ordealFire', actorParams(actor))
+    for (const hero of living(heroes)) {
+      trueDamage(actor, hero, Math.round(hero.maxHp * power), tick, log)
+    }
+    return true
+  }
+  return false
+}
+
+// Damage past barriers, guards and the undying hold.
+function trueDamage(actor: BattleUnit, target: BattleUnit, amount: number, tick: number, log: LogEntry[]) {
+  const dealt = Math.min(target.hp, Math.max(1, amount))
+  target.taken += dealt
+  target.hp -= dealt
+  actor.dealt += dealt
+  push(log, tick, 'log.attack', { ...actorParams(actor), ...targetParams(target), amount: dealt })
+  if (target.hp === 0) {
+    push(log, tick, 'log.down', { ...actorParams(target), killerId: actor.id })
   }
 }
 
@@ -1381,8 +1555,10 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
   }
   const turn = actor.actions + 1
   if (actor.markEvery > 0 && turn % actor.markEvery === 0) {
-    const others = living(heroes).filter((hero) => hero.role !== 'tank')
-    const target = [...(others.length ? others : living(heroes))].sort((a, b) => a.maxHp - b.maxHp || a.index - b.index)[0]
+    // An awakened shadow hero is never marked.
+    const open = living(heroes).filter((hero) => !hero.unmarkable)
+    const others = open.filter((hero) => hero.role !== 'tank')
+    const target = [...(others.length ? others : open)].sort((a, b) => a.maxHp - b.maxHp || a.index - b.index)[0]
     if (target) {
       actor.markTarget = target.id
       target.marked = true
@@ -1403,6 +1579,11 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
   if (actor.charmEvery > 0 && turn % actor.charmEvery === 0) {
     const others = living(heroes).filter((hero) => hero.role !== 'tank' && hero.charmed <= 0)
     const target = others[Math.floor(rng.next() * others.length)]
+    // A clear song keeps the whole party's heads (awakened melody).
+    if (target && living(heroes).some((hero) => hero.clearSong)) {
+      push(log, tick, 'log.charmResist', { ...actorParams(actor), ...targetParams(target) })
+      return true
+    }
     if (target) {
       if (rng.next() < tests.charmChance * target.calm * (1 - target.charmGuard) * (1 - (target.seasoned.charm ?? 0))) {
         target.charmed = (actor.bossCharmActions || tests.charmActions) + 1

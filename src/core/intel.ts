@@ -3,9 +3,12 @@ import { classById, combatRules, dungeonById, monsterById, testsOf, withBossTest
 import type { GameState, PartyPreset } from './game'
 import { heroTrinkets } from './magic'
 import { ANSWERS, answerOpen, type Answer, type CauseId } from './analysis'
-import { openClasses } from './hero'
+import { canDeploy, openClasses } from './hero'
 import type { BossTests, DungeonFloor, DungeonReport, Hero, MonsterDef, Supplies } from './types'
 import { hasTest } from './veteran'
+import { perkOf } from './houses'
+import { ordealClasses, ordealLines, solvedOrdeals, type Answerer, type OrdealId } from './ordeals'
+import type { BloodlineId, ClassId } from './types'
 
 // What the village knows of each monster, and the scouting report before a
 // trip (Docs/combat-depth.md 2 and 8-1, 2026-12-03).
@@ -130,7 +133,11 @@ export const THREAT_ANSWERS: Partial<Record<ThreatId, Answer[]>> = {
   // Only a heal on hand helps between sweeps as well; the tactic answers of a blast need their class.
   thorns: [{ kind: 'trinket', id: 'thornGuard' }, ...ANSWERS.thorns],
   summon: [{ kind: 'potion', id: 'firebomb' }, { kind: 'skill', id: 'warrior.slam' }, { kind: 'skill', id: 'archer.volley' }, { kind: 'skill', id: 'bard.scream' }, { kind: 'skill', id: 'dancer.whirl' }],
-  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
+  armor: [{ kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'rogue.vital' }, { kind: 'skill', id: 'archer.weakspot' }],
+
+
+
+
   weakHoly: [{ kind: 'class', id: 'cleric' }],
 }
 
@@ -189,6 +196,29 @@ export function dungeonThreats(dungeonId: string, planned?: DungeonFloor[]): Thr
   }
   if (floors.some((floor) => (floor.trapChance ?? 0) > 0)) byThreat.set('trap', [])
   return [...byThreat.entries()].map(([id, monsters]) => ({ id, monsters }))
+}
+
+// Bloodline trials ahead (Docs/bloodline.md 9): for each, whether this party
+// answers it, what answers it, and who in the village could.
+export type OrdealCheck = { id: OrdealId; grade: number; solved: boolean | null; lines: BloodlineId[]; classes: ClassId[]; village: string[] }
+export function ordealChecks(state: GameState, dungeonId: string, heroes: readonly Hero[] = [], planned?: DungeonFloor[]): OrdealCheck[] {
+  const floors = planned ?? dungeonById(dungeonId).floors
+  const answerer = (hero: Hero): Answerer => {
+    const perk = perkOf(state, hero)
+    return { hero, ...(perk ? { house: { bloodline: perk.bloodline, stage: perk.stage } } : {}) }
+  }
+  const out: OrdealCheck[] = []
+  for (const floor of floors) {
+    if (!floor.ordeals) continue
+    const grade = floor.ordeals.grade
+    const solved = heroes.length ? solvedOrdeals(heroes.map(answerer), floor.ordeals) : []
+    for (const id of floor.ordeals.ids) {
+      if (out.some((entry) => entry.id === id && entry.grade >= grade)) continue
+      const village = state.roster.filter((hero) => canDeploy(hero) && solvedOrdeals([answerer(hero)], { ids: [id], grade }).length).map((hero) => hero.id)
+      out.push({ id, grade, solved: heroes.length ? solved.includes(id) : null, lines: ordealLines(id), classes: ordealClasses(id, grade), village })
+    }
+  }
+  return out
 }
 
 export type Readiness = 'good' | 'warn' | 'bad' | 'info'

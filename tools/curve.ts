@@ -1,6 +1,7 @@
 // A fixed lineup for comparison and starter lineups drawn from the real game.
 import { tripRoom } from '../src/core/alchemy'
-import { classById, combatRules, nestRules, progression } from '../src/core/data'
+import { classById, combatRules, dungeonById, nestRules, progression } from '../src/core/data'
+import { ordealLines } from '../src/core/ordeals'
 import { DEFAULT_TACTICS, runDungeon } from '../src/core/dungeon'
 import { freshState, presetById, reduce } from '../src/core/game'
 import { createHero, generateHero } from '../src/core/hero'
@@ -303,6 +304,22 @@ export function preparedPlan(dungeonId: string, heroes: Hero[], floors?: Dungeon
   return { supplies, trinkets, skills, blast, threats }
 }
 
+// A party ready for a dungeon's bloodline trials (Docs/bloodline.md 9): each
+// trial gets its own hero, whose main line answers it at the trial's grade.
+export function answerOrdeals(party: PartyMember[], dungeonId: string, floors?: DungeonFloor[]): PartyMember[] {
+  const ordeals = (floors ?? dungeonById(dungeonId).floors).flatMap((floor) => floor.ordeals ? [floor.ordeals] : [])
+  if (!ordeals.length) return party
+  const grade = Math.max(...ordeals.map((entry) => entry.grade))
+  const ids = [...new Set(ordeals.flatMap((entry) => entry.ids))]
+  const used = new Set<string>()
+  const lines = ids.map((id) => {
+    const line = ordealLines(id).find((entry) => !used.has(entry)) ?? ordealLines(id)[0]!
+    used.add(line)
+    return line
+  })
+  return party.map((member, index) => lines[index] ? { ...member, hero: { ...member.hero, blood: { main: { id: lines[index]!, level: grade } } } } : member)
+}
+
 export function preparedLoadout(dungeonId: string, level: number, floors?: DungeonFloor[]): Loadout {
   const base = skillLoadout(level, 'recommended')
   let lastPlan: ReturnType<typeof preparedPlan> | null = null
@@ -315,7 +332,7 @@ export function preparedLoadout(dungeonId: string, level: number, floors?: Dunge
       loadout.supplies = plan.supplies
       loadout.blast = plan.blast
       const picks = skillPicks(level)
-      return skilled.map((member) => {
+      return answerOrdeals(skilled, dungeonId, floors).map((member) => {
         const answer = plan.skills.get(member.hero.classId)
         const learned = answer ? [...answer, ...member.hero.learned.filter((id) => !answer.includes(id))].slice(0, picks) : member.hero.learned
         const hero = { ...member.hero, learned }

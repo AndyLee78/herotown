@@ -50,5 +50,50 @@
     "affinity": 45
   },
   "classChance": 0.25,
-  "classLevel": 2
+  "classLevel": 2,
+  "ordeals": {
+    "lines": {
+      "ironwall": ["steel", "arcane"],
+      "undying": ["hawk", "grove"],
+      "deepCurse": ["radiance", "grove"],
+      "mindControl": ["melody", "arcane"],
+      "shadowVeil": ["shadow"],
+      "dragonFire": ["dragon"]
+    },
+    "classes": {
+      "ironwall": ["guardian", "spellblade"],
+      "undying": ["tracker", "druid"],
+      "deepCurse": ["apostle"],
+      "mindControl": ["bladesinger"],
+      "shadowVeil": ["nightshade"],
+      "dragonFire": ["dragoon"]
+    },
+    "classGrade": 2,
+    "secretStage": 5,
+    "wallCut": 0.99,
+    "wallMend": 0.02,
+    "blightShare": 0.1,
+    "fireEvery": 4,
+    "firePower": 0.5,
+    "fireGrowth": 0.5,
+    "abyss": { "from": 40, "deepFrom": 60, "bossCount": 2 },
+    "raid": {
+      "fromTier": 3,
+      "grade": 3,
+      "bosses": {
+        "wyrm": ["dragonFire", "ironwall", "undying", "deepCurse", "shadowVeil"],
+        "lich": ["undying", "deepCurse", "mindControl", "shadowVeil", "ironwall"],
+        "titan": ["ironwall", "mindControl", "undying", "deepCurse", "shadowVeil"]
+      }
+    }
+  },
+  "awaken": {
+    "steelGuard": 0.08,
+    "arcanePierce": 0.15,
+    "groveRegen": 0.02,
+    "dragonBlast": 0.5,
+    "shadowDodge": 0.05,
+    "hawkCrit": 0.05,
+    "classPower": 1.5
+  }
 }

@@ -3,6 +3,7 @@ import { endgameRules } from './data'
 import type { DungeonVariant } from './dungeon'
 import type { GameState } from './game'
 import type { BossTests } from './types'
+import { isOrdeal, ordealRules, type Ordeal } from './ordeals'
 import { localDateKey } from './game'
 import { freshVault, type VaultKey } from './trials'
 import { archBonus } from './monuments'
@@ -61,10 +62,17 @@ export function raidVariant(state: GameState, now: number): DungeonVariant & { r
     floors: [
       { monsters: [...boss.minions], scale: boss.scale * 0.6 * grow },
       // A phase of its own tests at each health line (Docs/combat-depth.md 5).
-      { monsters: [boss.boss, boss.minions[0]!], scale: boss.scale * grow, bossTests: boss.tests as BossTests },
+      { monsters: [boss.boss, boss.minions[0]!], scale: boss.scale * grow, bossTests: boss.tests as BossTests, ...raidOrdeal(boss.id, raid.tier ?? 1) },
     ],
     raid: { hpScale: boss.hpScale * grow, hp: raid.hp },
   }
+}
+
+// From the third tier the raid boss puts five bloodline trials (Docs/bloodline.md 9).
+export function raidOrdeal(bossId: string, tier: number): { ordeals?: Ordeal } {
+  const rules = ordealRules.raid
+  const ids = (rules.bosses as Record<string, string[] | undefined>)[bossId]?.filter(isOrdeal) ?? []
+  return tier >= rules.fromTier && ids.length ? { ordeals: { ids, grade: rules.grade } } : {}
 }
 
 // A party's damage lands when it comes home, on whatever is left by then,

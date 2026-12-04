@@ -744,7 +744,14 @@
           "monsters": [
             "drowned_king",
             "tide_priest"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "undying",
+              "deepCurse"
+            ],
+            "grade": 2
+          }
         }
       ]
     },
@@ -780,7 +787,14 @@
           "monsters": [
             "coral_jailer",
             "siren"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "mindControl",
+              "ironwall"
+            ],
+            "grade": 2
+          }
         }
       ]
     },
@@ -815,7 +829,15 @@
           "monsters": [
             "astral_hart",
             "fallen_sprite"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "shadowVeil",
+              "deepCurse"
+            ],
+            "grade": 2
+          }
         }
       ]
     },
@@ -851,7 +873,15 @@
           "monsters": [
             "mirror_queen",
             "glass_seer"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "mindControl",
+              "undying",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
         }
       ]
     },
@@ -886,7 +916,17 @@
           "monsters": [
             "world_heart",
             "blight_moth"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "mindControl",
+              "undying",
+              "deepCurse",
+              "shadowVeil"
+            ],
+            "grade": 3
+          }
         }
       ]
     },
@@ -922,7 +962,17 @@
           "monsters": [
             "time_keeper",
             "sand_wraith"
-          ]
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "undying",
+              "deepCurse",
+              "shadowVeil",
+              "dragonFire"
+            ],
+            "grade": 3
+          }
         }
       ]
     },

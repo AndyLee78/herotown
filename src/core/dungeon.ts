@@ -4,6 +4,7 @@ import { heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
 import { canDeploy, createHero, xpToNext } from './hero'
 import { createRng } from './rng'
+import { unsolvedOrdeals } from './ordeals'
 import type { AffixId, Condition, DungeonFloor, DungeonReport, DungeonResult, Hero, PartyMember, Supplies, Tactics } from './types'
 
 export const DEFAULT_TACTICS: Tactics = {
@@ -67,7 +68,9 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
       break
     }
     const logStart = log.length
-    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests)
+    // Trials are answered by whoever still stands when the floor begins (Docs/bloodline.md 9).
+    const ordeal = floorDef.ordeals ? { ids: floorDef.ordeals.ids, unsolved: unsolvedOrdeals(party.filter((_, index) => (heroes[index]?.hp ?? 0) > 0), floorDef.ordeals) } : undefined
+    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests, ordeal)
     if (elite > 0) {
       // Enemy IDs may recur on later floors. Count defeats in this floor's log only.
       const remainingElites = new Set(floors[floor]?.filter((unit) => unit.side === 'enemy' && unit.elite).map(({ id }) => id))

@@ -4,6 +4,7 @@ import { localDateKey, townLevelOf } from './game'
 import { hashString } from './genes'
 import { createRng } from './rng'
 import type { BossTests, DungeonFloor, Essence } from './types'
+import { ORDEALS, ordealRules, type Ordeal } from './ordeals'
 
 // Late-game rewards (Docs/endgame.md 4a): weekday trials give essences, the
 // endless abyss gives abyss shards. Both go into the vault, which later stages
@@ -78,10 +79,23 @@ export function abyssFloors(from: number): DungeonFloor[] {
       monsters[0] = rules.bosses[Math.floor(floor / 5 - 1) % rules.bosses.length]!
       // Each boss floor puts one test, the same on every run (Docs/combat-depth.md 5).
       const bossTests = rng.pick(rules.tests) as BossTests
-      return { monsters, scale, bossTests }
+      return { monsters, scale, bossTests, ...abyssOrdeal(floor) }
     }
-    return { monsters, scale }
+    return { monsters, scale, ...abyssOrdeal(floor) }
   })
+}
+
+// Bloodline trials deep in the abyss (Docs/bloodline.md 9): one a floor from
+// floor 40, two on boss floors, and grade 3 from floor 60. Their own stream,
+// so the floors' monsters roll as before.
+export function abyssOrdeal(floor: number): { ordeals?: Ordeal } {
+  const rules = ordealRules.abyss
+  if (floor < rules.from) return {}
+  const rng = createRng(hashString(`ordeal:abyss:${floor}`))
+  const pool = [...ORDEALS]
+  const count = floor % 5 === 0 ? rules.bossCount : 1
+  const ids = Array.from({ length: count }, () => pool.splice(Math.floor(rng.next() * pool.length), 1)[0]!)
+  return { ordeals: { ids, grade: floor >= rules.deepFrom ? 3 : 2 } }
 }
 
 export function abyssShards(floor: number, best: number): number {

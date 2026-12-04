@@ -6,7 +6,7 @@ import { ANSWERS, analyzeDefeat, answerOpen, DAMAGE_KINDS, timelineOf, type Answ
 import { BASE_CLASSES, openClasses } from '../../core/hero'
 import { dungeonById, monsterById } from '../../core/data'
 import type { PartyPreset } from '../../core/game'
-import { intelCost, intelRules, monsterStage, scoutReport } from '../../core/intel'
+import { intelCost, intelRules, monsterStage, ordealChecks, scoutReport } from '../../core/intel'
 import { plannedFloors } from '../../core/plan'
 import { bossFloorOf, masteryRules, mockCost, starRule, type Star as StarCount } from '../../core/mastery'
 import { seasonKey } from '../../core/nest'
@@ -217,6 +217,7 @@ export function ScoutReport({ save, dungeonId, heroes, preset, partyLabel, onBuy
   const { t } = useTranslation()
   const planned = now != null ? plannedFloors(save, dungeonId, now) : undefined
   const checks = scoutReport(save, dungeonId, heroes, preset, planned)
+  const ordeals = ordealChecks(save, dungeonId, heroes, planned)
   const monsterIds = [...new Set((planned ?? dungeonById(dungeonId).floors).flatMap((floor) => floor.monsters))]
   const hidden = monsterIds.filter((id) => monsterStage(save, id, dungeonId) < 3).length
   const known = checks.filter((check) => check.known)
@@ -227,6 +228,30 @@ export function ScoutReport({ save, dungeonId, heroes, preset, partyLabel, onBuy
     <section className="card scout-report">
       <strong><Search size={15} aria-hidden="true" /> {t('intel.heading')}</strong>
       {heroes.length ? (partyLabel ? <span className="muted small">{t('intel.partyFor', { party: partyLabel })}</span> : null) : <span className="muted small">{t('intel.noParty')}</span>}
+      {ordeals.length ? (
+        <ul className="plain column ordeal-list">
+          {ordeals.map((check) => {
+            const tone = check.solved == null ? 'info' : check.solved ? 'good' : 'bad'
+            const names = check.village.map((id) => save.roster.find((hero) => hero.id === id)?.name ?? '').filter(Boolean)
+            return (
+              <li key={`${check.id}-${check.grade}`} className={`threat threat-${tone}`}>
+                <span className="threat-head">
+                  <Chip tone={tone}>{t('ordeal.heading')} · {t(`ordeal.${check.id}.name`)}</Chip>
+                  <span className="muted small">{t('ordeal.grade', { grade: check.grade })}</span>
+                  {check.solved != null ? <span className="small">{t(check.solved ? 'ordeal.solved' : 'ordeal.unsolved')}</span> : null}
+                </span>
+                <span className="muted small">{t(`ordeal.${check.id}.open`)}</span>
+                <span className="chips">
+                  {check.lines.map((line) => <span key={line} className="answer">{t(`bloodline.${line}.name`)} {check.grade}</span>)}
+                  {check.classes.map((id) => <span key={id} className="answer">{t(`class.${id}`)}</span>)}
+                </span>
+                <span className="muted small">{names.length ? t('ordeal.village', { names: names.join(', ') }) : t('ordeal.nobody')}</span>
+              </li>
+            )
+          })}
+          {ordeals.some((check) => check.grade >= 3) ? <li className="muted small">{t('ordeal.distinct')} · {t('ordeal.secret')}</li> : <li className="muted small">{t('ordeal.secret')}</li>}
+        </ul>
+      ) : null}
       <ul className="plain column">
         {known.map((check) => (
           <li key={check.id} className={`threat threat-${check.readiness}`}>

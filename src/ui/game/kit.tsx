@@ -283,6 +283,7 @@ export function formatEntry(t: TFunction, entry: LogEntry): string {
     actor: labelFrom(t, entry.params, 'actor'),
     target: labelFrom(t, entry.params, 'target'),
     potion: typeof potion === 'string' ? t(`potion.${potion}`) : potion,
+    ordeal: typeof entry.params.ordeal === 'string' ? t(`ordeal.${entry.params.ordeal}.name`) : entry.params.ordeal,
     summoned,
   })
   return typeof entry.params.absorbed === 'number' && entry.params.absorbed > 0
