@@ -39,7 +39,8 @@ import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rero
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
-import { acceptProposal, bedsTaken, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
+import { finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
@@ -47,7 +48,7 @@ import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
-import type { Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
+import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
 export const SAVE_VERSION = 38
 // Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
@@ -407,6 +408,9 @@ export type GameState = {
   scout: ScoutJob | null
   // Heroes at the training ground (Docs/skills.md).
   drills: Drill[]
+  // Houses of the family district and the estate being built (Docs/bloodline.md 5).
+  houses: House[]
+  estateWork: EstateWork | null
   // The guild's contract board (Docs/guild.md).
   guild: GuildBoard | null
   // The festival held this season, if any (Docs/morale.md).
@@ -483,6 +487,8 @@ export type GameAction =
   | { type: 'dungeon'; id: string }
   | { type: 'tactics'; tactics: Tactics; presetId?: string }
   | { type: 'build'; id: BuildingId; now: number }
+  | { type: 'foundHouse'; heroId: string; crest: Crest; bloodline: BloodlineId; now: number }
+  | { type: 'buildEstate'; houseId: string; now: number }
   | { type: 'finishBuild'; now: number }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
@@ -624,6 +630,8 @@ export function freshState(seed: number, now: number): GameState {
     nestSeen: null,
     scout: null,
     drills: [],
+    houses: [],
+    estateWork: null,
     guild: null,
     festival: null,
     automation: freshAutomation(),
@@ -742,7 +750,7 @@ function apply(state: GameState, action: GameAction): GameState {
       return { ...state, notice: 'poor' }
     }
     // Babies on the way already have a bed waiting for them.
-    if (bedsTaken(state) >= bedCount(state.buildings.house)) {
+    if (!hasBed(state)) {
       return { ...state, notice: 'beds' }
     }
     // The village's very first hero gets a welcome (2026-11-30).
@@ -1090,6 +1098,12 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'forget') {
     return forgetSkill(state, action.heroId, action.skillId)
   }
+  if (action.type === 'foundHouse') {
+    return foundHouse(state, action.heroId, action.crest, action.bloodline, action.now)
+  }
+  if (action.type === 'buildEstate') {
+    return startEstate(state, action.houseId, action.now)
+  }
   if (action.type === 'seenAdults') {
     return { ...state, comingOfAge: [] }
   }
@@ -1250,6 +1264,7 @@ function advance(state: GameState, now: number): GameState {
     }
     next = finishCare(next, until)
     next = finishConstruction(next, until, completed)
+    next = finishEstate(next, until)
     // Invasions from town level 9, every three days, fought once the piece's
     // returns, care and building are settled (Docs/endgame.md 4c).
     next = invade(next, until)
@@ -2781,9 +2796,9 @@ function startRevive(state: GameState, id: string, now: number): GameState {
 }
 
 // Late costs also take bone, herb and crystal (Docs/endgame.md).
-type Cost = { gold: number; wood: number; stone: number; iron: number; bone?: number; herb?: number; crystal?: number } & Partial<Record<VaultKey, number>>
+export type Cost = { gold: number; wood: number; stone: number; iron: number; bone?: number; herb?: number; crystal?: number } & Partial<Record<VaultKey, number>>
 
-function affordable(state: GameState, cost: Cost): boolean {
+export function affordable(state: GameState, cost: Cost): boolean {
   return (
     state.gold >= cost.gold &&
     state.materials.wood >= cost.wood &&
@@ -2797,7 +2812,7 @@ function affordable(state: GameState, cost: Cost): boolean {
   )
 }
 
-function pay(state: GameState, cost: Cost): GameState {
+export function pay(state: GameState, cost: Cost): GameState {
   return {
     ...state,
     notice: null,
@@ -3229,6 +3244,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     nestSeen: typeof record.nestSeen === 'string' ? record.nestSeen : null,
     scout: readScout(record.scout),
     drills: readDrills(record.drills),
+    houses: readHouses(record.houses),
+    estateWork: readEstateWork(record.estateWork),
     guild: readBoard(record.guild),
     festival: readFestival(record.festival),
     automation: readAutomation(record.automation),

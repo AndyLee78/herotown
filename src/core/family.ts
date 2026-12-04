@@ -1,6 +1,7 @@
 import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
+import { hasBed, houseByName, housing, takeBed } from './houses'
 import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
@@ -318,8 +319,8 @@ function awayIds(state: GameState): Set<string> {
 
 function conceive(state: GameState, rng: Rng, now: number): GameState {
   const away = awayIds(state)
-  const beds = state.buildings.house * villageRules.house.bedsPerLevel
-  let taken = bedsTaken(state)
+  // A baby sleeps in its father's estate if there is room, else in the village houses (Docs/bloodline.md 5.1).
+  const plan = housing(state)
   let nonce = state.familyNonce
   const named = new Set<string>()
   const roster = state.roster.map((mother) => {
@@ -334,14 +335,15 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
       return mother
     }
     const children = residents(state).filter((hero) => hero.parents?.includes(mother.id) && hero.parents.includes(father.id)).length
-    if (children >= familyRules.maxChildren || taken >= beds) {
+    const home = houseByName(state, father.family ?? father.name)
+    if (children >= familyRules.maxChildren || !hasBed(state, home, plan)) {
       return mother
     }
     if (rng.next() >= familyRules.birthChance) {
       return mother
     }
     nonce += 1
-    taken += 1
+    takeBed(plan, home)
     const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name))
     // A baby never takes a name already in the village (2026-12-02).
     const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)

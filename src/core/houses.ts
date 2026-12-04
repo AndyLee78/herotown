@@ -1,0 +1,275 @@
+import data from '../data/houses.json'
+import { dungeonById, familyRules } from './data'
+import { isLegend } from './family'
+import type { GameState } from './game'
+import { affordable, bedCount, pay, townLevelOf, type Cost } from './game'
+import type { BloodlineId, Hero } from './types'
+
+// Houses and their estates (Docs/bloodline.md 5, stage G2, 2026-12-04).
+// A married man founds a house on a plot of the family district, picks a
+// crest and a bloodline, and builds the house's own estate there. Estates
+// give the house's people their own beds and cap the crest stage; the stage
+// grows from the house's fame (births, grown children, feats, legends).
+
+export const houseRules = data as {
+  unlockTown: number
+  plots: { town: number; count: number }[]
+  found: { gold: number }
+  estate: (Cost & { level: number; ms: number; beds: number })[]
+  fame: { birth: number; adult: number; perTier: number; legend: number }
+  stages: number[]
+  crest: { colors: string[]; patterns: string[] }
+  bloodlines: BloodlineId[]
+  foundable: BloodlineId[]
+}
+
+export type Crest = { color: number; pattern: string }
+export type House = {
+  id: string
+  name: string
+  founderId: string
+  crest: Crest
+  bloodline: BloodlineId
+  plot: number
+  estate: number
+  foundedAt: number
+}
+export type EstateWork = { houseId: string; finishAt: number }
+
+export const MAX_ESTATE = houseRules.estate.length
+export const MAX_STAGE = houseRules.stages.length
+
+export function districtOpen(state: GameState): boolean {
+  return townLevelOf(state).level >= houseRules.unlockTown
+}
+
+export function plotCount(state: GameState): number {
+  const level = townLevelOf(state).level
+  return houseRules.plots.filter((entry) => entry.town <= level).reduce((count, entry) => Math.max(count, entry.count), 0)
+}
+
+export function houseByName(state: GameState, name: string | undefined): House | undefined {
+  return name == null ? undefined : (state.houses ?? []).find((house) => house.name === name)
+}
+
+// Where a hero sleeps: a wife lives in her husband's house; everyone else in
+// the house of their own name.
+export function homeOf(state: GameState, hero: Hero): House | undefined {
+  if (hero.gender === 'female' && hero.spouseId) {
+    const husband = state.roster.find((other) => other.id === hero.spouseId)
+    if (husband) {
+      return houseByName(state, husband.family)
+    }
+  }
+  return houseByName(state, hero.family)
+}
+
+// A married grown man whose name is not yet a house may found one.
+export function canFound(state: GameState, hero: Hero): boolean {
+  return (
+    hero.gender === 'male' &&
+    hero.spouseId != null &&
+    hero.condition !== 'dead' &&
+    hero.age >= familyRules.adultAge &&
+    houseByName(state, hero.family ?? hero.name) == null
+  )
+}
+
+export function freePlots(state: GameState): number[] {
+  const taken = new Set((state.houses ?? []).map((house) => house.plot))
+  return Array.from({ length: plotCount(state) }, (_, index) => index).filter((plot) => !taken.has(plot))
+}
+
+export function foundHouse(state: GameState, heroId: string, crest: Crest, bloodline: BloodlineId, now: number): GameState {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero) {
+    return { ...state, notice: 'missing' }
+  }
+  if (!districtOpen(state)) {
+    return { ...state, notice: 'locked' }
+  }
+  if (!canFound(state, hero) || !houseRules.foundable.includes(bloodline) || !houseRules.crest.patterns.includes(crest.pattern) || crest.color < 0 || crest.color >= houseRules.crest.colors.length) {
+    return { ...state, notice: 'missing' }
+  }
+  const plot = freePlots(state)[0]
+  if (plot == null) {
+    return { ...state, notice: 'beds' }
+  }
+  if (state.gold < houseRules.found.gold) {
+    return { ...state, notice: 'poor' }
+  }
+  const name = hero.family ?? hero.name
+  const house: House = { id: `house-${(state.houses ?? []).length + 1}-${plot}`, name, founderId: hero.id, crest: { color: crest.color, pattern: crest.pattern }, bloodline, plot, estate: 0, foundedAt: now }
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - houseRules.found.gold,
+    roster: state.roster.map((entry) => (entry.id === hero.id ? { ...entry, family: name } : entry)),
+    houses: [...(state.houses ?? []), house],
+  }
+}
+
+export function estateCost(level: number) {
+  return houseRules.estate.find((entry) => entry.level === level)
+}
+
+export function startEstate(state: GameState, houseId: string, now: number): GameState {
+  const house = (state.houses ?? []).find((entry) => entry.id === houseId)
+  if (!house) {
+    return { ...state, notice: 'missing' }
+  }
+  if (state.estateWork) {
+    return { ...state, notice: 'building' }
+  }
+  const cost = estateCost(house.estate + 1)
+  if (!cost) {
+    return { ...state, notice: 'maxLevel' }
+  }
+  if (!affordable(state, cost)) {
+    return { ...state, notice: 'resources' }
+  }
+  return { ...pay(state, cost), estateWork: { houseId, finishAt: now + cost.ms } }
+}
+
+export function finishEstate(state: GameState, now: number): GameState {
+  const work = state.estateWork
+  if (!work || work.finishAt > now) {
+    return state
+  }
+  return {
+    ...state,
+    estateWork: null,
+    houses: (state.houses ?? []).map((house) => (house.id === work.houseId ? { ...house, estate: Math.min(MAX_ESTATE, house.estate + 1) } : house)),
+  }
+}
+
+export function estateBeds(house: House): number {
+  return house.estate > 0 ? estateCost(house.estate)?.beds ?? 0 : 0
+}
+
+// Everyone who carries the house's name: at home, retired or in the graveyard.
+export function houseMembers(state: GameState, house: House) {
+  const of = (hero: { family?: string }) => hero.family === house.name
+  return {
+    living: state.roster.filter((hero) => of(hero) && hero.condition !== 'dead'),
+    retired: state.retirees.map(({ hero }) => hero).filter(of),
+    graves: state.graveyard.filter(of),
+  }
+}
+
+function tierOf(id: string): number {
+  try {
+    return dungeonById(id).tier
+  } catch {
+    return 0
+  }
+}
+
+export type HouseFame = { births: number; adults: number; feats: number; legends: number; total: number }
+
+// Fame is counted from what the house's people did, so it never drifts from
+// the record: children born, children grown, distinct dungeons cleared (by
+// tier) and legends.
+export function houseFame(state: GameState, house: House): HouseFame {
+  const { living, retired, graves } = houseMembers(state, house)
+  const people = [...living, ...retired, ...graves]
+  const born = people.filter((hero) => hero.parents != null)
+  const births = born.length
+  const adults = born.filter((hero) => (hero.age ?? 0) >= familyRules.adultAge).length
+  const cleared = new Set(people.flatMap((hero) => hero.clears ?? []))
+  const feats = [...cleared].reduce((sum, id) => sum + tierOf(id), 0)
+  // Retired legends count once the hall of fame stands, as for legendBonus.
+  const retiredLegends = state.buildings.legends > 0 ? retired.filter(isLegend).length : 0
+  const legends = graves.filter((grave) => grave.legend).length + retiredLegends
+  const { birth, adult, perTier, legend } = houseRules.fame
+  return { births, adults, feats, legends, total: births * birth + adults * adult + feats * perTier + legends * legend }
+}
+
+// The crest stage: fame earns it, the estate's level caps it.
+export function houseStage(state: GameState, house: House): number {
+  const fame = houseFame(state, house).total
+  const earned = houseRules.stages.filter((need) => fame >= need).length
+  return Math.min(house.estate, earned)
+}
+
+export function nextStageFame(stage: number): number | null {
+  return houseRules.stages[stage] ?? null
+}
+
+export type Housing = { common: { used: number; total: number }; estates: Record<string, { used: number; total: number }> }
+
+// Beds: a house's people (and the babies its wives carry) sleep in the estate
+// first; whoever does not fit, and everyone without a house, in the village
+// houses.
+export function housing(state: GameState): Housing {
+  const estates: Housing['estates'] = {}
+  for (const house of state.houses ?? []) {
+    estates[house.id] = { used: 0, total: estateBeds(house) }
+  }
+  let common = 0
+  for (const hero of state.roster) {
+    const beds = 1 + (hero.expecting ? 1 : 0)
+    for (let bed = 0; bed < beds; bed += 1) {
+      const home = homeOf(state, hero)
+      const room = home ? estates[home.id] : undefined
+      if (room && room.used < room.total) {
+        room.used += 1
+      } else {
+        common += 1
+      }
+    }
+  }
+  // Expecting retirees keep a bed for the baby (as bedsTaken counts).
+  common += state.retirees.filter(({ hero }) => hero.expecting).length
+  return { common: { used: common, total: bedCount(state.buildings.house) }, estates }
+}
+
+// Whether a newcomer of this house (or a visitor, with none) finds a bed.
+export function hasBed(state: GameState, house?: House, plan: Housing = housing(state)): boolean {
+  const room = house ? plan.estates[house.id] : undefined
+  return (room != null && room.used < room.total) || plan.common.used < plan.common.total
+}
+
+// Take the bed hasBed found, so several newcomers in one pass share the count.
+export function takeBed(plan: Housing, house?: House): void {
+  const room = house ? plan.estates[house.id] : undefined
+  if (room && room.used < room.total) {
+    room.used += 1
+  } else {
+    plan.common.used += 1
+  }
+}
+
+export function crestColor(crest: Crest): string {
+  return houseRules.crest.colors[crest.color] ?? houseRules.crest.colors[0]!
+}
+
+export function readHouses(value: unknown): House[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  return value.flatMap((raw) => {
+    const entry = raw as Partial<House>
+    if (!entry || typeof entry.id !== 'string' || typeof entry.name !== 'string' || typeof entry.founderId !== 'string') {
+      return []
+    }
+    const bloodline = houseRules.bloodlines.includes(entry.bloodline as BloodlineId) ? (entry.bloodline as BloodlineId) : 'steel'
+    const crest = entry.crest && typeof entry.crest.color === 'number' && typeof entry.crest.pattern === 'string' ? entry.crest : { color: 0, pattern: houseRules.crest.patterns[0]! }
+    return [{
+      id: entry.id,
+      name: entry.name,
+      founderId: entry.founderId,
+      crest: { color: Math.max(0, Math.min(houseRules.crest.colors.length - 1, Math.round(crest.color))), pattern: houseRules.crest.patterns.includes(crest.pattern) ? crest.pattern : houseRules.crest.patterns[0]! },
+      bloodline,
+      plot: typeof entry.plot === 'number' ? entry.plot : 0,
+      estate: typeof entry.estate === 'number' ? Math.max(0, Math.min(MAX_ESTATE, Math.round(entry.estate))) : 0,
+      foundedAt: typeof entry.foundedAt === 'number' ? entry.foundedAt : 0,
+    }]
+  })
+}
+
+export function readEstateWork(value: unknown): EstateWork | null {
+  const entry = value as Partial<EstateWork> | null
+  return entry && typeof entry.houseId === 'string' && typeof entry.finishAt === 'number' ? { houseId: entry.houseId, finishAt: entry.finishAt } : null
+}
+

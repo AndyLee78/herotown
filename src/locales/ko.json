@@ -340,7 +340,8 @@
     "settings": "설정",
     "battle": "전투",
     "training": "훈련소",
-    "guild": "길드"
+    "guild": "길드",
+    "houses": "가문"
   },
   "action": {
     "hire": "고용 ({{cost}})",
@@ -4113,5 +4114,8 @@
       "run": "{{party}}로 모의전",
       "free": "무료 {{count}}회"
     }
-  }
+  },
+  "houses": {"locked": "마을 Lv{{level}}에 가문 구역이 열린다.", "plots": "가문 부지 {{used}}/{{total}}", "building": "{{name}} 가문 저택 공사 · {{time}}", "intro": "결혼한 남성 영웅이 가문을 세운다. 저택은 가문 사람들의 침대가 되고, 문장 단계는 저택 레벨을 넘지 못한다. 같은 가문끼리, 사촌끼리는 혼인하지 않는다.", "foundTitle": "가문 세우기", "noPlot": "빈 부지가 없다. 마을 레벨이 오르면 부지가 늘어난다.", "noFounder": "가문을 세울 수 있는 영웅이 없다. 결혼한 남성 영웅이 필요하다.", "houseOf": "{{name}} 가문", "founderLine": "{{name}}이(가) 가문을 세운다", "stage": "문장 {{stage}}/{{max}}단계", "estate": "저택 Lv{{level}}/{{max}}", "beds": "저택 침대 {{used}}/{{total}}", "fame": "가문 명성 {{fame}}", "fameParts": "출생 {{births}} · 성인 {{adults}} · 공적(티어 합) {{feats}} · 전설 {{legends}}", "capped": "명성은 다음 단계에 닿았다. 저택을 올려야 문장이 오른다.", "noEstate": "저택이 없으면 문장이 0단계다. 저택을 지으면 1단계가 열린다.", "buildEstate": "저택 짓기", "upgradeEstate": "저택 Lv{{level}}로", "inProgress": "공사 중", "estateMax": "저택 최고 레벨", "pickColor": "문장 색", "pickPattern": "문장 무늬", "colorN": "색 {{n}}", "pickBloodline": "가문 혈맥", "bloodlineSoon": "혈맥의 효과(물림, 발현, 가문 특전)는 다음 단계에서 열린다. 고른 혈맥은 바꿀 수 없다.", "found": "가문 세우기 ({{gold}}골드)"},
+  "crest": {"lion": "사자", "eagle": "독수리", "tree": "나무", "sun": "태양", "moon": "달", "sword": "검", "rose": "장미", "tower": "탑"},
+  "bloodline": {"steel": {"name": "강철", "about": "전사·성기사의 피. 단단한 몸과 꺾이지 않는 의지."}, "radiance": {"name": "성광", "about": "성직자·성기사의 피. 치유와 정화의 빛."}, "arcane": {"name": "비전", "about": "마법사·연금술사의 피. 주문의 힘과 꿰뚫는 지식."}, "hawk": {"name": "매의 눈", "about": "궁수의 피. 멀리 보고 급소를 노린다."}, "shadow": {"name": "그림자", "about": "도적·무희의 피. 숨고 피하는 몸놀림."}, "melody": {"name": "선율", "about": "음유시인·무희의 피. 마음을 지키는 노래."}, "grove": {"name": "고목", "about": "연금술사·성직자의 피. 끈질긴 생명과 해독."}, "dragon": {"name": "용혈", "about": "명문 방문자에게서만 오는 드문 피. 불에 강하다."}}
 }

@@ -22,7 +22,7 @@ import {
   brewTime,
   adsRemaining,
   ageBands,
-  bedCount,
+  housing,
   busyHeroIds,
   canDeploy,
   classList,
@@ -253,7 +253,7 @@ export function Town({
         </div>
         <span className="chips">
           <Chip>
-            {t('town.beds', { used: save.roster.length, count: bedCount(save.buildings.house) })}
+            {t('town.beds', { used: housing(save).common.used, count: housing(save).common.total })}
             {kids.length > 0 ? ` ${t('family.withChildren', { count: kids.length })}` : ''}
           </Chip>
           <button type="button" className="chip" onClick={() => setCensus(true)}>

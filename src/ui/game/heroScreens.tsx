@@ -9,7 +9,7 @@ import { QuestPanel } from './questPanel'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { bedsTaken, bedCount,
+import { housing,
   STAT_KEYS,
   adRules,
   affinityScale,
@@ -291,7 +291,8 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
   const free = interviewsLeft(save)
   const total = freeInterviews(save)
   const refresh = innRefreshInfo(save, gameNow())
-  const full = bedsTaken(save) >= bedCount(save.buildings.house)
+  const beds = housing(save).common
+  const full = beds.used >= beds.total
   // The visitors come first; the inn's status is one line above them and the
   // tools for calling new guests sit below (2026-12-01).
   const tools = (
@@ -316,7 +317,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
     <>
       <div className="inn-status">
         <Chip tone="info"><Clock size={13} aria-hidden="true" /> {t('inn.next', { time: waitLabel(save.nextVisitorAt - now) })}</Chip>
-        <Chip tone={full ? 'bad' : undefined}>{t('inn.bedsShort', { taken: bedsTaken(save), beds: bedCount(save.buildings.house) })}</Chip>
+        <Chip tone={full ? 'bad' : undefined}>{t('inn.bedsShort', { taken: beds.used, beds: beds.total })}</Chip>
         <Chip>{t('interview.allowance', { free, total })}</Chip>
       </div>
       {full ? <p className="banner warn">{t('inn.fullHint')}</p> : null}

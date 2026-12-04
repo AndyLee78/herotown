@@ -130,6 +130,9 @@ export type BranchDef = {
   mastery: SkillEffect
 }
 
+// Bloodlines a house carries (Docs/bloodline.md 6.2).
+export type BloodlineId = 'steel' | 'radiance' | 'arcane' | 'hawk' | 'shadow' | 'melody' | 'grove' | 'dragon'
+
 export type GiftId = 'undying' | 'vanguard' | 'twinStrike' | 'farsight' | 'ironBody' | 'healingHands' | 'dragonBlood' | 'marksman' | 'lucky' | 'tactician' | 'lateBloomer' | 'heroBlood' | 'guardian' | 'songbird'
 export type MonsterKind = 'beast' | 'undead' | 'human' | 'construct' | 'dragon' | 'spirit'
 export type MonsterTrait = 'armor' | 'evasive' | 'nodot' | 'fireproof' | 'healer' | 'thorns' | 'purge'

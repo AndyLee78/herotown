@@ -7,6 +7,9 @@ import {
   guideStatus,
   exportSave,
   housingFree,
+  crestColor,
+  districtOpen,
+  plotCount,
   hallOfFame,
   livingLegends,
   merchantHere,
@@ -44,6 +47,7 @@ import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
+import { Houses } from './game/houseScreens'
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
 import { pickLine } from './chatter'
@@ -66,7 +70,7 @@ const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default:
 
 const IDLE_MS = 3 * 60_000
 
-type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'settings' | 'festival' | 'codex' | 'achievements'
+type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'houses' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
 type NewsItem = { key: string; kind: 'town'; level: number; unlocks: BuildingId[]; maxLevel: number } | { key: string; kind: 'skill'; heroId: string }
 
@@ -608,6 +612,10 @@ export function App() {
     )
   }
 
+  const districtView = {
+    plots: districtOpen(save) ? plotCount(save) : 0,
+    estates: (save.houses ?? []).map((house) => ({ plot: house.plot, estate: house.estate, color: crestColor(house.crest), building: save.estateWork?.houseId === house.id })),
+  }
   const buildingLabels = Object.fromEntries(villageRules.buildings.map((building) => [building.id, t(`building.${building.id}`)])) as Record<BuildingId, string>
   // The coming-of-age welcome waits until the absence report is closed.
   const welcoming = save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
@@ -651,13 +659,14 @@ export function App() {
             setSelectedId(id)
             open('roster')
           }}
-          onPickBuilding={(id) => open(BUILDING_SCREEN[id])}
+          onPickBuilding={(id) => open(id === 'houses' ? 'houses' : BUILDING_SCREEN[id])}
           villageLabel={t('label.village')}
           buildings={save.buildings}
           constructing={save.construction?.id ?? null}
           buildingLabels={buildingLabels}
           expeditions={save.expeditions.length}
           graves={save.graveyard}
+          district={districtView}
           wishes={fountainWishes(save, gameNow())}
           wishCap={fountainLevel(save.buildings.fountain).cap}
           wishAt={save.fountain.last?.at ?? null}
@@ -785,6 +794,7 @@ export function App() {
           {screen === 'town' ? (
             <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
+              {districtOpen(save) ? <button type="button" className="btn" onClick={() => open('houses')}>{t('screen.houses')}</button> : null}
               <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button>
               <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button>
               <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button>
@@ -810,6 +820,7 @@ export function App() {
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} /> : null}
           {screen === 'legends' ? <Legends save={save} onAction={apply} /> : null}
+          {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'settings' ? (
             <Settings
               save={save}

@@ -340,7 +340,8 @@
     "settings": "Settings",
     "battle": "Battle",
     "training": "Training Ground",
-    "guild": "Guild"
+    "guild": "Guild",
+    "houses": "Houses"
   },
   "action": {
     "hire": "Hire ({{cost}})",
@@ -4113,5 +4114,8 @@
       "run": "Rehearse with {{party}}",
       "free": "{{count}} free"
     }
-  }
+  },
+  "houses": {"locked": "The family district opens at town Lv{{level}}.", "plots": "House plots {{used}}/{{total}}", "building": "Building the {{name}} estate · {{time}}", "intro": "A married man founds a house. Its estate gives the house's people beds, and the crest stage cannot pass the estate level. No one marries within their house or a cousin.", "foundTitle": "Found a house", "noPlot": "No free plot. More open as the town grows.", "noFounder": "No one can found a house yet. It takes a married man.", "houseOf": "House {{name}}", "founderLine": "{{name}} founds the house", "stage": "Crest {{stage}}/{{max}}", "estate": "Estate Lv{{level}}/{{max}}", "beds": "Estate beds {{used}}/{{total}}", "fame": "House fame {{fame}}", "fameParts": "Births {{births}} · Grown {{adults}} · Feats (tiers) {{feats}} · Legends {{legends}}", "capped": "Fame has reached the next stage. Raise the estate to lift the crest.", "noEstate": "Without an estate the crest is stage 0. Building one opens stage 1.", "buildEstate": "Build estate", "upgradeEstate": "Estate to Lv{{level}}", "inProgress": "Building", "estateMax": "Estate at its top level", "pickColor": "Crest color", "pickPattern": "Crest charge", "colorN": "Color {{n}}", "pickBloodline": "House bloodline", "bloodlineSoon": "Bloodline effects (inheritance, awakening, house perks) come in the next stage. The bloodline cannot be changed.", "found": "Found house ({{gold}} gold)"},
+  "crest": {"lion": "Lion", "eagle": "Eagle", "tree": "Tree", "sun": "Sun", "moon": "Moon", "sword": "Sword", "rose": "Rose", "tower": "Tower"},
+  "bloodline": {"steel": {"name": "Steel", "about": "Blood of warriors and paladins. A hard body and an unbending will."}, "radiance": {"name": "Radiance", "about": "Blood of clerics and paladins. Light that heals and cleanses."}, "arcane": {"name": "Arcane", "about": "Blood of mages and alchemists. The force of spells and piercing lore."}, "hawk": {"name": "Hawk-eye", "about": "Blood of archers. Sees far and strikes the weak spot."}, "shadow": {"name": "Shadow", "about": "Blood of rogues and dancers. Hides and slips away."}, "melody": {"name": "Melody", "about": "Blood of bards and dancers. Songs that guard the mind."}, "grove": {"name": "Old Grove", "about": "Blood of alchemists and clerics. Stubborn life and cures."}, "dragon": {"name": "Dragon blood", "about": "Rare blood that comes only with noble visitors. Strong against fire."}}
 }

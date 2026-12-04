@@ -1,6 +1,6 @@
-import { bedsTaken, residents } from './family'
+import { residents } from './family'
+import { housing } from './houses'
 import type { GameState } from './game'
-import { bedCount } from './game'
 import { isChild } from './hero'
 import type { Hero } from './types'
 
@@ -35,8 +35,10 @@ export type HouseView = {
 }
 
 export function houseRooms(state: GameState): HouseView {
-  const beds = bedCount(state.buildings.house)
-  const used = bedsTaken(state)
+  // The village houses only: estate beds show on the houses screen (Docs/bloodline.md 5.1).
+  const { common } = housing(state)
+  const beds = common.total
+  const used = common.used
   // The fallen who can still be revived keep their bed and their marriage,
   // so they stay in their room (review b1261a7).
   const people = residents(state)

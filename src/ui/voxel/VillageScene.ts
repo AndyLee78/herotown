@@ -36,6 +36,7 @@ import {
   LOTS,
   PLAZA,
   buildCemetery,
+  buildFamilyDistrict,
   buildFestivalDecor,
   buildInvasionAftermath,
   buildInvasionCamp,
@@ -57,6 +58,7 @@ import {
   tavernYard,
   trainingPad,
   type FestivalKind,
+  type EstateView,
   type MonumentStages,
 } from './world'
 import { buildEnemy } from './enemies'
@@ -82,6 +84,8 @@ export type VillageSceneProps = {
   weddings: [string, string][]
   births: string[]
   graves: { legend?: boolean }[]
+  // The family district: open plots (0 while closed) and each house's estate (Docs/bloodline.md 5).
+  district: { plots: number; estates: EstateView[] }
   wishes: number
   wishCap: number
   wishBurst: boolean
@@ -170,6 +174,7 @@ type LotView = { key: string; group: THREE.Group; label: THREE.Sprite | null; la
 const FRUSTUM = 14
 const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16)
 const PAN_LIMIT = 9
+const PAN_LIMIT_DISTRICT = 17
 const PICK_RADIUS = 28
 const PLAZA_AREA: Area = { minX: PLAZA.min, maxX: PLAZA.max, minZ: PLAZA.min, maxZ: PLAZA.max }
 const YARD_AREA: Area = INN_YARD
@@ -194,6 +199,8 @@ export class VillageScene {
   private gateCount = -1
   private cemeteryKey = ''
   private cemetery: THREE.Group | null = null
+  private districtKey = ''
+  private district: THREE.Group | null = null
   private wishMode = ''
   private wishDecor: THREE.Group | null = null
   private active = true
@@ -260,7 +267,7 @@ export class VillageScene {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly onPick: (id: string) => void,
-    private readonly onPickLot?: (id: BuildingId) => void,
+    private readonly onPickLot?: (id: BuildingId | 'houses') => void,
     private readonly onWish?: () => void,
     onLost?: () => void,
   ) {
@@ -316,6 +323,7 @@ export class VillageScene {
   update(props: VillageSceneProps) {
     this.syncLots(props)
     this.syncCemetery(props.graves)
+    this.syncDistrict(props.district)
     const living = props.roster.filter((hero) => hero.condition !== 'dead')
     this.syncWalkers([
       ...living.map((hero) => ({ hero, kind: 'roster' as const })),
@@ -1338,6 +1346,24 @@ export class VillageScene {
     this.bursts.push({ group, life: jackpot ? 2.6 : 1.4 })
   }
 
+  private syncDistrict({ plots, estates }: { plots: number; estates: EstateView[] }) {
+    const key = `${plots}:${estates.map((estate) => `${estate.plot}.${estate.estate}.${estate.color}.${estate.building ? 1 : 0}`).join(',')}`
+    if (key === this.districtKey) {
+      return
+    }
+    this.districtKey = key
+    if (this.district) {
+      this.scene.remove(this.district)
+      disposeTree(this.district)
+      this.district = null
+    }
+    if (plots <= 0) {
+      return
+    }
+    this.district = buildFamilyDistrict(plots, estates)
+    this.scene.add(this.district)
+  }
+
   private syncCemetery(graves: { legend?: boolean }[]) {
     const shown = graves.slice(-12)
     const key = `${graves.length}:${shown.map((grave) => (grave.legend ? '1' : '0')).join('')}`
@@ -2264,7 +2290,8 @@ export class VillageScene {
 
   private clampPan() {
     const target = this.controls.target
-    const x = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, target.x))
+    // The family district lies east of the village, so the view may pan further that way once it opens.
+    const x = Math.max(-PAN_LIMIT, Math.min(this.district ? PAN_LIMIT_DISTRICT : PAN_LIMIT, target.x))
     const z = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, target.z))
     if (x !== target.x || z !== target.z) {
       const shift = new THREE.Vector3(x - target.x, 0, z - target.z)
@@ -2314,10 +2341,14 @@ export class VillageScene {
     this.raycaster.setFromCamera(pointer, this.camera)
     const groups = [...this.lots.entries()]
     const hit = this.raycaster.intersectObjects(
-      groups.map(([, view]) => view.group),
+      [...groups.map(([, view]) => view.group), ...(this.district ? [this.district] : [])],
       true,
     )[0]
     if (!hit) {
+      return
+    }
+    if (this.district && hit.object.parent === this.district) {
+      this.onPickLot?.('houses')
       return
     }
     for (const [id, view] of groups) {

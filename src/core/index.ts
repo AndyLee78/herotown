@@ -87,3 +87,4 @@ export type {
   TraitId,
 } from './types'
 export { rewardRules, type RewardChoice, type RewardOption } from './rewards'
+export { MAX_ESTATE, MAX_STAGE, canFound, crestColor, districtOpen, estateBeds, estateCost, freePlots, homeOf, houseFame, houseMembers, houseRules, houseStage, housing, nextStageFame, plotCount, type Crest, type House } from './houses'

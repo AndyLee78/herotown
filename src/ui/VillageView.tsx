@@ -18,7 +18,7 @@ type Props = {
   partyIds: string[]
   selectedId: string | null
   onSelect: (id: string) => void
-  onPickBuilding: (id: BuildingId) => void
+  onPickBuilding: (id: BuildingId | 'houses') => void
   villageLabel: string
   buildings: Record<BuildingId, number>
   constructing: BuildingId | null
@@ -26,6 +26,7 @@ type Props = {
   expeditions: number
   active: boolean
   graves: { legend?: boolean }[]
+  district: { plots: number; estates: { plot: number; estate: number; color: string; building: boolean }[] }
   wishes: number
   wishCap: number
   wishAt: number | null
@@ -50,7 +51,7 @@ export function VillageView(props: Props) {
   return <VillageCanvas key={generation} {...props} onLost={() => setGeneration((value) => value + 1)} />
 }
 
-function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
+function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
   const onLostRef = useRef(onLost)
   onLostRef.current = onLost
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -131,6 +132,7 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, p
       weddings,
       births,
       graves,
+      district,
       wishes,
       wishCap,
       wishBurst,

@@ -738,6 +738,124 @@ export function buildCemetery(graves: { legend?: boolean }[]): THREE.Group {
   return group
 }
 
+// The family district (Docs/bloodline.md 5, stage G2): a raised field east of
+// the village, reached by the east road. Plots open with the town level; each
+// house's estate grows with its level and flies the house colour.
+export const DISTRICT = { minX: 15, maxX: 24.5, minZ: -11, maxZ: 11, top: 0.3 }
+export const ESTATE_LOTS: Lot[] = [
+  { x: 18, z: -4, w: 3.4, d: 2.8 },
+  { x: 18, z: 4, w: 3.4, d: 2.8 },
+  { x: 22, z: -4, w: 3.4, d: 2.8 },
+  { x: 22, z: 4, w: 3.4, d: 2.8 },
+  { x: 18, z: -8.6, w: 3.4, d: 2.8 },
+  { x: 18, z: 8.6, w: 3.4, d: 2.8 },
+  { x: 22, z: -8.6, w: 3.4, d: 2.8 },
+]
+export type EstateView = { plot: number; estate: number; color: string; building: boolean }
+
+export function buildFamilyDistrict(plots: number, estates: EstateView[]): THREE.Group {
+  const random = seeded(20261204)
+  const pick = (list: readonly string[]) => list[Math.floor(random() * list.length)] as string
+  const b = new Builder()
+  const { minX, maxX, minZ, maxZ, top } = DISTRICT
+  // Field, the road in from the east gate of the rim, and a lane between the rows.
+  for (let x = minX; x < maxX; x += 1) {
+    for (let z = minZ; z < maxZ; z += 1) {
+      const cx = x + 0.5
+      const cz = z + 0.5
+      const road = Math.abs(cz) <= 1 || (Math.abs(cx - 20) <= 0.6 && Math.abs(cz) < 10)
+      const h = 0.4 + top
+      b.box(1, h, 1, road ? pick(DIRT) : pick(GRASS), cx, top - h / 2, cz)
+    }
+  }
+  for (let x = 12.5; x < 15; x += 0.5) {
+    b.box(0.5, 0.04, 2, pick(DIRT), x + 0.25, top + 0.02, 0)
+  }
+  b.box(0.8, 0.15, 2, '#cfc3a8', 12.1, 0.075, 0)
+  // An arch over the road where the district starts.
+  b.within(15.4, top, 0, 0, Math.PI / 2, 0, () => {
+    for (const side of [-1, 1]) {
+      b.box(0.3, 2.1, 0.3, '#8d8680', side * 1.3, 1.05, 0)
+    }
+    b.box(3, 0.24, 0.36, '#6b4423', 0, 2.2, 0).box(1.2, 0.4, 0.06, '#f3ead6', 0, 1.9, 0.2)
+  })
+  ESTATE_LOTS.slice(0, plots).forEach((lot, index) => {
+    const owned = estates.find((estate) => estate.plot === index)
+    b.within(lot.x, top, lot.z, 0, 0, 0, () => {
+      if (!owned) {
+        drawEmptyLot(b, lot)
+        b.box(0.08, 0.7, 0.08, WOOD, lot.w / 2 - 0.2, 0.35, lot.d / 2 + 0.3).box(0.5, 0.34, 0.06, '#f3ead6', lot.w / 2 - 0.2, 0.62, lot.d / 2 + 0.34)
+        return
+      }
+      const peak = owned.estate > 0 ? drawEstate(b, lot, owned.estate, owned.color) : drawCamp(b, lot, owned.color)
+      if (owned.building) drawScaffold(b, lot, Math.max(1.2, peak - 0.2))
+    })
+  })
+  const group = b.build()
+  group.userData.district = true
+  return group
+}
+
+// A founded house with no estate yet: a tent and its banner.
+function drawCamp(b: Builder, lot: Lot, color: string): number {
+  b.box(lot.w + 0.2, 0.04, lot.d + 0.2, '#cdb48a', 0, 0.02, 0)
+  b.box(1.4, 0.7, 1.2, color, -0.5, 0.35, 0).box(1.1, 0.35, 1.0, mixHex(color, '#000000', 0.15), -0.5, 0.85, 0)
+  b.box(0.4, 0.5, 0.04, '#3a2a20', -0.5, 0.25, 0.61)
+  banner(b, lot.w / 2 - 0.35, -lot.d / 2 + 0.35, 1.6, color)
+  return 1.2
+}
+
+// Lv1 cottage, Lv2 a second floor, Lv3 a wing, Lv4 a walled yard, Lv5 a tower.
+function drawEstate(b: Builder, lot: Lot, level: number, color: string): number {
+  const roof = mixHex(color, '#3a2a20', 0.25)
+  const wall = level >= 4 ? '#f2ead8' : '#e9dcc0'
+  const w = 1.8 + Math.min(level, 3) * 0.15
+  const d = 1.5 + Math.min(level, 3) * 0.1
+  let peak = 0
+  b.within(-0.35, 0, 0.1, 0, 0, 0, () => {
+    const top = house(b, { w, d, h: 1.05, wall, roof, timber: level <= 2, chimney: level >= 2 })
+    peak = top
+    if (level >= 2) {
+      const story = 0.8
+      b.box(w * 0.74, story, d * 0.7, wall, 0, top + story / 2, 0)
+      b.box(w * 0.86, 0.16, d * 0.84, roof, 0, top + story + 0.08, 0)
+      b.box(0.3, 0.28, 0.06, '#5aa0a0', 0, top + story * 0.45, d * 0.36)
+      peak = top + story + 0.16
+    }
+  })
+  if (level >= 3) {
+    const wx = -0.35 - w / 2 - 0.5
+    b.box(0.9, 0.95, d * 0.75, wall, wx, 0.68, 0.15).box(1.1, 0.16, d * 0.9, roof, wx, 1.23, 0.15)
+    b.box(0.2, 0.22, 0.05, '#5aa0a0', wx, 0.8, 0.15 + d * 0.38)
+  }
+  if (level >= 4) {
+    const hx = lot.w / 2 + 0.05
+    const hz = lot.d / 2 + 0.05
+    const stone = '#b9b2a6'
+    b.box(lot.w + 0.1, 0.36, 0.14, stone, 0, 0.18, -hz)
+    b.box(0.14, 0.36, lot.d + 0.1, stone, -hx, 0.18, 0).box(0.14, 0.36, lot.d + 0.1, stone, hx, 0.18, 0)
+    b.box(lot.w * 0.35, 0.36, 0.14, stone, -lot.w * 0.32, 0.18, hz).box(lot.w * 0.35, 0.36, 0.14, stone, lot.w * 0.32, 0.18, hz)
+  }
+  if (level >= 5) {
+    const tx = lot.w / 2 - 0.55
+    const tz = -lot.d / 2 + 0.55
+    b.box(0.7, 2.6, 0.7, wall, tx, 1.3, tz).box(0.86, 0.14, 0.86, GOLD, tx, 2.67, tz)
+    b.box(0.6, 0.45, 0.6, roof, tx, 2.96, tz).box(0.34, 0.3, 0.34, roof, tx, 3.33, tz)
+    b.box(0.2, 0.26, 0.05, '#5aa0a0', tx, 1.9, tz + 0.36)
+    banner(b, tx, tz, 3.5, color)
+    peak = Math.max(peak, 3.9)
+  } else {
+    banner(b, lot.w / 2 - 0.35, -lot.d / 2 + 0.35, 1.6 + level * 0.25, color)
+  }
+  return Math.max(peak, 1.6 + level * 0.25)
+}
+
+function banner(b: Builder, x: number, z: number, height: number, color: string) {
+  b.box(0.07, height, 0.07, '#5c3b22', x, height / 2, z)
+    .box(0.05, 0.5, 0.42, color, x, height - 0.32, z + 0.24)
+    .box(0.06, 0.08, 0.44, GOLD, x, height - 0.04, z + 0.24)
+}
+
 // Tent stalls at Lv1, more stalls and a sign at Lv2, a roofed hall with flags at Lv3.
 function drawMarket(b: Builder, w: number, d: number, level: number): number {
   const plank = '#c9a36b'
