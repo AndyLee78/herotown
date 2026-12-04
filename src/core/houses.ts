@@ -21,6 +21,15 @@ export const houseRules = data as {
   stages: number[]
   crest: { colors: string[]; patterns: string[] }
   bloodlines: BloodlineId[]
+  perks: {
+    passive: Partial<Record<BloodlineId, Record<string, number>>>
+    bond: Partial<Record<BloodlineId, Record<string, number>>>
+    skill: Partial<Record<BloodlineId, Record<string, number>>>
+    skillLevel: number
+    secret: { share: number; tests: Partial<Record<BloodlineId, string[]>> }
+    heirloomGenerations: number
+  }
+  annexes: { estate: number; ids: string[]; shrine: number; hall: { drillXp: number; skill: number }; library: number }
   foundable: BloodlineId[]
 }
 
@@ -34,7 +43,10 @@ export type House = {
   plot: number
   estate: number
   foundedAt: number
+  // The annex chosen at estate Lv3 (Docs/bloodline.md 5.1).
+  annex?: AnnexId
 }
+export type AnnexId = 'shrine' | 'hall' | 'library'
 export type EstateWork = { houseId: string; finishAt: number }
 
 export const MAX_ESTATE = houseRules.estate.length
@@ -282,8 +294,42 @@ export function readHouses(value: unknown): House[] {
       plot: typeof entry.plot === 'number' ? entry.plot : 0,
       estate: typeof entry.estate === 'number' ? Math.max(0, Math.min(MAX_ESTATE, Math.round(entry.estate))) : 0,
       foundedAt: typeof entry.foundedAt === 'number' ? entry.foundedAt : 0,
+      ...(houseRules.annexes.ids.includes(entry.annex as string) ? { annex: entry.annex as AnnexId } : {}),
     }]
   })
+}
+
+// House perks (Docs/bloodline.md 7): what a hero gets from the house they live in.
+export type HousePerk = { houseId: string; bloodline: BloodlineId; stage: number; annex?: AnnexId }
+
+export function perkOf(state: GameState, hero: Hero): HousePerk | undefined {
+  const house = homeOf(state, hero)
+  if (!house) return undefined
+  const stage = houseStage(state, house)
+  return { houseId: house.id, bloodline: house.bloodline, stage, ...(house.annex ? { annex: house.annex } : {}) }
+}
+
+export function annexOf(state: GameState, hero: Hero): AnnexId | undefined {
+  return homeOf(state, hero)?.annex
+}
+
+// Each house picks one annex once its estate reaches Lv3.
+export function chooseAnnex(state: GameState, houseId: string, annex: AnnexId): GameState {
+  const house = (state.houses ?? []).find((entry) => entry.id === houseId)
+  if (!house || !houseRules.annexes.ids.includes(annex)) return { ...state, notice: 'missing' }
+  if (house.annex) return { ...state, notice: 'missing' }
+  if (house.estate < houseRules.annexes.estate) return { ...state, notice: 'locked' }
+  return { ...state, notice: null, houses: state.houses.map((entry) => (entry === house ? { ...entry, annex } : entry)) }
+}
+
+// The shrine annex makes the ancestors' care and the legend bonus count more.
+export function shrineScale(house: House | undefined): number {
+  return house?.annex === 'shrine' ? houseRules.annexes.shrine : 1
+}
+
+// The library annex raises the chance a child's line grows.
+export function libraryExtra(house: House | undefined): number {
+  return house?.annex === 'library' ? houseRules.annexes.library : 0
 }
 
 export function readEstateWork(value: unknown): EstateWork | null {

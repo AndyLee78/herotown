@@ -5,6 +5,7 @@ import { gainXp } from './dungeon'
 import type { GameState } from './game'
 import { canDeploy, isChild, xpToNext } from './hero'
 import { canForget, normalizeLearned } from './skills'
+import { annexOf, houseRules } from './houses'
 import type { Hero } from './types'
 
 // The training ground (Docs/skills.md): heroes behind the party catch up,
@@ -21,7 +22,9 @@ export function partyLevel(state: GameState): number {
 export function drillXp(state: GameState, hero: Hero): number {
   const gap = partyLevel(state) - hero.level
   const share = trainingRules.shares.find((entry) => gap >= entry.gap)?.share ?? 0
-  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp))
+  // A house with a training hall annex trains harder (Docs/bloodline.md 5.1).
+  const hall = annexOf(state, hero) === 'hall' ? houseRules.annexes.hall.drillXp : 0
+  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp) * (1 + hall))
 }
 
 // The coach, a retired hero, helps everyone training (Docs/growth.md;

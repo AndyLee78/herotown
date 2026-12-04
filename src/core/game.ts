@@ -13,7 +13,7 @@ import { advanceIncident, hurryFirstIncident, nextIncidentTime, readIncidentStat
 import { claimAchievement, codexDungeons, readAchievements, readCodex, recordCollection, recordDungeonClear, recordEncounter, restoreCollection, type Codex } from './codex'
 import { canLearn, skillPicks } from './skills'
 import { deliver, ensureBoard, expeditionSlotsFor, guildLevel, progressClear, readBoard, type GuildBoard } from './guild'
-import { cheer, driftMorale, lowMorale, mourn } from './morale'
+import { cheer, driftMorale, lowMorale, moraleOf, mourn } from './morale'
 import { arrive, interview, type Interviews } from './scouting'
 import { enroll, graduate, teachSeason, unenroll } from './school'
 import { afterTrip, benchAtDeparture, feel } from './personality'
@@ -41,7 +41,7 @@ import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
 import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
-import { districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
+import { chooseAnnex, homeOf, houseRules, perkOf, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
@@ -490,6 +490,7 @@ export type GameAction =
   | { type: 'build'; id: BuildingId; now: number }
   | { type: 'foundHouse'; heroId: string; crest: Crest; bloodline: BloodlineId; now: number }
   | { type: 'buildEstate'; houseId: string; now: number }
+  | { type: 'chooseAnnex'; houseId: string; annex: AnnexId }
   | { type: 'finishBuild'; now: number }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
@@ -1102,6 +1103,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'foundHouse') {
     return foundHouse(state, action.heroId, action.crest, action.bloodline, action.now)
+  }
+  if (action.type === 'chooseAnnex') {
+    return chooseAnnex(state, action.houseId, action.annex)
   }
   if (action.type === 'buildEstate') {
     return startEstate(state, action.houseId, action.now)
@@ -1851,9 +1855,14 @@ export function withBonds(state: GameState, members: PartyMember[]): PartyMember
     const bonded = part && (part.total !== 0 || part.bond !== 0) ? { ...member, bonus: part.total, healBonus: part.bond } : member
     const heirloom = heirloomMods(state, member.hero)
     const withHeirloom = heirloom.attack > 0 || heirloom.defense > 0 ? { ...bonded, heirloom } : bonded
-    // A legend among their forebears watches over them (Docs/legends.md).
-    const blessed = blessing(state, member.hero)
-    return blessed > 0 ? { ...withHeirloom, blessing: blessed } : withHeirloom
+    // A legend among their forebears watches over them (Docs/legends.md); more so with a shrine annex.
+    const blessed = blessing(state, member.hero) * shrineScale(homeOf(state, member.hero))
+    const withBlessing = blessed > 0 ? { ...withHeirloom, blessing: blessed } : withHeirloom
+    // House perks, and the bond when two or more of one house go together (Docs/bloodline.md 7).
+    const perk = perkOf(state, member.hero)
+    if (!perk || perk.stage < 1) return withBlessing
+    const kin = members.filter((other) => perkOf(state, other.hero)?.houseId === perk.houseId).length
+    return { ...withBlessing, house: { bloodline: perk.bloodline, stage: perk.stage, bond: kin >= 2, ...(perk.annex ? { annex: perk.annex } : {}) } }
   })
 }
 
@@ -2190,7 +2199,11 @@ function recoverRoster(state: GameState, elapsed: number, now: number): GameStat
     roster: state.roster.map((hero) => {
       const until = awayUntil.get(hero.id)
       // Morale drifts back toward its base wherever the hero is (Docs/morale.md).
-      hero = driftMorale(hero, hours, moraleRules.base + shrineMorale(state))
+      // A melody house finds its spirits again sooner (Docs/bloodline.md 7).
+      const base = moraleRules.base + shrineMorale(state)
+      const perk = perkOf(state, hero)
+      const lift = perk && perk.stage >= 1 && moraleOf(hero) < base ? houseRules.perks.passive.melody?.morale ?? 0 : 0
+      hero = driftMorale(hero, hours * (perk?.bloodline === 'melody' ? 1 + lift : 1), base)
       if (until == null) {
         return recoverHero(hero, hours, rate, now)
       }

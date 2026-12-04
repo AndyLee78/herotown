@@ -407,6 +407,8 @@ export type PartyMember = {
   allies?: ClassId[]
   // The party's captain (Docs/growth.md): a small lift for everyone.
   captain?: boolean
+  // House perks by crest stage, and whether kin of the same house go along (Docs/bloodline.md 7).
+  house?: { bloodline: BloodlineId; stage: number; bond: boolean; annex?: 'shrine' | 'hall' | 'library' }
 }
 
 export type LogEntry = {

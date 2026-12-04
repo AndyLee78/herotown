@@ -22,6 +22,7 @@ import {
   housing,
   nextStageFame,
   plotCount,
+  type AnnexId,
   type Blood,
   type Crest,
   type GameAction,
@@ -135,6 +136,8 @@ function HouseCard({ save, house, beds, busy, onAction, onSelectHero }: { save: 
       </div>
       <p className="muted">{t('houses.fameParts', { births: fame.births, adults: fame.adults, feats: fame.feats, legends: fame.legends })}</p>
       {capped ? <p className="banner">{t('houses.capped')}</p> : null}
+      <Perks house={house} stage={stage} />
+      <Annex house={house} onAction={onAction} />
       {house.estate === 0 ? <p className="muted">{t('houses.noEstate')}</p> : null}
       <div className="chips">
         {[...living, ...wives].map((hero: Hero) => (
@@ -281,4 +284,59 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
       </button>
     </div>
   )
+}
+
+const pct = (value: number | undefined) => Math.round((value ?? 0) * 100)
+const first = (table: Record<string, number> | undefined) => Object.values(table ?? {})[0]
+
+// What each crest stage gives this house (Docs/bloodline.md 7).
+function Perks({ house, stage }: { house: House; stage: number }) {
+  const { t } = useTranslation()
+  const line = house.bloodline
+  const { passive, bond, skill, skillLevel } = houseRules.perks
+  const rows = [
+    t('houses.perk.s1', { text: t(`perk.passive.${line}`, { v: pct(first(passive[line])) }) }),
+    t('houses.perk.s2', { text: t(`perk.bond.${line}`, { v: pct(first(bond[line])) }) }),
+    t('houses.perk.s3', { name: t(`perk.skill.${line}.name`), level: skillLevel, text: t(`perk.skill.${line}.text`, { v: pct(first(skill[line])) }) }),
+    t('houses.perk.s4'),
+    t('houses.perk.s5', { text: t(`perk.secret.${line}`) }),
+  ]
+  return (
+    <details className="perks">
+      <summary>{t('houses.perk.title', { stage })}</summary>
+      <ul>
+        {rows.map((row, index) => <li key={index} className={index < stage ? 'perk-on' : 'muted'}>{index < stage ? '✓ ' : ''}{row}</li>)}
+      </ul>
+    </details>
+  )
+}
+
+// The annex: one of three, once the estate reaches Lv3 (Docs/bloodline.md 5.1).
+function Annex({ house, onAction }: { house: House; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const { annexes } = houseRules
+  if (house.annex) {
+    return <p className="line"><Chip tone="good">{t(`houses.annex.${house.annex}.name`)}</Chip><span className="muted">{t(`houses.annex.${house.annex}.about`, { v: annexValue(house.annex) })}</span></p>
+  }
+  if (house.estate < annexes.estate) {
+    return <p className="muted">{t('houses.annex.locked', { level: annexes.estate })}</p>
+  }
+  return (
+    <div className="column">
+      <p className="muted">{t('houses.annex.pick')}</p>
+      {(annexes.ids as AnnexId[]).map((id) => (
+        <button key={id} type="button" className="hero-row" onClick={() => onAction({ type: 'chooseAnnex', houseId: house.id, annex: id })}>
+          <span className="hero-row-body">
+            <strong>{t(`houses.annex.${id}.name`)}</strong>
+            <span className="muted">{t(`houses.annex.${id}.about`, { v: annexValue(id) })}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function annexValue(id: AnnexId): number {
+  const { annexes } = houseRules
+  return id === 'shrine' ? annexes.shrine : id === 'hall' ? pct(annexes.hall.drillXp) : pct(annexes.library)
 }

@@ -2,6 +2,7 @@ import { magicRules, tavernRules } from './data'
 import type { GameState } from './game'
 import { canWield, gearMods } from './gear'
 import { feel } from './personality'
+import { homeOf, houseRules, houseStage } from './houses'
 import type { Gear, Hero } from './types'
 
 // Heirlooms (Docs/tavern.md): gear left behind by a hero who passed away, or
@@ -31,11 +32,18 @@ export function isHeir(state: GameState, heroId: string, ownerId: string): boole
 // The share an heirloom adds to its own attack and defense for this wearer.
 export function heirloomBonus(state: GameState, hero: Hero, item: Gear): number {
   const heirloom = item.heirloom
-  if (!heirloom || !isHeir(state, hero.id, heirloom.ownerId)) {
+  if (!heirloom) {
+    return 0
+  }
+  // From crest stage 4 a house keeps its heirlooms for all its members, one generation stronger (Docs/bloodline.md 7).
+  const home = homeOf(state, hero)
+  const legacy = home != null && heirloom.family === home.name && houseStage(state, home) >= 4
+  if (!legacy && !isHeir(state, hero.id, heirloom.ownerId)) {
     return 0
   }
   const steps = tavernRules.heirloom.bonus
-  return steps[Math.min(steps.length, heirloom.generations) - 1] ?? 0
+  const generations = heirloom.generations + (legacy ? houseRules.perks.heirloomGenerations : 0)
+  return steps[Math.min(steps.length, generations) - 1] ?? 0
 }
 
 // Extra attack and defense from everything a hero wears that came down the family.

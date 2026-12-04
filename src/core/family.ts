@@ -2,7 +2,7 @@ import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type BloodForecast } from './blood'
-import { crestPotential, hasBed, houseByName, housing, takeBed } from './houses'
+import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
 import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
@@ -345,7 +345,7 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
     }
     nonce += 1
     takeBed(plan, home)
-    const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name) + crestPotential(state, home))
+    const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, houseBonus(state, home, father), libraryExtra(home))
     // A baby never takes a name already in the village (2026-12-02).
     const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)
     named.add(child!.name)
@@ -389,7 +389,13 @@ export function inheritGift(id: string, mother: Hero, father: Hero): GiftId | un
   return rollGift(id, giftRules.chance)
 }
 
-export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonus = 0): Hero {
+// What the father's house adds to a child's potential: its legends (more with a
+// shrine annex) and its crest stage (Docs/bloodline.md 5.1, 6.1).
+function houseBonus(state: GameState, home: ReturnType<typeof houseByName>, father: Hero): number {
+  return Math.round(legendBonus(state, father.family ?? father.name) * shrineScale(home)) + crestPotential(state, home)
+}
+
+export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonus = 0, bloodExtra = 0): Hero {
   const gender: Gender = rng.next() < 0.5 ? 'male' : 'female'
   const genius = rng.next() < familyRules.geniusChance
   let classId = rng.next() < 0.5 ? mother.classId : father.classId
@@ -441,7 +447,7 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     parents: [mother.id, father.id],
     grandparents: [...(mother.parents ?? []), ...(father.parents ?? [])],
     genes,
-    blood: inheritBlood(id, mother, father, isLegend(mother)),
+    blood: inheritBlood(id, mother, father, isLegend(mother), bloodExtra),
   })
 }
 
@@ -470,11 +476,11 @@ export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast
   const mother = a.gender === 'female' ? a : b
   const father = mother === a ? b : a
   const home = houseByName(state, father.family ?? father.name)
-  const bonus = legendBonus(state, father.family ?? father.name) + crestPotential(state, home)
+  const bonus = houseBonus(state, home, father)
   const base = Math.max(mother.potential, father.potential) * familyRules.potentialHigh + Math.min(mother.potential, father.potential) * (1 - familyRules.potentialHigh) + bonus
   const low = clamp(Math.round(base - familyRules.potentialSpread), 0, POTENTIAL_MAX)
   const high = clamp(Math.round(base + familyRules.potentialSpread), 0, POTENTIAL_MAX)
-  return { blood: forecastBlood(mother, father, isLegend(mother)), potential: [low, high] }
+  return { blood: forecastBlood(mother, father, isLegend(mother), libraryExtra(home)), potential: [low, high] }
 }
 
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {

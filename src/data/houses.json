@@ -1,26 +1,264 @@
 {
   "unlockTown": 4,
   "plots": [
-    { "town": 4, "count": 2 },
-    { "town": 6, "count": 3 },
-    { "town": 8, "count": 5 },
-    { "town": 9, "count": 6 },
-    { "town": 10, "count": 7 }
+    {
+      "town": 4,
+      "count": 2
+    },
+    {
+      "town": 6,
+      "count": 3
+    },
+    {
+      "town": 8,
+      "count": 5
+    },
+    {
+      "town": 9,
+      "count": 6
+    },
+    {
+      "town": 10,
+      "count": 7
+    }
   ],
-  "found": { "gold": 100 },
-  "estate": [
-    { "level": 1, "gold": 120, "wood": 40, "stone": 40, "iron": 0, "ms": 1800000, "beds": 4 },
-    { "level": 2, "gold": 260, "wood": 160, "stone": 160, "iron": 10, "ms": 3600000, "beds": 6 },
-    { "level": 3, "gold": 520, "wood": 800, "stone": 800, "iron": 30, "bone": 400, "crystal": 100, "ms": 10800000, "beds": 8 },
-    { "level": 4, "gold": 900, "wood": 1600, "stone": 1600, "iron": 60, "bone": 1000, "crystal": 300, "herb": 200, "ms": 21600000, "beds": 10 },
-    { "level": 5, "gold": 1500, "wood": 3000, "stone": 3000, "iron": 100, "bone": 2500, "crystal": 800, "herb": 500, "ms": 43200000, "beds": 12 }
-  ],
-  "fame": { "birth": 10, "adult": 20, "perTier": 1, "legend": 50 },
-  "stages": [0, 100, 300, 700, 1400],
-  "crest": {
-    "colors": ["#b3261e", "#1f5fae", "#2e7d32", "#c99a06", "#6a3d9a", "#37474f", "#d35400", "#00838f"],
-    "patterns": ["lion", "eagle", "tree", "sun", "moon", "sword", "rose", "tower"]
+  "found": {
+    "gold": 100
   },
-  "bloodlines": ["steel", "radiance", "arcane", "hawk", "shadow", "melody", "grove", "dragon"],
-  "foundable": ["steel", "radiance", "arcane", "hawk", "shadow", "melody", "grove"]
+  "estate": [
+    {
+      "level": 1,
+      "gold": 120,
+      "wood": 40,
+      "stone": 40,
+      "iron": 0,
+      "ms": 1800000,
+      "beds": 4
+    },
+    {
+      "level": 2,
+      "gold": 260,
+      "wood": 160,
+      "stone": 160,
+      "iron": 10,
+      "ms": 3600000,
+      "beds": 6
+    },
+    {
+      "level": 3,
+      "gold": 520,
+      "wood": 800,
+      "stone": 800,
+      "iron": 30,
+      "bone": 400,
+      "crystal": 100,
+      "ms": 10800000,
+      "beds": 8
+    },
+    {
+      "level": 4,
+      "gold": 900,
+      "wood": 1600,
+      "stone": 1600,
+      "iron": 60,
+      "bone": 1000,
+      "crystal": 300,
+      "herb": 200,
+      "ms": 21600000,
+      "beds": 10
+    },
+    {
+      "level": 5,
+      "gold": 1500,
+      "wood": 3000,
+      "stone": 3000,
+      "iron": 100,
+      "bone": 2500,
+      "crystal": 800,
+      "herb": 500,
+      "ms": 43200000,
+      "beds": 12
+    }
+  ],
+  "fame": {
+    "birth": 10,
+    "adult": 20,
+    "perTier": 1,
+    "legend": 50
+  },
+  "stages": [
+    0,
+    100,
+    300,
+    700,
+    1400
+  ],
+  "crest": {
+    "colors": [
+      "#b3261e",
+      "#1f5fae",
+      "#2e7d32",
+      "#c99a06",
+      "#6a3d9a",
+      "#37474f",
+      "#d35400",
+      "#00838f"
+    ],
+    "patterns": [
+      "lion",
+      "eagle",
+      "tree",
+      "sun",
+      "moon",
+      "sword",
+      "rose",
+      "tower"
+    ]
+  },
+  "bloodlines": [
+    "steel",
+    "radiance",
+    "arcane",
+    "hawk",
+    "shadow",
+    "melody",
+    "grove",
+    "dragon"
+  ],
+  "foundable": [
+    "steel",
+    "radiance",
+    "arcane",
+    "hawk",
+    "shadow",
+    "melody",
+    "grove"
+  ],
+  "perks": {
+    "passive": {
+      "steel": {
+        "defense": 0.04
+      },
+      "radiance": {
+        "heal": 0.05
+      },
+      "arcane": {
+        "spell": 0.05
+      },
+      "hawk": {
+        "crit": 0.03
+      },
+      "shadow": {
+        "dodge": 0.03
+      },
+      "melody": {
+        "morale": 0.1
+      },
+      "grove": {
+        "poison": 0.15
+      },
+      "dragon": {
+        "fire": 0.15
+      }
+    },
+    "bond": {
+      "steel": {
+        "guard": 0.05
+      },
+      "radiance": {
+        "healTaken": 0.1
+      },
+      "arcane": {
+        "pierce": 0.1
+      },
+      "hawk": {
+        "critDamage": 0.15
+      },
+      "shadow": {
+        "dodge": 0.03
+      },
+      "melody": {
+        "speed": 0.05
+      },
+      "grove": {
+        "regen": 0.01
+      },
+      "dragon": {
+        "attack": 0.05
+      }
+    },
+    "skill": {
+      "steel": {
+        "partyGuard": 0.05
+      },
+      "radiance": {
+        "partyHoly": 0.1
+      },
+      "arcane": {
+        "partyAttack": 0.05
+      },
+      "hawk": {
+        "partyCrit": 0.05
+      },
+      "shadow": {
+        "enemyMiss": 0.04
+      },
+      "melody": {
+        "partySpeed": 0.06
+      },
+      "grove": {
+        "regen": 0.02
+      },
+      "dragon": {
+        "partyAttack": 0.03,
+        "partyGuard": 0.03
+      }
+    },
+    "skillLevel": 10,
+    "secret": {
+      "share": 0.5,
+      "tests": {
+        "steel": [
+          "shell"
+        ],
+        "arcane": [
+          "shell"
+        ],
+        "radiance": [
+          "curse"
+        ],
+        "hawk": [
+          "regen"
+        ],
+        "grove": [
+          "regen",
+          "curse"
+        ],
+        "shadow": [
+          "mark"
+        ],
+        "melody": [
+          "charm"
+        ],
+        "dragon": [
+          "enrage"
+        ]
+      }
+    },
+    "heirloomGenerations": 1
+  },
+  "annexes": {
+    "estate": 3,
+    "ids": [
+      "shrine",
+      "hall",
+      "library"
+    ],
+    "shrine": 1.5,
+    "hall": {
+      "drillXp": 0.25,
+      "skill": 1.5
+    },
+    "library": 0.15
+  }
 }

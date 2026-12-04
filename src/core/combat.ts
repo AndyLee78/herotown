@@ -7,6 +7,7 @@ import { moraleScale } from './morale'
 import type { Rng } from './rng'
 import type { AffixId, BossPhase, BossTests, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
 import { seasonedOf } from './veteran'
+import houseData from '../data/houses.json'
 
 export type BattleUnit = {
   id: string
@@ -147,6 +148,8 @@ export type BattleUnit = {
   fireproof: boolean
   mender: boolean
   thorns: boolean
+  // Less from burning: a dragon house's passive (Docs/bloodline.md 7).
+  fireWard?: number
   purgeEvery: number
   enrageAt: number
   enraged: boolean
@@ -353,7 +356,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
   const maxHp = Math.max(1, Math.round(baseHp * injuryScale))
   const trinkets = heroTrinkets(hero)
   const spirit = moraleScale(hero)
-  return {
+  const unit: BattleUnit = {
     id: hero.id,
     refId: hero.id,
     name: hero.name,
@@ -450,6 +453,56 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     shieldShare: learned.shield,
     partyHoly: learned.partyHoly,
     partyFirstStrike: learned.partyFirstStrike,
+  }
+  applyHouse(unit, member, klass.attackStat === 'int')
+  return unit
+}
+
+type PerkTable = Record<string, Record<string, number> | undefined>
+const perks = houseData.perks as unknown as { passive: PerkTable; bond: PerkTable; skill: PerkTable; skillLevel: number; secret: { share: number; tests: Record<string, TestId[] | undefined> } }
+
+// House perks by crest stage (Docs/bloodline.md 7): 1 a passive for every
+// member, 2 a bond when kin go together, 3 the house skill (from Lv10; a
+// training hall annex makes it stronger), 5 the secret art against the
+// line's boss tests. Stage 4 (heirlooms) is in heirloom.ts.
+function applyHouse(unit: BattleUnit, member: PartyMember, caster: boolean) {
+  const house = member.house
+  if (!house || house.stage < 1) return
+  const line = house.bloodline
+  const passive = perks.passive[line] ?? {}
+  unit.defense *= 1 + (passive.defense ?? 0)
+  unit.heal *= 1 + (passive.heal ?? 0)
+  if (caster) unit.attack *= 1 + (passive.spell ?? 0)
+  unit.crit += passive.crit ?? 0
+  unit.dodge = Math.min(trainingRules.dodgeCap, unit.dodge + (passive.dodge ?? 0))
+  unit.poisonWard *= 1 - (passive.poison ?? 0)
+  unit.fireWard = 1 - (passive.fire ?? 0)
+  if (house.stage >= 2 && house.bond) {
+    const bond = perks.bond[line] ?? {}
+    unit.guard = 1 - (1 - unit.guard) * (1 - (bond.guard ?? 0))
+    unit.healTaken += bond.healTaken ?? 0
+    unit.pierce = Math.min(1, unit.pierce + (bond.pierce ?? 0))
+    unit.critDamage += bond.critDamage ?? 0
+    unit.dodge = Math.min(trainingRules.dodgeCap, unit.dodge + (bond.dodge ?? 0))
+    unit.speed *= 1 + (bond.speed ?? 0)
+    unit.regen += bond.regen ?? 0
+    unit.attack *= 1 + (bond.attack ?? 0)
+  }
+  if (house.stage >= 3 && member.hero.level >= perks.skillLevel) {
+    const skill = perks.skill[line] ?? {}
+    const power = house.annex === 'hall' ? houseData.annexes.hall.skill : 1
+    unit.partyGuard += (skill.partyGuard ?? 0) * power
+    unit.partyAttack += (skill.partyAttack ?? 0) * power
+    unit.partyHoly += (skill.partyHoly ?? 0) * power
+    unit.partyCrit += (skill.partyCrit ?? 0) * power
+    unit.partySpeed += (skill.partySpeed ?? 0) * power
+    unit.enemyMiss += (skill.enemyMiss ?? 0) * power
+    unit.regen += (skill.regen ?? 0) * power
+  }
+  if (house.stage >= 5) {
+    for (const test of perks.secret.tests[line] ?? []) {
+      unit.seasoned = { ...unit.seasoned, [test]: Math.max(unit.seasoned[test] ?? 0, perks.secret.share) }
+    }
   }
 }
 
@@ -622,7 +675,7 @@ export function simulateFloor(
         }
       }
       if (actor.burn > 0) {
-        hurt(actor, Math.max(1, Math.round(actor.burn * actor.poisonWard)), tick, log, 'log.burn')
+        hurt(actor, Math.max(1, Math.round(actor.burn * actor.poisonWard * (actor.fireWard ?? 1))), tick, log, 'log.burn')
         advancePhases(enemies, monsterScale, tick, log, affixes)
         if (actor.hp <= 0) {
           continue
