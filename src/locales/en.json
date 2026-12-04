@@ -51,7 +51,7 @@
     "hp": "Health {{hp}}/{{max}}",
     "full": "Full health",
     "killed": "Defeated this week",
-    "onReturn": "This expedition’s damage counts when the party returns."
+    "onReturn": "This expedition’s damage counts when the party returns. Heroes who fall in the raid come home critical, not dead."
   },
   "invasion": {
     "leaderTest": "The raiders' leader will test you with: {{tests}}. Set prepared parties on the walls.",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dungeonById } from './data'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
+import { autoFormation } from './formation'
 import { createHero } from './hero'
 import { solvedOrdeals, unsolvedOrdeals, type Answerer, type OrdealId } from './ordeals'
 import { raidOrdeal } from './raid'
@@ -81,6 +82,19 @@ describe('bloodline trials', () => {
       expect(starterWinRates(parties, id, dungeon.recommendedLevel, preparedLoadout(id, dungeon.recommendedLevel, floors), 2).mean, `${id} ${drop}`).toBe(0)
     }
   }, 120_000)
+
+  it('bring their answerers in the auto formation, even below the strongest', () => {
+    const strong = party().map(({ hero }) => ({ ...hero, level: 50 }))
+    const extra = (id: string, classId: ClassId, blood: Hero['blood'], level = 41) => ({ ...createHero({ id, name: id, gender: 'female', classId, age: 25, level, potentials: stats, potential: 60 }), blood })
+    const roster = [...strong, extra('g', 'cleric', { main: strand('grove', 2) }), extra('w', 'warrior', { main: strand('steel', 1) })]
+    const slots = autoFormation(roster, new Set(), 'sunken_capital')
+    expect(slots.map(({ id }) => id)).toContain('g')
+    expect(slots.map(({ id }) => id)).not.toContain('w')
+    // A young heir far below the dungeon is not dragged along.
+    const young = autoFormation([...strong, extra('k', 'cleric', { main: strand('grove', 2) }, 15)], new Set(), 'sunken_capital')
+    expect(young.map(({ id }) => id)).not.toContain('k')
+    expect(slots).toHaveLength(5)
+  })
 
   it('go on the late raid tiers and the deep abyss', () => {
     expect(raidOrdeal('lich', 2)).toEqual({})

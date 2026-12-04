@@ -84,6 +84,16 @@ describe('auto care and auto training', () => {
     expect(ticked.drills.map((drill) => drill.heroId)).toEqual(['low'])
   })
 
+  it('passes over a hero already at the level cap (G7)', () => {
+    // Potential 0 stops at level 20; the mage behind the veterans can still grow.
+    const veterans = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...hero(id, 'warrior', 30), potential: 90 }))
+    const capped = { ...hero('cap', 'archer', 20), potential: 0 }
+    let state = town({ roster: [...veterans, capped, { ...hero('mid', 'mage', 25), potential: 90 }] })
+    state = reduce(state, { type: 'automation', drill: true })
+    const ticked = reduce(state, { type: 'catchUp', now: now + 1000 })
+    expect(ticked.drills.map((drill) => drill.heroId)).toEqual(['mid'])
+  })
+
   it('opens a version 16 save with care on, training off and empty queues', () => {
     const old = { ...town(), version: 16 } as Record<string, unknown>
     delete old.automation

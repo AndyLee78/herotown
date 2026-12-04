@@ -56,6 +56,15 @@ describe('casualty alert', () => {
     expect(home.casualties).toEqual([expect.objectContaining({ heroId: 't', kind: 'critical' })])
   })
 
+  it('leaves a hero who falls in the raid critical, with no grave (G7, 2026-12-04)', () => {
+    const out = tripWith('dead')
+    const raid = { ...out, expeditions: [{ ...out.expeditions[0]!, dungeonId: 'raid' }] }
+    const home = reduce(raid, { type: 'catchUp', now: raid.expeditions[0]!.returnAt + 1 })
+    expect(home.roster.find((entry) => entry.id === 't')).toMatchObject({ condition: 'critical', deaths: 0 })
+    expect(home.graveyard).toHaveLength(out.graveyard.length)
+    expect(home.casualties).toEqual([expect.objectContaining({ heroId: 't', kind: 'critical' })])
+  })
+
   it('records nothing when everyone comes home well', () => {
     const state = village()
     const sent = reduce(state, { type: 'depart', presetId: state.presetId, confirm: true, now })

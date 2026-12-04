@@ -86,3 +86,33 @@ export function unsolvedOrdeals(members: Answerer[], ordeal: Ordeal): OrdealId[]
   const solved = solvedOrdeals(members, ordeal)
   return ordeal.ids.filter((id) => !solved.includes(id))
 }
+
+// All the trials a set of floors puts, at the highest grade any of them asks.
+export function floorsOrdeal(floors: readonly { ordeals?: Ordeal }[]): Ordeal | undefined {
+  const all = floors.flatMap((floor) => (floor.ordeals ? [floor.ordeals] : []))
+  if (!all.length) return undefined
+  return { ids: [...new Set(all.flatMap((entry) => entry.ids))], grade: Math.max(...all.map((entry) => entry.grade)) }
+}
+
+// Who to bring for the trials: greedily the hero who answers the most still
+// open, in the pool's order, until all are answered or nobody adds one.
+export function pickAnswerers<T extends Answerer>(pool: readonly T[], ordeal: Ordeal, size: number): T[] {
+  const picked: T[] = []
+  let solved = 0
+  while (picked.length < size && solved < ordeal.ids.length) {
+    let best: T | undefined
+    let bestCount = solved
+    for (const member of pool) {
+      if (picked.includes(member)) continue
+      const count = solvedOrdeals([...picked, member], ordeal).length
+      if (count > bestCount) {
+        best = member
+        bestCount = count
+      }
+    }
+    if (!best) break
+    picked.push(best)
+    solved = bestCount
+  }
+  return picked
+}

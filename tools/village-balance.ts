@@ -3,7 +3,10 @@ import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
 import { alchemyRules, classById, dungeonById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
-import { bedsTaken, isLegend } from '../src/core/family'
+import { bedsTaken, canCourt, isLegend } from '../src/core/family'
+import { canFound, districtOpen, estateCost, foundingLines, freePlots, homeOf, houseRules, perkOf } from '../src/core/houses'
+import { hasLine } from '../src/core/blood'
+import { floorsOrdeal, pickAnswerers, solvedOrdeals, type Answerer } from '../src/core/ordeals'
 import { fountainWishes } from '../src/core/fountain'
 import { bedCount, busyHeroIds, promotionMaterials, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
 import { gearMods, optionRange } from '../src/core/gear'
@@ -19,7 +22,7 @@ import { nestRevealed, seasonKey } from '../src/core/nest'
 import { currentRaid, raidBoss, raidWeek } from '../src/core/raid'
 import { gatherLeft } from '../src/core/tavern'
 import { ESSENCES, freshVault, specialBlock, type Vault, type VaultKey } from '../src/core/trials'
-import type { Gear, Hero, PotionId } from '../src/core/types'
+import type { BloodlineId, Gear, Hero, PotionId } from '../src/core/types'
 import { skillChoices } from './curve'
 
 const minute = 60_000
@@ -64,6 +67,9 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   let gatherings = 0
   let festivals = 0
   const times: Record<string, number> = {}
+  const deaths: Record<string, number> = {}
+  const drillSamples = { total: 0, on: 0, running: 0, warned: 0, poor: 0 }
+  const seenDeaths = new Set<string>()
   const totals: Partial<Record<Block, number>> = {}
   const beforeSeven: Partial<Record<Block, number>> = {}
   const streaks: Partial<Record<Block, number>> = {}
@@ -232,6 +238,11 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     }
   }
   function record() {
+    drillSamples.total += 1
+    if (state.automation.drill) drillSamples.on += 1
+    drillSamples.running += state.drills.length
+    if (state.gold < 150) drillSamples.poor += 1
+    if (raidAndInvasion && warned(state, now)) drillSamples.warned += 1
     const level = townLevelOf(state).level
     if (raidAndInvasion && level >= endgameRules.raid.unlockTown) raidSample(raidWeek(now))
     if (level > priorLevel) {
@@ -259,6 +270,27 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     if (state.roster.some(({ spouseId }) => spouseId)) mark('marriage')
     if (state.roster.some(({ parents }) => parents)) mark('birth')
     if (state.comingOfAge.length) mark('coming of age')
+    for (const fallen of state.casualties ?? []) {
+      const key = `${fallen.heroId}:${fallen.at}`
+      if (fallen.kind !== 'dead' || seenDeaths.has(key)) continue
+      seenDeaths.add(key)
+      const hero = state.roster.find(({ id }) => id === fallen.heroId) ?? state.graveyard.find(({ id }) => id === fallen.heroId)
+      const where = `${fallen.dungeonId} L${Math.floor((hero?.level ?? 0) / 10) * 10}s`
+      deaths[where] = (deaths[where] ?? 0) + 1
+    }
+    // Bloodline milestones (Docs/bloodline.md 3).
+    const living = state.roster.filter((hero) => hero.condition !== 'dead')
+    const strands = (hero: Hero) => [hero.blood?.main, hero.blood?.side].filter((strand) => strand != null)
+    const lineSet = (level: number) => new Set(living.filter(canDeploy).flatMap((hero) => strands(hero).filter((strand) => strand.level >= level).map(({ id }) => id)))
+    if (living.some((hero) => strands(hero).some(({ level }) => level >= 2))) mark('line 2')
+    if (living.some((hero) => strands(hero).some(({ level }) => level >= 3))) mark('line 3')
+    if (living.some((hero) => classById(hero.classId).bloodline)) mark('blood class')
+    if (living.some((hero) => classById(hero.classId).bloodline && canDeploy(hero))) mark('blood class adult')
+    if (lineSet(2).size >= 3) mark('3 lines at 2')
+    if (lineSet(3).size >= 1) mark('adult line 3')
+    if (lineSet(3).size >= 5) mark('5 lines at 3')
+    if ((state.houses ?? []).length >= 5) mark('5 houses')
+    if ((state.houses ?? []).some(({ estate }) => estate >= 5)) mark('estate 5')
     if (state.retirees.length) mark('retirement')
     if (state.roster.some(isLegend) || state.retirees.some(({ hero }) => isLegend(hero)) || state.graveyard.some(({ legend }) => legend)) mark('legend qualification')
     if (state.graveyard.some(({ legend }) => legend) || (state.buildings.legends > 0 && state.retirees.some(({ hero }) => isLegend(hero)))) mark('hall legend')
@@ -272,14 +304,17 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (cast({ type: 'trade', material, amount: missing })) bought += before - state.gold
     }
   }
-  function prepareParty() {
+  function prepareParty(first: Hero[] = []) {
     if (state.expeditions.length) return
     const busy = busyHeroIds(state)
-    const eligible = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id))
+    // Nobody far below the strongest goes with the main party (G7): with the
+    // veterans out on auto runs, children filled it and died in raids.
+    const top = Math.max(0, ...state.roster.filter(canDeploy).map(({ level }) => level))
+    const eligible = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && hero.level >= top - 15)
       .sort((a, b) => b.level - a.level)
-    const tank = eligible.find((hero) => roleRank(hero) === 0)
-    const healer = eligible.find((hero) => roleRank(hero) === 1)
-    const ordered = [...new Set([tank, healer, ...eligible])].filter((hero): hero is Hero => hero != null).slice(0, combatRules.maxParty)
+    const tank = first.find((hero) => roleRank(hero) === 0) ?? eligible.find((hero) => roleRank(hero) === 0)
+    const healer = first.find((hero) => roleRank(hero) === 1) ?? eligible.find((hero) => roleRank(hero) === 1)
+    const ordered = [...new Set([...first, tank, healer, ...eligible])].filter((hero): hero is Hero => hero != null).slice(0, combatRules.maxParty)
     const current = presetById(state, state.presetId)?.slots ?? []
     if (current.length === ordered.length && current.every(({ id }) => ordered.some((hero) => hero.id === id))) return
     for (const slot of current) state = reduce(state, { type: 'remove', id: slot.id })
@@ -297,7 +332,9 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     // they were out with another preset the main party went without a healer.
     const able = state.roster.filter(canDeploy).sort((a, b) => b.level - a.level)
     for (const keep of [able.find((hero) => roleRank(hero) === 0), able.find((hero) => roleRank(hero) === 1)]) if (keep) taken.add(keep.id)
-    let free = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && !taken.has(hero.id)).sort((a, b) => b.level - a.level)
+    // Nobody goes on auto runs below the dungeon's level: young heirs die there (G7).
+    const floor = state.auto.dungeonId ? dungeonById(state.auto.dungeonId).recommendedLevel : 0
+    let free = state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && !taken.has(hero.id) && hero.level >= floor).sort((a, b) => b.level - a.level)
     for (const preset of others) {
       const tank = free.find((hero) => roleRank(hero) === 0)
       const healer = free.find((hero) => roleRank(hero) === 1)
@@ -313,7 +350,74 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const ids = new Set(presetById(state, state.presetId)?.slots.map(({ id }) => id))
     return state.roster.filter((hero) => ids.has(hero.id) && canDeploy(hero))
   }
+  // Houses and bloodlines (Docs/bloodline.md, G7): the player founds a house
+  // for every married man while plots last, spreading over the lines the
+  // trials ask for; keeps the estate work going; takes the library; and
+  // matches each house's sons to the women who raise the line, declining
+  // other proposals for them. SIM_NO_HOUSES=1 turns this off.
+  const lineGoal: BloodlineId[] = ['steel', 'radiance', 'shadow', 'melody', 'hawk', 'grove', 'arcane']
+  const answerer = (hero: Hero): Answerer => {
+    const perk = perkOf(state, hero)
+    return { hero, ...(perk ? { house: { bloodline: perk.bloodline, stage: perk.stage } } : {}) }
+  }
+  const matches = new Map<string, string>()
+  const hireable = (hero: Hero) => state.gold >= hireCost(hero) + (state.roster.length >= 3 ? 60 : 0)
+  function tendHouses() {
+    if (process.env.SIM_NO_HOUSES || !districtOpen(state)) return
+    for (const hero of state.roster) {
+      if (!freePlots(state).length) break
+      if (!canFound(state, hero) || state.gold < houseRules.found.gold + 50) continue
+      const held = (state.houses ?? []).map(({ bloodline }) => bloodline)
+      const count = (line: BloodlineId) => held.filter((entry) => entry === line).length
+      const rank = (line: BloodlineId) => lineGoal.indexOf(line) < 0 ? 99 : lineGoal.indexOf(line)
+      const line = [...foundingLines(hero)].sort((a, b) => count(a) - count(b) || rank(a) - rank(b))[0]!
+      const crest = { color: held.length % houseRules.crest.colors.length, pattern: houseRules.crest.patterns[held.length % houseRules.crest.patterns.length]! }
+      if (cast({ type: 'foundHouse', heroId: hero.id, crest, bloodline: line, now })) mark(`house ${(state.houses ?? []).length}`)
+    }
+    if (!state.estateWork) {
+      const house = [...(state.houses ?? [])].filter(({ estate }) => estate < 5).sort((a, b) => a.estate - b.estate)[0]
+      const cost = house ? estateCost(house.estate + 1) : undefined
+      // Estates wait on the next town promotion's materials (2026-12-04, G7).
+      const rule = nextPromotion()
+      const keep: Partial<Record<MaterialName, number>> = rule && lateGame ? promotionMaterials(rule.level) : {}
+      const spare = cost && (Object.keys(state.materials) as MaterialName[]).every((key) => state.materials[key] - ((cost as Cost)[key] ?? 0) >= (keep[key] ?? 0))
+      if (house && cost && spare && state.gold >= cost.gold + 300) {
+        if (cast({ type: 'buildEstate', houseId: house.id, now })) mark(`estate ${house.estate + 1}`)
+      }
+    }
+    for (const house of state.houses ?? []) {
+      if (house.estate >= 3 && !house.annex) cast({ type: 'chooseAnnex', houseId: house.id, annex: 'library' })
+    }
+    // Matches: each single son of a house, his best single woman.
+    matches.clear()
+    const singles = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead' && hero.spouseId == null)
+    const women = singles.filter(({ gender }) => gender === 'female')
+    const score = (line: BloodlineId, woman: Hero) => (hasLine(woman, line) ? 100 : 0) + (isLegend(woman) || woman.potential >= 90 ? 40 : 0) + woman.potential / 10 + (woman.blood?.main && woman.blood.main.id !== line ? 5 : 0)
+    // Lines with the fewest strength-3 heroes court first: the last trials
+    // want five different lines at 3, not one line many times (G7).
+    const strong = (line: BloodlineId) => state.roster.filter((hero) => hero.condition !== 'dead' && [hero.blood?.main, hero.blood?.side].some((strand) => strand?.id === line && strand.level >= 3)).length
+    const men = singles.filter((hero) => hero.gender === 'male' && homeOf(state, hero))
+      .sort((a, b) => strong(homeOf(state, a)!.bloodline) - strong(homeOf(state, b)!.bloodline) || b.potential - a.potential)
+    const taken = new Set<string>()
+    for (const man of men) {
+      const line = homeOf(state, man)!.bloodline
+      const bride = women.filter((woman) => !taken.has(woman.id) && canCourt(man, woman, now)).sort((a, b) => score(line, b) - score(line, a))[0]
+      if (!bride) {
+        // No bride at home: a woman from the inn (G7), the best for the line.
+        const guest = state.visitors.filter((hero) => hero.gender === 'female' && !isChild(hero) && hireable(hero))
+          .sort((a, b) => score(line, b) - score(line, a))[0]
+        if (guest && bedsTaken(state) < bedCount(state.buildings.house)) cast({ type: 'hire', id: guest.id, now })
+        continue
+      }
+      taken.add(bride.id)
+      matches.set(man.id, bride.id)
+      matches.set(bride.id, man.id)
+      const proposed = state.proposals.some(({ a, b }) => [a, b].includes(man.id) || [a, b].includes(bride.id))
+      if (!proposed && state.gold >= 400) cast({ type: 'matchmake', a: man.id, b: bride.id, now })
+    }
+  }
   function upkeep() {
+    tendHouses()
     while (fountainWishes(state, now) > 0) if (!cast({ type: 'wish', now })) break
     // Close each story chapter once its goal is met (2026-12-03): a player
     // reads it and takes the first reward; the paladin opens at chapter 5.
@@ -321,7 +425,10 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (!cast({ type: 'closeChapter', choice: ready.choices[0]!.id, now })) break
       mark(`chapter ${state.chapter}`)
     }
-    for (const proposal of state.proposals) cast({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now })
+    for (const proposal of state.proposals) {
+      const fits = (!matches.has(proposal.a) && !matches.has(proposal.b)) || matches.get(proposal.a) === proposal.b
+      cast({ type: fits ? 'acceptProposal' : 'declineProposal', a: proposal.a, b: proposal.b, now })
+    }
     const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
     const goal = Math.min(simParties > 1 && state.buildings.guild >= 3 ? simParties * combatRules.maxParty : state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
     // Best potential first within a role; a veteran only when gold allows.
@@ -332,6 +439,13 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (!hireable(hero)) continue
       const cost = hireCost(hero)
       if (cast({ type: 'hire', id: hero.id, now })) growth.hires.push({ day: (now - start) / day, level: hero.level, potential: hero.potential, limit: levelLimit(hero.potential), cost, prospect: !!hero.prospect })
+    }
+    // A noble visitor brings a line: worth a bed when the village lacks it.
+    if (!process.env.SIM_NO_HOUSES) for (const hero of state.visitors) {
+      const line = hero.blood?.main?.id
+      if (!line || state.roster.some((member) => hasLine(member, line) && member.condition !== 'dead')) continue
+      if (bedsTaken(state) >= bedCount(state.buildings.house) || !hireable(hero)) continue
+      cast({ type: 'hire', id: hero.id, now })
     }
     // Call new visitors when none is worth hiring and the price is small.
     const info = innRefreshInfo(state, now)
@@ -379,9 +493,16 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       mark('coming of age')
       state = reduce(state, { type: 'seenAdults' })
     }
+    // Careers fill the roles the parties lack (G7): a house's children follow
+    // their parents' classes, and once the inn's healers are gone nobody heals.
+    // A child born to a bloodline class keeps it.
     if (state.buildings.school > 0) for (const child of state.roster) {
       if (isChild(child) && child.age >= schoolRules.minAge && !child.school && state.gold >= 60) {
-        cast({ type: 'enroll', heroId: child.id, focus: 'vit', career: null })
+        const parties = Math.max(1, simParties)
+        const plans = state.roster.filter((hero) => hero.condition !== 'dead').map((hero) => hero.school?.career ?? hero.classId)
+        const short = (role: 'tank' | 'healer') => plans.filter((id) => classById(id).role === role).length < parties + 1
+        const career = classById(child.classId).bloodline ? null : short('healer') && classById(child.classId).role !== 'healer' ? 'cleric' : short('tank') && classById(child.classId).role !== 'tank' ? 'warrior' : null
+        cast({ type: 'enroll', heroId: child.id, focus: 'vit', career })
       }
     }
     const holding = raidAndInvasion && warned(state, now)
@@ -556,12 +677,15 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       .sort((a, b) => Number(b.recommendedLevel <= strength) - Number(a.recommendedLevel <= strength)
         || (a.recommendedLevel <= strength ? b.recommendedLevel - a.recommendedLevel : a.recommendedLevel - b.recommendedLevel)
         || ((offering?.[b.element!] ?? 0) - state.vault[b.element!]) - ((offering?.[a.element!] ?? 0) - state.vault[a.element!]))[0]
-    const raid = raidAndInvasion && now >= raidRetryAt && dungeonUnlocked(state, 'raid') && !currentRaid(state, now).killed
+    // Raids and trials only with a party up to them (G7): a village whose
+    // veterans had fallen sent its children, and lost them.
+    const raid = raidAndInvasion && now >= raidRetryAt && dungeonUnlocked(state, 'raid') && !currentRaid(state, now).killed && strength >= dungeonById('raid').recommendedLevel
     const event = lateStart != null && eventRunsLeft(state) > 0 ? eventDungeonId(state) : undefined
     // Today's trials first: they are limited per day and feed the promotions'
     // essences; the raid's pool waits all week (2026-12-01).
     const doable = trial && trial.recommendedLevel <= strength ? trial : undefined
-    const target = doable?.id ?? (raid ? 'raid' : trial?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) && strength >= dungeonById('abyss').recommendedLevel ? 'abyss' : undefined))
+    const near = trial && trial.recommendedLevel <= strength + 5 ? trial : undefined
+    const target = doable?.id ?? (raid ? 'raid' : near?.id ?? event ?? (now >= abyssRetryAt && !specialBlock(state, 'abyss', now) && strength >= dungeonById('abyss').recommendedLevel ? 'abyss' : undefined))
     if (!target) return false
     state = reduce(state, { type: 'dungeon', id: target })
     const preset = presetById(state, state.presetId)!
@@ -572,6 +696,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     }
     if (!cast({ type: 'depart', presetId: state.presetId, confirm: true, now })) return false
     if (target === 'raid') {
+      if (process.env.SIM_DEBUG_RAID) console.log('raid', ((now - start) / day).toFixed(1), state.expeditions.at(-1)!.heroIds.map((heroId) => state.roster.find(({ id }) => id === heroId)?.level).join(','))
       specialRuns.raid += 1
       const trip = state.expeditions.at(-1)!
       const progress = trip.raid!
@@ -609,8 +734,16 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     if (members.some(({ fatigue }) => fatigue >= lifeRules.fatigue.exhaustedAt)
       || (autoExpected && members.some((hero) => !hurt(hero)) && ableAuto.length === 0)) blocks.add('fatigue')
     if (members.length === 0 || members.some(hurt) || members.some(({ fatigue }) => fatigue >= lifeRules.fatigue.exhaustedAt)) return
+    // A dungeon whose trials nobody free can answer is left for later (its warning says so).
+    const free = state.roster.filter((hero) => canDeploy(hero) && !busyHeroIds(state).has(hero.id)).map(answerer)
+    // Answerers must be near the dungeon's level, or the heirs die there (G7).
+    const ready = (id: string) => free.filter(({ hero }) => (hero as Hero).level >= dungeonById(id).recommendedLevel - 4)
+    const answerable = (id: string) => {
+      const ordeal = floorsOrdeal(dungeonById(id).floors)
+      return !ordeal || solvedOrdeals(pickAnswerers(ready(id), ordeal, combatRules.maxParty), ordeal).length === ordeal.ids.length
+    }
     const viable = route.filter((dungeon) => dungeonUnlocked(state, dungeon.id) && strength >= dungeon.recommendedLevel
-      && strength >= (failures.get(dungeon.id)?.retryLevel ?? 0))
+      && (failures.get(dungeon.id) && floorsOrdeal(dungeon.floors) ? strength >= failures.get(dungeon.id)!.retryLevel - 1 : strength >= (failures.get(dungeon.id)?.retryLevel ?? 0)) && answerable(dungeon.id))
     const next = viable.find(({ id }) => !state.cleared.includes(id) && (members.length >= 3 || id === 'hill_cave'))
     const board = [...(state.guild?.seasonal ?? []), state.guild?.repeat].filter((contract) => contract && !contract.done)
     for (const contract of board) {
@@ -640,6 +773,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     }
     if (target !== state.dungeonId) state = reduce(state, { type: 'dungeon', id: target })
     const dungeon = route.find(({ id }) => id === target)!
+    const trialSet = floorsOrdeal(dungeon.floors)
+    if (trialSet) prepareParty(pickAnswerers(ready(target), trialSet, combatRules.maxParty).map(({ hero }) => hero as Hero))
     const preset = presetById(state, state.presetId)
     if (dungeon.tier >= 4 && preset && preset.tactics.blast !== 'interrupt') {
       state = reduce(state, { type: 'tactics', tactics: { ...preset.tactics, blast: 'interrupt' } })
@@ -770,7 +905,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const sample = gear ? enhancements.get(gear.id) : undefined
     if (sample && gear) sample.best = Math.max(sample.best, next.stash.find(({ id }) => id === gear.id)?.enhance ?? 0)
   }
-  return { growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
+  return { drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
     startDay: (lateStart - start) / day, initial: lateInitial!, final: stock(state), income: lateIncome, spent: lateSpent,
     purchases, enhancements: [...enhancements.values()], tiers: [...raidTiers.values()], activity: lateActivity,
     studyLevels: [...studyStart].map(([id, initial]) => (studyLevels.get(id) ?? initial) - initial),

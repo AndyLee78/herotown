@@ -1,4 +1,4 @@
-import { canHoldPost, postRules } from './growth'
+import { atLevelCap, canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
 import { automationRules, retirementRules, trainingRules } from './data'
 import { gainXp } from './dungeon'
@@ -103,7 +103,8 @@ function fillDrills(state: GameState, at: number, busy: (state: GameState) => Se
     const away = busy(next)
     const pick = next.roster
       .filter((hero) => !reserved.has(hero.id) && !away.has(hero.id) && !isChild(hero) && canDeploy(hero) && hero.condition !== 'injured' && hero.condition !== 'critical')
-      .filter((hero) => target - hero.level >= automationRules.drillGap && next.gold >= drillGold(hero))
+      // A hero at the level cap gains nothing; gold went on them while others waited (G7).
+      .filter((hero) => target - hero.level >= automationRules.drillGap && !atLevelCap(hero) && next.gold >= drillGold(hero))
       .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id))[0]
     if (!pick) {
       break

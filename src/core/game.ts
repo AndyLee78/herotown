@@ -887,7 +887,10 @@ function apply(state: GameState, action: GameAction): GameState {
     const elsewhere = state.presets.filter((preset) => preset.id !== action.presetId).flatMap((preset) => preset.slots.map((slot) => slot.id))
     return editPreset(state, action.presetId, (preset) => ({
       ...preset,
-      slots: autoFormation(state.roster, new Set([...busyHeroIds(state), ...elsewhere]), state.dungeonId),
+      slots: autoFormation(state.roster, new Set([...busyHeroIds(state), ...elsewhere]), state.dungeonId, (hero) => {
+        const perk = perkOf(state, hero)
+        return perk ? { bloodline: perk.bloodline, stage: perk.stage } : undefined
+      }),
     }))
   }
   if (action.type === 'add') {
@@ -2555,7 +2558,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   const dungeon = dungeonById(state.dungeonId)
   const worn = party.some((member) => needsWarning(member.hero))
   const marked = party.some((member) => member.hero.deaths >= 1)
-  if (!confirm && (worn || (marked && dungeon.tier >= lifeRules.dangerousTier))) {
+  if (!confirm && (worn || (marked && dungeon.tier >= lifeRules.dangerousTier && dungeon.special !== 'raid' && dungeon.special !== 'endless'))) {
     return { ...state, notice: worn ? 'wornParty' : 'seenDeath' }
   }
   // The first expedition of a day keeps the old seed so earlier results replay.
@@ -2628,9 +2631,12 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   // Training grounds: a fatal blow in a low-tier dungeon leaves a hero critical,
   // not dead; nobody dies on an idle-mode trip either, as on auto runs. The
   // endless abyss is for pushing until the party fails, so nobody dies there
-  // either (2026-12-01: its ambushers kept killing healers).
+  // either (2026-12-01: its ambushers kept killing healers). The weekly raid
+  // is meant to be tried again and again, so a fall there leaves a hero
+  // critical too (G7, 2026-12-04: raids were most of all deaths).
+  const kind = dungeonById(dungeonId).special
   const report =
-    dungeonById(dungeonId).tier <= lifeRules.safeTier || expedition.idle || dungeonById(dungeonId).special === 'endless'
+    dungeonById(dungeonId).tier <= lifeRules.safeTier || expedition.idle || kind === 'endless' || kind === 'raid'
       ? { ...expedition.report, conditions: expedition.report.conditions.map((entry) => (entry.condition === 'dead' ? { ...entry, condition: 'critical' as const } : entry)) }
       : expedition.report
   // An idle-mode trip earns what an auto run does (Docs/idle.md).
