@@ -1,3 +1,4 @@
+import { readBlood } from './blood'
 import { readTrials } from './veteran'
 import { cleanNickname, readChronicle } from './chronicle'
 import { arrivalLevel, growthRules, levelLimit, rollPotential, VISITOR_POTENTIAL_MAX } from './growth'
@@ -68,6 +69,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   widowedAt?: number
   expecting?: { dueAt: number; child: Hero }
   genes?: Genes
+  blood?: unknown
 }
 
 export function deriveStats(age: number, training: number, potentials: Stats): Stats {
@@ -208,6 +210,10 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   }
   if (isGenes(draft.genes)) {
     fields.genes = { ...draft.genes }
+  }
+  const blood = readBlood(draft.blood)
+  if (blood) {
+    fields.blood = blood
   }
   return fields
 }

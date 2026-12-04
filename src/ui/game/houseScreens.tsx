@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next'
 import {
   MAX_ESTATE,
   MAX_STAGE,
+  awakened,
+  bloodRules,
+  bondOf,
+  canCourt,
   canFound,
+  forecastChild,
+  foundingLines,
   crestColor,
   districtOpen,
   estateBeds,
@@ -16,6 +22,7 @@ import {
   housing,
   nextStageFame,
   plotCount,
+  type Blood,
   type Crest,
   type GameAction,
   type GameState,
@@ -92,6 +99,7 @@ export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAc
         ) : null}
         {founding && open > 0 ? <FoundForm save={save} hero={founders.find((hero) => hero.id === founding)} onAction={onAction} onDone={() => setFounding(null)} /> : null}
       </div>
+      <Matchmaking save={save} onAction={onAction} />
     </div>
   )
 }
@@ -150,8 +158,10 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
   const { t } = useTranslation()
   const [color, setColor] = useState(0)
   const [pattern, setPattern] = useState(houseRules.crest.patterns[0]!)
-  const [bloodline, setBloodline] = useState<BloodlineId>(houseRules.foundable[0]!)
+  const lines = hero ? foundingLines(hero) : []
+  const [picked, setBloodline] = useState<BloodlineId>(lines[0] ?? 'steel')
   if (!hero) return null
+  const bloodline = lines.includes(picked) ? picked : lines[0]!
   const poor = save.gold < houseRules.found.gold
   return (
     <div className="column found-form">
@@ -176,7 +186,7 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
       </div>
       <p className="muted">{t('houses.pickBloodline')}</p>
       <div className="column">
-        {houseRules.foundable.map((id) => (
+        {lines.map((id) => (
           <button key={id} type="button" className={bloodline === id ? 'hero-row selected' : 'hero-row'} aria-pressed={bloodline === id} onClick={() => setBloodline(id)}>
             <span className="hero-row-body">
               <strong>{t(`bloodline.${id}.name`)}</strong>
@@ -185,9 +195,89 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
           </button>
         ))}
       </div>
-      <p className="muted">{t('houses.bloodlineSoon')}</p>
+      <p className="muted">{t(lines.length === 1 ? 'houses.ownLine' : 'houses.bloodlineSoon')}</p>
       <button type="button" className="btn primary" disabled={poor} onClick={() => { onAction({ type: 'foundHouse', heroId: hero.id, crest: { color, pattern }, bloodline, now: gameNow() }); onDone() }}>
         {t('houses.found', { gold: houseRules.found.gold })}
+      </button>
+    </div>
+  )
+}
+
+// A hero's bloodlines: main and side line with their levels, the awakened
+// abilities and a combined one (Docs/bloodline.md 6.2).
+export function BloodChips({ blood, noble = false }: { blood: Blood | undefined; noble?: boolean }) {
+  const { t } = useTranslation()
+  if (!blood?.main && !blood?.side) return null
+  const woke = awakened({ blood })
+  return (
+    <span className="chips">
+      {blood.main ? <Chip tone="info">{t(noble ? 'blood.noble' : 'blood.main', { line: t(`bloodline.${blood.main.id}.name`), level: blood.main.level })}</Chip> : null}
+      {blood.side ? <Chip>{t('blood.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level })}</Chip> : null}
+      {woke.map((id) => <Chip key={id} tone="good">{t('blood.awakened', { name: t(`blood.ability.${id}`) })}</Chip>)}
+      {blood.combo ? <Chip tone="warn">{t('blood.combo', { name: t(`blood.comboName.${blood.combo}`) })}</Chip> : null}
+    </span>
+  )
+}
+
+const percent = (value: number) => Math.round(value * 100)
+
+// Matchmaking (Docs/bloodline.md 10): only by hand, so only while the player is here.
+function Matchmaking({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const now = gameNow()
+  const living = save.roster.filter((hero) => hero.condition !== 'dead')
+  const free = (hero: Hero) => !save.proposals.some((proposal) => proposal.a === hero.id || proposal.b === hero.id) && living.some((other) => canCourt(hero, other, now))
+  const men = living.filter((hero) => hero.gender === 'male' && free(hero))
+  const women = living.filter((hero) => hero.gender === 'female' && free(hero))
+  const [manId, setMan] = useState('')
+  const [womanId, setWoman] = useState('')
+  const man = men.find((hero) => hero.id === manId) ?? men[0]
+  const woman = women.find((hero) => hero.id === womanId) ?? women[0]
+  const label = (hero: Hero) => `${hero.name}${hero.family ? ` · ${hero.family}` : ''} (${t('ui.level', { level: hero.level })})`
+  return (
+    <div className="card">
+      <h3>{t('match.title')}</h3>
+      <p className="muted">{t('match.intro', { gold: bloodRules.match.gold })}</p>
+      {!man || !woman ? <p className="muted">{t('match.none')}</p> : (
+        <>
+          <div className="line">
+            <select aria-label={t('match.man')} value={man.id} onChange={(event) => setMan(event.target.value)}>
+              {men.map((hero) => <option key={hero.id} value={hero.id}>{label(hero)}</option>)}
+            </select>
+            <select aria-label={t('match.woman')} value={woman.id} onChange={(event) => setWoman(event.target.value)}>
+              {women.map((hero) => <option key={hero.id} value={hero.id}>{label(hero)}</option>)}
+            </select>
+          </div>
+          <MatchPreview save={save} man={man} woman={woman} onAction={onAction} />
+        </>
+      )}
+    </div>
+  )
+}
+
+function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: Hero; woman: Hero; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const now = gameNow()
+  if (!canCourt(man, woman, now)) {
+    return <p className="banner warn">{t('match.kin')}</p>
+  }
+  const forecast = forecastChild(save, woman, man)
+  const { blood } = forecast
+  const affinity = bondOf(save, man.id, woman.id)
+  return (
+    <div className="column">
+      <div className="line"><span>{t('match.affinity', { value: Math.round(affinity) })}</span><Bar value={affinity} max={100} tone="good" /></div>
+      <div className="line"><span className="muted">{man.name}</span><BloodChips blood={man.blood} /></div>
+      <div className="line"><span className="muted">{woman.name}</span><BloodChips blood={woman.blood} /></div>
+      <p className="muted">{t('match.child')}</p>
+      <span className="chips">
+        <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>
+        {blood.main ? <Chip tone="info">{t('match.main', { line: t(`bloodline.${blood.main.id}.name`), level: blood.main.level, chance: percent(blood.raise) })}</Chip> : <Chip>{t('match.noMain')}</Chip>}
+        {blood.side ? <Chip>{t('match.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level, chance: percent(blood.sideChance) })}</Chip> : null}
+        {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
+      </span>
+      <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={() => onAction({ type: 'matchmake', a: man.id, b: woman.id, now: gameNow() })}>
+        {t('match.go', { gold: bloodRules.match.gold })}
       </button>
     </div>
   )

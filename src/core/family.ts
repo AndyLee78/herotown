@@ -1,7 +1,8 @@
 import { chronicle } from './chronicle'
 import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
-import { hasBed, houseByName, housing, takeBed } from './houses'
+import { bloodRules, forecastBlood, inheritBlood, type BloodForecast } from './blood'
+import { crestPotential, hasBed, houseByName, housing, takeBed } from './houses'
 import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
@@ -344,7 +345,7 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
     }
     nonce += 1
     takeBed(plan, home)
-    const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name))
+    const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, legendBonus(state, father.family ?? father.name) + crestPotential(state, home))
     // A baby never takes a name already in the village (2026-12-02).
     const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)
     named.add(child!.name)
@@ -440,7 +441,40 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     parents: [mother.id, father.id],
     grandparents: [...(mother.parents ?? []), ...(father.parents ?? [])],
     genes,
+    blood: inheritBlood(id, mother, father, isLegend(mother)),
   })
+}
+
+// Matchmaking (Docs/bloodline.md 10): the player pays to bring two singles
+// together. Only by hand, so only while the player is here. Once the bond is
+// high enough the pair proposes at once.
+export function matchmake(state: GameState, a: string, b: string, now: number): GameState {
+  const first = heroById(state, a)
+  const second = heroById(state, b)
+  if (!first || !second || !canCourt(first, second, now) || state.proposals.some((proposal) => [proposal.a, proposal.b].some((id) => id === a || id === b))) {
+    return { ...state, notice: 'missing' }
+  }
+  if (state.gold < bloodRules.match.gold) {
+    return { ...state, notice: 'poor' }
+  }
+  const bonds = addAffinity(state.bonds, a, b, bloodRules.match.affinity)
+  const [x, y] = pair(a, b)
+  const ready = (bondFor(bonds, a, b)?.affinity ?? 0) >= familyRules.proposeAt
+  return { ...state, notice: null, gold: state.gold - bloodRules.match.gold, bonds, proposals: ready ? [...state.proposals, { a: x, b: y, at: now }] : state.proposals }
+}
+
+// What a couple's child could be: its blood and its potential range.
+export type ChildForecast = { blood: BloodForecast; potential: [number, number] }
+
+export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast {
+  const mother = a.gender === 'female' ? a : b
+  const father = mother === a ? b : a
+  const home = houseByName(state, father.family ?? father.name)
+  const bonus = legendBonus(state, father.family ?? father.name) + crestPotential(state, home)
+  const base = Math.max(mother.potential, father.potential) * familyRules.potentialHigh + Math.min(mother.potential, father.potential) * (1 - familyRules.potentialHigh) + bonus
+  const low = clamp(Math.round(base - familyRules.potentialSpread), 0, POTENTIAL_MAX)
+  const high = clamp(Math.round(base + familyRules.potentialSpread), 0, POTENTIAL_MAX)
+  return { blood: forecastBlood(mother, father, isLegend(mother)), potential: [low, high] }
 }
 
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {

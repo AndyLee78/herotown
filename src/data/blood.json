@@ -1,0 +1,18 @@
+{
+  "maxLevel": 3,
+  "raise": { "legendOrPotential": 0.4, "potentialAt": 90 },
+  "sideFromWeak": 0.6,
+  "combo": {
+    "chance": 0.15,
+    "minLevel": 2,
+    "pairs": [
+      { "id": "guardOath", "lines": ["steel", "radiance"] },
+      { "id": "dragonBreath", "lines": ["arcane", "dragon"] },
+      { "id": "huntersMark", "lines": ["shadow", "hawk"] },
+      { "id": "forestSong", "lines": ["melody", "grove"] }
+    ]
+  },
+  "noble": { "chance": 0.05, "strongTown": 9, "strongChance": 0.5 },
+  "crestPotential": 2,
+  "match": { "gold": 150, "affinity": 45 }
+}

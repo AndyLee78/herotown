@@ -1,4 +1,5 @@
 import { seasonedOf, TEST_IDS, veteranCap } from '../../core/veteran'
+import { BloodChips } from './houseScreens'
 import { xpToNext } from '../../core/hero'
 import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
@@ -358,6 +359,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                 {depth > 0 ? hero.traitIds.map((trait) => (
                   <Chip key={trait}>{t(`trait.${trait}`)}</Chip>
                 )) : <Chip>{t('interview.hiddenTraits')}</Chip>}
+                {hero.blood ? <BloodChips blood={hero.blood} noble /> : null}
                 {prodigy ? <span className="prodigy-chip"><Chip tone="warn"><Sparkles size={14} aria-hidden="true" /> {t('interview.prodigy')}</Chip></span> : null}
               </span>
               <dl className="stats">
@@ -882,6 +884,7 @@ function FamilyPanel({
           <span className="muted">{t('family.none')}</span>
         )}
       </p>
+      <BloodChips blood={hero.blood} />
       {house ? (
         <p className="muted">{t('family.legends', { count: familyLegends(save, house).length, bonus: legendBonus(save, house) })}</p>
       ) : null}

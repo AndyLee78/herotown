@@ -39,8 +39,9 @@ import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rero
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
-import { acceptProposal, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
-import { finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
+import { nobleBlood } from './blood'
+import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
+import { districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
@@ -515,6 +516,7 @@ export type GameAction =
   | { type: 'retire'; id: string; heirId?: string }
   | { type: 'assignRetiree'; id: string; building: BuildingId | null }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
+  | { type: 'matchmake'; a: string; b: string; now: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
   | { type: 'lore'; id: string }
@@ -970,7 +972,7 @@ function apply(state: GameState, action: GameAction): GameState {
       notice: null,
       gold: state.gold - cost,
       visitorNonce,
-      visitors: markProspect(state.seed + visitorNonce * progression.visitorNonceStride, visitors, now),
+      visitors: nobleVisitors(state, markProspect(state.seed + visitorNonce * progression.visitorNonceStride, visitors, now)),
       nextVisitorAt: nextInnDay(now),
       ...(paid ? { innRefreshes: { day: innDayKey(now), count: used + 1 } } : {}),
     }
@@ -1189,6 +1191,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'claimReward') {
     return claimReward(state, action.id, action.index)
+  }
+  if (action.type === 'matchmake') {
+    return matchmake(state, action.a, action.b, action.now)
   }
   if (action.type === 'acceptProposal') {
     return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
@@ -1671,9 +1676,19 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
   // No two in the village share a name (2026-12-02).
-  const visitors = distinctNames(linkStory(state, seed, markProspect(seed, scouted, now)), takenNames({ ...state, visitors: [] }), seed + 401)
+  const visitors = nobleVisitors(state, distinctNames(linkStory(state, seed, markProspect(seed, scouted, now)), takenNames({ ...state, visitors: [] }), seed + 401))
   arrived.push(...visitors.map((hero) => hero.name))
   return { ...state, visitors, visitorNonce: nonce, innDay: day, nextVisitorAt: nextInnDay(now) }
+}
+
+// Once the family district opens, a few visitors carry a bloodline (Docs/bloodline.md 4).
+function nobleVisitors(state: GameState, visitors: Hero[]): Hero[] {
+  if (!districtOpen(state)) return visitors
+  const level = townLevelOf(state).level
+  return visitors.map((hero) => {
+    const blood = hero.blood ?? nobleBlood(hero.id, level)
+    return blood ? { ...hero, blood } : hero
+  })
 }
 
 // Sometimes one of the day's visitors is a young prospect (Docs/growth.md).

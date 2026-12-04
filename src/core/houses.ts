@@ -3,6 +3,7 @@ import { dungeonById, familyRules } from './data'
 import { isLegend } from './family'
 import type { GameState } from './game'
 import { affordable, bedCount, pay, townLevelOf, type Cost } from './game'
+import { bloodRules } from './blood'
 import type { BloodlineId, Hero } from './types'
 
 // Houses and their estates (Docs/bloodline.md 5, stage G2, 2026-12-04).
@@ -80,6 +81,18 @@ export function freePlots(state: GameState): number[] {
   return Array.from({ length: plotCount(state) }, (_, index) => index).filter((plot) => !taken.has(plot))
 }
 
+// A founder who already carries a line (a noble visitor) founds his house on it,
+// dragon blood included; others pick a line open to founding.
+export function foundingLines(hero: Hero): BloodlineId[] {
+  const own = hero.blood?.main?.id
+  return own ? [own] : (houseRules.foundable as BloodlineId[])
+}
+
+// Each crest stage adds to a child's potential (Docs/bloodline.md 6.1).
+export function crestPotential(state: GameState, house: House | undefined): number {
+  return house ? houseStage(state, house) * bloodRules.crestPotential : 0
+}
+
 export function foundHouse(state: GameState, heroId: string, crest: Crest, bloodline: BloodlineId, now: number): GameState {
   const hero = state.roster.find((entry) => entry.id === heroId)
   if (!hero) {
@@ -88,7 +101,7 @@ export function foundHouse(state: GameState, heroId: string, crest: Crest, blood
   if (!districtOpen(state)) {
     return { ...state, notice: 'locked' }
   }
-  if (!canFound(state, hero) || !houseRules.foundable.includes(bloodline) || !houseRules.crest.patterns.includes(crest.pattern) || crest.color < 0 || crest.color >= houseRules.crest.colors.length) {
+  if (!canFound(state, hero) || !foundingLines(hero).includes(bloodline) || !houseRules.crest.patterns.includes(crest.pattern) || crest.color < 0 || crest.color >= houseRules.crest.colors.length) {
     return { ...state, notice: 'missing' }
   }
   const plot = freePlots(state)[0]
@@ -104,7 +117,12 @@ export function foundHouse(state: GameState, heroId: string, crest: Crest, blood
     ...state,
     notice: null,
     gold: state.gold - houseRules.found.gold,
-    roster: state.roster.map((entry) => (entry.id === hero.id ? { ...entry, family: name } : entry)),
+    // The founding couple take up the line at level 1; a wife keeps her own line if she has one.
+    roster: state.roster.map((entry) => {
+      if (entry.id === hero.id) return { ...entry, family: name, blood: withMain(entry, bloodline) }
+      if (entry.id === hero.spouseId && !entry.blood?.main) return { ...entry, blood: withMain(entry, bloodline) }
+      return entry
+    }),
     houses: [...(state.houses ?? []), house],
   }
 }
@@ -273,3 +291,12 @@ export function readEstateWork(value: unknown): EstateWork | null {
   return entry && typeof entry.houseId === 'string' && typeof entry.finishAt === 'number' ? { houseId: entry.houseId, finishAt: entry.finishAt } : null
 }
 
+
+function withMain(hero: Hero, id: BloodlineId): Hero['blood'] {
+  const blood = hero.blood ?? {}
+  if (blood.main?.id === id) return blood
+  // A side line of the same kind becomes the main one.
+  const level = blood.side?.id === id ? blood.side.level : 1
+  const side = blood.side?.id === id ? undefined : blood.side
+  return { main: { id, level }, ...(side ? { side } : {}), ...(blood.combo ? { combo: blood.combo } : {}) }
+}

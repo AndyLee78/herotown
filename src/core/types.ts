@@ -356,6 +356,8 @@ export type Hero = TitleHistory & {
   parents?: [string, string]
   // Both sets of grandparents, so cousins do not marry (Docs/bloodline.md).
   grandparents?: string[]
+  // Bloodlines: a main line from the father's house, a side line from the mother (Docs/bloodline.md 6.2).
+  blood?: import('./blood').Blood
   spouseId?: string
   widowedAt?: number
   // A child on the way: decided at conception, born at dueAt.
