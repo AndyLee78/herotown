@@ -25,14 +25,20 @@
         "warrior",
         "rogue",
         "dancer",
-        "paladin"
+        "paladin",
+        "guardian",
+        "dragoon",
+        "spellblade",
+        "nightshade",
+        "bladesinger"
       ],
       "effect": {}
     },
     {
       "id": "axe",
       "classes": [
-        "warrior"
+        "warrior",
+        "dragoon"
       ],
       "effect": {
         "attack": 0.15,
@@ -43,7 +49,8 @@
       "id": "shieldsword",
       "classes": [
         "warrior",
-        "paladin"
+        "paladin",
+        "guardian"
       ],
       "effect": {
         "attack": -0.15,
@@ -54,7 +61,8 @@
       "id": "dagger",
       "classes": [
         "rogue",
-        "dancer"
+        "dancer",
+        "nightshade"
       ],
       "effect": {
         "attack": -0.1,
@@ -64,14 +72,16 @@
     {
       "id": "bow",
       "classes": [
-        "archer"
+        "archer",
+        "tracker"
       ],
       "effect": {}
     },
     {
       "id": "crossbow",
       "classes": [
-        "archer"
+        "archer",
+        "tracker"
       ],
       "effect": {
         "attack": 0.15,
@@ -84,7 +94,9 @@
       "classes": [
         "mage",
         "cleric",
-        "alchemist"
+        "alchemist",
+        "apostle",
+        "druid"
       ],
       "effect": {}
     },
@@ -92,7 +104,9 @@
       "id": "tome",
       "classes": [
         "mage",
-        "alchemist"
+        "alchemist",
+        "spellblade",
+        "druid"
       ],
       "effect": {
         "attack": -0.1,
@@ -103,7 +117,9 @@
       "id": "scepter",
       "classes": [
         "cleric",
-        "paladin"
+        "paladin",
+        "apostle",
+        "druid"
       ],
       "effect": {
         "heal": 0.1
@@ -112,7 +128,8 @@
     {
       "id": "lute",
       "classes": [
-        "bard"
+        "bard",
+        "bladesinger"
       ],
       "effect": {}
     },
@@ -129,7 +146,8 @@
     {
       "id": "fan",
       "classes": [
-        "dancer"
+        "dancer",
+        "bladesinger"
       ],
       "effect": {
         "dodge": 0.05

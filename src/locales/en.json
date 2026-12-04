@@ -790,7 +790,15 @@
     "bard": "Bard",
     "dancer": "Dancer",
     "paladin": "Paladin",
-    "alchemist": "Alchemist"
+    "alchemist": "Alchemist",
+    "guardian": "Guardian",
+    "dragoon": "Dragoon",
+    "spellblade": "Spellblade",
+    "tracker": "Tracker",
+    "nightshade": "Nightshade",
+    "apostle": "Apostle",
+    "druid": "Druid",
+    "bladesinger": "Bladesinger"
   },
   "gender": {
     "male": "Male",
@@ -1012,7 +1020,15 @@
         "brewing": "Brewing",
         "throwing": "Throwing",
         "elixirs": "Elixirs"
-      }
+      },
+      "guardian": {"wall": "Wall", "endure": "Endurance", "breaker": "Breaker"},
+      "dragoon": {"scale": "Scale", "sky": "Sky", "flame": "Flame"},
+      "spellblade": {"rune": "Rune", "storm": "Storm", "guard": "Guard"},
+      "tracker": {"hunt": "Hunt", "bleed": "Wound", "lead": "Lead"},
+      "nightshade": {"mist": "Mist", "blade": "Blade", "night": "Night"},
+      "apostle": {"light": "Light", "ward": "Ward", "sun": "Sun"},
+      "druid": {"life": "Life", "bark": "Bark", "wild": "Wild"},
+      "bladesinger": {"song": "Song", "dance": "Dance", "echo": "Echo"}
     },
     "mastery": {
       "warrior": {
@@ -1059,7 +1075,15 @@
         "brewing": "Brewing mastery",
         "throwing": "Throwing mastery",
         "elixirs": "Elixirs mastery"
-      }
+      },
+      "guardian": {"wall": "Wall mastery", "endure": "Endurance mastery", "breaker": "Breaker mastery"},
+      "dragoon": {"scale": "Scale mastery", "sky": "Sky mastery", "flame": "Flame mastery"},
+      "spellblade": {"rune": "Rune mastery", "storm": "Storm mastery", "guard": "Guard mastery"},
+      "tracker": {"hunt": "Hunt mastery", "bleed": "Wound mastery", "lead": "Lead mastery"},
+      "nightshade": {"mist": "Mist mastery", "blade": "Blade mastery", "night": "Night mastery"},
+      "apostle": {"light": "Light mastery", "ward": "Ward mastery", "sun": "Sun mastery"},
+      "druid": {"life": "Life mastery", "bark": "Bark mastery", "wild": "Wild mastery"},
+      "bladesinger": {"song": "Song mastery", "dance": "Dance mastery", "echo": "Echo mastery"}
     },
     "skill": {
       "warrior": {
@@ -1133,7 +1157,15 @@
         "volatile": "Volatile Mix",
         "quicksilver": "Quicksilver",
         "elixir": "Elixir"
-      }
+      },
+      "guardian": {"bulwark": "Take the Blow", "aegis": "Steel Aegis", "ironskin": "Ironskin", "unbroken": "Unbroken", "crush": "Crush", "rebuke": "Rebuke"},
+      "dragoon": {"scales": "Dragon Scales", "wrath": "Wyrm's Wrath", "dive": "Dive", "skyfall": "Skyfall", "blaze": "Blazing Riposte", "heart": "Dragon Heart"},
+      "spellblade": {"edge": "Arcane Edge", "sever": "Sever", "chain": "Chain Blade", "surge": "Surge", "parry": "Parry", "focus": "Focus"},
+      "tracker": {"trail": "Follow the Trail", "kill": "Kill Shot", "pin": "Pin Down", "finish": "Finish", "eye": "Hunter's Eye", "pack": "Pack Hunt"},
+      "nightshade": {"phantom": "Phantom", "unseen": "Unseen", "throat": "Cut Throat", "reap": "Reap", "blind": "Blind", "dusk": "Dusk"},
+      "apostle": {"cleanse": "Purifying Light", "dawn": "Dawn", "sanctum": "Sanctum", "grace": "Grace", "judge": "Judgment", "sun": "Sun"},
+      "druid": {"root": "Root Cure", "rebirth": "Rebirth", "bark": "Barkskin", "grove": "Grove Breath", "spore": "Spores", "wild": "Wild"},
+      "bladesinger": {"chorus": "Chorus", "finale": "Finale", "swirl": "Swirling Edge", "crescendo": "Crescendo", "discord": "Discord", "echo": "Echo"}
     },
     "effect": {
       "guardDrop": "Damage taken +{{percent}}%",
@@ -1371,7 +1403,15 @@
       "tincture": "Tincture",
       "flask": "Fire Flask",
       "draught": "Vigor Draught"
-    }
+    },
+    "guardian": {"bash": "Shield Bash", "vow": "Guardian's Vow", "brace": "Brace", "breaker": "Shellbreaker"},
+    "dragoon": {"lance": "Dragon Lance", "roar": "Dragon Roar", "leap": "Leap", "ember": "Ember Lance"},
+    "spellblade": {"cut": "Spell Cut", "rune": "Runecarve", "spark": "Spark", "barrier": "Mana Barrier"},
+    "tracker": {"shot": "Severing Shot", "mark": "Mark Prey", "barb": "Barbed Arrow", "stalk": "Stalk"},
+    "nightshade": {"veil": "Shadow Step", "fade": "Fade", "knife": "Dark Knife", "smoke": "Smoke"},
+    "apostle": {"ray": "Ray", "light": "Holy Light", "halo": "Halo", "lance": "Light Lance"},
+    "druid": {"thorn": "Thorn", "bloom": "Bloom", "sap": "Sap", "vine": "Vines"},
+    "bladesinger": {"verse": "Clear Verse", "refrain": "Refrain", "twirl": "Blade Twirl", "hush": "Hush"}
   },
   "gear": {
     "warrior": {
@@ -1403,7 +1443,15 @@
     "alchemist": {
       "weapon": "Staff",
       "armor": "Apron"
-    }
+    },
+    "guardian": {"weapon": "Shield Sword", "armor": "Plate"},
+    "dragoon": {"weapon": "Dragon Lance", "armor": "Dragonscale"},
+    "spellblade": {"weapon": "Spell Sword", "armor": "Mage Coat"},
+    "tracker": {"weapon": "Hunting Crossbow", "armor": "Leather"},
+    "nightshade": {"weapon": "Shadow Dagger", "armor": "Dark Cloak"},
+    "apostle": {"weapon": "Light Scepter", "armor": "Vestments"},
+    "druid": {"weapon": "Oak Staff", "armor": "Leaf Robe"},
+    "bladesinger": {"weapon": "Singing Blade", "armor": "Stage Garb"}
   },
   "promotion": {
     "raid": "Raid kills {{have}}/{{need}}",
@@ -2888,7 +2936,7 @@
     "needs": "Needs Lv{{level}} and {{bosses}} boss kills (now Lv{{now}}, {{kills}})",
     "promote": "Promote",
     "rank": {
-      "warrior": "Guardian Knight",
+      "warrior": "Royal Knight",
       "rogue": "Shadow Blade",
       "archer": "Marksman",
       "mage": "Archmage",
@@ -2896,7 +2944,15 @@
       "bard": "Master Bard",
       "dancer": "Wind Dancer",
       "paladin": "Templar",
-      "alchemist": "Grand Alchemist"
+      "alchemist": "Grand Alchemist",
+      "guardian": "Bastion",
+      "dragoon": "Wyrm Lord",
+      "spellblade": "Arcane Saint",
+      "tracker": "Master Hunter",
+      "nightshade": "Lord of Night",
+      "apostle": "High Apostle",
+      "druid": "Grove Sage",
+      "bladesinger": "Legend Singer"
     },
     "effect": {
       "warrior": "All potentials +3 · damage taken −6%",
@@ -2907,7 +2963,15 @@
       "bard": "All potentials +3 · party attack +2%",
       "dancer": "All potentials +3 · dodge +5%",
       "paladin": "All potentials +3 · damage taken −4%",
-      "alchemist": "All potentials +3 · potion effect +10%"
+      "alchemist": "All potentials +3 · potion effect +10%",
+      "guardian": "All potentials +3 · damage taken −5%",
+      "dragoon": "All potentials +3 · +10% attack when low",
+      "spellblade": "All potentials +3 · pierce +10%",
+      "tracker": "All potentials +3 · crit +5%",
+      "nightshade": "All potentials +3 · dodge +5%",
+      "apostle": "All potentials +3 · healing +10%",
+      "druid": "All potentials +3 · party regen +0.5%",
+      "bladesinger": "All potentials +3 · party speed +2%"
     }
   },
   "marks": {
@@ -4118,7 +4182,7 @@
   "houses": {"perk": {"title": "House perks (crest stage {{stage}})", "s1": "Stage 1 · House passive: {{text}}", "s2": "Stage 2 · Kinship (two or more of the house in one party): {{text}}", "s3": "Stage 3 · House skill \"{{name}}\" (members Lv{{level}}+): {{text}}", "s4": "Stage 4 · Legacy: heirlooms bearing the house name work for every member, one generation stronger.", "s5": "Stage 5 · Secret art: {{text}}. Bloodline trials, when they come, yield to it too."}, "annex": {"locked": "At estate Lv{{level}} the house picks an annex.", "pick": "Pick one annex. It cannot be changed.", "shrine": {"name": "Shrine", "about": "Ancestors' blessing and the legend bonus count {{v}}x for this house."}, "hall": {"name": "Training hall", "about": "Members gain +{{v}}% training XP. The house skill is 1.5x as strong."}, "library": {"name": "Bloodline library", "about": "With a legend or gifted mother, +{{v}}%p chance a child's line rises."}}, "locked": "The family district opens at town Lv{{level}}.", "plots": "House plots {{used}}/{{total}}", "building": "Building the {{name}} estate · {{time}}", "intro": "A married man founds a house. Its estate gives the house's people beds, and the crest stage cannot pass the estate level. No one marries within their house or a cousin.", "foundTitle": "Found a house", "noPlot": "No free plot. More open as the town grows.", "noFounder": "No one can found a house yet. It takes a married man.", "houseOf": "House {{name}}", "founderLine": "{{name}} founds the house", "stage": "Crest {{stage}}/{{max}}", "estate": "Estate Lv{{level}}/{{max}}", "beds": "Estate beds {{used}}/{{total}}", "fame": "House fame {{fame}}", "fameParts": "Births {{births}} · Grown {{adults}} · Feats (tiers) {{feats}} · Legends {{legends}}", "capped": "Fame has reached the next stage. Raise the estate to lift the crest.", "noEstate": "Without an estate the crest is stage 0. Building one opens stage 1.", "buildEstate": "Build estate", "upgradeEstate": "Estate to Lv{{level}}", "inProgress": "Building", "estateMax": "Estate at its top level", "pickColor": "Crest color", "pickPattern": "Crest charge", "colorN": "Color {{n}}", "pickBloodline": "House bloodline", "ownLine": "This hero already carries a bloodline. The house is founded on it.", "bloodlineSoon": "Bloodlines pass to children. A mother of the same line raises the level, and level 3 awakens it. House perks open in a later update. The line cannot be changed.", "found": "Found house ({{gold}} gold)"},
   "crest": {"lion": "Lion", "eagle": "Eagle", "tree": "Tree", "sun": "Sun", "moon": "Moon", "sword": "Sword", "rose": "Rose", "tower": "Tower"},
   "blood": {"main": "{{line}} Lv{{level}}", "side": "Side {{line}} Lv{{level}}", "noble": "Noble · {{line}} Lv{{level}}", "awakened": "Awakened: {{name}}", "combo": "Combined: {{name}}", "ability": {"steel": "Iron Will", "radiance": "Purifying Light", "arcane": "Arcane Pierce", "hawk": "Severing Arrow", "shadow": "Shadow Step", "melody": "Clear Melody", "grove": "Rooted Life", "dragon": "Dragon Scales"}, "comboName": {"guardOath": "Guardian Oath", "dragonBreath": "Dragon Breath", "huntersMark": "Hunter's Mark", "forestSong": "Forest Song"}},
-  "match": {"title": "Matchmaking", "intro": "Pick two heroes and pay {{gold}} gold to bring them much closer. Close enough, they propose at once. Only while you are playing.", "none": "No single men and women to match.", "man": "Man", "woman": "Woman", "kin": "They are of one house or close kin and cannot marry.", "affinity": "Affinity {{value}}", "child": "Their child", "potential": "Potential {{low}}–{{high}}", "main": "{{line}} Lv{{level}} · rises {{chance}}%", "noMain": "No main line", "side": "Side {{line}} Lv{{level}} · {{chance}}%", "combo": "Combined {{name}} {{chance}}%", "go": "Matchmake ({{gold}} gold)"},
+  "match": {"bloodClass": "Bloodline class {{name}} {{chance}}%", "title": "Matchmaking", "intro": "Pick two heroes and pay {{gold}} gold to bring them much closer. Close enough, they propose at once. Only while you are playing.", "none": "No single men and women to match.", "man": "Man", "woman": "Woman", "kin": "They are of one house or close kin and cannot marry.", "affinity": "Affinity {{value}}", "child": "Their child", "potential": "Potential {{low}}–{{high}}", "main": "{{line}} Lv{{level}} · rises {{chance}}%", "noMain": "No main line", "side": "Side {{line}} Lv{{level}} · {{chance}}%", "combo": "Combined {{name}} {{chance}}%", "go": "Matchmake ({{gold}} gold)"},
   "perk": {"passive": {"steel": "defense +{{v}}%", "radiance": "healing +{{v}}%", "arcane": "spell power +{{v}}% (int classes)", "hawk": "crit +{{v}}%", "shadow": "dodge +{{v}}%", "melody": "morale recovers {{v}}% faster", "grove": "poison and burn damage −{{v}}%", "dragon": "burn damage −{{v}}%"}, "bond": {"steel": "damage taken −{{v}}%", "radiance": "healing received +{{v}}%", "arcane": "pierce +{{v}}%", "hawk": "crit damage +{{v}}%", "shadow": "dodge +{{v}}%", "melody": "speed +{{v}}%", "grove": "party heals {{v}}% of max HP each action", "dragon": "attack +{{v}}%"}, "skill": {"steel": {"name": "Steel Bulwark", "text": "party damage taken −{{v}}%"}, "radiance": {"name": "Radiant Blessing", "text": "party holy damage +{{v}}%"}, "arcane": {"name": "Arcane Resonance", "text": "party attack +{{v}}%"}, "hawk": {"name": "Hawk's Sight", "text": "party crit +{{v}}%"}, "shadow": {"name": "Veil of Dark", "text": "enemy accuracy −{{v}}%"}, "melody": {"name": "Marching Song", "text": "party speed +{{v}}%"}, "grove": {"name": "Living Grove", "text": "party heals {{v}}% of max HP each action"}, "dragon": {"name": "Dragon's Dread", "text": "party attack +{{v}}%, damage taken −{{v}}%"}}, "secret": {"steel": "ignores half of a boss's shell", "arcane": "ignores half of a boss's shell", "radiance": "curses cut half as much healing", "hawk": "+50% damage to regenerating bosses", "grove": "+50% damage to regenerating bosses; curses cut half as much healing", "shadow": "marked blows deal half damage", "melody": "half the chance to be charmed", "dragon": "half damage from enraged bosses"}},
   "bloodline": {"steel": {"name": "Steel", "about": "Blood of warriors and paladins. A hard body and an unbending will."}, "radiance": {"name": "Radiance", "about": "Blood of clerics and paladins. Light that heals and cleanses."}, "arcane": {"name": "Arcane", "about": "Blood of mages and alchemists. The force of spells and piercing lore."}, "hawk": {"name": "Hawk-eye", "about": "Blood of archers. Sees far and strikes the weak spot."}, "shadow": {"name": "Shadow", "about": "Blood of rogues and dancers. Hides and slips away."}, "melody": {"name": "Melody", "about": "Blood of bards and dancers. Songs that guard the mind."}, "grove": {"name": "Old Grove", "about": "Blood of alchemists and clerics. Stubborn life and cures."}, "dragon": {"name": "Dragon blood", "about": "Rare blood that comes only with noble visitors. Strong against fire."}}
 }

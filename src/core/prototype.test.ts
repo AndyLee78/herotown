@@ -7,7 +7,7 @@ import { preparedLoadout, starterParties, starterWinRates, winRate } from '../..
 import { createRng } from './rng'
 import type { ClassId, Hero, PartyMember, Row, Stats, Tactics } from './types'
 
-const adult: Record<ClassId, Stats> = {
+const adult: Partial<Record<ClassId, Stats>> = {
   warrior: { str: 15, agi: 10, vit: 15, int: 4, wil: 8, wis: 4 },
   rogue: { str: 8, agi: 16, vit: 8, int: 5, wil: 6, wis: 5 },
   archer: { str: 7, agi: 15, vit: 8, int: 6, wil: 7, wis: 6 },
@@ -23,7 +23,7 @@ function made(classId: ClassId, row: Row, index: number): PartyMember {
   return { hero: hero(classId, index), row }
 }
 
-function hero(classId: ClassId, index: number, potentials = adult[classId]): Hero {
+function hero(classId: ClassId, index: number, potentials = adult[classId] ?? adult.warrior!): Hero {
   return createHero({
     id: `${classId}-${index}`,
     name: `${classId}-${index}`,

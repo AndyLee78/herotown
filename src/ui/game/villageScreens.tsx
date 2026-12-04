@@ -527,7 +527,7 @@ function SchoolPlan({ hero, onSave, onCancel }: { hero: Hero; onSave: (focus: St
       <label className="field">{t('school.career')}
         <select value={career} onChange={(event) => setCareer(event.target.value as ClassId | '')}>
           <option value="">{t('school.noCareer')}</option>
-          {classList.filter((klass) => !klass.femaleOnly || hero.gender === 'female').map(({ id }) => <option key={id} value={id}>{t(`class.${id}`)}</option>)}
+          {classList.filter((klass) => !klass.bloodline && (!klass.femaleOnly || hero.gender === 'female')).map(({ id }) => <option key={id} value={id}>{t(`class.${id}`)}</option>)}
         </select>
       </label>
       <div className="row">

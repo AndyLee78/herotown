@@ -1325,6 +1325,1239 @@
           }
         }
       ]
+    },
+    {
+      "id": "guardian",
+      "role": "tank",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "bloodline": {
+        "line": "steel",
+        "parents": [
+          [
+            "warrior"
+          ],
+          [
+            "paladin"
+          ]
+        ],
+        "base": "warrior"
+      },
+      "hpBase": 36,
+      "hpPerVit": 7,
+      "attackStat": "str",
+      "attackScale": 1.05,
+      "defenseScale": 0.5,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "guardian.bash",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "pierce": 0.15
+          }
+        },
+        {
+          "id": "guardian.vow",
+          "kind": "taunt",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "threat": 30
+          }
+        },
+        {
+          "id": "guardian.bulwark",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "intercept": true,
+            "guard": 0.04
+          }
+        },
+        {
+          "id": "guardian.aegis",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "shield": 0.04
+          }
+        },
+        {
+          "id": "guardian.brace",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "hp": 0.08
+          }
+        },
+        {
+          "id": "guardian.ironskin",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "blastGuard": 0.15
+          }
+        },
+        {
+          "id": "guardian.unbroken",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "steadfast": true,
+            "lastStand": 0.1
+          }
+        },
+        {
+          "id": "guardian.breaker",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "pierce": 0.15
+          }
+        },
+        {
+          "id": "guardian.crush",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "weaken": 0.1
+          }
+        },
+        {
+          "id": "guardian.rebuke",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "counter": 0.2
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 13,
+        "agi": 6,
+        "vit": 15,
+        "int": 4,
+        "wil": 9,
+        "wis": 5
+      },
+      "branches": [
+        {
+          "id": "guardian.wall",
+          "mastery": {
+            "partyGuard": 0.03
+          }
+        },
+        {
+          "id": "guardian.endure",
+          "mastery": {
+            "guard": 0.04
+          }
+        },
+        {
+          "id": "guardian.breaker",
+          "mastery": {
+            "pierce": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dragoon",
+      "role": "tank",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "bloodline": {
+        "line": "dragon",
+        "parents": [
+          [
+            "warrior",
+            "paladin"
+          ],
+          []
+        ],
+        "base": "warrior"
+      },
+      "hpBase": 34,
+      "hpPerVit": 6.5,
+      "attackStat": "str",
+      "attackScale": 1.15,
+      "defenseScale": 0.45,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "dragoon.lance",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "counter": 0.1
+          }
+        },
+        {
+          "id": "dragoon.roar",
+          "kind": "taunt",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "threat": 30
+          }
+        },
+        {
+          "id": "dragoon.scales",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "blastGuard": 0.2,
+            "dotGuard": 0.2
+          }
+        },
+        {
+          "id": "dragoon.wrath",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "lastStand": 0.2
+          }
+        },
+        {
+          "id": "dragoon.leap",
+          "kind": "attack",
+          "power": 1.1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "firstStrike": 0.4
+          }
+        },
+        {
+          "id": "dragoon.dive",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "volleyEvery": 6
+          }
+        },
+        {
+          "id": "dragoon.skyfall",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "bossDamage": 0.1
+          }
+        },
+        {
+          "id": "dragoon.ember",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "burn": 3
+          }
+        },
+        {
+          "id": "dragoon.blaze",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "counter": 0.15
+          }
+        },
+        {
+          "id": "dragoon.heart",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "lifesteal": 0.08
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 14,
+        "agi": 8,
+        "vit": 13,
+        "int": 4,
+        "wil": 8,
+        "wis": 5
+      },
+      "branches": [
+        {
+          "id": "dragoon.scale",
+          "mastery": {
+            "guard": 0.04
+          }
+        },
+        {
+          "id": "dragoon.sky",
+          "mastery": {
+            "critDamage": 0.3
+          }
+        },
+        {
+          "id": "dragoon.flame",
+          "mastery": {
+            "burnPower": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "spellblade",
+      "role": "dps",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "bloodline": {
+        "line": "arcane",
+        "parents": [
+          [
+            "warrior",
+            "rogue"
+          ],
+          [
+            "mage"
+          ]
+        ],
+        "base": "mage"
+      },
+      "hpBase": 26,
+      "hpPerVit": 4.5,
+      "attackStat": "int",
+      "attackScale": 1.15,
+      "defenseScale": 0.28,
+      "healScale": 0,
+      "spell": true,
+      "skills": [
+        {
+          "id": "spellblade.cut",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "pierce": 0.15
+          }
+        },
+        {
+          "id": "spellblade.rune",
+          "kind": "attack",
+          "power": 1.1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "attack": 0.06
+          }
+        },
+        {
+          "id": "spellblade.edge",
+          "kind": "attack",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "pierce": 0.15
+          }
+        },
+        {
+          "id": "spellblade.sever",
+          "kind": "attack",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "bossDamage": 0.1
+          }
+        },
+        {
+          "id": "spellblade.spark",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "burn": 3
+          }
+        },
+        {
+          "id": "spellblade.chain",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "volleyEvery": 6
+          }
+        },
+        {
+          "id": "spellblade.surge",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "crit": 0.1
+          }
+        },
+        {
+          "id": "spellblade.barrier",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "shield": 0.03
+          }
+        },
+        {
+          "id": "spellblade.parry",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "counter": 0.15
+          }
+        },
+        {
+          "id": "spellblade.focus",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "speed": 0.05
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 9,
+        "agi": 9,
+        "vit": 9,
+        "int": 14,
+        "wil": 6,
+        "wis": 5
+      },
+      "branches": [
+        {
+          "id": "spellblade.rune",
+          "mastery": {
+            "pierce": 0.1
+          }
+        },
+        {
+          "id": "spellblade.storm",
+          "mastery": {
+            "aoePower": 0.1
+          }
+        },
+        {
+          "id": "spellblade.guard",
+          "mastery": {
+            "dodge": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "tracker",
+      "role": "dps",
+      "femaleOnly": false,
+      "reach": "ranged",
+      "aoe": false,
+      "bloodline": {
+        "line": "hawk",
+        "parents": [
+          [
+            "archer"
+          ],
+          [
+            "rogue"
+          ]
+        ],
+        "base": "archer"
+      },
+      "hpBase": 24,
+      "hpPerVit": 4,
+      "attackStat": "agi",
+      "attackScale": 1.25,
+      "defenseScale": 0.24,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "tracker.shot",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "wound": 0.3
+          }
+        },
+        {
+          "id": "tracker.mark",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "weaken": 0.08
+          }
+        },
+        {
+          "id": "tracker.trail",
+          "kind": "attack",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "crit": 0.08
+          }
+        },
+        {
+          "id": "tracker.kill",
+          "kind": "attack",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "execute": 0.25
+          }
+        },
+        {
+          "id": "tracker.barb",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "wound": 0.4
+          }
+        },
+        {
+          "id": "tracker.pin",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "slow": 0.1
+          }
+        },
+        {
+          "id": "tracker.finish",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "bossDamage": 0.1
+          }
+        },
+        {
+          "id": "tracker.stalk",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "firstStrike": 0.4
+          }
+        },
+        {
+          "id": "tracker.eye",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "critDamage": 0.2
+          }
+        },
+        {
+          "id": "tracker.pack",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "partyCrit": 0.03
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 6,
+        "agi": 15,
+        "vit": 8,
+        "int": 6,
+        "wil": 7,
+        "wis": 5
+      },
+      "branches": [
+        {
+          "id": "tracker.hunt",
+          "mastery": {
+            "crit": 0.06
+          }
+        },
+        {
+          "id": "tracker.bleed",
+          "mastery": {
+            "wound": 0.3
+          }
+        },
+        {
+          "id": "tracker.lead",
+          "mastery": {
+            "alert": true,
+            "partyFirstStrike": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "id": "nightshade",
+      "role": "dps",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "bloodline": {
+        "line": "shadow",
+        "parents": [
+          [
+            "rogue"
+          ],
+          [
+            "dancer"
+          ]
+        ],
+        "base": "rogue"
+      },
+      "hpBase": 22,
+      "hpPerVit": 4,
+      "attackStat": "agi",
+      "attackScale": 1.35,
+      "defenseScale": 0.22,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "nightshade.veil",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "firstStrike": 0.5
+          }
+        },
+        {
+          "id": "nightshade.fade",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "dodge": 0.08
+          }
+        },
+        {
+          "id": "nightshade.phantom",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "dodge": 0.06,
+            "threat": -10
+          }
+        },
+        {
+          "id": "nightshade.unseen",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "blastGuard": 0.2
+          }
+        },
+        {
+          "id": "nightshade.knife",
+          "kind": "attack",
+          "power": 1.1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "crit": 0.08
+          }
+        },
+        {
+          "id": "nightshade.throat",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "critDamage": 0.25
+          }
+        },
+        {
+          "id": "nightshade.reap",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "execute": 0.3
+          }
+        },
+        {
+          "id": "nightshade.smoke",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "enemyMiss": 0.03
+          }
+        },
+        {
+          "id": "nightshade.blind",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "stun": 0.05
+          }
+        },
+        {
+          "id": "nightshade.dusk",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "partyFirstStrike": 0.15
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 7,
+        "agi": 15,
+        "vit": 7,
+        "int": 6,
+        "wil": 7,
+        "wis": 4
+      },
+      "branches": [
+        {
+          "id": "nightshade.mist",
+          "mastery": {
+            "dodge": 0.05
+          }
+        },
+        {
+          "id": "nightshade.blade",
+          "mastery": {
+            "critDamage": 0.3
+          }
+        },
+        {
+          "id": "nightshade.night",
+          "mastery": {
+            "enemyMiss": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "id": "apostle",
+      "role": "healer",
+      "femaleOnly": false,
+      "reach": "ranged",
+      "aoe": false,
+      "bloodline": {
+        "line": "radiance",
+        "parents": [
+          [
+            "cleric"
+          ],
+          [
+            "paladin"
+          ]
+        ],
+        "base": "cleric"
+      },
+      "hpBase": 26,
+      "hpPerVit": 4.5,
+      "attackStat": "wil",
+      "attackScale": 0.7,
+      "defenseScale": 0.3,
+      "healScale": 4.4,
+      "holy": true,
+      "skills": [
+        {
+          "id": "apostle.ray",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "holy": 0.1
+          }
+        },
+        {
+          "id": "apostle.light",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "heal": 0.08
+          }
+        },
+        {
+          "id": "apostle.cleanse",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "cleanse": true,
+            "curseGuard": 0.3
+          }
+        },
+        {
+          "id": "apostle.dawn",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "revive": 0.25
+          }
+        },
+        {
+          "id": "apostle.halo",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "shield": 0.03
+          }
+        },
+        {
+          "id": "apostle.sanctum",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "partyGuard": 0.03
+          }
+        },
+        {
+          "id": "apostle.grace",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "curseGuard": 0.5
+          }
+        },
+        {
+          "id": "apostle.lance",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "holy": 0.2
+          }
+        },
+        {
+          "id": "apostle.judge",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "partyHoly": 0.05
+          }
+        },
+        {
+          "id": "apostle.sun",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "bossDamage": 0.1
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 5,
+        "agi": 6,
+        "vit": 10,
+        "int": 6,
+        "wil": 12,
+        "wis": 15
+      },
+      "branches": [
+        {
+          "id": "apostle.light",
+          "mastery": {
+            "heal": 0.08
+          }
+        },
+        {
+          "id": "apostle.ward",
+          "mastery": {
+            "shield": 0.03
+          }
+        },
+        {
+          "id": "apostle.sun",
+          "mastery": {
+            "partyHoly": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "druid",
+      "role": "healer",
+      "femaleOnly": false,
+      "reach": "ranged",
+      "aoe": false,
+      "bloodline": {
+        "line": "grove",
+        "parents": [
+          [
+            "cleric"
+          ],
+          [
+            "alchemist"
+          ]
+        ],
+        "base": "cleric"
+      },
+      "hpBase": 28,
+      "hpPerVit": 5,
+      "attackStat": "wis",
+      "attackScale": 0.65,
+      "defenseScale": 0.3,
+      "healScale": 4.2,
+      "skills": [
+        {
+          "id": "druid.thorn",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "regen": 0.005
+          }
+        },
+        {
+          "id": "druid.bloom",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "regen": 0.01
+          }
+        },
+        {
+          "id": "druid.root",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "dotGuard": 0.3
+          }
+        },
+        {
+          "id": "druid.rebirth",
+          "kind": "heal",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "revive": 0.4
+          }
+        },
+        {
+          "id": "druid.sap",
+          "kind": "heal",
+          "power": 1,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "heal": 0.08
+          }
+        },
+        {
+          "id": "druid.bark",
+          "kind": "buff",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "partyGuard": 0.03
+          }
+        },
+        {
+          "id": "druid.grove",
+          "kind": "heal",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "regen": 0.01
+          }
+        },
+        {
+          "id": "druid.vine",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "slow": 0.1
+          }
+        },
+        {
+          "id": "druid.spore",
+          "kind": "attack",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "bleed": 3
+          }
+        },
+        {
+          "id": "druid.wild",
+          "kind": "buff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "partyAttack": 0.03
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 5,
+        "agi": 7,
+        "vit": 11,
+        "int": 8,
+        "wil": 9,
+        "wis": 15
+      },
+      "branches": [
+        {
+          "id": "druid.life",
+          "mastery": {
+            "regen": 0.005
+          }
+        },
+        {
+          "id": "druid.bark",
+          "mastery": {
+            "shield": 0.03
+          }
+        },
+        {
+          "id": "druid.wild",
+          "mastery": {
+            "weakenPower": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "bladesinger",
+      "role": "support",
+      "femaleOnly": false,
+      "reach": "melee",
+      "aoe": false,
+      "bloodline": {
+        "line": "melody",
+        "parents": [
+          [
+            "dancer"
+          ],
+          [
+            "bard"
+          ]
+        ],
+        "base": "bard"
+      },
+      "hpBase": 24,
+      "hpPerVit": 4,
+      "attackStat": "agi",
+      "attackScale": 0.95,
+      "defenseScale": 0.24,
+      "healScale": 0,
+      "skills": [
+        {
+          "id": "bladesinger.verse",
+          "kind": "attack",
+          "power": 1,
+          "effect": {
+            "charmGuard": 0.3
+          }
+        },
+        {
+          "id": "bladesinger.refrain",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 1,
+          "effect": {
+            "partySpeed": 0.03
+          }
+        },
+        {
+          "id": "bladesinger.chorus",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 2,
+          "effect": {
+            "charmGuard": 0.5,
+            "curseGuard": 0.3
+          }
+        },
+        {
+          "id": "bladesinger.finale",
+          "kind": "buff",
+          "power": 1,
+          "branch": 0,
+          "tier": 3,
+          "effect": {
+            "partyAttack": 0.03
+          }
+        },
+        {
+          "id": "bladesinger.twirl",
+          "kind": "attack",
+          "power": 1.05,
+          "branch": 1,
+          "tier": 1,
+          "effect": {
+            "attack": 0.06
+          }
+        },
+        {
+          "id": "bladesinger.swirl",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 2,
+          "effect": {
+            "twinStrike": 0.15
+          }
+        },
+        {
+          "id": "bladesinger.crescendo",
+          "kind": "attack",
+          "power": 1,
+          "branch": 1,
+          "tier": 3,
+          "effect": {
+            "crit": 0.1
+          }
+        },
+        {
+          "id": "bladesinger.hush",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 1,
+          "effect": {
+            "slow": 0.08
+          }
+        },
+        {
+          "id": "bladesinger.discord",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 2,
+          "effect": {
+            "weaken": 0.08
+          }
+        },
+        {
+          "id": "bladesinger.echo",
+          "kind": "debuff",
+          "power": 1,
+          "branch": 2,
+          "tier": 3,
+          "effect": {
+            "enemyMiss": 0.04
+          }
+        }
+      ],
+      "potentialBias": {
+        "str": 6,
+        "agi": 13,
+        "vit": 8,
+        "int": 6,
+        "wil": 13,
+        "wis": 6
+      },
+      "branches": [
+        {
+          "id": "bladesinger.song",
+          "mastery": {
+            "partySpeed": 0.02
+          }
+        },
+        {
+          "id": "bladesinger.dance",
+          "mastery": {
+            "speed": 0.04
+          }
+        },
+        {
+          "id": "bladesinger.echo",
+          "mastery": {
+            "enemyMiss": 0.02
+          }
+        }
+      ]
     }
   ]
 }

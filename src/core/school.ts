@@ -33,7 +33,8 @@ export function enroll(state: GameState, heroId: string, focus: StatKey | null, 
   if (child.age < schoolRules.minAge) {
     return { ...state, notice: 'tooYoung' }
   }
-  if (career && classById(career).femaleOnly && child.gender !== 'female') {
+  // Bloodline classes come only by birth (Docs/bloodline.md 8).
+  if (career && (classById(career).bloodline || (classById(career).femaleOnly && child.gender !== 'female'))) {
     return { ...state, notice: 'career' }
   }
   const already = child.school != null

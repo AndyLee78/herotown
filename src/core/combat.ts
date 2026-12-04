@@ -403,7 +403,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     // Steadfast heroes cannot be stunned or slowed.
     steady: learned.steadfast ? 0 : trinkets.has('steady') ? magicRules.ward : 1,
     calm: trinkets.has('calm') ? magicRules.ward : 1,
-    spell: hero.classId === 'mage',
+    spell: klass.spell ?? hero.classId === 'mage',
     wound: learned.wound,
     intercept: learned.intercept,
     curseGuard: learned.curseGuard,

@@ -74,6 +74,15 @@ const OUTFITS: Record<ClassId, Outfit> = {
   dancer: { body: '#8c4fa3', trim: '#f0c75e', pants: '#c76cb6', weapon: 'fan', skirt: true, bareArms: true },
   paladin: { body: '#dfe3ea', trim: '#d4a83a', pants: '#3d5a8a', weapon: 'shieldsword', pads: true, hat: 'helmet' },
   alchemist: { body: '#5b6e3c', trim: '#c98a2e', pants: '#4a3a2a', weapon: 'staff', hat: 'hood', leather: true, flasks: true },
+  // Bloodline classes (Docs/bloodline.md 8): richer trims, each in its line's colours.
+  guardian: { body: '#7f8a96', trim: '#c9cfd6', pants: '#3e4652', weapon: 'shieldsword', pads: true, plate: true, hat: 'helmet' },
+  dragoon: { body: '#8a2f2a', trim: '#e2b340', pants: '#3a2622', weapon: 'axe', pads: true, plate: true, hat: 'helmet' },
+  spellblade: { body: '#3a3f7a', trim: '#9fe8ff', pants: '#26294f', weapon: 'sword', scarf: true },
+  tracker: { body: '#6e5a3a', trim: '#c9a46a', pants: '#4a3c28', weapon: 'crossbow', quiver: true, hat: 'hood', leather: true },
+  nightshade: { body: '#2a2633', trim: '#7a5fa8', pants: '#1f1c26', weapon: 'dagger', scarf: true, hat: 'hood' },
+  apostle: { body: '#fbf6e6', trim: '#f0c75e', pants: '#efe3c2', weapon: 'scepter', robe: true, hat: 'crown' },
+  druid: { body: '#4f7a3a', trim: '#b9d77a', pants: '#3a4f2a', weapon: 'staff', robe: true, hat: 'hood' },
+  bladesinger: { body: '#3f7d8c', trim: '#f0c75e', pants: '#2c4f5a', weapon: 'sword', scarf: true, hat: 'feather' },
 }
 
 // Everything needed to build a box person. Heroes fill it from their look;

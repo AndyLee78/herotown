@@ -27,7 +27,7 @@ export const CITADEL_ID = 'haunted_citadel'
 export const NEST_ID = 'dragon_nest'
 export const skillModes = ['first', 'last', 'recommended'] as const
 type SkillMode = typeof skillModes[number]
-const recommendedSkills: Record<ClassId, [string, string]> = {
+const recommendedSkills: Partial<Record<ClassId, [string, string]>> = {
   warrior: ['guard', 'slam'], rogue: ['bleed', 'shadow'], archer: ['aim', 'volley'],
   mage: ['ward', 'burst'], cleric: ['purify', 'heal'], bard: ['anthem', 'hymn'], dancer: ['veil', 'flourish'],
   paladin: ['mend', 'oath'], alchemist: ['tincture', 'draught'],
@@ -37,7 +37,7 @@ export function skillChoices(classId: ClassId, mode: SkillMode) {
   const extras = classById(classId).skills.slice(1).map(({ id }) => id)
   if (mode === 'first') return extras.slice(0, 2)
   if (mode === 'last') return extras.slice(-2)
-  return recommendedSkills[classId].map((id) => `${classId}.${id}`)
+  return (recommendedSkills[classId] ?? []).map((id) => `${classId}.${id}`)
 }
 
 export function skillLoadout(level: number, mode: SkillMode | 'none', single?: string): Loadout {

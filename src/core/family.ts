@@ -1,7 +1,7 @@
 import { chronicle } from './chronicle'
-import { bandForAge, ageBands, classById, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
+import { bandForAge, ageBands, classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
-import { bloodRules, forecastBlood, inheritBlood, type BloodForecast } from './blood'
+import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
 import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
 import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
@@ -11,7 +11,7 @@ import { festivalScale, mingle } from './tavern'
 import { bequeathed } from './heirloom'
 import { createRng, type Rng } from './rng'
 import type { GameState, Grave } from './game'
-import { STAT_KEYS, type Bond, type BondStage, type Gender, type GiftId, type Hero, type Proposal, type Stats, type TraitId } from './types'
+import { STAT_KEYS, type Bond, type BondStage, type ClassId, type Gender, type GiftId, type Hero, type Proposal, type Stats, type TraitId } from './types'
 
 // Stage 2 families (Docs/generations.md): affinity between heroes, proposals
 // the player approves, pregnancies, and children who inherit from both parents.
@@ -395,15 +395,50 @@ function houseBonus(state: GameState, home: ReturnType<typeof houseByName>, fath
   return Math.round(legendBonus(state, father.family ?? father.name) * shrineScale(home)) + crestPotential(state, home)
 }
 
+// The classes a parent counts as for a bloodline class's parents rule: a
+// bloodline-class parent counts as the classes it was born of.
+function countsAs(classId: ClassId): ClassId[] {
+  const line = classById(classId).bloodline
+  return line ? [classId, ...line.parents.flat()] : [classId]
+}
+
+function parentsFit(parents: ClassId[][], a: ClassId, b: ClassId): boolean {
+  const [first = [], second = []] = parents
+  const fits = (list: ClassId[], classId: ClassId) => list.length === 0 || countsAs(classId).some((id) => list.includes(id))
+  return (fits(first, a) && fits(second, b)) || (fits(first, b) && fits(second, a))
+}
+
+// The bloodline class a child's line could open, given the parents' classes
+// (Docs/bloodline.md 8): the main line first, else the side line.
+export function bloodClassFor(blood: Blood | undefined, mother: Hero, father: Hero, level = bloodRules.classLevel): ClassId | undefined {
+  for (const strand of [blood?.main, blood?.side]) {
+    if (!strand || strand.level < level) continue
+    const klass = classList.find((entry) => entry.bloodline?.line === strand.id)
+    if (klass && parentsFit(klass.bloodline!.parents, mother.classId, father.classId)) return klass.id
+  }
+  return undefined
+}
+
 export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonus = 0, bloodExtra = 0): Hero {
   const gender: Gender = rng.next() < 0.5 ? 'male' : 'female'
   const genius = rng.next() < familyRules.geniusChance
   let classId = rng.next() < 0.5 ? mother.classId : father.classId
+  const blood = inheritBlood(id, mother, father, isLegend(mother), bloodExtra)
   if (classById(classId).femaleOnly && gender === 'male') {
     classId = father.classId
   }
   if (classById(classId).femaleOnly && gender === 'male') {
     classId = 'bard'
+  }
+  // A bloodline class passes down only with its line; otherwise the child takes the class it counts as.
+  const inherited = classById(classId).bloodline
+  if (inherited && blood?.main?.id !== inherited.line && blood?.side?.id !== inherited.line) {
+    classId = inherited.base
+  }
+  // Now and then a strong line with the right parents opens its bloodline class (own stream).
+  const opened = bloodClassFor(blood, mother, father)
+  if (opened && createRng(hashString(`bloodclass:${id}`)).next() < bloodRules.classChance) {
+    classId = opened
   }
   // Leaning toward the stronger parent (Docs/bloodline.md 6.1): a line can be
   // bred upward instead of settling on the average.
@@ -447,7 +482,7 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     parents: [mother.id, father.id],
     grandparents: [...(mother.parents ?? []), ...(father.parents ?? [])],
     genes,
-    blood: inheritBlood(id, mother, father, isLegend(mother), bloodExtra),
+    blood,
   })
 }
 
@@ -470,7 +505,7 @@ export function matchmake(state: GameState, a: string, b: string, now: number): 
 }
 
 // What a couple's child could be: its blood and its potential range.
-export type ChildForecast = { blood: BloodForecast; potential: [number, number] }
+export type ChildForecast = { blood: BloodForecast; potential: [number, number]; bloodClass?: { classId: ClassId; chance: number } }
 
 export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast {
   const mother = a.gender === 'female' ? a : b
@@ -480,7 +515,14 @@ export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast
   const base = Math.max(mother.potential, father.potential) * familyRules.potentialHigh + Math.min(mother.potential, father.potential) * (1 - familyRules.potentialHigh) + bonus
   const low = clamp(Math.round(base - familyRules.potentialSpread), 0, POTENTIAL_MAX)
   const high = clamp(Math.round(base + familyRules.potentialSpread), 0, POTENTIAL_MAX)
-  return { blood: forecastBlood(mother, father, isLegend(mother), libraryExtra(home)), potential: [low, high] }
+  const blood = forecastBlood(mother, father, isLegend(mother), libraryExtra(home))
+  // The bloodline class: the main line first (sure at level 2, else only if it rises), then the side line.
+  const need = bloodRules.classLevel
+  const mainOdds = blood.main ? (blood.main.level >= need ? 1 : blood.main.level + 1 >= need ? blood.raise : 0) : 0
+  const viaMain = blood.main && mainOdds > 0 ? bloodClassFor({ main: { id: blood.main.id, level: need } }, mother, father) : undefined
+  const viaSide = !viaMain && blood.side && blood.side.level >= need ? bloodClassFor({ side: blood.side }, mother, father) : undefined
+  const bloodClass = viaMain ? { classId: viaMain, chance: mainOdds * bloodRules.classChance } : viaSide ? { classId: viaSide, chance: blood.sideChance * bloodRules.classChance } : undefined
+  return { blood, potential: [low, high], ...(bloodClass ? { bloodClass } : {}) }
 }
 
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {

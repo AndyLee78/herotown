@@ -100,6 +100,30 @@
       },
       "alchemist": {
         "potionPower": 0.1
+      },
+      "guardian": {
+        "guard": 0.05
+      },
+      "dragoon": {
+        "lastStand": 0.1
+      },
+      "spellblade": {
+        "pierce": 0.1
+      },
+      "tracker": {
+        "crit": 0.05
+      },
+      "nightshade": {
+        "dodge": 0.05
+      },
+      "apostle": {
+        "heal": 0.1
+      },
+      "druid": {
+        "regen": 0.005
+      },
+      "bladesinger": {
+        "partySpeed": 0.02
       }
     }
   },

@@ -277,6 +277,7 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
         <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>
         {blood.main ? <Chip tone="info">{t('match.main', { line: t(`bloodline.${blood.main.id}.name`), level: blood.main.level, chance: percent(blood.raise) })}</Chip> : <Chip>{t('match.noMain')}</Chip>}
         {blood.side ? <Chip>{t('match.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level, chance: percent(blood.sideChance) })}</Chip> : null}
+        {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: percent(forecast.bloodClass.chance) })}</Chip> : null}
         {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
       </span>
       <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={() => onAction({ type: 'matchmake', a: man.id, b: woman.id, now: gameNow() })}>

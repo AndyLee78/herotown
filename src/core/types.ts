@@ -5,6 +5,8 @@ export const STAT_KEYS = ['str', 'agi', 'vit', 'int', 'wil', 'wis'] as const
 export type StatKey = (typeof STAT_KEYS)[number]
 export type Stats = Record<StatKey, number>
 export type ClassId = 'warrior' | 'rogue' | 'archer' | 'mage' | 'cleric' | 'bard' | 'dancer' | 'paladin' | 'alchemist'
+  // Bloodline classes (Docs/bloodline.md 8): born of a bloodline only, never at the inn.
+  | 'guardian' | 'dragoon' | 'spellblade' | 'tracker' | 'nightshade' | 'apostle' | 'druid' | 'bladesinger'
 export type Gender = 'male' | 'female'
 export type Role = 'tank' | 'dps' | 'healer' | 'support'
 export type Reach = 'melee' | 'ranged'
@@ -157,6 +159,11 @@ export type ClassDef = {
   carry?: number
   // Comes to the inn only once the village has reached this (Docs/combat-depth.md 7).
   unlock?: { chapter?: number; alchemy?: number }
+  // A bloodline class: its line, the parents' classes (one from each list; an
+  // empty list takes anyone) and the class it counts as otherwise.
+  bloodline?: { line: BloodlineId; parents: ClassId[][]; base: ClassId }
+  // Fights with spells as a mage does (answers shells).
+  spell?: boolean
   skills: SkillDef[]
   branches: BranchDef[]
   potentialBias: Stats
