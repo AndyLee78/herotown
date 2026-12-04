@@ -1,0 +1,203 @@
+import unlockFile from '../data/unlocks.json'
+import { dungeons, schoolRules, specialDungeons, villageRules } from './data'
+import { dungeonUnlocked, townLevelOf, type BuildingId, type GameState } from './game'
+import { districtOpen } from './houses'
+import { isChild } from './hero'
+
+// Content opens one step at a time (Docs/unlock.md, 2026-12-05).
+// A step opens when the steps it follows are tried, its needs are met and
+// nothing opened before it still waits to be tried. A step tried before it
+// opens (a marriage that came by itself) opens already tried.
+
+type Needs = {
+  town?: number
+  building?: BuildingId
+  cleared?: string
+  heroLevel?: number
+  hurt?: boolean
+  pupil?: boolean
+  couple?: boolean
+  married?: boolean
+  district?: boolean
+  special?: 'weekday' | 'endless' | 'raid'
+}
+type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun'
+type Try = { actions?: string[]; check?: Check; view?: boolean }
+export type UnlockStep = { id: string; act: number; after?: string[]; needs: Needs; try: Try }
+export type UnlockMark = { openedAt?: number; triedAt?: number }
+export type Unlocks = Record<string, UnlockMark>
+
+const file = unlockFile as { patienceMin: number; steps: UnlockStep[] }
+export const unlockSteps: UnlockStep[] = file.steps
+export const unlockPatienceMs = file.patienceMin * 60_000
+export type UnlockId = string
+
+const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun']
+const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special']
+{
+  const seen = new Set<string>()
+  for (const step of unlockSteps) {
+    if (seen.has(step.id)) throw new Error(`Unlock ${step.id} is listed twice`)
+    for (const before of step.after ?? []) {
+      if (!seen.has(before)) throw new Error(`Unlock ${step.id} follows ${before}, which must come earlier`)
+    }
+    for (const key of Object.keys(step.needs)) {
+      if (!NEED_KEYS.includes(key)) throw new Error(`Unlock ${step.id} has unknown need ${key}`)
+    }
+    if (step.needs.building && !villageRules.buildings.some((building) => building.id === step.needs.building)) {
+      throw new Error(`Unlock ${step.id} needs unknown building ${step.needs.building}`)
+    }
+    if (step.needs.cleared && !dungeons.some((dungeon) => dungeon.id === step.needs.cleared)) {
+      throw new Error(`Unlock ${step.id} needs unknown dungeon ${step.needs.cleared}`)
+    }
+    if (step.try.check && !CHECKS.includes(step.try.check)) throw new Error(`Unlock ${step.id} has unknown check ${step.try.check}`)
+    if (!step.try.actions?.length && !step.try.check && !step.try.view) throw new Error(`Unlock ${step.id} has no way to try it`)
+    seen.add(step.id)
+  }
+}
+
+export const unlockStep = (id: UnlockId): UnlockStep | undefined => unlockSteps.find((step) => step.id === id)
+export const isOpen = (state: Pick<GameState, 'unlocks'>, id: UnlockId): boolean => state.unlocks?.[id]?.openedAt != null
+export const isTried = (state: Pick<GameState, 'unlocks'>, id: UnlockId): boolean => state.unlocks?.[id]?.triedAt != null
+
+// Opened but not tried yet, in chain order: what the new-content card shows.
+export function waitingUnlocks(state: GameState): UnlockStep[] {
+  return unlockSteps.filter((step) => isOpen(state, step.id) && !isTried(state, step.id))
+}
+
+// The next step that will open, for the faint "coming soon" line.
+export function nextUnlock(state: GameState): UnlockStep | undefined {
+  return unlockSteps.find((step) => !isOpen(state, step.id))
+}
+
+const adults = (state: GameState) => state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
+
+function special(state: GameState, kind: Needs['special']): boolean {
+  return specialDungeons.some((dungeon) => dungeon.special === kind && dungeonUnlocked(state, dungeon.id))
+}
+
+export function needsMet(state: GameState, needs: Needs): boolean {
+  if (needs.town != null && townLevelOf(state).level < needs.town) return false
+  if (needs.building) {
+    const unlockLevel = villageRules.buildings.find((building) => building.id === needs.building)?.unlockLevel ?? 1
+    if (townLevelOf(state).level < unlockLevel) return false
+  }
+  if (needs.cleared && !state.cleared.includes(needs.cleared)) return false
+  if (needs.heroLevel != null && !state.roster.some((hero) => hero.level >= needs.heroLevel!)) return false
+  if (needs.hurt && !state.roster.some((hero) => hero.condition === 'injured' || hero.condition === 'critical')) return false
+  if (needs.pupil && !state.roster.some((hero) => isChild(hero) && hero.age >= schoolRules.minAge)) return false
+  if (needs.couple) {
+    const single = adults(state).filter((hero) => !hero.spouseId)
+    if (!single.some((hero) => single.some((other) => other.gender !== hero.gender))) return false
+  }
+  if (needs.married && !state.roster.some((hero) => hero.spouseId)) return false
+  if (needs.district && !districtOpen(state)) return false
+  if (needs.special && !special(state, needs.special)) return false
+  return true
+}
+
+// Gates that only depend on how far the town has come, not on luck:
+// what an older save already had open before this chain existed.
+function reachedBefore(state: GameState, needs: Needs): boolean {
+  const { town, building, cleared, district, special: kind } = needs
+  return needsMet(state, { town, building, cleared, district, special: kind })
+}
+
+function checkMet(before: GameState, after: GameState, check: Check): boolean {
+  switch (check) {
+    case 'roster3':
+      return after.roster.length >= 3
+    case 'returned':
+      return after.history.length > 0
+    case 'twoParties':
+      return after.expeditions.length >= 2
+    case 'contract':
+      return (after.guild?.record ?? 0) > 0
+    case 'married':
+      return after.roster.some((hero) => hero.spouseId)
+    case 'house':
+      return (after.houses ?? []).length > 0
+    case 'abyssRun':
+      return after.abyss.best > 0
+    case 'trialRun':
+      return (after.trials?.used ?? 0) > 0 || (after.event?.used ?? 0) > 0 || newRun(before, after, ['weekday', 'event'])
+    case 'raidRun':
+      return after.raidKills > 0 || after.invasion?.last != null || newRun(before, after, ['raid'])
+  }
+}
+
+function newRun(before: GameState, after: GameState, kinds: string[]): boolean {
+  if (after.history === before.history) return false
+  const id = after.history[0]?.dungeonId
+  const kind = specialDungeons.find((dungeon) => dungeon.id === id)?.special
+  return kind != null && kinds.includes(kind)
+}
+
+function mark(unlocks: Unlocks, id: UnlockId, field: keyof UnlockMark, at: number): Unlocks {
+  return { ...unlocks, [id]: { ...unlocks[id], [field]: at } }
+}
+
+// The step that may open now, if any. Only one opens at a time.
+export function openable(state: GameState, now: number): UnlockStep | undefined {
+  const unlocks = state.unlocks ?? {}
+  const waiting = unlockSteps.some((step) => {
+    const entry = unlocks[step.id]
+    return entry?.openedAt != null && entry.triedAt == null && now - entry.openedAt < unlockPatienceMs
+  })
+  if (waiting) return undefined
+  return unlockSteps.find(
+    (step) => unlocks[step.id]?.openedAt == null && (step.after ?? []).every((id) => unlocks[id]?.triedAt != null) && needsMet(state, step.needs),
+  )
+}
+
+// Called after every action: records tries, then opens the next step.
+export function noteUnlocks(before: GameState, after: GameState, actionType: string, viewId?: UnlockId): GameState {
+  const now = after.lastTickAt
+  let unlocks = after.unlocks ?? {}
+  for (const step of unlockSteps) {
+    if (unlocks[step.id]?.triedAt != null) continue
+    const viewed = step.try.view && viewId === step.id
+    const acted = after !== before && after.notice == null && step.try.actions?.includes(actionType)
+    if (viewed || acted || (step.try.check && checkMet(before, after, step.try.check))) {
+      unlocks = mark(unlocks, step.id, 'triedAt', now)
+    }
+  }
+  const next = unlocks === after.unlocks ? after : { ...after, unlocks }
+  const step = openable(next, now)
+  return step ? { ...next, unlocks: mark(next.unlocks ?? {}, step.id, 'openedAt', now) } : next
+}
+
+// Saves from before the chain (save 39): what the town had reached is open
+// and counts as tried, so nobody loses a building they were using.
+export function legacyUnlocks(state: GameState): GameState {
+  const now = state.lastTickAt
+  let unlocks: Unlocks = { ...(state.unlocks ?? {}) }
+  for (const step of unlockSteps) {
+    if (reachedBefore(state, step.needs)) {
+      unlocks = mark(mark(unlocks, step.id, 'openedAt', unlocks[step.id]?.openedAt ?? now), step.id, 'triedAt', unlocks[step.id]?.triedAt ?? now)
+    }
+  }
+  return { ...state, unlocks }
+}
+
+// For tests and the settings "open everything" switch.
+export function openAll(state: GameState): GameState {
+  const now = state.lastTickAt
+  return { ...state, unlocks: Object.fromEntries(unlockSteps.map((step) => [step.id, { openedAt: now, triedAt: now }])) }
+}
+
+// Saved marks, cleaned: unknown steps dropped, times kept only when numbers.
+export function readUnlocks(raw: unknown): Unlocks {
+  if (raw == null || typeof raw !== 'object') return {}
+  const out: Unlocks = {}
+  for (const step of unlockSteps) {
+    const entry = (raw as Record<string, unknown>)[step.id]
+    if (entry == null || typeof entry !== 'object') continue
+    const { openedAt, triedAt } = entry as Record<string, unknown>
+    const mark: UnlockMark = {}
+    if (typeof openedAt === 'number' && Number.isFinite(openedAt)) mark.openedAt = openedAt
+    if (typeof triedAt === 'number' && Number.isFinite(triedAt)) mark.triedAt = triedAt
+    if (mark.openedAt != null || mark.triedAt != null) out[step.id] = mark
+  }
+  return out
+}

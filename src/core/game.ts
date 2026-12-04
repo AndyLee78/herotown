@@ -45,13 +45,14 @@ import { chooseAnnex, homeOf, houseRules, perkOf, shrineScale, type AnnexId, dis
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
+import { legacyUnlocks, noteUnlocks, readUnlocks, unlockSteps, type Unlocks } from './unlocks'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 38
+export const SAVE_VERSION = 39
 // Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
 // and bloodlines change what a hero is, so old villages are not carried over.
 export const RESET_VERSION = 38
@@ -376,6 +377,8 @@ export type GameState = {
   mentorXp?: number
   // Features tried once (Docs/onboarding.md, 2026-12-02).
   tried?: string[]
+  // Content opened one step at a time (Docs/unlock.md, save 39).
+  unlocks?: Unlocks
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -520,6 +523,8 @@ export type GameAction =
   | { type: 'matchmake'; a: string; b: string; now: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
+  // A view-only step (morale, bloodline) counts as tried once seen (Docs/unlock.md).
+  | { type: 'seeUnlock'; id: string }
   | { type: 'lore'; id: string }
   | { type: 'promoteHero'; heroId: string }
   | { type: 'setCaptain'; presetId: string; heroId: string | null }
@@ -610,6 +615,8 @@ export function freshState(seed: number, now: number): GameState {
     innDay: innDayKey(now),
     roster: [],
     tried: [],
+    // A new village starts on the first step of the chain (Docs/unlock.md).
+    unlocks: { [unlockSteps[0]!.id]: { openedAt: now } },
     presets: makePresets(),
     presetId: 'p1',
     expeditions: [],
@@ -657,7 +664,9 @@ export function freshState(seed: number, now: number): GameState {
 }
 
 export function reduce(state: GameState, action: GameAction): GameState {
-  const applied = noteFirstTry(state, applyAction(state, action), action.type)
+  const acted = noteFirstTry(state, applyAction(state, action), action.type)
+  // A refused action changes nothing, unlock marks included.
+  const applied = acted.notice != null && action.type !== 'catchUp' ? acted : noteUnlocks(state, acted, action.type, action.type === 'seeUnlock' ? action.id : undefined)
   const next = applied.roster !== state.roster || applied.stash !== state.stash || applied.retirees !== state.retirees || applied.graveyard !== state.graveyard
     ? recordCollection(applied) : applied
   // A town level-up cheers everyone, whatever raised the fame: a first clear,
@@ -717,7 +726,9 @@ export function migrate(raw: unknown, now: number): GameState {
   if (typeof record.version === 'number' && record.version >= 2 && record.version <= SAVE_VERSION) {
     const opened = capOldStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version), record.version)
     // Save 36: features already built count as tried (2026-12-02).
-    const next = record.version < 37 ? markBuiltTried(opened) : opened
+    const tried = record.version < 37 ? markBuiltTried(opened) : opened
+    // Save 39: what the town had already reached stays open (Docs/unlock.md).
+    const next = record.version < 39 ? legacyUnlocks(tried) : tried
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -1118,6 +1129,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'lore') {
     return markLore(state, action.id)
+  }
+  if (action.type === 'seeUnlock') {
+    return state
   }
   if (action.type === 'seenFirstHero') {
     return { ...state, firstHero: null }
@@ -3230,6 +3244,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     codex: readCodex(record.codex),
     posts: retireeCoach(record),
     tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
+    unlocks: readUnlocks(record.unlocks),
     returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),

@@ -1,0 +1,39 @@
+{
+  "_comment": "Content opens one step at a time (Docs/unlock.md). A step opens when every step in 'after' is tried, its 'needs' are met, and nothing opened earlier is still waiting to be tried (or has waited 'patienceMin'). 'try' says what counts as trying it.",
+  "patienceMin": 20,
+  "steps": [
+    { "id": "hire", "act": 1, "needs": {}, "try": { "check": "roster3" } },
+    { "id": "expedition", "act": 1, "after": ["hire"], "needs": {}, "try": { "check": "returned" } },
+    { "id": "wish", "act": 1, "after": ["expedition"], "needs": {}, "try": { "actions": ["wish"] } },
+    { "id": "build", "act": 1, "after": ["wish"], "needs": {}, "try": { "actions": ["build"] } },
+    { "id": "chapter", "act": 1, "after": ["build"], "needs": { "cleared": "hill_cave" }, "try": { "actions": ["closeChapter"] } },
+
+    { "id": "guild", "act": 2, "after": ["chapter"], "needs": { "building": "guild" }, "try": { "check": "twoParties" } },
+    { "id": "smith", "act": 2, "after": ["chapter"], "needs": { "building": "smith" }, "try": { "actions": ["equip", "craft", "enhance"] } },
+    { "id": "skills", "act": 2, "after": ["chapter"], "needs": { "heroLevel": 3 }, "try": { "actions": ["learn"] } },
+    { "id": "temple", "act": 2, "after": ["chapter"], "needs": { "hurt": true }, "try": { "actions": ["treat", "revive"] } },
+    { "id": "auto", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["auto", "idleDepart"] } },
+    { "id": "contracts", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["deliver"], "check": "contract" } },
+
+    { "id": "training", "act": 3, "after": ["smith"], "needs": { "building": "training" }, "try": { "actions": ["drill"] } },
+    { "id": "market", "act": 3, "after": ["smith"], "needs": { "building": "market" }, "try": { "actions": ["trade", "sellGear", "sellPotion", "buyOffer"] } },
+    { "id": "alchemy", "act": 3, "after": ["smith"], "needs": { "building": "alchemy" }, "try": { "actions": ["brew"] } },
+    { "id": "incidents", "act": 3, "after": ["market"], "needs": {}, "try": { "actions": ["resolveIncident"] } },
+    { "id": "achievements", "act": 3, "after": ["alchemy"], "needs": {}, "try": { "actions": ["claimAchievement"] } },
+
+    { "id": "morale", "act": 4, "after": ["achievements"], "needs": {}, "try": { "view": true } },
+    { "id": "tavern", "act": 4, "after": ["morale"], "needs": { "building": "tavern" }, "try": { "actions": ["gather"] } },
+    { "id": "festival", "act": 4, "after": ["tavern"], "needs": {}, "try": { "actions": ["festival"] } },
+    { "id": "magic", "act": 4, "after": ["morale"], "needs": { "building": "magic" }, "try": { "actions": ["enchant"] } },
+    { "id": "school", "act": 4, "after": ["morale"], "needs": { "building": "school", "pupil": true }, "try": { "actions": ["enroll"] } },
+    { "id": "family", "act": 4, "after": ["morale"], "needs": { "couple": true }, "try": { "check": "married" } },
+
+    { "id": "legends", "act": 5, "after": ["family"], "needs": { "building": "legends" }, "try": { "actions": ["enshrine"] } },
+    { "id": "houses", "act": 5, "after": ["family"], "needs": { "district": true, "married": true }, "try": { "check": "house" } },
+    { "id": "bloodline", "act": 5, "after": ["houses"], "needs": {}, "try": { "view": true } },
+
+    { "id": "trials", "act": 6, "after": ["morale"], "needs": { "special": "weekday" }, "try": { "check": "trialRun" } },
+    { "id": "abyss", "act": 6, "after": ["trials"], "needs": { "special": "endless" }, "try": { "check": "abyssRun" } },
+    { "id": "raid", "act": 6, "after": ["abyss"], "needs": { "special": "raid" }, "try": { "check": "raidRun" } }
+  ]
+}

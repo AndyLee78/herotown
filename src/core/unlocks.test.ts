@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import { classById } from './data'
+import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
+import { createHero } from './hero'
+import type { ClassId, DungeonReport, Hero } from './types'
+import { isOpen, isTried, legacyUnlocks, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSteps, waitingUnlocks } from './unlocks'
+
+// Content opens one step at a time (Docs/unlock.md, 2026-12-05).
+
+const now = 1_700_000_000_000
+const minute = 60_000
+const stats = { str: 16, agi: 14, vit: 16, int: 14, wil: 14, wis: 16 }
+
+function hero(id: string, classId: ClassId, extra: Partial<Hero> = {}): Hero {
+  const starter = classById(classId).skills[0]!.id
+  return { ...createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, level: 1, training: 0, learned: [starter], personality: 'loner' }), skillPoints: 0, ...extra }
+}
+
+const tick = (state: GameState, at: number) => reduce(state, { type: 'catchUp', now: at })
+const opened = (state: GameState) => unlockSteps.filter((step) => isOpen(state, step.id)).map((step) => step.id)
+
+describe('unlock chain', () => {
+  it('opens only the hiring step in a new village', () => {
+    const state = tick(freshState(3, now), now + 1000)
+    expect(opened(state)).toEqual(['hire'])
+    expect(waitingUnlocks(state).map((step) => step.id)).toEqual(['hire'])
+    expect(nextUnlock(state)?.id).toBe('expedition')
+  })
+
+  it('opens the next step once the waiting one is tried, one at a time', () => {
+    let state = tick(freshState(3, now), now + 1000)
+    state = { ...state, roster: [hero('a', 'warrior'), hero('b', 'cleric'), hero('c', 'mage')] }
+    state = tick(state, now + 2000)
+    expect(isTried(state, 'hire')).toBe(true)
+    expect(opened(state)).toEqual(['hire', 'expedition'])
+    // Still one waiting: nothing else opens on the next tick.
+    state = tick(state, now + 3000)
+    expect(opened(state)).toEqual(['hire', 'expedition'])
+  })
+
+  it('moves on after the patience time even when the waiting step is never tried', () => {
+    let state = tick(freshState(3, now), now + 1000)
+    state = { ...state, roster: [hero('a', 'warrior'), hero('b', 'cleric'), hero('c', 'mage')] }
+    state = tick(state, now + 2000)
+    // The expedition step waits; the wish step follows it, so it cannot open.
+    state = tick(state, now + 2000 + unlockPatienceMs + minute)
+    expect(isOpen(state, 'wish')).toBe(false)
+    // A step whose only gate is the chain moves on once the one before it is tried.
+    state = { ...state, history: [{ dungeonId: 'hill_cave' } as DungeonReport] }
+    state = tick(state, now + 2000 + unlockPatienceMs + 2 * minute)
+    expect(isOpen(state, 'wish')).toBe(true)
+    expect(openable({ ...state, unlocks: { ...state.unlocks, wish: { openedAt: now } } }, now + unlockPatienceMs + 5 * minute)).toBeUndefined()
+  })
+
+  it('skips a step whose need is not met and opens a later one', () => {
+    const done = { openedAt: now, triedAt: now }
+    const unlocks = Object.fromEntries(['hire', 'expedition', 'wish', 'build', 'chapter'].map((id) => [id, done]))
+    // Town 2 opens the guild and smith; nobody is hurt or level 3 yet.
+    const state = { ...freshState(3, now), fame: 12, unlocks }
+    const first = tick(state, now + 1000)
+    expect(opened(first).slice(5)).toEqual(['guild'])
+    const second = tick({ ...first, unlocks: { ...first.unlocks, guild: done } }, now + 2000)
+    expect(isOpen(second, 'smith')).toBe(true)
+    expect(isOpen(second, 'skills')).toBe(false)
+    expect(isOpen(second, 'temple')).toBe(false)
+  })
+
+  it('counts a step tried before it opens, so it never waits', () => {
+    const state = tick({ ...freshState(3, now), roster: [hero('a', 'warrior', { spouseId: 'b' }), hero('b', 'cleric', { gender: 'male', spouseId: 'a' })] }, now + 1000)
+    expect(isTried(state, 'family')).toBe(true)
+    expect(isOpen(state, 'family')).toBe(false)
+  })
+
+  it('marks a view-only step tried when it is seen', () => {
+    const state = reduce({ ...freshState(3, now), unlocks: { morale: { openedAt: now } } }, { type: 'seeUnlock', id: 'morale' })
+    expect(isTried(state, 'morale')).toBe(true)
+    // Seeing a step that is tried by doing does nothing.
+    const other = reduce({ ...freshState(3, now), unlocks: { smith: { openedAt: now } } }, { type: 'seeUnlock', id: 'smith' })
+    expect(isTried(other, 'smith')).toBe(false)
+  })
+
+  it('records a try only when the action went through', () => {
+    const base = { ...freshState(3, now), unlocks: { wish: { openedAt: now } } }
+    const state = reduce(base, { type: 'wish', now: now + 1000 })
+    expect(isTried(state, 'wish')).toBe(state.notice == null)
+  })
+})
+
+describe('older saves (save 39)', () => {
+  it('keeps everything the town had already reached open and tried', () => {
+    const old = { ...freshState(3, now), fame: 200, cleared: ['hill_cave'], version: 38 } as unknown as Record<string, unknown>
+    delete old.unlocks
+    const state = migrate(old, now)
+    expect(state.version).toBe(SAVE_VERSION)
+    for (const id of ['hire', 'expedition', 'wish', 'build', 'chapter', 'guild', 'smith', 'market', 'alchemy', 'tavern', 'trials']) {
+      expect(isOpen(state, id) && isTried(state, id), id).toBe(true)
+    }
+    // Late content the town has not reached stays shut.
+    expect(isOpen(state, 'abyss')).toBe(false)
+    expect(isOpen(state, 'raid')).toBe(false)
+  })
+
+  it('does not touch a save that already has the chain', () => {
+    const state = { ...freshState(3, now), unlocks: { hire: { openedAt: now } } }
+    expect(legacyUnlocks(state).unlocks?.hire?.triedAt).toBe(now)
+    const kept = migrate({ ...state, version: SAVE_VERSION }, now)
+    expect(kept.unlocks?.hire?.triedAt).toBeUndefined()
+  })
+
+  it('reads only known steps and numeric times', () => {
+    expect(readUnlocks({ hire: { openedAt: 5, triedAt: 'x' }, bogus: { openedAt: 1 }, smith: 3 })).toEqual({ hire: { openedAt: 5 } })
+    expect(readUnlocks(null)).toEqual({})
+  })
+})
