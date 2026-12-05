@@ -9,6 +9,8 @@ import {
   canCourt,
   canFound,
   forecastChild,
+  giftMatches,
+  giftStageOf,
   foundingLines,
   crestColor,
   districtOpen,
@@ -34,7 +36,7 @@ import {
 import type { BloodlineId, Hero } from '../../core/types'
 import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
-import { giftName } from './identity'
+import { GiftBadge, giftName } from './identity'
 import { Bar, Chip, CostList, Portrait, affordable, useNow, waitLabel } from './kit'
 
 // The family district: houses, their estates and founding a new one
@@ -240,13 +242,29 @@ function Matchmaking({ save, onAction }: { save: GameState; onAction: (action: G
   const [womanId, setWoman] = useState('')
   const man = men.find((hero) => hero.id === manId) ?? men[0]
   const woman = women.find((hero) => hero.id === womanId) ?? women[0]
-  const label = (hero: Hero) => `${hero.name}${hero.family ? ` · ${hero.family}` : ''} (${t('ui.level', { level: hero.level })})`
+  // The gift goes in the name, so a pair that shares one is easy to spot (Docs/bloodline.md 6.3).
+  const label = (hero: Hero) => `${hero.name}${hero.family ? ` · ${hero.family}` : ''} (${t('ui.level', { level: hero.level })})${hero.gift ? ` · ✦${giftName(t, hero.gift, giftStageOf(hero))}` : ''}`
+  const matches = giftMatches(save, now).slice(0, 4)
+  const nameOf = (id: string) => living.find((hero) => hero.id === id)?.name ?? id
   return (
     <div className="card">
       <h3>{t('match.title')}</h3>
       <p className="muted">{t('match.intro', { gold: bloodRules.match.gold })}</p>
       {!man || !woman ? <p className="muted">{t('match.none')}</p> : (
         <>
+          {matches.length ? (
+            <div className="column gift-matches">
+              <span className="muted small">{t('match.giftPairs')}</span>
+              <span className="chips">
+                {matches.map((match) => (
+                  <button type="button" key={`${match.manId}-${match.womanId}`} className={man.id === match.manId && woman.id === match.womanId ? 'btn small gold' : 'btn small'}
+                    onClick={() => { setMan(match.manId); setWoman(match.womanId) }}>
+                    {t('match.giftPair', { man: nameOf(match.manId), woman: nameOf(match.womanId), gift: giftName(t, match.gift, match.stage) })}
+                  </button>
+                ))}
+              </span>
+            </div>
+          ) : null}
           <div className="line">
             <select aria-label={t('match.man')} value={man.id} onChange={(event) => setMan(event.target.value)}>
               {men.map((hero) => <option key={hero.id} value={hero.id}>{label(hero)}</option>)}
@@ -274,8 +292,8 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
   return (
     <div className="column">
       <div className="line"><span>{t('match.affinity', { value: Math.round(affinity) })}</span><Bar value={affinity} max={100} tone="good" /></div>
-      <div className="line"><span className="muted">{man.name}</span><BloodChips blood={man.blood} /></div>
-      <div className="line"><span className="muted">{woman.name}</span><BloodChips blood={woman.blood} /></div>
+      <div className="line"><span className="muted">{man.name}</span><span className="chips"><GiftBadge hero={man} compact /><BloodChips blood={man.blood} /></span></div>
+      <div className="line"><span className="muted">{woman.name}</span><span className="chips"><GiftBadge hero={woman} compact /><BloodChips blood={woman.blood} /></span></div>
       <p className="muted">{t('match.child')}</p>
       <span className="chips">
         <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>

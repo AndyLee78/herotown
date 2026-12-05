@@ -401,6 +401,23 @@ function sharedGiftStage(mother: Hero, father: Hero, gift: GiftId): GiftStage {
 // The parents' gifts a child may carry, with the odds of each (the rare fresh gift left out).
 export type GiftForecast = { gift: GiftId; stage: GiftStage; chance: number }
 
+// Singles who share a gift and may court: the way to a stage 2 or 3 child
+// (Docs/bloodline.md 6.3). Strongest stage first, then the higher-stage parents.
+export type GiftMatch = { manId: string; womanId: string; gift: GiftId; stage: GiftStage }
+
+export function giftMatches(state: Pick<GameState, 'roster' | 'proposals'>, now: number): GiftMatch[] {
+  const busy = new Set(state.proposals.flatMap((proposal) => [proposal.a, proposal.b]))
+  const singles = state.roster.filter((hero) => hero.gift && !busy.has(hero.id))
+  const matches: (GiftMatch & { weight: number })[] = []
+  for (const man of singles.filter((hero) => hero.gender === 'male')) {
+    for (const woman of singles.filter((hero) => hero.gender === 'female')) {
+      if (man.gift !== woman.gift || !canCourt(man, woman, now)) continue
+      matches.push({ manId: man.id, womanId: woman.id, gift: man.gift!, stage: sharedGiftStage(woman, man, man.gift!), weight: giftStageOf(man) + giftStageOf(woman) })
+    }
+  }
+  return matches.sort((a, b) => b.stage - a.stage || b.weight - a.weight).map(({ weight: _weight, ...match }) => match)
+}
+
 export function forecastGift(mother: Hero, father: Hero): GiftForecast[] {
   const p = giftRules.inherit
   if (mother.gift && mother.gift === father.gift) {

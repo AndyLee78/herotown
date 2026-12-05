@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { classById, giftRules } from './data'
 import { gainXp } from './dungeon'
-import { forecastGift, inheritGift } from './family'
+import { forecastGift, giftMatches, inheritGift } from './family'
 import { freshState, migrate } from './game'
 import { createHero, withGiftPotentials } from './hero'
 import { giftEffect, giftStageOf, heroSkillEffects } from './skills'
@@ -76,5 +76,18 @@ describe('gift stages', () => {
     expect(late(3)).toBeGreaterThan(late(1))
     expect(withGiftPotentials(stats, 'heroBlood', 3).str).toBe(stats.str + giftRules.heroBloodByStage[2]!)
     expect(withGiftPotentials(stats, 'heroBlood').str).toBe(stats.str + giftRules.heroBloodByStage[0]!)
+  })
+
+  it('lists singles who share a gift, strongest child first', () => {
+    const male = (id: string, gift?: GiftId, stage?: GiftStage, family?: string) => ({ ...hero(id, 'warrior', gift, stage), gender: 'male' as const, family })
+    const female = (id: string, gift?: GiftId, stage?: GiftStage, family?: string) => hero(id, 'cleric', gift, stage, { family })
+    const roster = [male('m1', 'lucky', undefined, 'A'), male('m2', 'songbird', 2, 'B'), female('f1', 'songbird', undefined, 'C'), female('f2', 'lucky', undefined, 'D'), female('f3', 'marksman', undefined, 'E')]
+    const matches = giftMatches({ roster, proposals: [] }, now)
+    expect(matches).toEqual([
+      { manId: 'm2', womanId: 'f1', gift: 'songbird', stage: 3 },
+      { manId: 'm1', womanId: 'f2', gift: 'lucky', stage: 2 },
+    ])
+    // Someone already proposing is left out.
+    expect(giftMatches({ roster, proposals: [{ a: 'm2', b: 'f3', at: now }] }, now).map((match) => match.manId)).toEqual(['m1'])
   })
 })
