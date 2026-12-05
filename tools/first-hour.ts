@@ -1,5 +1,6 @@
 // Plays the first hours like a simple player would, to catch dead ends in
 // the early flow. Run: npx tsx tools/first-hour.ts [minutes] [seed,seed,...] [--festival=off|on|compare]
+import { buildingStepOpen } from '../src/core/unlocks'
 import { classById, dungeons, guildRules, moraleRules, potionById, progression, smithRules, timeRules, trinketById, villageRules } from '../src/core/data'
 import { fountainWishes } from '../src/core/fountain'
 import { busyHeroIds, dungeonUnlocked, festivalCost, freshState, presetById, reduce, townLevel, type BuildingId, type GameState } from '../src/core/game'
@@ -394,9 +395,10 @@ function simulate(minutes: number, seed: number, fountain: FountainMode, keepFou
       note(`festival: ${state.calendar.season}`)
     }
     const prepareMarsh = dungeonUnlocked(state, marshId)
-    const needsWorkshop = prepareMarsh && state.buildings.alchemy === 0 && townLevel(state.fame).level >= workshop.unlockLevel
+    const needsWorkshop = prepareMarsh && state.buildings.alchemy === 0 && townLevel(state.fame).level >= workshop.unlockLevel && buildingStepOpen(state, 'alchemy')
     let trainingMaterials: string | undefined
-    if (learnSkills && state.buildings.training === 0 && !state.construction && townLevel(state.fame).level >= trainingGround.unlockLevel) {
+    // A building the unlock chain has not opened cannot be built yet (Docs/unlock.md U6).
+    if (learnSkills && state.buildings.training === 0 && !state.construction && townLevel(state.fame).level >= trainingGround.unlockLevel && buildingStepOpen(state, 'training')) {
       const prepared = buildOrGather(state, 'training', now)
       state = prepared.state
       if (state.construction) note('build training → lv1')
@@ -406,6 +408,7 @@ function simulate(minutes: number, seed: number, fountain: FountainMode, keepFou
     let guildMaterials: string | undefined
     if (manageGuild && !state.construction && state.buildings.guild < 4
       && townLevel(state.fame).level >= villageRules.buildings.find(({ id }) => id === 'guild')!.unlockLevel
+      && buildingStepOpen(state, 'guild')
       && (state.guild?.record ?? 0) >= guildLevel(state.buildings.guild + 1).record) {
       const prepared = buildOrGather(state, 'guild', now)
       state = prepared.state

@@ -1,4 +1,5 @@
 // Run: npx tsx tools/village-balance.ts [days=32] [seeds=20]
+import { unlockSteps } from '../src/core/unlocks'
 import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
@@ -254,6 +255,14 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         lastLevelAt = now
       }
       priorLevel = level
+    }
+    // The unlock chain (Docs/unlock.md U6): a player looks at a view-only step once it opens.
+    for (const step of unlockSteps) {
+      const entry = state.unlocks?.[step.id]
+      if (entry?.openedAt != null) {
+        mark(`open ${step.id}`, entry.openedAt)
+        if (step.try.view && entry.triedAt == null) state = reduce(state, { type: 'seeUnlock', id: step.id })
+      }
     }
     for (const building of villageRules.buildings) {
       const id = building.id as BuildingId

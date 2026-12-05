@@ -22,31 +22,31 @@
     },
     {
       "level": 2,
-      "fame": 12,
+      "fame": 20,
       "visitorPotential": 0,
       "maxBuildingLevel": 3
     },
     {
       "level": 3,
-      "fame": 36,
+      "fame": 60,
       "visitorPotential": 0,
       "maxBuildingLevel": 4
     },
     {
       "level": 4,
-      "fame": 90,
+      "fame": 120,
       "visitorPotential": 0,
       "maxBuildingLevel": 4
     },
     {
       "level": 5,
-      "fame": 140,
+      "fame": 170,
       "visitorPotential": 0,
       "maxBuildingLevel": 4
     },
     {
       "level": 6,
-      "fame": 200,
+      "fame": 220,
       "visitorPotential": 0,
       "maxBuildingLevel": 4
     },

@@ -27,9 +27,11 @@ export type UnlockStep = { id: string; act: number; after?: string[]; needs: Nee
 export type UnlockMark = { openedAt?: number; triedAt?: number }
 export type Unlocks = Record<string, UnlockMark>
 
-const file = unlockFile as { patienceMin: number; steps: UnlockStep[] }
+const file = unlockFile as { patienceMin: number; spacingMin: number; steps: UnlockStep[] }
 export const unlockSteps: UnlockStep[] = file.steps
 export const unlockPatienceMs = file.patienceMin * 60_000
+// Past the first act, two steps open at least this far apart (U6).
+export const unlockSpacingMs = file.spacingMin * 60_000
 export type UnlockId = string
 
 const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun']
@@ -183,9 +185,15 @@ export function openable(state: GameState, now: number): UnlockStep | undefined 
     return entry?.openedAt != null && entry.triedAt == null && now - entry.openedAt < unlockPatienceMs
   })
   if (waiting) return undefined
-  return unlockSteps.find(
-    (step) => unlocks[step.id]?.openedAt == null && (step.after ?? []).every((id) => unlocks[id]?.triedAt != null) && needsMet(state, step.needs),
-  )
+  // A step left untried past the patience time no longer holds back the
+  // steps after it: nobody is stuck because they skipped one (U6).
+  const passed = (id: UnlockId) => {
+    const entry = unlocks[id]
+    return entry?.triedAt != null || (entry?.openedAt != null && now - entry.openedAt >= unlockPatienceMs)
+  }
+  const lastOpened = Math.max(-Infinity, ...unlockSteps.filter((step) => step.act > 1).map((step) => unlocks[step.id]?.openedAt ?? -Infinity))
+  const step = unlockSteps.find((entry) => unlocks[entry.id]?.openedAt == null && (entry.after ?? []).every(passed) && needsMet(state, entry.needs))
+  return step && step.act > 1 && now - lastOpened < unlockSpacingMs ? undefined : step
 }
 
 // Called after every action: records tries, then opens the next step.

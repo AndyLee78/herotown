@@ -8,6 +8,9 @@ import { emotionScale } from './personality'
 import type { ClassId, Hero } from './types'
 import { openAll } from './unlocks'
 
+// Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
+
 // Feature tests start with the whole unlock chain open (Docs/unlock.md).
 const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
@@ -121,7 +124,7 @@ describe('festivals', () => {
 
 describe('review b9036a0 fixes', () => {
   it('cheers everyone when a festival lifts the town a level', () => {
-    const state = { ...town([hero('a')]), fame: 11 }
+    const state = { ...town([hero('a')]), fame: fameFor(2) - 1 }
     const held = reduce(state, { type: 'festival' })
     expect(moraleOf(held.roster[0]!)).toBeCloseTo(moraleRules.base + moraleRules.festival.morale + moraleRules.pride.townLevel * emotionScale(held.roster[0]!, 'pride'))
   })

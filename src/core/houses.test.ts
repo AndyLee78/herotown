@@ -5,6 +5,10 @@ import { createHero } from './hero'
 import { estateCost, hasBed, houseFame, houseRules, housing, houseStage, plotCount } from './houses'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
+import { villageRules } from './data'
+
+// Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
 
 // Feature tests start with the whole unlock chain open (Docs/unlock.md).
 const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
@@ -25,14 +29,14 @@ const couple = () => [person('arn', 'male', { spouseId: 'bea' }), person('bea', 
 describe('houses', () => {
   it('open the district at town Lv4 with more plots as the town grows', () => {
     expect(plotCount(village(0, []))).toBe(0)
-    expect(plotCount(village(90, []))).toBe(2)
+    expect(plotCount(village(fameFor(4), []))).toBe(2)
     expect(plotCount({ ...village(1250, []), promoted: 10 })).toBe(7)
-    const shut = reduce(village(36, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 0 })
+    const shut = reduce(village(fameFor(3), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 0 })
     expect(shut.notice).toBe('locked')
   })
 
   it('let a married man found a house with a crest and a bloodline', () => {
-    const state = reduce(village(90, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 2, pattern: 'tree' }, bloodline: 'grove', now: 5 })
+    const state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 2, pattern: 'tree' }, bloodline: 'grove', now: 5 })
     expect(state.notice).toBeNull()
     expect(state.houses).toHaveLength(1)
     expect(state.houses[0]).toMatchObject({ name: 'arn', bloodline: 'grove', plot: 0, estate: 0 })
@@ -40,14 +44,14 @@ describe('houses', () => {
     expect(state.gold).toBe(100_000 - houseRules.found.gold)
     // Not twice, not a wife, not dragon blood at founding.
     expect(reduce(state, { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 6 }).notice).toBe('missing')
-    expect(reduce(village(90, couple()), { type: 'foundHouse', heroId: 'bea', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 6 }).notice).toBe('missing')
-    expect(reduce(village(90, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'dragon', now: 6 }).notice).toBe('missing')
-    const single = village(90, [person('cal', 'male')])
+    expect(reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'bea', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 6 }).notice).toBe('missing')
+    expect(reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'dragon', now: 6 }).notice).toBe('missing')
+    const single = village(fameFor(4), [person('cal', 'male')])
     expect(reduce(single, { type: 'foundHouse', heroId: 'cal', crest: { color: 0, pattern: 'lion' }, bloodline: 'steel', now: 6 }).notice).toBe('missing')
   })
 
   it('build the estate on its own work slot and give the house its beds', () => {
-    let state = reduce(village(90, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
+    let state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
     const id = state.houses[0]!.id
     state = reduce(state, { type: 'buildEstate', houseId: id, now: 0 })
     expect(state.estateWork).toMatchObject({ houseId: id })
@@ -63,7 +67,7 @@ describe('houses', () => {
   })
 
   it('send a full estate overflow to the village houses and keep visitors there', () => {
-    let state = reduce(village(90, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
+    let state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
     state = { ...state, houses: state.houses.map((house) => ({ ...house, estate: 1 })) }
     const kids = Array.from({ length: 4 }, (_, index) => person(`k${index}`, 'male', { family: 'arn', parents: ['bea', 'arn'], age: 3 }))
     state = { ...state, roster: [...state.roster, ...kids] }
@@ -75,7 +79,7 @@ describe('houses', () => {
   })
 
   it('grow the crest stage from fame, capped by the estate', () => {
-    let state = reduce(village(90, couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
+    let state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
     const house = () => state.houses[0]!
     expect(houseStage(state, house())).toBe(0)
     state = { ...state, houses: state.houses.map((entry) => ({ ...entry, estate: 5 })) }

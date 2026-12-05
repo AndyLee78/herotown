@@ -7,6 +7,10 @@ import { createHero } from './hero'
 import { createRng } from './rng'
 import type { BloodlineId, Hero } from './types'
 import { openAll } from './unlocks'
+import { villageRules } from './data'
+
+// Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
 
 // Feature tests start with the whole unlock chain open (Docs/unlock.md).
 const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
@@ -75,18 +79,18 @@ describe('bloodlines', () => {
 
   it('give the founding couple the house line, and let a noble found on his own', () => {
     const roster = [person('arn', 'male', { spouseId: 'bea' }), person('bea', 'female', { spouseId: 'arn' })]
-    const founded = reduce(village(90, roster), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'hawk', now: 0 })
+    const founded = reduce(village(fameFor(4), roster), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'hawk', now: 0 })
     expect(founded.roster.map((hero) => hero.blood?.main)).toEqual([line('hawk', 1), line('hawk', 1)])
     const noble = [person('arn', 'male', { spouseId: 'bea', blood: { main: line('dragon', 2) } }), person('bea', 'female', { spouseId: 'arn', blood: { main: line('melody', 1) } })]
-    expect(reduce(village(90, noble), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'hawk', now: 0 }).notice).toBe('missing')
-    const dragon = reduce(village(90, noble), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'dragon', now: 0 })
+    expect(reduce(village(fameFor(4), noble), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'hawk', now: 0 }).notice).toBe('missing')
+    const dragon = reduce(village(fameFor(4), noble), { type: 'foundHouse', heroId: 'arn', crest: { color: 0, pattern: 'lion' }, bloodline: 'dragon', now: 0 })
     expect(dragon.notice).toBeNull()
     expect(dragon.roster.map((hero) => hero.blood?.main)).toEqual([line('dragon', 2), line('melody', 1)])
   })
 
   it('let the player matchmake two singles for gold until they propose', () => {
     const roster = [person('arn', 'male'), person('bea', 'female')]
-    let state = reduce(village(90, roster), { type: 'matchmake', a: 'arn', b: 'bea', now: 0 })
+    let state = reduce(village(fameFor(4), roster), { type: 'matchmake', a: 'arn', b: 'bea', now: 0 })
     expect(state.gold).toBe(10_000 - bloodRules.match.gold)
     expect(state.proposals).toHaveLength(0)
     state = reduce(state, { type: 'matchmake', a: 'arn', b: 'bea', now: 1 })
@@ -94,14 +98,14 @@ describe('bloodlines', () => {
     // Not again while proposing, not kin, not without gold.
     expect(reduce(state, { type: 'matchmake', a: 'arn', b: 'bea', now: 2 }).notice).toBe('missing')
     const kin = [person('arn', 'male', { family: 'x' }), person('bea', 'female', { family: 'x' })]
-    expect(reduce(village(90, kin), { type: 'matchmake', a: 'arn', b: 'bea', now: 0 }).notice).toBe('missing')
-    expect(reduce({ ...village(90, roster), gold: 0 }, { type: 'matchmake', a: 'arn', b: 'bea', now: 0 }).notice).toBe('poor')
+    expect(reduce(village(fameFor(4), kin), { type: 'matchmake', a: 'arn', b: 'bea', now: 0 }).notice).toBe('missing')
+    expect(reduce({ ...village(fameFor(4), roster), gold: 0 }, { type: 'matchmake', a: 'arn', b: 'bea', now: 0 }).notice).toBe('poor')
   })
 
   it('forecast a couple child: blood and potential range', () => {
     const father = person('arn', 'male', { potential: 70, blood: { main: line('steel', 1) } })
     const mother = person('bea', 'female', { potential: 60, blood: { main: line('steel', 1) } })
-    const forecast = forecastChild(village(90, [father, mother]), mother, father)
+    const forecast = forecastChild(village(fameFor(4), [father, mother]), mother, father)
     expect(forecast.blood).toMatchObject({ main: line('steel', 1), raise: 1 })
     const mid = 70 * familyRules.potentialHigh + 60 * (1 - familyRules.potentialHigh)
     expect(forecast.potential).toEqual([Math.round(mid - familyRules.potentialSpread), Math.round(mid + familyRules.potentialSpread)])

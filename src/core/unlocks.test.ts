@@ -3,7 +3,11 @@ import { classById } from './data'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
-import { cardUnlock, isOpen, isTried, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { cardUnlock, isOpen, isTried, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { villageRules } from './data'
+
+// Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
 
 // Content opens one step at a time (Docs/unlock.md, 2026-12-05).
 
@@ -42,24 +46,37 @@ describe('unlock chain', () => {
     let state = tick(freshState(3, now), now + 1000)
     state = { ...state, roster: [hero('a', 'warrior'), hero('b', 'cleric'), hero('c', 'mage')] }
     state = tick(state, now + 2000)
-    // The expedition step waits; the wish step follows it, so it cannot open.
+    // The expedition step waits; the wish step follows it, so it cannot open yet.
+    expect(isOpen(tick(state, now + 2000 + minute), 'wish')).toBe(false)
+    // Trying it opens the next step at once.
+    const tried = tick({ ...state, history: [{ dungeonId: 'hill_cave' } as DungeonReport] }, now + 2000 + 2 * minute)
+    expect(isOpen(tried, 'wish')).toBe(true)
+    // Left untried, it lets the next step through after the patience time (U6).
     state = tick(state, now + 2000 + unlockPatienceMs + minute)
-    expect(isOpen(state, 'wish')).toBe(false)
-    // A step whose only gate is the chain moves on once the one before it is tried.
-    state = { ...state, history: [{ dungeonId: 'hill_cave' } as DungeonReport] }
-    state = tick(state, now + 2000 + unlockPatienceMs + 2 * minute)
     expect(isOpen(state, 'wish')).toBe(true)
-    expect(openable({ ...state, unlocks: { ...state.unlocks, wish: { openedAt: now } } }, now + unlockPatienceMs + 5 * minute)).toBeUndefined()
+    expect(openable({ ...state, unlocks: { ...state.unlocks, wish: { openedAt: now + unlockPatienceMs } } }, now + unlockPatienceMs + 5 * minute)).toBeUndefined()
+  })
+
+  it('lets the steps after an untried one open once the patience time has passed (U6)', () => {
+    const done = { openedAt: now, triedAt: now }
+    const before = unlockSteps.slice(0, unlockSteps.findIndex((step) => step.id === 'achievements')).map((step) => step.id)
+    const unlocks = { ...Object.fromEntries(before.map((id) => [id, done])), achievements: { openedAt: now } }
+    const state = { ...freshState(3, now), unlocks }
+    expect(isOpen(tick(state, now + minute), 'morale')).toBe(false)
+    expect(isOpen(tick(state, now + unlockPatienceMs + minute), 'morale')).toBe(true)
   })
 
   it('skips a step whose need is not met and opens a later one', () => {
     const done = { openedAt: now, triedAt: now }
     const unlocks = Object.fromEntries(['hire', 'expedition', 'wish', 'build', 'chapter'].map((id) => [id, done]))
     // Town 2 opens the guild and smith; nobody is hurt or level 3 yet.
-    const state = { ...freshState(3, now), fame: 12, unlocks }
+    const state = { ...freshState(3, now), fame: fameFor(2), unlocks }
     const first = tick(state, now + 1000)
     expect(opened(first).slice(5)).toEqual(['guild'])
-    const second = tick({ ...first, unlocks: { ...first.unlocks, guild: done } }, now + 2000)
+    // Not within the spacing after the guild opened (U6)...
+    expect(isOpen(tick({ ...first, unlocks: { ...first.unlocks, guild: done } }, now + 2000), 'smith')).toBe(false)
+    // ...but once it has passed.
+    const second = tick({ ...first, unlocks: { ...first.unlocks, guild: done } }, now + 1000 + unlockSpacingMs)
     expect(isOpen(second, 'smith')).toBe(true)
     expect(isOpen(second, 'skills')).toBe(false)
     expect(isOpen(second, 'temple')).toBe(false)
@@ -113,7 +130,7 @@ describe('new-content card and first-try gold (U4)', () => {
 
 describe('older saves (save 39)', () => {
   it('keeps everything the town had already reached open and tried', () => {
-    const old = { ...freshState(3, now), fame: 200, cleared: ['hill_cave'], version: 38 } as unknown as Record<string, unknown>
+    const old = { ...freshState(3, now), fame: fameFor(6), cleared: ['hill_cave'], version: 38 } as unknown as Record<string, unknown>
     delete old.unlocks
     const state = migrate(old, now)
     expect(state.version).toBe(SAVE_VERSION)

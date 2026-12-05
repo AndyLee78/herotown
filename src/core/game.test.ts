@@ -11,6 +11,9 @@ import { forgeGear, recipeById } from './gear'
 import { createHero, generateHero, withAge, xpToReach } from './hero'
 import { createRng } from './rng'
 
+// Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
+
 const now = 1_700_000_000_000
 
 describe('paid inn refresh', () => {
@@ -131,9 +134,9 @@ describe('game state', () => {
   it('keeps guild locked until the town level rises, then improves visitors', () => {
     const start = freshState(1, now)
     expect(reduce(start, { type: 'build', id: 'guild', now }).notice).toBe('locked')
-    expect(townLevel(12).level).toBe(2)
+    expect(townLevel(fameFor(2)).level).toBe(2)
     // The town level no longer lifts visitors' potential (Docs/growth.md).
-    expect(townLevel(12).visitorPotential).toBe(0)
+    expect(townLevel(fameFor(2)).visitorPotential).toBe(0)
     const plain = generateHero(createRng(1), 'a', 0)
     const better = generateHero(createRng(1), 'b', 10)
     // Visitors stop at 75 (Docs/bloodline.md).
