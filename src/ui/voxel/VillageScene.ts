@@ -13,7 +13,7 @@ import {
   type PersonalityId,
 } from '../../core'
 import { buildBody, buildCharacter, idlePose, walkPose, type Rig } from './character'
-import { Builder, disposeTree, makeLabel, makeSpeech } from './kit'
+import { Builder, disposeTree, makeBadge, makeLabel, makeSpeech } from './kit'
 import { gearStyleKey, gearStyleOf, hashString, lookFor, lookKey, seeded } from './look'
 import { buildMoodBubble, idleSeconds, strollPace, type MoodKind } from './mood'
 import {
@@ -80,6 +80,8 @@ export type VillageSceneProps = {
   buildings: Record<BuildingId, number>
   constructing: BuildingId | null
   labels: Record<BuildingId, string>
+  // Icons above buildings: what waits to be taken there (Docs/layout.md 5C).
+  marks?: Partial<Record<BuildingId, { kind: string; count?: number }>>
   expeditions: number
   weddings: [string, string][]
   births: string[]
@@ -169,9 +171,10 @@ const EDGE_SPOTS: { x: number; z: number }[] = [
   { x: 3.5, z: PLAZA.min - 1 },
 ].filter((spot) => isWalkable(spot.x, spot.z, BASE_OBSTACLES, 0.4))
 
-type LotView = { key: string; group: THREE.Group; label: THREE.Sprite | null; labelText: string; top: number }
+type LotView = { key: string; group: THREE.Group; label: THREE.Sprite | null; labelText: string; top: number; mark: THREE.Sprite | null; markKey: string }
 
 const FRUSTUM = 14
+const WIDE_ASPECT = 2.4
 const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16)
 const PAN_LIMIT = 9
 const PAN_LIMIT_DISTRICT = 17
@@ -263,6 +266,9 @@ export class VillageScene {
   private obstacleList: Obstacle[] = villageObstacles()
 
   private readonly onContextLost: (event: Event) => void
+  // The window the canvas lives in: the main page, or the small always-on-top
+  // window (Docs/layout.md 5A), whose frames go on while the main tab is hidden.
+  private readonly host: Window & typeof globalThis
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -271,6 +277,7 @@ export class VillageScene {
     private readonly onWish?: () => void,
     onLost?: () => void,
   ) {
+    this.host = (canvas.ownerDocument.defaultView ?? window) as Window & typeof globalThis
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     // A lost context never draws again: hand over to a fresh canvas (2026-12-01).
     this.onContextLost = (event: Event) => {
@@ -278,7 +285,7 @@ export class VillageScene {
       onLost?.()
     }
     canvas.addEventListener('webglcontextlost', this.onContextLost, { once: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    this.renderer.setPixelRatio(Math.min(this.host.devicePixelRatio, 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.scene.background = new THREE.Color('#cfe6f2')
@@ -314,10 +321,10 @@ export class VillageScene {
 
     canvas.addEventListener('pointerdown', this.handleDown)
     canvas.addEventListener('pointerup', this.handleUp)
-    this.resizer = new ResizeObserver(() => this.resize())
+    this.resizer = new this.host.ResizeObserver(() => this.resize())
     this.resizer.observe(canvas)
     this.resize()
-    this.frame = requestAnimationFrame(this.tick)
+    this.frame = this.host.requestAnimationFrame(this.tick)
   }
 
   update(props: VillageSceneProps) {
@@ -377,7 +384,7 @@ export class VillageScene {
   }
 
   dispose() {
-    cancelAnimationFrame(this.frame)
+    this.host.cancelAnimationFrame(this.frame)
     this.resizer.disconnect()
     this.canvas.removeEventListener('pointerdown', this.handleDown)
     this.canvas.removeEventListener('pointerup', this.handleUp)
@@ -1383,6 +1390,17 @@ export class VillageScene {
     this.scene.add(this.cemetery)
   }
 
+  // Building icons bob gently so they catch the eye (Docs/layout.md 5C).
+  private bobMarks(time: number) {
+    let index = 0
+    for (const view of this.lots.values()) {
+      if (view.mark) {
+        view.mark.position.y = (view.mark.userData.baseY as number) + Math.abs(Math.sin(time * 2.4 + index)) * 0.15
+      }
+      index += 1
+    }
+  }
+
   private syncLots(props: VillageSceneProps) {
     for (const id of Object.keys(LOTS) as BuildingId[]) {
       const level = props.buildings[id] ?? 0
@@ -1397,7 +1415,7 @@ export class VillageScene {
         }
         const built = buildLot(id, level, constructing)
         this.scene.add(built.group)
-        view = { key, group: built.group, label: null, labelText: '', top: built.top }
+        view = { key, group: built.group, label: null, labelText: '', top: built.top, mark: null, markKey: '' }
         this.lots.set(id, view)
       }
       const text = props.labels[id]
@@ -1414,6 +1432,22 @@ export class VillageScene {
           view.group.add(view.label)
         }
         view.labelText = text
+      }
+      const mark = text ? props.marks?.[id] : undefined
+      const markKey = mark ? `${mark.kind}:${mark.count ?? 0}` : ''
+      if (view.markKey !== markKey) {
+        if (view.mark) {
+          view.group.remove(view.mark)
+          disposeTree(view.mark)
+          view.mark = null
+        }
+        if (mark) {
+          view.mark = makeBadge(mark.kind, mark.count ?? 0)
+          view.mark.position.y = view.top + 0.8
+          view.mark.userData.baseY = view.mark.position.y
+          view.group.add(view.mark)
+        }
+        view.markKey = markKey
       }
     }
   }
@@ -1966,7 +2000,9 @@ export class VillageScene {
     this.renderer.setSize(width, height, false)
     const aspect = width / height
     // Portrait uses the full frustum so the north-east rim (hall of fame, market) stays on screen.
-    const size = aspect < 1 ? FRUSTUM / aspect : FRUSTUM
+    // A very wide strip (the small window, Docs/layout.md 5A) shows a closer slice
+    // instead of the whole town shrunk to its height.
+    const size = aspect < 1 ? FRUSTUM / aspect : aspect > WIDE_ASPECT ? (FRUSTUM * WIDE_ASPECT) / aspect : FRUSTUM
     this.camera.left = (-size * aspect) / 2
     this.camera.right = (size * aspect) / 2
     this.camera.top = size / 2
@@ -2018,9 +2054,9 @@ export class VillageScene {
   }
 
   private readonly tick = () => {
-    this.frame = requestAnimationFrame(this.tick)
+    this.frame = this.host.requestAnimationFrame(this.tick)
     const delta = Math.min(this.clock.getDelta(), 0.05)
-    if (!this.active || document.hidden) {
+    if (!this.active || this.canvas.ownerDocument.hidden) {
       return
     }
     const time = this.clock.elapsedTime
@@ -2032,6 +2068,7 @@ export class VillageScene {
     this.stepMoods(delta, time)
     this.stepSpeeches(delta)
     this.bobFountain(time)
+    this.bobMarks(time)
     this.bobSmoke(time)
     this.bobCrystals(time)
     this.bobToastCups(time)

@@ -2676,6 +2676,12 @@
       "marsh": "Clear the venom marsh"
     }
   },
+  "mini": {
+    "open": "Pop out a small window",
+    "back": "Back to the big window",
+    "away": "The village is in the small window.",
+    "noTrips": "No trips are out right now."
+  },
   "expedition": {
     "title": "Active expeditions",
     "phase": {

@@ -3097,3 +3097,81 @@ button.chip {
 .perks summary { cursor: pointer; font-weight: 600; }
 .perks ul { margin: 0.4rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.88rem; }
 .perks .perk-on { color: var(--good, #3f8a2c); }
+
+/* ---------- Small always-on-top window (Docs/layout.md 5A) ---------- */
+
+.mini-body {
+  margin: 0;
+  overflow: hidden;
+}
+
+.mini {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.mini-hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.mini-hud .town-level {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
+.mini-trips {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: min(230px, 45vw);
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  background: rgba(255, 252, 240, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.mini-trips li {
+  display: grid;
+  gap: 2px;
+}
+
+.mini-trip-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-trip-state,
+.mini-quiet {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.mini-back {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+
+.mini-away {
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  text-align: center;
+  cursor: default;
+}

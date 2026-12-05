@@ -1,4 +1,4 @@
-import { Clock, MessageCircle, Moon } from 'lucide-react'
+import { Clock, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -61,6 +61,9 @@ import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
+import { buildingMarks, finishedWork } from './game/marks'
+import { MiniStrip, miniSupported, useMiniWindow } from './miniWindow'
+import { createPortal } from 'react-dom'
 import { buildingStepOpen, cardUnlock, isOpen, isTried, materialShown, nextBuilding, unlockSteps } from '../core/unlocks'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
@@ -472,6 +475,21 @@ export function App() {
     return () => window.clearInterval(timer)
   }, [idleOn])
 
+  // Work that finished shows a check above its building until that building
+  // is opened (Docs/layout.md 5C). Kept in memory only: after a reload the
+  // absence report tells the same story.
+  const [doneWork, setDoneWork] = useState<BuildingId[]>([])
+  // The small always-on-top window (Docs/layout.md 5A).
+  const mini = useMiniWindow()
+  const lastWork = useRef<GameState | null>(null)
+  useEffect(() => {
+    const previous = lastWork.current
+    lastWork.current = save
+    if (!previous || !save || previous === save) return
+    const ended = finishedWork(previous, save, gameNow())
+    if (ended.length) setDoneWork((current) => [...new Set([...current, ...ended])])
+  }, [save])
+
   const lastTitles = useRef<GameState['titleLog'] | null>(null)
   useEffect(() => {
     if (!save) return
@@ -595,6 +613,7 @@ export function App() {
 
   const open = (next: Screen) => {
     setScreen(next)
+    setDoneWork((current) => (current.some((id) => BUILDING_SCREEN[id] === next) ? current.filter((id) => BUILDING_SCREEN[id] !== next) : current))
     play('open')
     if (next === 'battle') {
       setReportUnseen(false)
@@ -648,49 +667,68 @@ export function App() {
     battle: reportUnseen || save.expeditions.length > 0,
   }
 
+  const village = (
+    <Suspense fallback={<div className="village-canvas" />}>
+      <VillageView
+        speak={chatterOn ? speak : undefined}
+        roster={save.roster}
+        awayIds={[...away]}
+        drillIds={save.drills.map((drill) => drill.heroId)}
+        retirees={save.retirees.map((retiree) => retiree.hero)}
+        visitors={save.visitors}
+        partyIds={(save.presets.find((preset) => preset.id === save.presetId)?.slots ?? []).map((slot) => slot.id)}
+        selectedId={selectedId}
+        onSelect={(id) => {
+          setSelectedId(id)
+          open('roster')
+        }}
+        onPickBuilding={(id) => {
+          // From the small window, bring the game forward too.
+          if (mini.win) window.focus()
+          open(id === 'houses' ? 'houses' : BUILDING_SCREEN[id])
+        }}
+        villageLabel={t('label.village')}
+        buildings={save.buildings}
+        constructing={save.construction?.id ?? null}
+        buildingLabels={buildingLabels}
+        marks={buildingMarks(save, gameNow(), doneWork)}
+        expeditions={save.expeditions.length}
+        graves={save.graveyard}
+        district={districtView}
+        wishes={fountainWishes(save, gameNow())}
+        wishCap={fountainLevel(save.buildings.fountain).cap}
+        wishAt={save.fountain.last?.at ?? null}
+        wishJackpot={save.fountain.last?.jackpot ?? false}
+        merchant={merchantHere(save) != null}
+        tavernRound={save.tavern?.last ?? null}
+        legends={[...hallOfFame(save), ...livingLegends(save)].map((entry) => ({ id: entry.id, name: entry.name, classId: entry.classId, gender: entry.gender, genes: 'genes' in entry ? entry.genes : undefined }))}
+        shrine={(save.shrine?.gear ?? []).map((item) => ({ id: item.id, slot: item.slot, grade: item.grade }))}
+        townLevel={townLevelOf(save).level}
+        monuments={save.monuments}
+        prosperity={save.prosperity}
+        invasion={save.invasion ? { warned: warned(save, gameNow()), at: save.invasion.nextAt, last: save.invasion.last ? { at: save.invasion.last.at, won: save.invasion.last.won } : null } : null}
+        festival={save.festival && save.festival.season === `${save.calendar.year}-${save.calendar.season}` ? save.festival.kind : null}
+        onWish={() => apply({ type: 'wish', now: gameNow() })}
+        active
+      />
+    </Suspense>
+  )
+
   return (
     <div className="game">
-      <Suspense fallback={<div className="village-canvas" />}>
-        <VillageView
-          speak={chatterOn ? speak : undefined}
-          roster={save.roster}
-          awayIds={[...away]}
-          drillIds={save.drills.map((drill) => drill.heroId)}
-          retirees={save.retirees.map((retiree) => retiree.hero)}
-          visitors={save.visitors}
-          partyIds={(save.presets.find((preset) => preset.id === save.presetId)?.slots ?? []).map((slot) => slot.id)}
-          selectedId={selectedId}
-          onSelect={(id) => {
-            setSelectedId(id)
-            open('roster')
-          }}
-          onPickBuilding={(id) => open(id === 'houses' ? 'houses' : BUILDING_SCREEN[id])}
-          villageLabel={t('label.village')}
-          buildings={save.buildings}
-          constructing={save.construction?.id ?? null}
-          buildingLabels={buildingLabels}
-          expeditions={save.expeditions.length}
-          graves={save.graveyard}
-          district={districtView}
-          wishes={fountainWishes(save, gameNow())}
-          wishCap={fountainLevel(save.buildings.fountain).cap}
-          wishAt={save.fountain.last?.at ?? null}
-          wishJackpot={save.fountain.last?.jackpot ?? false}
-          merchant={merchantHere(save) != null}
-          tavernRound={save.tavern?.last ?? null}
-          legends={[...hallOfFame(save), ...livingLegends(save)].map((entry) => ({ id: entry.id, name: entry.name, classId: entry.classId, gender: entry.gender, genes: 'genes' in entry ? entry.genes : undefined }))}
-          shrine={(save.shrine?.gear ?? []).map((item) => ({ id: item.id, slot: item.slot, grade: item.grade }))}
-          townLevel={townLevelOf(save).level}
-          monuments={save.monuments}
-          prosperity={save.prosperity}
-          invasion={save.invasion ? { warned: warned(save, gameNow()), at: save.invasion.nextAt, last: save.invasion.last ? { at: save.invasion.last.at, won: save.invasion.last.won } : null } : null}
-          festival={save.festival && save.festival.season === `${save.calendar.year}-${save.calendar.season}` ? save.festival.kind : null}
-          onWish={() => apply({ type: 'wish', now: gameNow() })}
-          active
-        />
-      </Suspense>
+      {mini.win ? (
+        <div className="village-canvas mini-away">
+          <p>{t('mini.away')}</p>
+          <button type="button" className="btn" onClick={mini.close}>
+            {t('mini.back')}
+          </button>
+        </div>
+      ) : (
+        village
+      )}
+      {mini.win ? createPortal(<MiniStrip save={save} village={village} onBack={mini.close} />, mini.win.document.body) : null}
 
-      <Hud save={save} onOpen={open} onIdle={idleOn && !idle ? startIdle : undefined} />
+      <Hud save={save} onOpen={open} onIdle={idleOn && !idle ? startIdle : undefined} onMini={miniSupported() && isTried(save, 'chapter') && !mini.win ? () => void mini.open() : undefined} />
       {idle ? (
         <button type="button" className="idle-banner" onClick={() => { lastInput.current = Date.now(); idleRef.current = false; setIdle(false) }}>
           <strong>{t('idle.on')}</strong>
@@ -965,7 +1003,7 @@ export function App() {
   )
 }
 
-function Hud({ save, onOpen, onIdle }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void }) {
+function Hud({ save, onOpen, onIdle, onMini }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void; onMini?: () => void }) {
   const { t } = useTranslation()
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
@@ -999,6 +1037,11 @@ function Hud({ save, onOpen, onIdle }: { save: GameState; onOpen: (screen: Scree
           </button>
         ) : null}
       </div>
+      {onMini ? (
+        <button type="button" className="icon-btn" aria-label={t('mini.open')} title={t('mini.open')} onClick={onMini}>
+          <PictureInPicture2 size={22} aria-hidden="true" />
+        </button>
+      ) : null}
       {onIdle ? (
         <button type="button" className="icon-btn idle-now" aria-label={t('idle.start')} title={t('idle.start')} onClick={onIdle}>
           <Moon size={22} aria-hidden="true" />

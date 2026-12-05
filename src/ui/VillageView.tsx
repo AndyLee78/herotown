@@ -23,6 +23,8 @@ type Props = {
   buildings: Record<BuildingId, number>
   constructing: BuildingId | null
   buildingLabels: Record<BuildingId, string>
+  // Icons above buildings (Docs/layout.md 5C).
+  marks?: Partial<Record<BuildingId, { kind: string; count?: number }>>
   expeditions: number
   active: boolean
   graves: { legend?: boolean }[]
@@ -51,7 +53,7 @@ export function VillageView(props: Props) {
   return <VillageCanvas key={generation} {...props} onLost={() => setGeneration((value) => value + 1)} />
 }
 
-function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
+function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, marks, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
   const onLostRef = useRef(onLost)
   onLostRef.current = onLost
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -128,6 +130,7 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, p
       buildings,
       constructing,
       labels: buildingLabels,
+      marks,
       expeditions,
       weddings,
       births,
@@ -159,7 +162,7 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, p
     const next = () => {
       timer = window.setTimeout(() => {
         const scene = sceneRef.current
-        if (scene && activeRef.current && speakRef.current && document.visibilityState === 'visible') {
+        if (scene && activeRef.current && speakRef.current && (canvasRef.current?.ownerDocument ?? document).visibilityState === 'visible') {
           const ids = scene.chatCandidates()
           const id = ids[Math.floor(Math.random() * ids.length)]
           const text = id ? speakRef.current(id) : null

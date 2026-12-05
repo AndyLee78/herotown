@@ -134,6 +134,66 @@ export function makeLabel(text: string, height = 0.32): THREE.Sprite {
   return sprite
 }
 
+// A round icon above a building (Docs/layout.md 5C): a glyph on a coloured
+// disc with a small tail, and a count beside it when there is more than one.
+const BADGE_LOOK: Record<string, { fill: string; glyph: string; ink: string }> = {
+  wish: { fill: '#f2c14e', glyph: '✦', ink: '#5a3d00' },
+  claim: { fill: '#f2c14e', glyph: '!', ink: '#5a3d00' },
+  deliver: { fill: '#7cc4f2', glyph: '✉', ink: '#103a57' },
+  done: { fill: '#79c779', glyph: '✓', ink: '#123d12' },
+}
+
+export function makeBadge(kind: string, count = 0, height = 1.35): THREE.Sprite {
+  const look = BADGE_LOOK[kind] ?? BADGE_LOOK.done!
+  const extra = count > 1 ? String(count) : ''
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  if (!context) {
+    throw new Error('Canvas 2D is not available')
+  }
+  const small = '700 34px system-ui, "Segoe UI", sans-serif'
+  context.font = small
+  const countWidth = extra ? Math.ceil(context.measureText(extra).width) + 26 : 0
+  canvas.width = 96 + countWidth
+  canvas.height = 112
+  // Tail first, then the disc over it.
+  context.fillStyle = 'rgba(255, 255, 255, 0.95)'
+  context.beginPath()
+  context.moveTo(36, 84)
+  context.lineTo(48, 108)
+  context.lineTo(60, 84)
+  context.fill()
+  context.beginPath()
+  context.arc(48, 48, 44, 0, Math.PI * 2)
+  context.fill()
+  context.fillStyle = look.fill
+  context.beginPath()
+  context.arc(48, 48, 36, 0, Math.PI * 2)
+  context.fill()
+  context.fillStyle = look.ink
+  context.font = '700 52px system-ui, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(look.glyph, 48, 52)
+  if (extra) {
+    context.fillStyle = '#e0533d'
+    context.beginPath()
+    context.roundRect(84, 8, countWidth, 44, 22)
+    context.fill()
+    context.fillStyle = '#ffffff'
+    context.font = small
+    context.fillText(extra, 84 + countWidth / 2, 32)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false }))
+  sprite.renderOrder = 11
+  sprite.scale.set((canvas.width / canvas.height) * height, height, 1)
+  // Anchor at the tail's tip so it points down at the roof.
+  sprite.center.set(48 / canvas.width, 0)
+  return sprite
+}
+
 // A speech bubble with a little tail, for village chatter (Docs/chatter.md).
 export function makeSpeech(text: string, height = 0.95): THREE.Sprite {
   const canvas = document.createElement('canvas')
