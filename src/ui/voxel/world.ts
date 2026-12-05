@@ -468,6 +468,164 @@ function nearLot(x: number, z: number): boolean {
   })
 }
 
+// The wilds round the town (Docs/layout.md L11), drawn only: forest on the
+// ground that can still be cleared, cliffs past it to the north and west, a
+// deeper wood to the east and a river south of the gate with a bridge on the
+// gate road. Each cell keeps its own trees, so clearing a strip only takes
+// that strip's forest away.
+const WILD = landRect({ west: layoutRules.expand.perSide, north: layoutRules.expand.perSide, east: layoutRules.expand.perSide, district: true })
+// Far enough that the camera, held over the land, never sees the end.
+const WILD_REACH = 40
+// Between odd lines, like the ground tiles.
+const RIVER = { north: WILD.maxZ + 4, south: WILD.maxZ + 10 }
+const BRIDGE = { minX: -1.6, maxX: 1.6 }
+const FOREST_FLOOR = ['#8fc25a', '#86b955', '#97c862', '#7fb250']
+const ROCK = ['#9a958c', '#8c877f', '#a6a198', '#7f7a73']
+
+// The same number for the same cell every time.
+function cellNoise(x: number, z: number, salt: number): number {
+  const n = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453
+  return n - Math.floor(n)
+}
+
+// How far into the cliffs a point is: they rise past the last strip north,
+// and west of it north of the river bank.
+function cliffDepth(x: number, z: number): number {
+  const north = WILD.minZ - z
+  const west = z < WILD.maxZ - 4 ? WILD.minX - x : -1
+  return Math.max(north, west)
+}
+
+export function buildWilds(): THREE.Group {
+  const b = new Builder()
+  const minX = WILD.minX - WILD_REACH
+  const maxX = WILD.maxX + WILD_REACH
+  const minZ = WILD.minZ - WILD_REACH
+  const maxZ = WILD.maxZ + WILD_REACH
+  const inLand = (x: number, z: number) => x >= LAND.minX && x < LAND.maxX && z >= LAND.minZ && z < LAND.maxZ
+  const onPath = (x: number) => x >= -1 && x < 1
+  const inRiver = (z: number) => z >= RIVER.north && z < RIVER.south
+
+  // Ground: a plain floor either side of the river, with tiles on it twice
+  // the cell (the land's edges all fall on odd numbers), four times past the
+  // clearable ring. In the cliffs a tile is a column of stepped rock, higher
+  // the further out, with grass and pines on top.
+  b.box(maxX - minX, 0.4, RIVER.north - minZ, FOREST_FLOOR[0]!, (minX + maxX) / 2, -0.23, (minZ + RIVER.north) / 2)
+    .box(maxX - minX, 0.4, maxZ - RIVER.south, FOREST_FLOOR[0]!, (minX + maxX) / 2, -0.23, (RIVER.south + maxZ) / 2)
+  for (let x = minX; x < maxX; ) {
+    const near = x >= WILD.minX - 12 && x < WILD.maxX + 12
+    for (let z = minZ; z < maxZ; ) {
+      const close = near && z >= WILD.minZ - 12 && z < WILD.maxZ + 12
+      const size = close ? 2 : 4
+      if (!inLand(x, z) && !(z < RIVER.south && z + size > RIVER.north)) {
+        const depth = cliffDepth(x + size / 2, z + size / 2)
+        if (depth > 1.5) cliff(b, x, z, size, depth)
+        else {
+          const color = depth > 0 ? ROCK[Math.floor(cellNoise(x, z, 1) * ROCK.length)]! : FOREST_FLOOR[Math.floor(cellNoise(x, z, 1) * FOREST_FLOOR.length)]!
+          b.box(size, 0.45, size, color, x + size / 2, -0.2, z + size / 2)
+        }
+      }
+      z += size
+    }
+    x += near ? 2 : 4
+  }
+
+  // The river: banks of sand, then water a little below the ground.
+  for (let x = minX; x < maxX; x += 4) {
+    b.box(4, 0.4, 1, '#d9c79a', x + 2, -0.22, RIVER.north + 0.5)
+      .box(4, 0.4, 1, '#d9c79a', x + 2, -0.22, RIVER.south - 0.5)
+      .box(4, 0.3, RIVER.south - RIVER.north - 2, cellNoise(x, 0, 9) < 0.5 ? '#5fb7d9' : '#58aed2', x + 2, -0.3, (RIVER.north + RIVER.south) / 2)
+  }
+  for (let i = 0; i < 40; i += 1) {
+    const x = minX + cellNoise(i, 0, 10) * (maxX - minX)
+    const z = RIVER.north + 1.4 + cellNoise(i, 1, 10) * (RIVER.south - RIVER.north - 2.8)
+    b.box(0.9 + cellNoise(i, 2, 10), 0.03, 0.12, '#bfe6f5', x, -0.14, z)
+  }
+
+  // The gate road runs on south over the bridge.
+  for (let z = WILD.maxZ; z < maxZ; z += 1) {
+    if (inRiver(z)) continue
+    b.box(2, 0.06, 1, z % 2 === 0 ? DIRT[0]! : DIRT[1]!, 0, 0.03, z + 0.5)
+  }
+  const span = { from: RIVER.north - 0.6, to: RIVER.south + 0.6 }
+  const mid = (span.from + span.to) / 2
+  const long = span.to - span.from
+  b.box(BRIDGE.maxX - BRIDGE.minX, 0.14, long, '#8a5a32', 0, 0.08, mid)
+  for (let z = span.from + 0.25; z < span.to; z += 0.5) b.box(BRIDGE.maxX - BRIDGE.minX + 0.1, 0.05, 0.4, '#a56b3e', 0, 0.17, z)
+  for (const side of [BRIDGE.minX, BRIDGE.maxX]) {
+    b.box(0.12, 0.12, long, '#6b4423', side, 0.62, mid)
+    for (let z = span.from; z <= span.to + 0.01; z += long / 3) b.box(0.16, 0.6, 0.16, '#6b4423', side, 0.4, z)
+  }
+
+  // Trees and rocks, one chance per cell. Short ones only close in front of
+  // the land (east and south), where tall ones would hide its edge.
+  for (let x = minX; x < maxX; x += 1) {
+    for (let z = minZ; z < maxZ; z += 1) {
+      const cx = x + 0.5
+      const cz = z + 0.5
+      if (cliffDepth(cx, cz) > 1.5) continue
+      // Past the clearable ring only one cell in three, to keep the drawing light.
+      const far = cx < WILD.minX - 12 || cx > WILD.maxX + 12 || cz < WILD.minZ - 12 || cz > WILD.maxZ + 12
+      if (far && (((x + 2 * z) % 3) + 3) % 3 !== 0) continue
+      if (cx > LAND.minX - 1.5 && cx < LAND.maxX + 1.5 && cz > LAND.minZ - 1.5 && cz < LAND.maxZ + 1.5) continue
+      if (z >= RIVER.north - 1 && z < RIVER.south + 1) continue
+      if (onPath(x) && z >= WILD.maxZ - 1) continue
+      if (Math.abs(cx) < 2.5 && z >= WILD.maxZ) continue
+      const roll = cellNoise(x, z, 11)
+      const jx = cx + (cellNoise(x, z, 12) - 0.5) * 0.6
+      const jz = cz + (cellNoise(x, z, 13) - 0.5) * 0.6
+      const front = cx > LAND.maxX - 1 || cz > LAND.maxZ - 1
+      const gap = Math.max(cx - LAND.maxX, cz - LAND.maxZ, LAND.minX - cx, LAND.minZ - cz)
+      // Open meadow between the town and the river.
+      const meadow = cz > LAND.maxZ && cz < RIVER.north
+      const density = meadow ? 0 : cliffDepth(cx, cz) > -2 ? 0.2 : cz > RIVER.south ? (cz > RIVER.south + 4 ? 0.3 : 0.1) : 0.34
+      if (roll < density) {
+        const size = 0.75 + cellNoise(x, z, 14) * 0.55
+        if (front && gap < 4) bush(b, jx, jz, size * 0.9)
+        else if (cellNoise(x, z, 15) < 0.35) pine(b, jx, 0, jz, size)
+        else leafy(b, jx, jz, size * (far ? 1.25 : 1))
+      } else if (roll < density + 0.05) {
+        const size = 0.3 + cellNoise(x, z, 16) * 0.45
+        b.box(size, size * 0.7, size * 0.9, ROCK[Math.floor(cellNoise(x, z, 17) * ROCK.length)]!, jx, size * 0.35, jz)
+      } else if (roll < density + 0.12) {
+        b.box(0.1, 0.14, 0.1, meadow ? ['#ffffff', '#ffe27a', '#f7a8c4'][Math.floor(cellNoise(x, z, 18) * 3)]! : '#5f8f35', jx, 0.07, jz)
+      }
+    }
+  }
+  return b.build({ castShadow: false })
+}
+
+function cliff(b: Builder, x: number, z: number, size: number, depth: number) {
+  const level = Math.min(5, Math.floor((depth - 1.5) / 3.5) + 1 + (cellNoise(x, z, 2) < 0.3 ? 1 : 0))
+  const height = level * 1.1 + cellNoise(x, z, 3) * 0.4
+  const half = size / 2
+  b.box(size, height + 0.4, size, ROCK[Math.floor(cellNoise(x, z, 4) * ROCK.length)]!, x + half, height / 2 - 0.2, z + half)
+  if (cellNoise(x, z, 5) < 0.55) b.box(size, 0.18, size, FOREST_FLOOR[level % FOREST_FLOOR.length]!, x + half, height + 0.09, z + half)
+  if (cellNoise(x, z, 6) < 0.22 * (size / 2)) {
+    pine(b, x + half - 0.4 + cellNoise(x, z, 7) * 0.8, height, z + half - 0.4 + cellNoise(x, z, 8) * 0.8, (0.8 + cellNoise(x, z, 9) * 0.4) * (size / 2) ** 0.5)
+  }
+}
+
+function leafy(b: Builder, x: number, z: number, s: number) {
+  const leaf = ['#6fa83a', '#7cb342', '#5f9a35', '#86bd4a'][Math.floor(cellNoise(x, z, 20) * 4)]!
+  b.box(0.3, 0.7, 0.3, '#6d4c33', x, 0.35, z)
+    .box(1.3 * s, 0.8 * s, 1.3 * s, leaf, x, 0.7 + 0.4 * s, z)
+    .box(0.9 * s, 0.7 * s, 0.9 * s, mixHex(leaf, '#ffffff', 0.12), x, 0.7 + 1.15 * s, z)
+}
+
+function pine(b: Builder, x: number, y: number, z: number, s: number) {
+  const leaf = cellNoise(x, z, 21) < 0.5 ? '#3f7d3a' : '#4a8a3f'
+  b.box(0.26, 0.6, 0.26, '#5d4030', x, y + 0.3, z)
+    .box(1.2 * s, 0.6 * s, 1.2 * s, leaf, x, y + 0.6 + 0.3 * s, z)
+    .box(0.85 * s, 0.6 * s, 0.85 * s, leaf, x, y + 0.6 + 0.85 * s, z)
+    .box(0.5 * s, 0.6 * s, 0.5 * s, mixHex(leaf, '#ffffff', 0.1), x, y + 0.6 + 1.4 * s, z)
+}
+
+function bush(b: Builder, x: number, z: number, s: number) {
+  const leaf = cellNoise(x, z, 22) < 0.5 ? '#6fa83a' : '#5f9a35'
+  b.box(0.8 * s, 0.55 * s, 0.8 * s, leaf, x, 0.28 * s, z).box(0.5 * s, 0.3 * s, 0.5 * s, mixHex(leaf, '#ffffff', 0.15), x, 0.6 * s, z)
+}
+
 type HouseSpec = {
   w: number
   d: number

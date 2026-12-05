@@ -53,6 +53,7 @@ import {
   buildProsperityDecor,
   buildShrineRelic,
   buildTerrain,
+  buildWilds,
   buildDecor,
   buildToastTable,
   buildTownDecor,
@@ -217,6 +218,7 @@ export class VillageScene {
   private readonly lots = new Map<BuildingId, LotView>()
   private readonly actors = new THREE.Group()
   private terrain: THREE.Group | null = null
+  private wilds: THREE.Group | null = null
   private terrainKey: string | null = null
   private decor: THREE.Group | null = null
   private decorKey: string | null = null
@@ -427,6 +429,13 @@ export class VillageScene {
       Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach })
       this.sun.shadow.camera.updateProjectionMatrix()
     }
+    // The forest outside steps back from the new strip (Docs/layout.md L11).
+    if (this.wilds) {
+      this.scene.remove(this.wilds)
+      disposeTree(this.wilds)
+    }
+    this.wilds = buildWilds()
+    this.scene.add(this.wilds)
     if (first) return
     this.monumentsKey = ''
     this.districtKey = ''
