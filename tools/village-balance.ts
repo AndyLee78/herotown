@@ -1,5 +1,8 @@
 // Run: npx tsx tools/village-balance.ts [days=32] [seeds=20]
-import { unlockSteps } from '../src/core/unlocks'
+import { isOpen, unlockSteps } from '../src/core/unlocks'
+import { activePairs, charmRest, festivalCharm, gapBetween, nearPairs, NEIGHBOUR_PAIRS } from '../src/core/charm'
+import { buildingOnRoad, decorCap, decorProblem, expandStep, landCount, landRect, layoutRules, lodgeCap, lodgeOnRoad, lodgeSpotProblem, rectOf, roadless, spotProblem, LAND_SIDES, LODGE_KINDS, type Placement } from '../src/core/layout'
+import { housing } from '../src/core/houses'
 import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
@@ -84,6 +87,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   let peakUnlocks = 0
   let lastLevelAt = start
   const income = freshVault()
+  const layoutStats = { arrangeAt: undefined as number | undefined, pairsTried: new Set<string>(), pairsMoved: 0, spent: { lodges: 0, decor: 0, land: 0 }, landAt: [] as number[] }
   const spending = { promote: freshVault(), build: freshVault(), craft: freshVault() }
   const promotionWait: Record<number, { fame: number; depth: number; offering: number; raid: number; invasion: number } | undefined> = {}
   const specialRuns = { trials: 0, abyss: 0, raid: 0 }
@@ -129,6 +133,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     raidWeeks.set(week, sample)
     return sample
   }
+  // Beds in the main house and its lodges (Docs/layout.md L2).
+  const beds = () => housing(state).common.total
   const mark = (key: string, timestamp = now) => { times[key] ??= (timestamp - start) / hour }
   const cast = (action: GameAction) => {
     const next = reduce(state, action)
@@ -415,7 +421,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         // No bride at home: a woman from the inn (G7), the best for the line.
         const guest = state.visitors.filter((hero) => hero.gender === 'female' && !isChild(hero) && hireable(hero))
           .sort((a, b) => score(line, b) - score(line, a))[0]
-        if (guest && bedsTaken(state) < bedCount(state.buildings.house)) cast({ type: 'hire', id: guest.id, now })
+        if (guest && bedsTaken(state) < beds()) cast({ type: 'hire', id: guest.id, now })
         continue
       }
       taken.add(bride.id)
@@ -439,12 +445,12 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       cast({ type: fits ? 'acceptProposal' : 'declineProposal', a: proposal.a, b: proposal.b, now })
     }
     const adults = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
-    const goal = Math.min(simParties > 1 && state.buildings.guild >= 3 ? simParties * combatRules.maxParty : state.buildings.house > 1 ? 7 : 5, bedCount(state.buildings.house))
+    const goal = Math.min(simParties > 1 && state.buildings.guild >= 3 ? simParties * combatRules.maxParty : state.buildings.house > 1 ? 7 : 5, beds())
     // Best potential first within a role; a veteran only when gold allows.
     const hireable = (hero: Hero) => state.gold >= hireCost(hero) + (state.roster.length >= 3 ? 60 : 0)
     for (const hero of [...state.visitors].sort((a, b) => roleRank(a) - roleRank(b) || b.potential - a.potential)) {
       const lackingRole = roleRank(hero) <= 1 && !state.roster.some((member) => canDeploy(member) && roleRank(member) === roleRank(hero))
-      if ((!lackingRole && state.roster.filter(canDeploy).length >= goal) || bedsTaken(state) >= bedCount(state.buildings.house) - Number(state.buildings.house > 1)) continue
+      if ((!lackingRole && state.roster.filter(canDeploy).length >= goal) || bedsTaken(state) >= beds() - Number(state.buildings.house > 1)) continue
       if (!hireable(hero)) continue
       const cost = hireCost(hero)
       if (cast({ type: 'hire', id: hero.id, now })) growth.hires.push({ day: (now - start) / day, level: hero.level, potential: hero.potential, limit: levelLimit(hero.potential), cost, prospect: !!hero.prospect })
@@ -453,12 +459,12 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     if (!process.env.SIM_NO_HOUSES) for (const hero of state.visitors) {
       const line = hero.blood?.main?.id
       if (!line || state.roster.some((member) => hasLine(member, line) && member.condition !== 'dead')) continue
-      if (bedsTaken(state) >= bedCount(state.buildings.house) || !hireable(hero)) continue
+      if (bedsTaken(state) >= beds() || !hireable(hero)) continue
       cast({ type: 'hire', id: hero.id, now })
     }
     // Call new visitors when none is worth hiring and the price is small.
     const info = innRefreshInfo(state, now)
-    const wanted = state.roster.filter(canDeploy).length < goal && bedsTaken(state) < bedCount(state.buildings.house)
+    const wanted = state.roster.filter(canDeploy).length < goal && bedsTaken(state) < beds()
     if (wanted && !info.ad && info.used < info.daily && info.gold <= Math.min(80, state.gold * 0.2) && !state.visitors.some(hireable)) {
       const before = state.gold
       if (cast({ type: 'innRefresh' })) { growth.refreshes += 1; growth.refreshGold += before - state.gold }
@@ -839,6 +845,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       }
       const short = projects(blocks)
       workshops()
+      if (process.env.SIM_LAYOUT) arrangeTown()
       applyStudyOptions()
       squadRuns()
       expedition(blocks, short)
@@ -895,6 +902,77 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     state = next
     autoRuns += (state.auto.nonce ?? 0) - nonce
   }
+  // SIM_LAYOUT=1 (Docs/layout.md L8): a simple player who lays the town out
+  // once the steps open. Pairs are moved together once both stand, lodges go
+  // up near the house, decor goes round the beds, land is cleared when gold
+  // is plentiful.
+  function arrangeTown() {
+    if (!isOpen(state, 'arrange')) return
+    layoutStats.arrangeAt ??= (now - start) / hour
+    // SIM_LAYOUT_PARTS=pairs,lodges,decor,land picks what the player does.
+    const parts = (process.env.SIM_LAYOUT_PARTS ?? 'pairs,lodges,decor,land').split(',')
+    const level = townLevelOf(state).level
+    for (const pair of parts.includes('pairs') ? NEIGHBOUR_PAIRS : []) {
+      const key = `${pair.a}-${pair.b}`
+      if (layoutStats.pairsTried.has(key) || state.buildings[pair.a] < 1 || state.buildings[pair.b] < 1) continue
+      layoutStats.pairsTried.add(key)
+      if (nearPairs(state.layout).some((entry) => entry.a === pair.a && entry.b === pair.b)) continue
+      const anchor = rectOf(pair.a, state.layout.buildings[pair.a])
+      const before = roadless(state).length
+      let moved = false
+      for (let dz = -6; dz <= 6 && !moved; dz += 1) for (let dx = -6; dx <= 6 && !moved; dx += 1) for (const rot of [0, 1, 2, 3] as const) {
+        const spot = { x: anchor.x + dx, z: anchor.z + dz, rot }
+        if (spotProblem(state.layout, pair.b, spot) != null || gapBetween(rectOf(pair.b, spot), anchor) > layoutRules.neighbours.gap) continue
+        const next = reduce(state, { type: 'moveBuilding', id: pair.b, ...spot })
+        if (next.notice || !buildingOnRoad(next.layout, pair.b) || roadless(next).length > before) continue
+        cast({ type: 'moveBuilding', id: pair.b, ...spot })
+        layoutStats.pairsMoved += 1
+        moved = true
+        break
+      }
+    }
+    if (parts.includes('lodges') && !state.construction && state.layout.lodges.length < lodgeCap(level)) {
+      const kind = [...LODGE_KINDS].reverse().find((id) => layoutRules.lodges.kinds[id].town <= level)
+      const rule = kind ? layoutRules.lodges.kinds[kind] : undefined
+      if (kind && rule && state.gold >= rule.gold + 500) {
+        const house = rectOf('house', state.layout.buildings.house)
+        const land = landRect(state.layout.land)
+        const spots: Placement[] = []
+        for (let x = land.minX; x < land.maxX; x += 1) for (let z = land.minZ; z < land.maxZ; z += 1) spots.push({ x, z, rot: 0 })
+        spots.sort((a, b) => Math.hypot(a.x - house.x, a.z - house.z) - Math.hypot(b.x - house.x, b.z - house.z))
+        // Not over a road that other buildings need.
+        const cut = roadless(state).length
+        const spot = spots.find((entry) => lodgeSpotProblem(state.layout, kind, entry) == null && lodgeOnRoad(state.layout, { kind, ...entry }) && roadless(reduce({ ...state, gold: 1e9, materials: { ...state.materials, wood: 1e9, stone: 1e9, iron: 1e9 } }, { type: 'buildLodge', kind, ...entry, now })).length <= cut)
+        if (spot) {
+          buyMissing({ gold: 0, wood: rule.wood, stone: rule.stone, iron: rule.iron })
+          const gold = state.gold
+          if (cast({ type: 'buildLodge', kind, ...spot, now })) layoutStats.spent.lodges += gold - state.gold
+        }
+      }
+    }
+    if (parts.includes('decor') && isOpen(state, 'decor') && state.layout.decor.length < decorCap(level) && state.gold >= 2000) {
+      // Round the beds: the house and every built lodge.
+      const beds = [rectOf('house', state.layout.buildings.house), ...state.layout.lodges.filter((lodge) => lodge.built).map((lodge) => ({ x: lodge.x, z: lodge.z, w: 2, d: 2 }))]
+      let best: [number, number] | null = null
+      let far = Infinity
+      for (const bed of beds) for (let x = bed.x - 3; x < bed.x + bed.w + 3; x += 1) for (let z = bed.z - 3; z < bed.z + bed.d + 3; z += 1) {
+        const d = gapBetween(bed, { x, z, w: 1, d: 1 })
+        if (d < far && decorProblem(state.layout, x, z) == null) { far = d; best = [x, z] }
+      }
+      const gold = state.gold
+      if (best && cast({ type: 'placeDecor', kind: 'lamp', x: best[0], z: best[1] })) layoutStats.spent.decor += gold - state.gold
+    }
+    const step = expandStep(state.layout.land)
+    if (parts.includes('land') && isOpen(state, 'land') && step && level >= step.town && state.gold >= step.gold * 2) {
+      const side = LAND_SIDES[landCount(state.layout.land) % LAND_SIDES.length]!
+      buyMissing({ gold: 0, wood: step.wood, stone: step.stone, iron: 0 })
+      const gold = state.gold
+      if (cast({ type: 'expandLand', side })) {
+        layoutStats.spent.land += gold - state.gold
+        layoutStats.landAt.push(Math.round((now - start) / day))
+      }
+    }
+  }
   function trackSettlement(next: GameState) {
     trackLate(next)
     growth.flow.tick += next.gold - state.gold
@@ -914,7 +992,12 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     const sample = gear ? enhancements.get(gear.id) : undefined
     if (sample && gear) sample.best = Math.max(sample.best, next.stash.find(({ id }) => id === gear.id)?.enhance ?? 0)
   }
-  return { drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
+  const layout = {
+    arrangeAt: layoutStats.arrangeAt, pairsMoved: layoutStats.pairsMoved, pairs: activePairs(state).map((pair) => pair.effect), spent: layoutStats.spent, landAt: layoutStats.landAt,
+    lodges: state.layout.lodges.filter((lodge) => lodge.built).length, decor: state.layout.decor.length, land: landCount(state.layout.land),
+    beds: housing(state).common.total, rest: charmRest(state), festival: festivalCharm(state),
+  }
+  return { layout, drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
     startDay: (lateStart - start) / day, initial: lateInitial!, final: stock(state), income: lateIncome, spent: lateSpent,
     purchases, enhancements: [...enhancements.values()], tiers: [...raidTiers.values()], activity: lateActivity,
     studyLevels: [...studyStart].map(([id, initial]) => (studyLevels.get(id) ?? initial) - initial),

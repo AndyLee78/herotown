@@ -262,7 +262,10 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     const refused = draft.picked.kind === 'new' || draft.picked.kind === 'newDecor' ? tried.notice : problem ? 'badSpot' : null
     // What changes for the town, shown before it is kept.
     const effects = refused == null ? { before: effectsOf(save), after: effectsOf(tried) } : null
-    return { rect, problem, road, refused, ok: refused == null, effects }
+    // Built buildings this would cut off from the gate (roads under it are taken up).
+    const had = new Set(roadless(save))
+    const cut = refused == null ? roadless(tried).filter((id) => !had.has(id)) : []
+    return { rect, problem, road, refused, ok: refused == null, effects, cut }
   }, [draft, now, save])
 
   const view: PlacementView | null = useMemo(() => {
@@ -446,6 +449,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
     if (!effects) return []
     const { before, after } = effects
     const list: { text: string; tone: 'up' | 'down' }[] = []
+    if (preview.cut.length) list.push({ text: t('place.cuts', { names: preview.cut.map((id) => t(`building.${id}`)).join(', ') }), tone: 'down' })
     for (const [key, from, to] of [['rest', before.rest, after.rest], ['festival', before.festival, after.festival]] as const) {
       if (pct(from) !== pct(to)) list.push({ text: t(`place.effect.${key}`, { from: pct(from), to: pct(to) }), tone: to > from ? 'up' : 'down' })
     }

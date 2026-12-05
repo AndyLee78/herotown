@@ -53,10 +53,10 @@
     "reach": 2,
     "parkClear": 1,
     "kinds": {
-      "flowers": { "gold": 20, "charm": 2 },
-      "tree": { "gold": 25, "charm": 2 },
-      "bench": { "gold": 30, "charm": 2 },
-      "lamp": { "gold": 40, "charm": 3 }
+      "flowers": { "gold": 100, "charm": 2 },
+      "tree": { "gold": 125, "charm": 2 },
+      "bench": { "gold": 150, "charm": 2 },
+      "lamp": { "gold": 200, "charm": 3 }
     }
   },
   "charm": {

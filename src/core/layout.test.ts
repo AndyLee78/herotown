@@ -212,3 +212,15 @@ describe('placement screen helpers (L3)', () => {
     expect(canLayRoad(layout, 15, 0)).toBe(false)
   })
 })
+
+describe('cutting roads (L8)', () => {
+  it('shows when a lodge over a road leaves built buildings cut off', () => {
+    const base = freshState(3, now)
+    const state: GameState = { ...base, gold: 9999, fame: 60, materials: { ...base.materials, wood: 999, stone: 999 } }
+    // The north avenue (x -1..0) is the only road to the hall and the temple.
+    const over = reduce(state, { type: 'buildLodge', kind: 'cottage', x: -1, z: -8, rot: 0, now })
+    expect(over.notice).toBeNull()
+    expect(roadless(state)).toEqual([])
+    expect(roadless(over).length).toBeGreaterThan(0)
+  })
+})

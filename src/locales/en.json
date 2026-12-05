@@ -2682,6 +2682,7 @@
     }
   },
   "place": {
+    "cuts": "Cuts the road to: {{names}} (they cannot be built or upgraded until joined again)",
     "sides": {"west": "West", "north": "North", "east": "East"},
     "landSize": "Land now {{w}}×{{d}}",
     "landHint": "Pick a side to clear a strip {{size}} cells deep. The south keeps the gate and cannot grow.",
