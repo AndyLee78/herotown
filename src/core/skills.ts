@@ -148,8 +148,16 @@ function holds(when: NonNullable<SkillDef['when']>, hero: Hero, context: SkillCo
   )
 }
 
-export function giftEffect(gift: GiftId | undefined): SkillEffect | undefined {
-  return gift ? giftRules.gifts.find((entry) => entry.id === gift)?.effect : undefined
+// Stage 1 is the gift as a visitor brings it; stages 2 and 3 come only by
+// birth to two parents who share it (Docs/bloodline.md 6.3).
+export function giftEffect(gift: GiftId | undefined, stage: number = 1): SkillEffect | undefined {
+  const entry = gift ? giftRules.gifts.find((candidate) => candidate.id === gift) : undefined
+  if (!entry) return undefined
+  return stage >= 2 ? entry.stages[Math.min(stage, giftRules.maxStage) - 2] ?? entry.effect : entry.effect
+}
+
+export function giftStageOf(hero: Pick<Hero, 'gift' | 'giftStage'>): number {
+  return hero.gift ? Math.max(1, Math.min(giftRules.maxStage, hero.giftStage ?? 1)) : 0
 }
 
 export function heroSkillEffects(hero: Hero, context: SkillContext = {}): SkillTotals {
@@ -174,7 +182,7 @@ export function heroSkillEffects(hero: Hero, context: SkillContext = {}): SkillT
     }
   })
   for (const id of hero.titles ?? []) addEffect(totals, titleRules.find(rule => rule.id === id)?.effect)
-  addEffect(totals, giftEffect(hero.gift))
+  addEffect(totals, giftEffect(hero.gift, giftStageOf(hero)))
   // A promoted hero's class effect (Docs/growth.md).
   addEffect(totals, promotionEffect(hero))
   // Weapon and armour types and their options (Docs/identity.md 5b).

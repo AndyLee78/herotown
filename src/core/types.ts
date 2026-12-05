@@ -135,6 +135,7 @@ export type BranchDef = {
 // Bloodlines a house carries (Docs/bloodline.md 6.2).
 export type BloodlineId = 'steel' | 'radiance' | 'arcane' | 'hawk' | 'shadow' | 'melody' | 'grove' | 'dragon'
 
+export type GiftStage = 1 | 2 | 3
 export type GiftId = 'undying' | 'vanguard' | 'twinStrike' | 'farsight' | 'ironBody' | 'healingHands' | 'dragonBlood' | 'marksman' | 'lucky' | 'tactician' | 'lateBloomer' | 'heroBlood' | 'guardian' | 'songbird'
 export type MonsterKind = 'beast' | 'undead' | 'human' | 'construct' | 'dragon' | 'spirit'
 export type MonsterTrait = 'armor' | 'evasive' | 'nodot' | 'fireproof' | 'healer' | 'thorns' | 'purge'
@@ -334,6 +335,9 @@ export type Hero = TitleHistory & {
   personality?: PersonalityId
   // An inborn gift (Docs/identity.md 5a); most heroes have none.
   gift?: GiftId
+  // How strong the gift runs (Docs/bloodline.md 6.3): absent is stage 1;
+  // a gift both parents carry may come down a stage stronger.
+  giftStage?: GiftStage
   // Growth (Docs/growth.md): potential gained by awakening, a promotion, a young prospect.
   awakened?: number
   promoted?: true

@@ -42,7 +42,7 @@ function lineup(party: PartyMember[], sample: number, classId: ClassId, level: n
     const skills = classList.find(({ id }) => id === hero.classId)!.skills
     const learned = Array.from({ length: skillPicks(level) }, (_, pick) => skills.find(({ branch, tier }) => branch === pick % 3 && tier === Math.floor(pick / 3) + 1)!.id)
     const potentials = hero.gift === 'heroBlood'
-      ? Object.fromEntries(Object.entries(hero.potentials).map(([key, value]) => [key, value - giftRules.heroBlood])) as typeof hero.potentials
+      ? Object.fromEntries(Object.entries(hero.potentials).map(([key, value]) => [key, value - giftRules.heroBloodByStage[0]])) as typeof hero.potentials
       : hero.potentials
     let gear = hero.gear
     if (index === subject) gear = (['weapon', 'armor'] as const).map((slot) => {

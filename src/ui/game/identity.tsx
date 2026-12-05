@@ -1,17 +1,35 @@
 import { Sparkles } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { canForget, canLearn, classById, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
+import { canForget, canLearn, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
 import { Chip, Res } from './kit'
 
 export function GiftBadge({ hero, compact = false }: { hero: Hero; compact?: boolean }) {
   const { t } = useTranslation()
   if (!hero.gift) return null
-  const name = t(`gift.${hero.gift}.name`)
-  const description = t(`gift.${hero.gift}.description`)
+  const stage = giftStageOf(hero)
+  const name = giftName(t, hero.gift, stage)
+  const description = [t(`gift.${hero.gift}.description`), stage > 1 ? t('gift.stage', { stage, effects: giftStageText(t, hero.gift, stage) }) : ''].filter(Boolean).join(' ')
   const label = <><Sparkles size={13} aria-hidden="true" /> {name}</>
-  return compact ? <span className="chip warn" title={description}>{label}</span> :
-    <details className="gift-details"><summary className="chip warn">{label}</summary><span>{description}</span></details>
+  return compact ? <span className={`chip warn${stage > 1 ? ' gift-strong' : ''}`} title={description}>{label}</span> :
+    <details className="gift-details"><summary className={`chip warn${stage > 1 ? ' gift-strong' : ''}`}>{label}</summary><span>{description}</span></details>
+}
+
+const ROMAN = ['', '', ' II', ' III']
+
+// A gift's name with its stage: 불굴, 불굴 II, 불굴 III (Docs/bloodline.md 6.3).
+export function giftName(t: TFunction, gift: string, stage = 1) {
+  return `${t(`gift.${gift}.name`)}${ROMAN[stage] ?? ''}`
+}
+
+// What a stronger gift does in full, in words.
+function giftStageText(t: TFunction, gift: NonNullable<Hero['gift']>, stage: number) {
+  const index = stage - 1
+  const extra =
+    gift === 'lateBloomer' ? t('gift.bloom', { level: giftRules.lateBloomerLevelByStage[index], percent: Math.round(giftRules.lateBloomerXpByStage[index]! * 100) }) :
+    gift === 'heroBlood' ? t('gift.bloodLift', { value: giftRules.heroBloodByStage[index] }) :
+    gift === 'guardian' ? t('gift.angelLift', { percent: Math.round(giftRules.guardianHpByStage[index]! * 100) }) : ''
+  return [extra, describe(giftEffect(gift, stage), t)].filter(Boolean).join(' · ')
 }
 
 function describe(effect: SkillEffect | undefined, t: TFunction) {

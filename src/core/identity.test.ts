@@ -104,7 +104,7 @@ describe('gifts', () => {
     const mother = { ...hero('m', 'cleric'), gift: 'undying' as GiftId }
     const father = hero('f', 'warrior')
     const children = Array.from({ length: 200 }, (_, index) => inheritGift(`kid-${index}`, mother, father))
-    const share = children.filter((gift) => gift === 'undying').length / children.length
+    const share = children.filter((child) => child.gift === 'undying').length / children.length
     expect(share).toBeGreaterThan(giftRules.inherit - 0.1)
     expect(share).toBeLessThan(giftRules.inherit + 0.15)
     expect(rollGift('x', 0)).toBeUndefined()

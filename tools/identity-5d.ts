@@ -69,7 +69,7 @@ function lineup(sample: number, level: number, profile: Profile = {}) {
     const hero = klass === member.hero.classId ? member.hero : generateHero(createRng(10000 + sample), member.hero.id, 0, 1, klass)
     const gift = target && profile.gift !== undefined ? profile.gift ?? undefined : hero.gift
     const potentials = gift === hero.gift ? hero.potentials : withGiftPotentials(hero.gift === 'heroBlood'
-      ? Object.fromEntries(Object.entries(hero.potentials).map(([stat, value]) => [stat, value - giftRules.heroBlood])) as Hero['potentials']
+      ? Object.fromEntries(Object.entries(hero.potentials).map(([stat, value]) => [stat, value - giftRules.heroBloodByStage[0]])) as Hero['potentials']
       : hero.potentials, gift)
     const seed = 1000 + sample * 101 + index
     const gear = drops(klass, profile.tier ?? beforeTier(level), seed)

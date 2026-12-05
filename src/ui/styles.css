@@ -3350,3 +3350,9 @@ button.chip {
 .place-card:disabled {
   opacity: 0.55;
 }
+
+/* A gift two parents passed down stronger (Docs/bloodline.md 6.3). */
+.chip.gift-strong {
+  font-weight: 700;
+  box-shadow: 0 0 0 1px currentColor inset;
+}

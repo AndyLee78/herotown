@@ -2,7 +2,7 @@ import { postRules } from './growth'
 import { alchemyRules, classById, combatRules, giftRules, lifeRules, magicRules, monsterById, nestRules, potionById, smithRules, trainingRules, withBossTests } from './data'
 import { heroGearMods } from './gear'
 import { heroTrinkets } from './magic'
-import { heroSkillEffects } from './skills'
+import { giftStageOf, heroSkillEffects } from './skills'
 import { moraleScale } from './morale'
 import type { Rng } from './rng'
 import type { AffixId, BossPhase, BossTests, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
@@ -135,6 +135,8 @@ export type BattleUnit = {
   vanguard: boolean
   vanguardUsed: boolean
   guardian: boolean
+  // How much hp the angel gives back; higher for a stronger gift (Docs/bloodline.md 6.3).
+  guardianHp: number
   guardianUsed: boolean
   // What the party-wide skills of this hero add (applyAuras).
   partySpeed: number
@@ -288,6 +290,7 @@ const STATUS_FREE = {
   vanguard: false,
   vanguardUsed: false,
   guardian: false,
+  guardianHp: 0,
   guardianUsed: false,
   partySpeed: 0,
   partyCrit: 0,
@@ -464,6 +467,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     undying: learned.undying,
     vanguard: learned.vanguard,
     guardian: learned.guardian,
+    guardianHp: learned.guardian ? giftRules.guardianHpByStage[Math.max(1, giftStageOf(hero)) - 1] : 0,
     partySpeed: learned.partySpeed,
     partyCrit: learned.partyCrit,
     enemyMiss: learned.enemyMiss,
@@ -708,10 +712,11 @@ export function simulateFloor(
     // The guardian angel stands the whole party up once a trip.
     const angel = !living(heroes).length ? heroes.find((hero) => hero.guardian && !hero.guardianUsed) : undefined
     if (angel) {
-      // Once a trip for the whole party, however many angels it carries.
+      // Once a trip for the whole party, however many angels it carries; the strongest one lifts.
+      const lift = Math.max(...heroes.filter((hero) => hero.guardian).map((hero) => hero.guardianHp || giftRules.guardianHpByStage[0]))
       for (const hero of heroes) {
         hero.guardianUsed = true
-        hero.hp = Math.max(1, Math.round(hero.maxHp * giftRules.guardianHp))
+        hero.hp = Math.max(1, Math.round(hero.maxHp * lift))
         hero.dot = 0
         hero.burn = 0
       }

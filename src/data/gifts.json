@@ -2,93 +2,240 @@
   "chance": 0.06,
   "perLighthouse": 0.01,
   "inherit": 0.4,
-  "lateBloomerLevel": 15,
-  "lateBloomerXp": 0.3,
-  "heroBlood": 2,
-  "guardianHp": 0.2,
+  "maxStage": 3,
+  "guardianHpByStage": [
+    0.2,
+    0.3,
+    0.4
+  ],
+  "lateBloomerXpByStage": [
+    0.3,
+    0.45,
+    0.6
+  ],
+  "lateBloomerLevelByStage": [
+    15,
+    15,
+    10
+  ],
+  "heroBloodByStage": [
+    2,
+    3,
+    4
+  ],
   "gifts": [
     {
       "id": "undying",
       "effect": {
         "undying": true
-      }
+      },
+      "stages": [
+        {
+          "undying": true,
+          "guard": 0.05
+        },
+        {
+          "undying": true,
+          "guard": 0.1,
+          "lastStand": 0.2
+        }
+      ]
     },
     {
       "id": "vanguard",
       "effect": {
         "vanguard": true
-      }
+      },
+      "stages": [
+        {
+          "vanguard": true,
+          "firstStrike": 0.3
+        },
+        {
+          "vanguard": true,
+          "firstStrike": 0.6,
+          "partyFirstStrike": 0.15
+        }
+      ]
     },
     {
       "id": "twinStrike",
       "effect": {
         "twinStrike": 0.1
-      }
+      },
+      "stages": [
+        {
+          "twinStrike": 0.15
+        },
+        {
+          "twinStrike": 0.2,
+          "critDamage": 0.2
+        }
+      ]
     },
     {
       "id": "farsight",
       "effect": {
         "farsight": true,
         "alert": true
-      }
+      },
+      "stages": [
+        {
+          "farsight": true,
+          "alert": true,
+          "partySpeed": 0.02
+        },
+        {
+          "farsight": true,
+          "alert": true,
+          "partySpeed": 0.04,
+          "enemyMiss": 0.03
+        }
+      ]
     },
     {
       "id": "ironBody",
       "effect": {
         "selfFatigueCut": 0.25
-      }
+      },
+      "stages": [
+        {
+          "selfFatigueCut": 0.37
+        },
+        {
+          "selfFatigueCut": 0.5,
+          "fatigueCut": 0.05
+        }
+      ]
     },
     {
       "id": "healingHands",
       "effect": {
         "heal": 0.1,
         "healTaken": 0.15
-      }
+      },
+      "stages": [
+        {
+          "heal": 0.15,
+          "healTaken": 0.225
+        },
+        {
+          "heal": 0.2,
+          "healTaken": 0.3,
+          "regen": 0.01
+        }
+      ]
     },
     {
       "id": "dragonBlood",
       "effect": {
         "dotGuard": 0.4
-      }
+      },
+      "stages": [
+        {
+          "dotGuard": 0.6
+        },
+        {
+          "dotGuard": 0.8,
+          "burn": 2
+        }
+      ]
     },
     {
       "id": "marksman",
       "effect": {
         "crit": 0.08,
         "critDamage": 0.2
-      }
+      },
+      "stages": [
+        {
+          "crit": 0.12,
+          "critDamage": 0.3
+        },
+        {
+          "crit": 0.16,
+          "critDamage": 0.4,
+          "pierce": 0.1
+        }
+      ]
     },
     {
       "id": "lucky",
       "effect": {
         "lucky": 0.1
-      }
+      },
+      "stages": [
+        {
+          "lucky": 0.15
+        },
+        {
+          "lucky": 0.2,
+          "xpGain": 0.1
+        }
+      ]
     },
     {
       "id": "tactician",
       "effect": {
         "partySpeed": 0.03
-      }
+      },
+      "stages": [
+        {
+          "partySpeed": 0.045
+        },
+        {
+          "partySpeed": 0.06,
+          "partyCrit": 0.03
+        }
+      ]
     },
     {
       "id": "lateBloomer",
-      "effect": {}
+      "effect": {},
+      "stages": [
+        {},
+        {}
+      ]
     },
     {
       "id": "heroBlood",
-      "effect": {}
+      "effect": {},
+      "stages": [
+        {},
+        {
+          "hp": 0.1
+        }
+      ]
     },
     {
       "id": "guardian",
       "effect": {
         "guardian": true
-      }
+      },
+      "stages": [
+        {
+          "guardian": true
+        },
+        {
+          "guardian": true,
+          "partyGuard": 0.03
+        }
+      ]
     },
     {
       "id": "songbird",
       "effect": {
         "partyAttack": 0.02
-      }
+      },
+      "stages": [
+        {
+          "partyAttack": 0.03
+        },
+        {
+          "partyAttack": 0.04,
+          "partySpeed": 0.02
+        }
+      ]
     }
   ]
 }

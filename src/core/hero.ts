@@ -19,6 +19,7 @@ import {
   type TraitId,
   type PersonalityId,
   type GiftId,
+  type GiftStage,
 } from './types'
 import { readQuest } from './quests'
 
@@ -44,6 +45,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   school?: Hero['school']
   personality?: Hero['personality']
   gift?: GiftId
+  giftStage?: GiftStage
   awakened?: number
   promoted?: true
   prospect?: true
@@ -124,13 +126,13 @@ export function rollGift(id: string, chance: number): GiftId | undefined {
 }
 
 // The hero's blood gift lifts every potential once, when the hero is made.
-export function withGiftPotentials(potentials: Stats, gift: GiftId | undefined): Stats {
+export function withGiftPotentials(potentials: Stats, gift: GiftId | undefined, stage = 1): Stats {
   if (gift !== 'heroBlood') {
     return potentials
   }
   const lifted = { ...potentials }
   for (const key of STAT_KEYS) {
-    lifted[key] += giftRules.heroBlood
+    lifted[key] += giftRules.heroBloodByStage[Math.max(1, Math.min(giftRules.maxStage, stage)) - 1]
   }
   return lifted
 }
@@ -163,6 +165,7 @@ export function createHero(draft: HeroDraft): Hero {
     ...(draft.school ? { school: draft.school } : {}),
     personality: draft.personality ?? personalityFor(draft.id),
     ...(isGift(draft.gift) ? { gift: draft.gift } : {}),
+    ...(isGift(draft.gift) && (draft.giftStage === 2 || draft.giftStage === 3) ? { giftStage: draft.giftStage } : {}),
     ...(draft.awakened ? { awakened: Math.max(0, Math.round(draft.awakened)) } : {}),
     ...(draft.promoted ? { promoted: true as const } : {}),
     ...(draft.prospect ? { prospect: true as const } : {}),

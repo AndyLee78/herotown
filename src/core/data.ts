@@ -190,7 +190,7 @@ export const ageBands = ageBandsFile.bands as AgeBand[]
 export const maxAge = ageBandsFile.maxAge
 export const classList = classesFile.classes as ClassDef[]
 export const traits = traitsFile.traits as TraitDef[]
-export const giftRules = giftsFile as Omit<typeof giftsFile, 'gifts'> & { gifts: { id: import('./types').GiftId; effect: import('./types').SkillEffect }[] }
+export const giftRules = giftsFile as Omit<typeof giftsFile, 'gifts'> & { gifts: { id: import('./types').GiftId; effect: import('./types').SkillEffect; stages: import('./types').SkillEffect[] }[] }
 export const monsters = monstersFile.monsters as MonsterDef[]
 const allDungeons = dungeonsFile.dungeons as DungeonDef[]
 // The regular ladder; the weekday trials and the abyss are kept apart (Docs/endgame.md 4a).

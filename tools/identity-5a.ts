@@ -58,7 +58,7 @@ function sampleParty(party: PartyMember[], index: number, level: number, mode: M
       ? generateHero(createRng(1000 + index), `subject-${index}`, 0, 1, focus)
       : member.hero
     // Remove the generated gift's potential adjustment before each paired comparison.
-    const potentials = hero.gift === 'heroBlood' ? Object.fromEntries(Object.entries(hero.potentials).map(([key, value]) => [key, value - giftRules.heroBlood])) as typeof hero.potentials : hero.potentials
+    const potentials = hero.gift === 'heroBlood' ? Object.fromEntries(Object.entries(hero.potentials).map(([key, value]) => [key, value - giftRules.heroBloodByStage[0]])) as typeof hero.potentials : hero.potentials
     const nextGift = target ? gift : undefined
     return { ...member, hero: createHero({
       ...hero, potentials: withGiftPotentials(potentials, nextGift), level, training: (level - 1) * progression.trainingPerLevel,

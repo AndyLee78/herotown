@@ -6,12 +6,13 @@ import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale
 import { POTENTIAL_MAX } from './growth'
 import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
+import { giftStageOf } from './skills'
 import { affinityScale, feel, inheritPersonality, partyFit } from './personality'
 import { festivalScale, mingle } from './tavern'
 import { bequeathed } from './heirloom'
 import { createRng, type Rng } from './rng'
 import type { GameState, Grave } from './game'
-import { STAT_KEYS, type Bond, type BondStage, type ClassId, type Gender, type GiftId, type Hero, type Proposal, type Stats, type TraitId } from './types'
+import { STAT_KEYS, type Bond, type BondStage, type ClassId, type Gender, type GiftId, type GiftStage, type Hero, type Proposal, type Stats, type TraitId } from './types'
 
 // Stage 2 families (Docs/generations.md): affinity between heroes, proposals
 // the player approves, pregnancies, and children who inherit from both parents.
@@ -380,13 +381,34 @@ export function deliverBirths(state: GameState, now: number, events: FamilyEvent
 
 // A parent's gift passes down often; otherwise a child may be born with a
 // fresh one (Docs/identity.md 5a). Its own stream, so other rolls stay put.
-export function inheritGift(id: string, mother: Hero, father: Hero): GiftId | undefined {
+// A gift both parents carry comes down a stage stronger than the stronger
+// parent's (Docs/bloodline.md 6.3); from one parent, or fresh, it is stage 1.
+export function inheritGift(id: string, mother: Hero, father: Hero): { gift?: GiftId; stage: GiftStage } {
   const rng = createRng(hashString(`gift-inherit:${id}`))
   const passed = [mother.gift, father.gift].filter((gift): gift is GiftId => gift != null && rng.next() < giftRules.inherit)
   if (passed.length) {
-    return rng.pick(passed)
+    const gift = rng.pick(passed)
+    return { gift, stage: sharedGiftStage(mother, father, gift) }
   }
-  return rollGift(id, giftRules.chance)
+  return { gift: rollGift(id, giftRules.chance), stage: 1 }
+}
+
+function sharedGiftStage(mother: Hero, father: Hero, gift: GiftId): GiftStage {
+  if (mother.gift !== gift || father.gift !== gift) return 1
+  return Math.min(giftRules.maxStage, Math.max(giftStageOf(mother), giftStageOf(father)) + 1) as GiftStage
+}
+
+// The parents' gifts a child may carry, with the odds of each (the rare fresh gift left out).
+export type GiftForecast = { gift: GiftId; stage: GiftStage; chance: number }
+
+export function forecastGift(mother: Hero, father: Hero): GiftForecast[] {
+  const p = giftRules.inherit
+  if (mother.gift && mother.gift === father.gift) {
+    return [{ gift: mother.gift, stage: sharedGiftStage(mother, father, mother.gift), chance: 1 - (1 - p) ** 2 }]
+  }
+  const both = mother.gift != null && father.gift != null
+  return [mother.gift, father.gift].filter((gift): gift is GiftId => gift != null)
+    .map((gift) => ({ gift, stage: 1 as GiftStage, chance: both ? p * (1 - p) + p * p / 2 : p }))
 }
 
 // What the father's house adds to a child's potential: its legends (more with a
@@ -465,17 +487,18 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     }
   }
   const genes = inheritGenes(rng, gender, genesFor(mother), genesFor(father))
-  const gift = inheritGift(id, mother, father)
+  const { gift, stage: giftStage } = inheritGift(id, mother, father)
   return createHero({
     id,
     name: rng.pick(names[gender]),
     gender,
     classId,
     age: 0,
-    potentials: withGiftPotentials(potentials, gift),
+    potentials: withGiftPotentials(potentials, gift, giftStage),
     potential,
     traitIds: traitIds.slice(0, familyRules.maxTraits),
     gift,
+    ...(gift && giftStage > 1 ? { giftStage } : {}),
     // Children usually take after a parent (Docs/personality.md).
     personality: inheritPersonality(id, mother, father),
     family: father.family ?? father.name,
@@ -505,7 +528,7 @@ export function matchmake(state: GameState, a: string, b: string, now: number): 
 }
 
 // What a couple's child could be: its blood and its potential range.
-export type ChildForecast = { blood: BloodForecast; potential: [number, number]; bloodClass?: { classId: ClassId; chance: number } }
+export type ChildForecast = { blood: BloodForecast; potential: [number, number]; bloodClass?: { classId: ClassId; chance: number }; gifts: GiftForecast[] }
 
 export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast {
   const mother = a.gender === 'female' ? a : b
@@ -522,7 +545,7 @@ export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast
   const viaMain = blood.main && mainOdds > 0 ? bloodClassFor({ main: { id: blood.main.id, level: need } }, mother, father) : undefined
   const viaSide = !viaMain && blood.side && blood.side.level >= need ? bloodClassFor({ side: blood.side }, mother, father) : undefined
   const bloodClass = viaMain ? { classId: viaMain, chance: mainOdds * bloodRules.classChance } : viaSide ? { classId: viaSide, chance: blood.sideChance * bloodRules.classChance } : undefined
-  return { blood, potential: [low, high], ...(bloodClass ? { bloodClass } : {}) }
+  return { blood, potential: [low, high], ...(bloodClass ? { bloodClass } : {}), gifts: forecastGift(mother, father) }
 }
 
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {

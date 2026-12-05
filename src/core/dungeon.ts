@@ -1,6 +1,6 @@
 import { awaken, levelLimit } from './growth'
 import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
-import { heroSkillEffects } from './skills'
+import { giftStageOf, heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
 import { canDeploy, createHero, xpToNext } from './hero'
 import { createRng } from './rng'
@@ -179,7 +179,9 @@ export function applyReport(hero: Hero, report: DungeonReport): Hero {
 // Gear experience options count for trips and training, not festivals (review 3ad100c).
 export function gainXp(hero: Hero, amount: number, { gear = true }: { gear?: boolean } = {}): Hero {
   // A late bloomer learns faster past the middle levels (Docs/identity.md 5a).
-  const bloom = hero.gift === 'lateBloomer' && hero.level >= giftRules.lateBloomerLevel ? 1 + giftRules.lateBloomerXp : 1
+  // A stronger bloodline blooms more, and a stage-3 one sooner (Docs/bloodline.md 6.3).
+  const bloomStage = giftStageOf(hero) - 1
+  const bloom = hero.gift === 'lateBloomer' && hero.level >= giftRules.lateBloomerLevelByStage[bloomStage] ? 1 + giftRules.lateBloomerXpByStage[bloomStage] : 1
   // Gear with an experience option (Docs/identity.md 5b).
   const study = gear ? 1 + heroSkillEffects(hero).xpGain : 1
   let xp = hero.xp + Math.round(amount * bloom * study)

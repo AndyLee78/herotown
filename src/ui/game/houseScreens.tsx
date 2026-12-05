@@ -34,6 +34,7 @@ import {
 import type { BloodlineId, Hero } from '../../core/types'
 import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
+import { giftName } from './identity'
 import { Bar, Chip, CostList, Portrait, affordable, useNow, waitLabel } from './kit'
 
 // The family district: houses, their estates and founding a new one
@@ -282,6 +283,7 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
         {blood.side ? <Chip>{t('match.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level, chance: percent(blood.sideChance) })}</Chip> : null}
         {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: percent(forecast.bloodClass.chance) })}</Chip> : null}
         {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
+        {forecast.gifts.map((entry) => <Chip key={entry.gift} tone="warn">{t('match.gift', { name: giftName(t, entry.gift, entry.stage), chance: percent(entry.chance) })}</Chip>)}
       </span>
       <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={() => onAction({ type: 'matchmake', a: man.id, b: woman.id, now: gameNow() })}>
         {t('match.go', { gold: bloodRules.match.gold })}
