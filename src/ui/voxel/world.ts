@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, layoutRules, porchOf, rectOf, type Layout } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, layoutRules, porchOf, rectOf, type Layout } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -49,6 +49,9 @@ export const LOTS: Record<BuildingId, Lot> = {
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
 }
 
+// Where each building's front wall stands: the edge of its porch row.
+const WALL_LINE: Partial<Record<BuildingId, number>> = {}
+
 // Centre each lot on the house part of its grid spot (the porch row in front
 // stays open); the sizes above stay the drawn size.
 // Turned buildings are not drawn turned yet (Docs/layout.md L4).
@@ -59,6 +62,7 @@ export function applyLayout(layout: Pick<Layout, 'buildings'>): void {
     const rect = bodyOf(id, spot)
     LOTS[id].x = rect.x + rect.w / 2
     LOTS[id].z = rect.z + rect.d / 2
+    WALL_LINE[id] = rect.z + rect.d
   }
 }
 applyLayout(defaultLayout())
@@ -152,7 +156,7 @@ export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
   [3.2, 14, 0.8],
   [-13.4, -7, 0.7],
   [15.2, -11.2, 0.8],
-  [-2.6, 13.5, 1],
+  [-4.6, 14, 1],
 ]
 // A lamp on each corner of the park, one by the inn yard and one on the south road.
 export const LAMP_SPOTS: readonly (readonly [number, number])[] = [
@@ -172,7 +176,6 @@ const HALF = 15
 const GRASS = ['#a5d46a', '#9acb5e', '#b0da78', '#94c55a']
 const DIRT = ['#e2cfa6', '#dcc79b', '#e6d5b0', '#d8c294']
 const WOOD = '#6b4a33'
-const PAVING = ['#d3d0c8', '#cbc7bd', '#d8d5ce']
 
 const groundTop = (x: number, z: number) => (Math.max(Math.abs(x), Math.abs(z)) > 12.5 ? 0.3 : 0)
 
@@ -250,13 +253,29 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
       .box(0.7, 0.08, 0.12, '#8a5a32', 2.45, 1.58, 0.42)
   })
 
-  // Porches: a paved row in front of each door, where the road meets the building (Docs/layout.md L4b).
+  // Porches (Docs/layout.md L4b): a doorstep under the door, where the road
+  // meets the building, and grass with a shrub or flowers either side.
   for (const id of Object.keys(LOTS) as BuildingId[]) {
-    const porch = porchOf(id, layout.buildings[id])
+    const spot = layout.buildings[id]
+    const porch = porchOf(id, spot)
     if (!porch) continue
+    const lot = LOTS[id]
+    const step = doorstepOf(rectOf(id, spot), spot.rot)
+    const stepZ = porch.z + 0.5
+    b.box(1, 0.06, 1, '#cfccc4', lot.x, 0.03, stepZ).box(0.84, 0.05, 0.84, '#dcd9d1', lot.x, 0.07, stepZ)
     for (let x = porch.x; x < porch.x + porch.w; x += 1) {
-      for (let z = porch.z; z < porch.z + porch.d; z += 1) {
-        b.box(0.94, 0.05, 0.94, pick(PAVING), x + 0.5, 0.025, z + 0.5)
+      if (step.some(([sx]) => sx === x)) continue
+      const cx = x + 0.5
+      // Keep a little grass between the step and the planting.
+      const away = Math.sign(cx - lot.x) * 0.12
+      if (random() < 0.55) {
+        const leaf = pick(['#6fa83a', '#7cb342', '#5f9a35'])
+        const s = range(0.38, 0.52)
+        b.box(s, s * 0.8, s, leaf, cx + away, (s * 0.8) / 2, stepZ - 0.1).box(s * 0.6, s * 0.4, s * 0.6, mixHex(leaf, '#ffffff', 0.15), cx + away, s * 0.8 + s * 0.2, stepZ - 0.1)
+      } else {
+        for (let i = 0; i < 3; i += 1) {
+          b.box(0.1, 0.14, 0.1, pick(['#ffffff', '#ffe27a', '#f7a8c4', '#c9a0f0']), cx + away + range(-0.3, 0.3), 0.07, stepZ + range(-0.3, 0.2))
+        }
       }
     }
   }
@@ -349,7 +368,11 @@ export function buildLot(id: BuildingId, level: number, constructing: boolean): 
   if (id === 'magic' && level > 0) {
     group.add(magicCrystals(level))
   }
-  group.position.set(lot.x, 0, lot.z)
+  // A standing building is drawn with its front wall on the porch, so the
+  // doorstep meets the door (Docs/layout.md L4b). Empty plots stay centred.
+  const wall = WALL_LINE[id]
+  const z = level > 0 && id !== 'fountain' && wall != null ? wall - frontOf(id, lot, level) : lot.z
+  group.position.set(lot.x, 0, z)
   return { group, top }
 }
 
@@ -603,6 +626,12 @@ function drawScaffold(b: Builder, lot: Lot, height: number): number {
   }
   b.box(0.45, 0.35, 0.45, '#9c7448', hx + 0.5, 0.18, hz + 0.2).box(0.9, 0.12, 0.3, '#c9a36b', hx + 0.3, 0.06, hz + 0.7)
   return height + 0.1
+}
+
+// How far the front wall stands in front of a drawn building's middle.
+function frontOf(id: BuildingId, lot: Lot, level: number): number {
+  const d = lot.d - 0.4 + Math.min(0.4, (level - 1) * 0.2)
+  return (id === 'house' ? d - HOME_SPREAD.d : d) / 2
 }
 
 function drawBuilding(b: Builder, id: BuildingId, lot: Lot, level: number): number {

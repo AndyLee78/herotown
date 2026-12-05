@@ -23,8 +23,10 @@ const PARK: BuildingId = 'fountain'
 
 const key = (x: number, z: number) => `${x},${z}`
 
-// Every building but the park has a porch: one row of open ground on its
-// door side, part of its spot, that the road meets (Docs/layout.md L4b).
+// Every building but the park has a porch: one row on its door side, part of
+// its spot. Only the doorstep in the middle of it is paved; the road must
+// reach the cell just past the doorstep (Docs/layout.md L4b). The rest of
+// the porch is grass and shrubs.
 const PORCH = layoutFile.porch
 
 function turned(w: number, d: number, rot: Rot): { w: number; d: number } {
@@ -60,6 +62,15 @@ export function bodyOf(id: BuildingId, spot: Placement): Rect {
 
 export function porchOf(id: BuildingId, spot: Placement): Rect | null {
   return id === PARK ? null : splitPorch(rectOf(id, spot), spot.rot).porch
+}
+
+// The doorstep: the middle cell of the porch row, or the middle two when the
+// building is an even number of cells wide (the door then sits between them).
+export function doorstepOf(rect: Rect, rot: Rot): Cell[] {
+  const porch = splitPorch(rect, rot).porch
+  const across = rot % 2 === 0 ? porch.w : porch.d
+  const middle = across % 2 === 1 ? [(across - 1) / 2] : [across / 2 - 1, across / 2]
+  return middle.map((i): Cell => (rot % 2 === 0 ? [porch.x + i, porch.z] : [porch.x, porch.z + i]))
 }
 
 export function rectOf(id: BuildingId, spot: Placement): Rect {
@@ -115,9 +126,15 @@ export function layoutValid(layout: Layout): boolean {
   )
 }
 
-// The cells just outside a thing's door side: south at rot 0, then west,
-// north and east. The park opens on every side.
+// The cells a road must reach: just past the doorstep, on the door side
+// (south at rot 0, then west, north and east). The park opens on every side.
 function doorCells(rect: Rect, rot: Rot | 'all'): Cell[] {
+  if (rot === 'all') return edgeCells(rect, 'all')
+  const [dx, dz] = ([[0, 1], [-1, 0], [0, -1], [1, 0]] as const)[rot]
+  return doorstepOf(rect, rot).map(([x, z]): Cell => [x + dx, z + dz])
+}
+
+function edgeCells(rect: Rect, rot: Rot | 'all'): Cell[] {
   const south: Cell[] = Array.from({ length: rect.w }, (_, i) => [rect.x + i, rect.z + rect.d])
   const north: Cell[] = Array.from({ length: rect.w }, (_, i) => [rect.x + i, rect.z - 1])
   const west: Cell[] = Array.from({ length: rect.d }, (_, i) => [rect.x - 1, rect.z + i])
