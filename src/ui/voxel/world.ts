@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, landRect, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, estateRect, landRect, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -57,6 +57,14 @@ const BODIES: Partial<Record<BuildingId, Rect>> = {}
 // Lodges beside the main house (Docs/layout.md L2), as the scene draws them.
 export type LodgeView = { id: string; kind: LodgeKind; built: boolean; rot: Rot; body: Rect; lot: Lot }
 export const LODGE_VIEWS: LodgeView[] = []
+// Each house's estate on the grid (Docs/layout.md L9), keyed by the house.
+export type EstateSpot = { houseId: string; rot: Rot; body: Rect; lot: Lot }
+export const ESTATE_SPOTS: EstateSpot[] = []
+
+// Lots that come and go with the layout: lodges and estates.
+function placedLots(): Lot[] {
+  return [...LODGE_VIEWS.map((view) => view.lot), ...ESTATE_SPOTS.map((spot) => spot.lot)]
+}
 
 // Ground a lot covers once turned.
 export function lotSpan(lot: Lot): { hx: number; hz: number } {
@@ -85,7 +93,7 @@ export function landEdge(inset: number): { minX: number; maxX: number; minZ: num
   return { minX: LAND.minX + inset, maxX: LAND.maxX - inset, minZ: LAND.minZ + inset, maxZ: LAND.maxZ - inset }
 }
 
-export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges' | 'land'>>): void {
+export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges' | 'land' | 'estates'>>): void {
   Object.assign(LAND, landRect(layout.land))
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
@@ -111,6 +119,13 @@ export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Lay
       body,
       lot: { x: body.x + body.w / 2, z: body.z + body.d / 2, w: across - 0.4, d: deep - 0.3, rot: lodge.rot },
     })
+  }
+  ESTATE_SPOTS.length = 0
+  for (const estate of layout.estates ?? []) {
+    const body = splitPorch(estateRect(estate), estate.rot).body
+    const across = estate.rot % 2 === 0 ? body.w : body.d
+    const deep = estate.rot % 2 === 0 ? body.d : body.w
+    ESTATE_SPOTS.push({ houseId: estate.houseId, rot: estate.rot, body, lot: { x: body.x + body.w / 2, z: body.z + body.d / 2, w: across - 0.6, d: deep - 0.3, rot: estate.rot } })
   }
 }
 
@@ -161,6 +176,7 @@ export function walkCells(layout: Layout): Set<string> {
     if (id !== 'fountain') for (const [x, z] of doorstepOf(rectOf(id, spot), spot.rot)) cells.add(cellKey(x, z))
   }
   for (const lodge of layout.lodges) for (const [x, z] of doorstepOf(lodgeRect(lodge), lodge.rot)) cells.add(cellKey(x, z))
+  for (const estate of layout.estates ?? []) for (const [x, z] of doorstepOf(estateRect(estate), estate.rot)) cells.add(cellKey(x, z))
   // Walkers go round decor on the park floor (Docs/layout.md L5).
   for (const item of layout.decor ?? []) cells.delete(cellKey(item.x, item.z))
   return cells
@@ -386,6 +402,7 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
     if (id !== 'fountain') porches.push({ rect: rectOf(id, spot), rot: spot.rot })
   }
   for (const lodge of layout.lodges) porches.push({ rect: lodgeRect(lodge), rot: lodge.rot })
+  for (const estate of layout.estates ?? []) porches.push({ rect: estateRect(estate), rot: estate.rot })
   for (const { rect, rot } of porches) {
     const porch = splitPorch(rect, rot).porch
     const step: Cell[] = doorstepOf(rect, rot)
@@ -427,7 +444,7 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
 }
 
 function nearLot(x: number, z: number): boolean {
-  return [...Object.values(LOTS), ...LODGE_VIEWS.map((view) => view.lot)].some((lot) => {
+  return [...Object.values(LOTS), ...placedLots()].some((lot) => {
     const { hx, hz } = lotSpan(lot)
     return Math.abs(x - lot.x) < hx + 1 && Math.abs(z - lot.z) < hz + 1.8
   })
@@ -975,63 +992,25 @@ export function buildCemetery(graves: { legend?: boolean }[]): THREE.Group {
   return group
 }
 
-// The family district (Docs/bloodline.md 5, stage G2): a raised field east of
-// the village, reached by the east road. Plots open with the town level; each
-// house's estate grows with its level and flies the house colour.
-export const DISTRICT = { minX: 15, maxX: 24.5, minZ: -11, maxZ: 11, top: 0.3 }
-export const ESTATE_LOTS: Lot[] = [
-  { x: 18, z: -4, w: 3.4, d: 2.8 },
-  { x: 18, z: 4, w: 3.4, d: 2.8 },
-  { x: 22, z: -4, w: 3.4, d: 2.8 },
-  { x: 22, z: 4, w: 3.4, d: 2.8 },
-  { x: 18, z: -8.6, w: 3.4, d: 2.8 },
-  { x: 18, z: 8.6, w: 3.4, d: 2.8 },
-  { x: 22, z: -8.6, w: 3.4, d: 2.8 },
-]
-export type EstateView = { plot: number; estate: number; color: string; building: boolean }
+// The family district (Docs/bloodline.md 5): each house's estate stands on
+// its own spot of the grid (Docs/layout.md L9), first on the free east strip.
+// It grows with its level and flies the house colour.
+export type EstateView = { houseId: string; estate: number; color: string; building: boolean }
 
-export function buildFamilyDistrict(plots: number, estates: EstateView[]): THREE.Group {
-  const random = seeded(20261204)
-  const pick = (list: readonly string[]) => list[Math.floor(random() * list.length)] as string
+export function buildFamilyDistrict(estates: EstateView[]): THREE.Group {
   const b = new Builder()
-  const { minX, maxX, minZ, maxZ, top } = DISTRICT
-  // Field, the road in from the east gate of the rim, and a lane between the rows.
-  for (let x = minX; x < maxX; x += 1) {
-    for (let z = minZ; z < maxZ; z += 1) {
-      const cx = x + 0.5
-      const cz = z + 0.5
-      const road = Math.abs(cz) <= 1 || (Math.abs(cx - 20) <= 0.6 && Math.abs(cz) < 10)
-      const h = 0.4 + top
-      b.box(1, h, 1, road ? pick(DIRT) : pick(GRASS), cx, top - h / 2, cz)
-    }
-  }
-  for (let x = 12.5; x < 15; x += 0.5) {
-    b.box(0.5, 0.04, 2, pick(DIRT), x + 0.25, top + 0.02, 0)
-  }
-  b.box(0.8, 0.15, 2, '#cfc3a8', 12.1, 0.075, 0)
-  // An arch over the road where the district starts.
-  b.within(15.4, top, 0, 0, Math.PI / 2, 0, () => {
-    for (const side of [-1, 1]) {
-      b.box(0.3, 2.1, 0.3, '#8d8680', side * 1.3, 1.05, 0)
-    }
-    b.box(3, 0.24, 0.36, '#6b4423', 0, 2.2, 0).box(1.2, 0.4, 0.06, '#f3ead6', 0, 1.9, 0.2)
-  })
-  ESTATE_LOTS.slice(0, plots).forEach((lot, index) => {
-    const owned = estates.find((estate) => estate.plot === index)
-    b.within(lot.x, top, lot.z, 0, 0, 0, () => {
-      if (!owned) {
-        drawEmptyLot(b, lot)
-        b.box(0.08, 0.7, 0.08, WOOD, lot.w / 2 - 0.2, 0.35, lot.d / 2 + 0.3).box(0.5, 0.34, 0.06, '#f3ead6', lot.w / 2 - 0.2, 0.62, lot.d / 2 + 0.34)
-        return
-      }
-      const peak = owned.estate > 0 ? drawEstate(b, lot, owned.estate, owned.color) : drawCamp(b, lot, owned.color)
-      if (owned.building) drawScaffold(b, lot, Math.max(1.2, peak - 0.2))
+  for (const owned of estates) {
+    const spot = ESTATE_SPOTS.find((entry) => entry.houseId === owned.houseId)
+    if (!spot) continue
+    const { lot } = spot
+    const local: Lot = { x: 0, z: 0, w: lot.w, d: lot.d }
+    b.within(lot.x, 0, lot.z, 0, (-spot.rot * Math.PI) / 2, 0, () => {
+      const peak = owned.estate > 0 ? drawEstate(b, local, owned.estate, owned.color) : drawCamp(b, local, owned.color)
+      if (owned.building) drawScaffold(b, local, Math.max(1.2, peak - 0.2))
     })
-  })
+  }
   const group = b.build()
   group.userData.district = true
-  // The district stays just past the east edge as the land grows (Docs/layout.md L6).
-  group.position.x = LAND.maxX - DISTRICT.minX
   return group
 }
 
@@ -1266,7 +1245,7 @@ export type FestivalKind = 'spring' | 'summer' | 'autumn' | 'winter'
 // True when (x, z) sits on a building lot (empty plot, worksite or finished).
 // Festival props and plaza strolls use this so lots can move without hard-coded gaps.
 export function onBuildingLot(x: number, z: number, pad = 0.4): boolean {
-  return [...Object.values(LOTS), ...LODGE_VIEWS.map((view) => view.lot)].some((lot) => {
+  return [...Object.values(LOTS), ...placedLots()].some((lot) => {
     const { hx, hz } = lotSpan(lot)
     return Math.abs(x - lot.x) < hx + pad && Math.abs(z - lot.z) < hz + pad
   })

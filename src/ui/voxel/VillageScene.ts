@@ -196,7 +196,6 @@ const FRUSTUM = 14
 const WIDE_ASPECT = 2.4
 const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16)
 const PAN_LIMIT = 9
-const PAN_LIMIT_DISTRICT = 17
 // Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
 const PAN_LIMIT_PLACING = 13
 const PICK_RADIUS = 28
@@ -433,7 +432,7 @@ export class VillageScene {
   // where the grid says, redraw them and let walkers know.
   private syncLayout(layout: Layout | undefined) {
     if (!layout) return
-    const key = JSON.stringify([layout.buildings, layout.lodges, layout.land])
+    const key = JSON.stringify([layout.buildings, layout.lodges, layout.land, layout.estates])
     if (key === this.layoutKey) return
     this.layoutKey = key
     applyLayout(layout)
@@ -1499,7 +1498,8 @@ export class VillageScene {
   }
 
   private syncDistrict({ plots, estates }: { plots: number; estates: EstateView[] }) {
-    const key = `${plots}:${estates.map((estate) => `${estate.plot}.${estate.estate}.${estate.color}.${estate.building ? 1 : 0}`).join(',')}`
+    // Estates stand where the grid says (Docs/layout.md L9), so a move redraws them too.
+    const key = `${plots}:${this.layoutKey}:${estates.map((estate) => `${estate.houseId}.${estate.estate}.${estate.color}.${estate.building ? 1 : 0}`).join(',')}`
     if (key === this.districtKey) {
       return
     }
@@ -1509,10 +1509,10 @@ export class VillageScene {
       disposeTree(this.district)
       this.district = null
     }
-    if (plots <= 0) {
+    if (plots <= 0 || estates.length === 0) {
       return
     }
-    this.district = buildFamilyDistrict(plots, estates)
+    this.district = buildFamilyDistrict(estates)
     this.scene.add(this.district)
   }
 
@@ -2491,12 +2491,12 @@ export class VillageScene {
 
   private clampPan() {
     const target = this.controls.target
-    // The family district lies east of the village, so the view may pan further that way once it opens.
-    // Limits are kept from the starting land's edge (15) and move out with it.
+    // Limits are kept from the starting land's edge (15) and move out with it;
+    // the family district is part of the land now (Docs/layout.md L9).
     const limit = this.placement ? PAN_LIMIT_PLACING : PAN_LIMIT
     const margin = 15 - limit
     const east = LAND.maxX - margin
-    const x = Math.max(LAND.minX + margin, Math.min(this.district ? Math.max(east, LAND.maxX - 15 + PAN_LIMIT_DISTRICT) : east, target.x))
+    const x = Math.max(LAND.minX + margin, Math.min(east, target.x))
     const z = Math.max(LAND.minZ + margin, Math.min(LAND.maxZ - margin, target.z))
     if (x !== target.x || z !== target.z) {
       const shift = new THREE.Vector3(x - target.x, 0, z - target.z)

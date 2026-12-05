@@ -3,7 +3,7 @@ import { dungeonById, familyRules } from './data'
 import { isLegend } from './family'
 import type { GameState } from './game'
 import { affordable, bedCount, pay, townLevelOf, type Cost } from './game'
-import { lodgeBeds } from './layout'
+import { estateOnRoad, lodgeBeds, placeEstate } from './layout'
 import { bloodRules } from './blood'
 import type { BloodlineId, Hero } from './types'
 
@@ -55,6 +55,25 @@ export const MAX_STAGE = houseRules.stages.length
 
 export function districtOpen(state: GameState): boolean {
   return townLevelOf(state).level >= houseRules.unlockTown
+}
+
+// When the district opens, one more east strip is cleared for free, and every
+// house has its estate on the grid (Docs/layout.md L9). Run after each
+// action and when a save is read; changes nothing once settled.
+export function settleDistrict(state: GameState): GameState {
+  const houses = state.houses ?? []
+  const open = districtOpen(state)
+  const ids = new Set(houses.map((house) => house.id))
+  // A state held in memory from before L9 (a page hot-reloaded in dev) has no list yet.
+  const estates = state.layout.estates ?? []
+  const stale = estates.some((estate) => !ids.has(estate.houseId))
+  const homeless = houses.filter((house) => !estates.some((estate) => estate.houseId === house.id))
+  if ((!open || state.layout.land.district) && !stale && homeless.length === 0 && state.layout.estates) return state
+  let layout = { ...state.layout, estates }
+  if (open && !layout.land.district) layout = { ...layout, land: { ...layout.land, district: true } }
+  if (stale) layout = { ...layout, estates: layout.estates.filter((estate) => ids.has(estate.houseId)) }
+  for (const house of homeless) layout = placeEstate(layout, house.id) ?? layout
+  return { ...state, layout }
 }
 
 export function plotCount(state: GameState): number {
@@ -126,8 +145,14 @@ export function foundHouse(state: GameState, heroId: string, crest: Crest, blood
   }
   const name = hero.family ?? hero.name
   const house: House = { id: `house-${(state.houses ?? []).length + 1}-${plot}`, name, founderId: hero.id, crest: { color: crest.color, pattern: crest.pattern }, bloodline, plot, estate: 0, foundedAt: now }
+  // The estate takes its ground on the grid now (Docs/layout.md L9).
+  const layout = placeEstate(settleDistrict(state).layout, house.id)
+  if (!layout) {
+    return { ...state, notice: 'estateRoom' }
+  }
   return {
     ...state,
+    layout,
     notice: null,
     gold: state.gold - houseRules.found.gold,
     // The founding couple take up the line at level 1; a wife keeps her own line if she has one.
@@ -151,6 +176,11 @@ export function startEstate(state: GameState, houseId: string, now: number): Gam
   }
   if (state.estateWork) {
     return { ...state, notice: 'building' }
+  }
+  // Builders need a road to the estate's door, as for any building (L9).
+  const spot = state.layout.estates.find((estate) => estate.houseId === houseId)
+  if (spot && !estateOnRoad(state.layout, spot)) {
+    return { ...state, notice: 'noRoad' }
   }
   const cost = estateCost(house.estate + 1)
   if (!cost) {

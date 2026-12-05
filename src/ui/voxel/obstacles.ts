@@ -1,6 +1,7 @@
 import {
   GATE,
   LAMP_SPOTS,
+  ESTATE_SPOTS,
   LODGE_VIEWS,
   LOTS,
   PICNIC_SPOT,
@@ -103,6 +104,10 @@ export function villageObstacles(options: ObstacleOptions = {}): Obstacle[] {
   for (const view of LODGE_VIEWS) {
     const { hx, hz } = lotSpan(view.lot)
     list.push({ id: `lodge:${view.id}`, kind: 'box', x: view.lot.x, z: view.lot.z, hx: hx + pad, hz: hz + pad })
+  }
+  for (const spot of ESTATE_SPOTS) {
+    const { hx, hz } = lotSpan(spot.lot)
+    list.push({ id: `estate:${spot.houseId}`, kind: 'box', x: spot.lot.x, z: spot.lot.z, hx: hx + pad, hz: hz + pad })
   }
   TREE_SPOTS.forEach(([x, z, s], index) => {
     list.push({ id: `tree:${index}`, kind: 'circle', x, z, r: 0.35 + s * 0.25 })

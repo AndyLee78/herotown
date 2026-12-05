@@ -41,12 +41,12 @@ import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
 import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
-import { chooseAnnex, homeOf, houseRules, perkOf, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
+import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { buildingStepOpen, isOpen, layoutUnlocks, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
-import { buildingOnRoad, clearRoads, decorCap, expandStep, LAND_SIDES, type LandSide, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
+import { buildingOnRoad, clearRoads, decorCap, expandStep, LAND_SIDES, type LandSide, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveEstate, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
 import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
@@ -251,6 +251,7 @@ export type GameNotice =
   | 'lodgeCap'
   | 'decorCap'
   | 'landFull'
+  | 'estateRoom'
   | 'maxLevel'
   | 'resources'
   | 'wages'
@@ -509,6 +510,7 @@ export type GameAction =
   // Move or turn a building on the village grid (Docs/layout.md L1).
   | { type: 'moveBuilding'; id: BuildingId; x: number; z: number; rot: Rot }
   | { type: 'moveLodge'; lodgeId: string; x: number; z: number; rot: Rot }
+  | { type: 'moveEstate'; houseId: string; x: number; z: number; rot: Rot }
   | { type: 'buildLodge'; kind: LodgeKind; x: number; z: number; rot: Rot; now: number }
   | { type: 'placeRoad'; cells: Cell[] }
   | { type: 'removeRoad'; cells: Cell[] }
@@ -697,9 +699,10 @@ export function reduce(state: GameState, action: GameAction): GameState {
   // a building, a festival or a contract (Docs/morale.md, review b9036a0).
   const gained = townLevelOf(next).level - townLevelOf(state).level
   if (gained > 0 && next !== state) {
-    return { ...next, roster: next.roster.map((hero) => feel(hero, 'pride', moraleRules.pride.townLevel * gained)) }
+    return settleDistrict({ ...next, roster: next.roster.map((hero) => feel(hero, 'pride', moraleRules.pride.townLevel * gained)) })
   }
-  return next
+  // The family district's strip and estates follow the town (Docs/layout.md L9).
+  return settleDistrict(next)
 }
 
 function applyAction(state: GameState, action: GameAction): GameState {
@@ -756,7 +759,7 @@ export function migrate(raw: unknown, now: number): GameState {
     // Save 40: the guide was cut down to its main road (Docs/unlock.md U5).
     const guided = record.version < 40 ? { ...chained, guideStep: guideIndexFromOld(chained.guideStep) } : chained
     // A town laid out before the placement steps keeps them open (Docs/layout.md L7).
-    const next = layoutUnlocks(guided)
+    const next = settleDistrict(layoutUnlocks(guided))
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -877,6 +880,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'moveLodge') {
     return moveLodge(state, action.lodgeId, { x: action.x, z: action.z, rot: action.rot })
+  }
+  if (action.type === 'moveEstate') {
+    return moveEstate(state, action.houseId, { x: action.x, z: action.z, rot: action.rot })
   }
   if (action.type === 'buildLodge') {
     return startLodge(state, action.kind, { x: action.x, z: action.z, rot: action.rot }, action.now)

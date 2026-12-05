@@ -32,10 +32,11 @@
       "manor": { "w": 4, "d": 3, "beds": 10, "town": 8, "gold": 800, "wood": 420, "stone": 320, "iron": 40, "ms": 3600000 }
     }
   },
+  "estate": { "_comment": "A house's estate on the grid (Docs/layout.md L9): this body plus a porch row, like a lodge. It stands first on the free east strip and may be moved anywhere.", "w": 4, "d": 3 },
   "_scenery": "Cells under the fixed trees, lamps, well and picnic table drawn in src/ui/voxel/world.ts (TREE_SPOTS, LAMP_SPOTS, WELL_SPOT, PICNIC_SPOT). Decor cannot go there.",
   "scenery": [[-14,-2],[-14,3],[-14,10],[-5,-14],[4,-14],[14,4],[13,8],[13,13],[-14,13],[14,-14],[-15,-14],[3,14],[-14,-7],[-5,14],[-4,-4],[3,-4],[-4,3],[3,3],[4,-5],[2,10],[-6,-12],[-5,-12],[-6,-11],[-5,-11],[10,9],[11,9],[10,10],[11,10]],
   "expand": {
-    "_comment": "Clearing more land (Docs/layout.md L6). Each clearing adds a strip 'size' cells deep along the west, north or east edge, up to 'perSide' a side; the south keeps the gate. 'steps' is the price of the 1st, 2nd... clearing whichever side it is on, and the town level it needs. The family district stays just past the east edge.",
+    "_comment": "Clearing more land (Docs/layout.md L6). Each clearing adds a strip 'size' cells deep along the west, north or east edge, up to 'perSide' a side; the south keeps the gate. 'steps' is the price of the 1st, 2nd... clearing whichever side it is on, and the town level it needs. When the family district opens (town Lv4, Docs/bloodline.md 5.1) one more east strip is cleared for free; it does not count toward the price or perSide (Docs/layout.md L9).",
     "size": 8,
     "perSide": 2,
     "steps": [

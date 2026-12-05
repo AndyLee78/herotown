@@ -11,6 +11,10 @@ import {
   decorCap,
   decorProblem,
   DECOR_KINDS,
+  estateFootprint,
+  estateOnRoad,
+  estateRect,
+  estateSpotProblem,
   expandStep,
   landRect,
   landStrip,
@@ -52,6 +56,7 @@ type Picked =
   | { kind: 'new'; lodge: LodgeKind }
   | { kind: 'decor'; id: string }
   | { kind: 'newDecor'; decor: DecorKind }
+  | { kind: 'estate'; id: string }
 
 const isDecor = (picked: Picked) => picked.kind === 'decor' || picked.kind === 'newDecor'
 type Draft = { picked: Picked; spot: Placement }
@@ -61,6 +66,7 @@ const PARK: BuildingId = 'fountain'
 function sizeOf(save: GameState, picked: Picked, rot: Rot): { w: number; d: number } {
   if (isDecor(picked)) return { w: 1, d: 1 }
   if (picked.kind === 'building') return footprintOf(picked.id, rot)
+  if (picked.kind === 'estate') return estateFootprint(rot)
   if (picked.kind === 'new') return lodgeFootprint(picked.lodge, rot)
   const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
   return lodgeFootprint(lodge?.kind ?? 'cottage', rot)
@@ -69,6 +75,7 @@ function sizeOf(save: GameState, picked: Picked, rot: Rot): { w: number; d: numb
 function rectFor(save: GameState, draft: Draft): Rect {
   const { picked, spot } = draft
   if (picked.kind === 'building') return rectOf(picked.id, spot)
+  if (picked.kind === 'estate') return estateRect(spot)
   if (isDecor(picked)) return { x: spot.x, z: spot.z, w: 1, d: 1 }
   const kind = picked.kind === 'new' ? picked.lodge : (save.layout.lodges.find((entry) => entry.id === picked.id)?.kind ?? 'cottage')
   return lodgeRect({ kind, ...spot })
@@ -78,6 +85,7 @@ function actionFor(save: GameState, draft: Draft, now: number): GameAction {
   const { picked, spot } = draft
   if (picked.kind === 'building') return { type: 'moveBuilding', id: picked.id, ...spot }
   if (picked.kind === 'lodge') return { type: 'moveLodge', lodgeId: picked.id, ...spot }
+  if (picked.kind === 'estate') return { type: 'moveEstate', houseId: picked.id, ...spot }
   if (picked.kind === 'decor') return { type: 'moveDecor', decorId: picked.id, x: spot.x, z: spot.z }
   if (picked.kind === 'newDecor') return { type: 'placeDecor', kind: picked.decor, x: spot.x, z: spot.z }
   void save
@@ -87,6 +95,7 @@ function actionFor(save: GameState, draft: Draft, now: number): GameAction {
 function problemOf(save: GameState, draft: Draft): SpotProblem | null {
   const { picked, spot } = draft
   if (picked.kind === 'building') return spotProblem(save.layout, picked.id, spot)
+  if (picked.kind === 'estate') return estateSpotProblem(save.layout, spot, picked.id)
   if (picked.kind === 'new') return lodgeSpotProblem(save.layout, picked.lodge, spot)
   if (picked.kind === 'decor') return decorProblem(save.layout, spot.x, spot.z, picked.id)
   if (picked.kind === 'newDecor') return decorProblem(save.layout, spot.x, spot.z)
@@ -192,6 +201,10 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
         const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
         return setDraft(lodge ? { picked, spot: { x: lodge.x, z: lodge.z, rot: lodge.rot } } : null)
       }
+      if (picked.kind === 'estate') {
+        const estate = save.layout.estates.find((entry) => entry.houseId === picked.id)
+        return setDraft(estate ? { picked, spot: { x: estate.x, z: estate.z, rot: estate.rot } } : null)
+      }
       if (picked.kind === 'decor') {
         const item = save.layout.decor.find((entry) => entry.id === picked.id)
         return setDraft(item ? { picked, spot: { x: item.x, z: item.z, rot: 0 } } : null)
@@ -253,6 +266,7 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     const tried = reduce(save, actionFor(save, draft, now()))
     let road = true
     if (draft.picked.kind === 'building') road = buildingOnRoad(tried.layout, draft.picked.id)
+    else if (draft.picked.kind === 'estate') road = estateOnRoad(tried.layout, draft.spot)
     else if (draft.picked.kind === 'lodge') {
       const id = draft.picked.id
       const lodge = tried.layout.lodges.find((entry) => entry.id === id)
@@ -336,6 +350,11 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
       const placingDecor = draft?.picked.kind === 'newDecor'
       if (thing && !same && thing.kind === wanted && !placingDecor) {
         pick(thing.kind === 'building' ? { kind: 'building', id: thing.id } : thing.kind === 'lodge' ? { kind: 'lodge', id: thing.id } : { kind: 'decor', id: thing.id })
+        return
+      }
+      // Estates move from the buildings tab (Docs/layout.md L9).
+      if (thing && !same && thing.kind === 'estate' && tab === 'buildings' && !placingDecor) {
+        pick({ kind: 'estate', id: thing.id })
         return
       }
       if (thing && !draft && tab === 'buildings' && thing.kind === 'lodge') {
@@ -425,6 +444,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
   const status = statusText()
   const nameOf = (picked: Picked): string => {
     if (picked.kind === 'building') return t(`building.${picked.id}`)
+    if (picked.kind === 'estate') return t('place.estateOf', { name: (save.houses ?? []).find((house) => house.id === picked.id)?.name ?? '' })
     if (picked.kind === 'newDecor') return t(`place.decorKinds.${picked.decor}`)
     if (picked.kind === 'decor') {
       const item = save.layout.decor.find((entry) => entry.id === picked.id)
@@ -524,6 +544,15 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
               </button>
             ))}
           </div>
+          {save.layout.estates.length ? (
+            <div className="place-chips">
+              {save.layout.estates.map((estate) => (
+                <button key={estate.houseId} type="button" className={estateOnRoad(save.layout, estate) ? 'chip' : 'chip warn'} onClick={() => placing.pick({ kind: 'estate', id: estate.houseId })}>
+                  {t('place.estateOf', { name: (save.houses ?? []).find((house) => house.id === estate.houseId)?.name ?? '' })}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <p className={missing.length ? 'place-status warn' : 'place-status ok'}>
             {missing.length ? t('place.roadless', { names: missing.map((id) => t(`building.${id}`)).join(', ') }) : t('place.allJoined')}
           </p>
@@ -641,7 +670,7 @@ function LandTab({ save, placing }: { save: GameState; placing: Placing }) {
             <button key={id} type="button" className="place-card" aria-pressed={placing.side === id} disabled={full || !step} onClick={() => placing.setSide(placing.side === id ? null : id)}>
               <strong>{t(`place.sides.${id}`)}</strong>
               <span>{t('place.landCount', { count: save.layout.land[id], cap: layoutRules.expand.perSide })}</span>
-              {id === 'east' ? <span className="muted">{t('place.landEast')}</span> : null}
+              {id === 'east' && save.layout.land.district ? <span className="muted">{t('place.landEast')}</span> : null}
             </button>
           )
         })}

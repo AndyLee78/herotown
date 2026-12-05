@@ -15,8 +15,11 @@ export type DecorKind = keyof typeof layoutFile.decor.kinds
 export type Decor = { id: string; kind: DecorKind; x: number; z: number }
 // How many strips of land have been cleared on each side (Docs/layout.md L6).
 export type LandSide = 'west' | 'north' | 'east'
-export type Land = Record<LandSide, number>
-export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[]; decor: Decor[]; land: Land }
+// 'district': the free east strip given when the family district opens (L9).
+export type Land = Record<LandSide, number> & { district?: true }
+// A house's estate on the grid, keyed by the house (Docs/layout.md L9).
+export type Estate = Placement & { houseId: string }
+export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[]; decor: Decor[]; land: Land; estates: Estate[] }
 export type Rect = { x: number; z: number; w: number; d: number }
 export type SpotProblem = 'outside' | 'reserved' | 'taken'
 
@@ -87,6 +90,14 @@ export function lodgeRect(lodge: Pick<Lodge, 'kind' | 'x' | 'z' | 'rot'>): Rect 
   return { x: lodge.x, z: lodge.z, ...lodgeFootprint(lodge.kind, lodge.rot) }
 }
 
+export function estateFootprint(rot: Rot): { w: number; d: number } {
+  return turned(layoutFile.estate.w, layoutFile.estate.d + PORCH, rot)
+}
+
+export function estateRect(estate: Placement): Rect {
+  return { x: estate.x, z: estate.z, ...estateFootprint(estate.rot) }
+}
+
 function overlaps(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d
 }
@@ -103,7 +114,8 @@ export const NO_LAND: Land = { west: 0, north: 0, east: 0 }
 export function landRect(cleared: Land = NO_LAND): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const base = layoutFile.land
   const size = layoutFile.expand.size
-  return { minX: base.minX - cleared.west * size, maxX: base.maxX + cleared.east * size, minZ: base.minZ - cleared.north * size, maxZ: base.maxZ }
+  const east = cleared.east + (cleared.district ? 1 : 0)
+  return { minX: base.minX - cleared.west * size, maxX: base.maxX + east * size, minZ: base.minZ - cleared.north * size, maxZ: base.maxZ }
 }
 
 // The strip a side would clear next.
@@ -124,15 +136,18 @@ function onLand(layout: { land?: Land }, rect: Rect): boolean {
   return rect.x >= land.minX && rect.z >= land.minZ && rect.x + rect.w <= land.maxX && rect.z + rect.d <= land.maxZ
 }
 
+type Ground = Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor' | 'land' | 'estates'>>
+
 // Everything that takes ground, keyed so a thing can skip itself.
-function solids(layout: Pick<Layout, 'buildings' | 'lodges'>): { key: string; rect: Rect }[] {
+function solids(layout: Ground): { key: string; rect: Rect }[] {
   return [
     ...LAYOUT_BUILDINGS.map((id) => ({ key: `b:${id}`, rect: rectOf(id, layout.buildings[id]) })),
     ...layout.lodges.map((lodge) => ({ key: `l:${lodge.id}`, rect: lodgeRect(lodge) })),
+    ...(layout.estates ?? []).map((estate) => ({ key: `e:${estate.houseId}`, rect: estateRect(estate) })),
   ]
 }
 
-function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor' | 'land'>>, self: string, rect: Rect): SpotProblem | null {
+function rectProblem(layout: Ground, self: string, rect: Rect): SpotProblem | null {
   if (!onLand(layout, rect)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(rect, area))) return 'reserved'
   if (solids(layout).some((other) => other.key !== self && overlaps(rect, other.rect))) return 'taken'
@@ -151,10 +166,15 @@ export function lodgeSpotProblem(layout: Layout, kind: LodgeKind, spot: Placemen
   return rectProblem(layout, `l:${lodgeId}`, lodgeRect({ kind, ...spot }))
 }
 
+export function estateSpotProblem(layout: Layout, spot: Placement, houseId = ''): SpotProblem | null {
+  return rectProblem(layout, `e:${houseId}`, estateRect(spot))
+}
+
 export function layoutValid(layout: Layout): boolean {
   return (
     LAYOUT_BUILDINGS.every((id) => spotProblem(layout, id, layout.buildings[id]) == null) &&
-    layout.lodges.every((lodge) => lodgeSpotProblem(layout, lodge.kind, lodge, lodge.id) == null)
+    layout.lodges.every((lodge) => lodgeSpotProblem(layout, lodge.kind, lodge, lodge.id) == null) &&
+    layout.estates.every((estate) => estateSpotProblem(layout, estate, estate.houseId) == null)
   )
 }
 
@@ -213,6 +233,10 @@ export function lodgeOnRoad(layout: Layout, lodge: Pick<Lodge, 'kind' | 'x' | 'z
   return doorCells(lodgeRect(lodge), lodge.rot).some(([x, z]) => joined.has(key(x, z)))
 }
 
+export function estateOnRoad(layout: Layout, estate: Placement, joined = reachable(layout)): boolean {
+  return doorCells(estateRect(estate), estate.rot).some(([x, z]) => joined.has(key(x, z)))
+}
+
 // Buildings standing (level 1 or more) whose door no road reaches.
 export function roadless(state: Pick<GameState, 'layout' | 'buildings'>): BuildingId[] {
   const joined = reachable(state.layout)
@@ -224,7 +248,7 @@ function joinToRoad(layout: Layout, doors: Cell[]): Layout {
   const joined = reachable(layout)
   if (doors.some(([x, z]) => joined.has(key(x, z)))) return layout
   const things = solids(layout)
-  const blocked = (x: number, z: number) => !onLand(layout, { x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z))
+  const blocked = (x: number, z: number) => !onLand(layout, { x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z)) || layout.decor.some((item) => item.x === x && item.z === z)
   const from = new Map<string, string | null>()
   const queue: Cell[] = []
   for (const [x, z] of doors) {
@@ -269,6 +293,7 @@ export function defaultRoads(layout: Omit<Layout, 'roads'>): Cell[] {
     if (id !== PARK) next = joinToRoad(next, buildingDoors(next, id))
   }
   for (const lodge of layout.lodges) next = joinToRoad(next, doorCells(lodgeRect(lodge), lodge.rot))
+  for (const estate of layout.estates) next = joinToRoad(next, doorCells(estateRect(estate), estate.rot))
   return next.roads
 }
 
@@ -282,9 +307,9 @@ export function defaultLayout(): Layout {
       const start = layoutFile.start[id]
       buildings[id] = { x: start.x, z: start.z, rot: start.rot as Rot }
     }
-    startLayout = { buildings, lodges: [], decor: [], land: { ...NO_LAND }, roads: defaultRoads({ buildings, lodges: [], decor: [], land: { ...NO_LAND } }) }
+    startLayout = { buildings, lodges: [], decor: [], land: { ...NO_LAND }, estates: [], roads: defaultRoads({ buildings, lodges: [], decor: [], land: { ...NO_LAND }, estates: [] }) }
   }
-  return { buildings: { ...startLayout.buildings }, lodges: [], decor: [], land: { ...NO_LAND }, roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
+  return { buildings: { ...startLayout.buildings }, lodges: [], decor: [], land: { ...NO_LAND }, estates: [], roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
 }
 
 function readPlacement(raw: unknown): Placement | null {
@@ -318,12 +343,18 @@ export function readLayout(raw: unknown): Layout {
   const seen = new Set<string>()
   const lodges = (Array.isArray(record.lodges) ? record.lodges : []).map(readLodge).filter((lodge): lodge is Lodge => lodge != null && !seen.has(lodge.id) && (seen.add(lodge.id), true))
   const land = readLand(record.land)
-  let layout: Layout = { buildings, lodges, decor: [], land, roads: [] }
+  let layout: Layout = { buildings, lodges, decor: [], land, estates: [], roads: [] }
   if (!layoutValid(layout)) {
     // Keep the lodges that still fit beside the starting town.
-    const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], land, roads: [] }
+    const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], land, estates: [], roads: [] }
     for (const lodge of lodges) if (lodgeSpotProblem(start, lodge.kind, lodge, lodge.id) == null) start.lodges.push(lodge)
     layout = start
+  }
+  // Estates that no longer fit are dropped; the house gets a new spot (L9).
+  for (const entry of Array.isArray(record.estates) ? record.estates : []) {
+    const estate = readEstate(entry)
+    if (!estate || layout.estates.some((other) => other.houseId === estate.houseId) || estateSpotProblem(layout, estate, estate.houseId) != null) continue
+    layout = { ...layout, estates: [...layout.estates, estate] }
   }
   layout = { ...layout, roads: Array.isArray(record.roads) ? readRoads(layout, record.roads) : defaultRoads(layout) }
   // Decor that no longer has room is dropped (a save from before L5 has none).
@@ -335,6 +366,12 @@ export function readLayout(raw: unknown): Layout {
     layout = { ...layout, decor: [...layout.decor, item] }
   }
   return layout
+}
+
+function readEstate(raw: unknown): Estate | null {
+  const spot = readPlacement(raw)
+  const houseId = raw && typeof raw === 'object' ? (raw as Record<string, unknown>).houseId : null
+  return spot && typeof houseId === 'string' ? { ...spot, houseId } : null
 }
 
 // Roads off the land, on the gate road or under something are dropped.
@@ -359,7 +396,7 @@ function readLand(raw: unknown): Land {
     const value = record[side]
     land[side] = Number.isInteger(value) ? Math.max(0, Math.min(layoutFile.expand.perSide, value as number)) : 0
   }
-  return land
+  return record.district === true ? { ...land, district: true } : land
 }
 
 // What clearing the next strip costs: the price rises with every strip,
@@ -428,11 +465,14 @@ export function canLayRoad(layout: Layout, x: number, z: number): boolean {
 }
 
 // What stands on a cell (its porch included), for picking on the placement screen.
-export function thingAt(layout: Layout, x: number, z: number): { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | { kind: 'decor'; id: string } | null {
+export type Thing = { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | { kind: 'decor'; id: string } | { kind: 'estate'; id: string }
+
+export function thingAt(layout: Layout, x: number, z: number): Thing | null {
   // Decor first: it may stand on the park floor.
   for (const item of layout.decor) if (item.x === x && item.z === z) return { kind: 'decor', id: item.id }
   for (const id of LAYOUT_BUILDINGS) if (inside(rectOf(id, layout.buildings[id]), x, z)) return { kind: 'building', id }
   for (const lodge of layout.lodges) if (inside(lodgeRect(lodge), x, z)) return { kind: 'lodge', id: lodge.id }
+  for (const estate of layout.estates) if (inside(estateRect(estate), x, z)) return { kind: 'estate', id: estate.houseId }
   return null
 }
 
@@ -465,6 +505,47 @@ export function moveLodge(state: GameState, lodgeId: string, spot: Placement): G
     notice: null,
     layout: { ...state.layout, lodges: state.layout.lodges.map((entry) => (entry.id === lodgeId ? moved : entry)), roads: clearRoads(state.layout.roads, lodgeRect(moved)) },
   }
+}
+
+// Moves (and turns) a house's estate. Free, like a lodge (L9).
+export function moveEstate(state: GameState, houseId: string, spot: Placement): GameState {
+  const estate = state.layout.estates.find((entry) => entry.houseId === houseId)
+  if (!estate || readPlacement(spot) == null || estateSpotProblem(state.layout, spot, houseId) != null) {
+    return { ...state, notice: 'badSpot' }
+  }
+  const moved = { houseId, x: spot.x, z: spot.z, rot: spot.rot }
+  return {
+    ...state,
+    notice: null,
+    layout: { ...state.layout, estates: state.layout.estates.map((entry) => (entry.houseId === houseId ? moved : entry)), roads: clearRoads(state.layout.roads, estateRect(moved)) },
+  }
+}
+
+// A spot for a new house's estate: free ground off the roads, nearest the
+// middle of the east edge (the family district strip), with a road laid to
+// its door. Null when the town has no room (L9).
+export function placeEstate(layout: Layout, houseId: string): Layout | null {
+  const land = landRect(layout.land)
+  const size = layoutFile.expand.size
+  const cx = land.maxX - size / 2
+  const spots: Placement[] = []
+  for (let x = land.minX; x < land.maxX; x += 1) for (let z = land.minZ; z < land.maxZ; z += 1) for (const rot of [1, 0] as const) spots.push({ x, z, rot })
+  const middle = (spot: Placement) => {
+    const rect = estateRect(spot)
+    return Math.hypot(rect.x + rect.w / 2 - cx, rect.z + rect.d / 2)
+  }
+  spots.sort((a, b) => middle(a) - middle(b) || a.rot - b.rot)
+  const others = layout.estates.filter((estate) => estate.houseId !== houseId)
+  const without = { ...layout, estates: others }
+  for (const spot of spots) {
+    if (estateSpotProblem(without, spot, houseId) != null) continue
+    const rect = estateRect(spot)
+    if (layout.roads.some(([x, z]) => inside(rect, x, z))) continue
+    const placed: Layout = { ...without, estates: [...others, { houseId, ...spot }] }
+    const joined = joinToRoad(placed, doorCells(rect, spot.rot))
+    if (estateOnRoad(joined, spot)) return joined
+  }
+  return null
 }
 
 // Lays road on free cells for roads.gold each; cells already road are skipped.

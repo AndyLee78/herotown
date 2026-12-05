@@ -30,7 +30,7 @@ describe('land (L6)', () => {
     const state = ready(10)
     const once = reduce(state, { type: 'expandLand', side: 'west' })
     expect(once.notice).toBeNull()
-    expect(once.layout.land).toEqual({ west: 1, north: 0, east: 0 })
+    expect(once.layout.land).toEqual({ west: 1, north: 0, east: 0, district: true })
     expect(once.gold).toBe(state.gold - first.gold)
     expect(once.materials.wood).toBe(state.materials.wood - first.wood)
     const second = expandStep(once.layout.land)!
@@ -58,7 +58,7 @@ describe('land (L6)', () => {
     const state = ready(10)
     const grown = reduce(reduce(state, { type: 'expandLand', side: 'east' }), { type: 'moveBuilding', id: 'smith', x: layoutRules.land.maxX + 2, z: 0, rot: 0 })
     const read = readLayout(JSON.parse(JSON.stringify(grown.layout)))
-    expect(read.land).toEqual({ west: 0, north: 0, east: 1 })
+    expect(read.land).toEqual({ west: 0, north: 0, east: 1, district: true })
     expect(read.buildings.smith).toEqual(grown.layout.buildings.smith)
     expect(readLayout({ ...grown.layout, land: { west: 9, north: -1, east: 'x' } }).land).toEqual({ west: layoutRules.expand.perSide, north: 0, east: 0 })
     expect(readLayout({ buildings: state.layout.buildings }).land).toEqual(NO_LAND)

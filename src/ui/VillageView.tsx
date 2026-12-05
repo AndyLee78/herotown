@@ -33,7 +33,7 @@ type Props = {
   expeditions: number
   active: boolean
   graves: { legend?: boolean }[]
-  district: { plots: number; estates: { plot: number; estate: number; color: string; building: boolean }[] }
+  district: { plots: number; estates: { houseId: string; estate: number; color: string; building: boolean }[] }
   wishes: number
   wishCap: number
   wishAt: number | null

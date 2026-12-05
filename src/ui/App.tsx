@@ -639,7 +639,7 @@ export function App() {
 
   const districtView = {
     plots: districtOpen(save) && isOpen(save, 'houses') ? plotCount(save) : 0,
-    estates: (save.houses ?? []).map((house) => ({ plot: house.plot, estate: house.estate, color: crestColor(house.crest), building: save.estateWork?.houseId === house.id })),
+    estates: (save.houses ?? []).map((house) => ({ houseId: house.id, estate: house.estate, color: crestColor(house.crest), building: save.estateWork?.houseId === house.id })),
   }
   // Lots of buildings the chain has not opened carry no sign, except the next one (Docs/unlock.md).
   const comingBuilding = nextBuilding(save)
