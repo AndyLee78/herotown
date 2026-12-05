@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
-import { buildingOnRoad, defaultLayout, footprintOf, layoutRules, layoutValid, LAYOUT_BUILDINGS, lodgeOnRoad, lodgeSpotProblem, readLayout, roadless, spotProblem, type Layout, type LodgeKind, type Rot } from './layout'
+import { bodyOf, buildingOnRoad, defaultLayout, footprintOf, layoutRules, layoutValid, LAYOUT_BUILDINGS, lodgeOnRoad, lodgeSpotProblem, porchOf, readLayout, roadless, spotProblem, type Layout, type LodgeKind, type Rot } from './layout'
 import { housing } from './houses'
 import { villageRules } from './data'
 
@@ -19,8 +19,26 @@ describe('village grid', () => {
   })
 
   it('swaps width and depth on a quarter turn', () => {
-    expect(footprintOf('hall', 1)).toEqual({ w: 4, d: 5 })
-    expect(footprintOf('hall', 2)).toEqual({ w: 5, d: 4 })
+    // The smith is 3x3 with a porch row in front: 3x4.
+    expect(footprintOf('smith', 0)).toEqual({ w: 3, d: 4 })
+    expect(footprintOf('smith', 1)).toEqual({ w: 4, d: 3 })
+    expect(footprintOf('smith', 2)).toEqual({ w: 3, d: 4 })
+  })
+
+  it('keeps a porch on the door side (L4b)', () => {
+    const at = { x: 0, z: 0 }
+    expect(porchOf('smith', { ...at, rot: 0 })).toEqual({ x: 0, z: 3, w: 3, d: 1 })
+    expect(bodyOf('smith', { ...at, rot: 0 })).toEqual({ x: 0, z: 0, w: 3, d: 3 })
+    expect(porchOf('smith', { ...at, rot: 1 })).toEqual({ x: 0, z: 0, w: 1, d: 3 })
+    expect(porchOf('smith', { ...at, rot: 2 })).toEqual({ x: 0, z: 0, w: 3, d: 1 })
+    expect(porchOf('smith', { ...at, rot: 3 })).toEqual({ x: 3, z: 0, w: 1, d: 3 })
+    expect(porchOf('fountain', { ...at, rot: 0 })).toBeNull()
+    // In the starting town every road stops at a porch, never on one.
+    const layout = defaultLayout()
+    for (const id of LAYOUT_BUILDINGS) {
+      const porch = porchOf(id, layout.buildings[id])
+      if (porch) expect(layout.roads.filter(([x, z]) => x >= porch.x && x < porch.x + porch.w && z >= porch.z && z < porch.z + porch.d)).toEqual([])
+    }
   })
 
   it('says why a spot is refused', () => {

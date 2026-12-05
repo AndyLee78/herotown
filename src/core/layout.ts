@@ -23,15 +23,43 @@ const PARK: BuildingId = 'fountain'
 
 const key = (x: number, z: number) => `${x},${z}`
 
-// A building's size on the grid when turned: odd turns swap width and depth.
+// Every building but the park has a porch: one row of open ground on its
+// door side, part of its spot, that the road meets (Docs/layout.md L4b).
+const PORCH = layoutFile.porch
+
+function turned(w: number, d: number, rot: Rot): { w: number; d: number } {
+  return rot % 2 === 0 ? { w, d } : { w: d, d: w }
+}
+
+// A building's size on the grid with its porch, when turned: odd turns swap width and depth.
 export function footprintOf(id: BuildingId, rot: Rot): { w: number; d: number } {
   const base = layoutFile.footprints[id]
-  return rot % 2 === 0 ? { w: base.w, d: base.d } : { w: base.d, d: base.w }
+  return turned(base.w, base.d + (id === PARK ? 0 : PORCH), rot)
 }
 
 export function lodgeFootprint(kind: LodgeKind, rot: Rot): { w: number; d: number } {
   const base = layoutFile.lodges.kinds[kind]
-  return rot % 2 === 0 ? { w: base.w, d: base.d } : { w: base.d, d: base.w }
+  return turned(base.w, base.d + PORCH, rot)
+}
+
+// Splits a spot into the house itself and the porch on its door side
+// (south at rot 0, then west, north, east).
+export function splitPorch(rect: Rect, rot: Rot): { body: Rect; porch: Rect } {
+  const { x, z, w, d } = rect
+  if (rot === 0) return { body: { x, z, w, d: d - PORCH }, porch: { x, z: z + d - PORCH, w, d: PORCH } }
+  if (rot === 1) return { body: { x: x + PORCH, z, w: w - PORCH, d }, porch: { x, z, w: PORCH, d } }
+  if (rot === 2) return { body: { x, z: z + PORCH, w, d: d - PORCH }, porch: { x, z, w, d: PORCH } }
+  return { body: { x, z, w: w - PORCH, d }, porch: { x: x + w - PORCH, z, w: PORCH, d } }
+}
+
+// The house part of a building's spot (the whole spot for the park).
+export function bodyOf(id: BuildingId, spot: Placement): Rect {
+  const rect = rectOf(id, spot)
+  return id === PARK ? rect : splitPorch(rect, spot.rot).body
+}
+
+export function porchOf(id: BuildingId, spot: Placement): Rect | null {
+  return id === PARK ? null : splitPorch(rectOf(id, spot), spot.rot).porch
 }
 
 export function rectOf(id: BuildingId, spot: Placement): Rect {

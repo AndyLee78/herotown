@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { defaultLayout, layoutRules, rectOf, type Layout } from '../../core/layout'
+import { bodyOf, defaultLayout, layoutRules, porchOf, rectOf, type Layout } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -49,13 +49,14 @@ export const LOTS: Record<BuildingId, Lot> = {
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
 }
 
-// Centre each lot on its grid spot; the sizes above stay the drawn size.
+// Centre each lot on the house part of its grid spot (the porch row in front
+// stays open); the sizes above stay the drawn size.
 // Turned buildings are not drawn turned yet (Docs/layout.md L4).
 export function applyLayout(layout: Pick<Layout, 'buildings'>): void {
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
     if (!spot) continue
-    const rect = rectOf(id, spot)
+    const rect = bodyOf(id, spot)
     LOTS[id].x = rect.x + rect.w / 2
     LOTS[id].z = rect.z + rect.d / 2
   }
@@ -133,7 +134,7 @@ export const PLAZA = { min: -3.4, max: 3.4 }
 // Parties gather here, then leave and come back through the south gate.
 export const GATHER = { x: 0, z: 4.2 }
 export const GATE = { x: 0, z: 12.2 }
-export const INN_YARD = { minX: 2.4, maxX: 6.0, minZ: -6.1, maxZ: -5.1 }
+export const INN_YARD = { minX: 2.4, maxX: 5.6, minZ: -5.9, maxZ: -5.1 }
 
 // Terrain props shared with walk obstacles (src/ui/voxel/obstacles.ts).
 export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
@@ -147,8 +148,8 @@ export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
   [13, 13, 1.1],
   [-13.4, 13.2, 0.9],
   [14.8, -13.2, 1],
-  [-13, -13, 1.1],
-  [3, 13.5, 0.8],
+  [-14.2, -14, 1.1],
+  [3.2, 14, 0.8],
   [-13.4, -7, 0.7],
   [15.2, -11.2, 0.8],
   [-2.6, 13.5, 1],
@@ -162,13 +163,16 @@ export const LAMP_SPOTS: readonly (readonly [number, number])[] = [
   [4.4, -4.6],
   [2.2, 10],
 ]
-export const WELL_SPOT = { x: 6.5, z: -4.2 }
-export const PICNIC_SPOT = { x: 9.0, z: -4.6 }
+// The well stands in the open ground between the hall and the temple; the
+// picnic table in the south-east meadow (Docs/layout.md L4b).
+export const WELL_SPOT = { x: -5.5, z: -11 }
+export const PICNIC_SPOT = { x: 11, z: 9.5 }
 
 const HALF = 15
 const GRASS = ['#a5d46a', '#9acb5e', '#b0da78', '#94c55a']
 const DIRT = ['#e2cfa6', '#dcc79b', '#e6d5b0', '#d8c294']
 const WOOD = '#6b4a33'
+const PAVING = ['#d3d0c8', '#cbc7bd', '#d8d5ce']
 
 const groundTop = (x: number, z: number) => (Math.max(Math.abs(x), Math.abs(z)) > 12.5 ? 0.3 : 0)
 
@@ -208,7 +212,7 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
       .box(0.3, 0.05, 0.3, '#3a3a3a', x, 1.76, z)
   }
 
-  // Well by the inn yard; picnic table between the yard and the market path.
+  // Well and picnic table.
   b.within(WELL_SPOT.x, 0, WELL_SPOT.z, 0, 0, 0, () => {
     for (const [px, pz, sx, sz] of [[0, -0.45, 1.1, 0.2], [0, 0.45, 1.1, 0.2], [-0.45, 0, 0.2, 0.7], [0.45, 0, 0.2, 0.7]] as const) {
       b.box(sx, 0.5, sz, '#9e9a92', px, 0.25, pz)
@@ -246,11 +250,15 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
       .box(0.7, 0.08, 0.12, '#8a5a32', 2.45, 1.58, 0.42)
   })
 
-  // Stepping stones to each door that no road reaches.
-  for (const lot of Object.values(LOTS)) {
-    const front = lot.z + lot.d / 2
-    if (lot === LOTS.fountain || dirt.has(cellKey(lot.x, front + 0.65))) continue
-    b.box(0.7, 0.06, 0.7, '#cfd3d6', lot.x, 0.03, front + 0.65).box(0.7, 0.06, 0.7, '#cfd3d6', lot.x + 0.15, 0.03, front + 1.45)
+  // Porches: a paved row in front of each door, where the road meets the building (Docs/layout.md L4b).
+  for (const id of Object.keys(LOTS) as BuildingId[]) {
+    const porch = porchOf(id, layout.buildings[id])
+    if (!porch) continue
+    for (let x = porch.x; x < porch.x + porch.w; x += 1) {
+      for (let z = porch.z; z < porch.z + porch.d; z += 1) {
+        b.box(0.94, 0.05, 0.94, pick(PAVING), x + 0.5, 0.025, z + 0.5)
+      }
+    }
   }
 
   // Grass tufts and flowers outside the plaza.
