@@ -9,7 +9,7 @@ import { monumentStage, monumentCost, type MonumentId } from '../src/core/monume
 import { orderPrice, ordersOpen, ORDER_ITEMS } from '../src/core/market'
 import { prosperityRank, rankOffering } from '../src/core/prosperity'
 import { alchemyRules, classById, dungeonById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
-import { bedsTaken, canCourt, isLegend } from '../src/core/family'
+import { bedsTaken, canCourt, giftMatches, isLegend } from '../src/core/family'
 import { canFound, districtOpen, estateCost, foundingLines, freePlots, homeOf, houseRules, perkOf } from '../src/core/houses'
 import { hasLine } from '../src/core/blood'
 import { floorsOrdeal, pickAnswerers, solvedOrdeals, type Answerer } from '../src/core/ordeals'
@@ -435,6 +435,23 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     }
     // Matches: each single son of a house, his best single woman.
     matches.clear()
+    // SIM_GIFT_MATCH=1 (2026-12-06): a player who chases stronger gifts takes
+    // the matchmaking screen's same-gift pairs first (Docs/bloodline.md 6.3),
+    // before the house matches below claim those heroes.
+    if (process.env.SIM_GIFT_MATCH) {
+      // A same-gift proposal already on the table stays matched.
+      const byId = (id: string) => state.roster.find((hero) => hero.id === id)
+      for (const { a, b } of state.proposals) {
+        const gift = byId(a)?.gift
+        if (gift && byId(b)?.gift === gift) { matches.set(a, b); matches.set(b, a) }
+      }
+      for (const pair of giftMatches(state, now)) {
+        if (matches.has(pair.manId) || matches.has(pair.womanId)) continue
+        matches.set(pair.manId, pair.womanId)
+        matches.set(pair.womanId, pair.manId)
+        if (state.gold >= 400) cast({ type: 'matchmake', a: pair.manId, b: pair.womanId, now })
+      }
+    }
     const singles = state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead' && hero.spouseId == null)
     const women = singles.filter(({ gender }) => gender === 'female')
     const score = (line: BloodlineId, woman: Hero) => (hasLine(woman, line) ? 100 : 0) + (isLegend(woman) || woman.potential >= 90 ? 40 : 0) + woman.potential / 10 + (woman.blood?.main && woman.blood.main.id !== line ? 5 : 0)
@@ -445,8 +462,9 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       .sort((a, b) => strong(homeOf(state, a)!.bloodline) - strong(homeOf(state, b)!.bloodline) || b.potential - a.potential)
     const taken = new Set<string>()
     for (const man of men) {
+      if (matches.has(man.id)) continue
       const line = homeOf(state, man)!.bloodline
-      const bride = women.filter((woman) => !taken.has(woman.id) && canCourt(man, woman, now)).sort((a, b) => score(line, b) - score(line, a))[0]
+      const bride = women.filter((woman) => !taken.has(woman.id) && !matches.has(woman.id) && canCourt(man, woman, now)).sort((a, b) => score(line, b) - score(line, a))[0]
       if (!bride) {
         // No bride at home: a woman from the inn (G7), the best for the line.
         const guest = state.visitors.filter((hero) => hero.gender === 'female' && !isChild(hero) && hireable(hero))
@@ -491,6 +509,13 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (!line || state.roster.some((member) => hasLine(member, line) && member.condition !== 'dead')) continue
       if (bedsTaken(state) >= beds() || !hireable(hero)) continue
       cast({ type: 'hire', id: hero.id, now })
+    }
+    // SIM_GIFT_MATCH: a visitor whose gift a single of the other sex in town
+    // carries (and who is not kin) is the only way to a stage-2 pair, since a
+    // gift otherwise spreads among siblings who may not marry (2026-12-06).
+    if (process.env.SIM_GIFT_MATCH) for (const hero of state.visitors) {
+      if (!hero.gift || isChild(hero) || bedsTaken(state) >= beds() || !hireable(hero)) continue
+      if (state.roster.some((member) => member.gift === hero.gift && !isChild(member) && canCourt(member, hero, now))) cast({ type: 'hire', id: hero.id, now })
     }
     // Call new visitors when none is worth hiring and the price is small.
     const info = innRefreshInfo(state, now)
