@@ -46,7 +46,7 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
-import { defaultLayout, moveBuilding, readLayout, type Layout, type Rot } from './layout'
+import { buildingOnRoad, clearRoads, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveLodge, nextLodgeId, placeRoad, readLayout, removeRoad, type Cell, type Layout, type LodgeKind, type Rot } from './layout'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
@@ -158,6 +158,8 @@ export type Materials = Record<MaterialName, number>
 export type Construction = {
   id: BuildingId
   finishAt: number
+  // A lodge going up beside the main house (Docs/layout.md L2); id is then 'house'.
+  lodge?: string
 }
 
 export type PartySlot = {
@@ -244,6 +246,8 @@ export type GameNotice =
   | 'building'
   | 'locked'
   | 'badSpot'
+  | 'noRoad'
+  | 'lodgeCap'
   | 'maxLevel'
   | 'resources'
   | 'wages'
@@ -501,6 +505,10 @@ export type GameAction =
   | { type: 'finishBuild'; now: number }
   // Move or turn a building on the village grid (Docs/layout.md L1).
   | { type: 'moveBuilding'; id: BuildingId; x: number; z: number; rot: Rot }
+  | { type: 'moveLodge'; lodgeId: string; x: number; z: number; rot: Rot }
+  | { type: 'buildLodge'; kind: LodgeKind; x: number; z: number; rot: Rot; now: number }
+  | { type: 'placeRoad'; cells: Cell[] }
+  | { type: 'removeRoad'; cells: Cell[] }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
   | { type: 'autoMaterial'; material: MaterialName }
@@ -855,6 +863,18 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'moveBuilding') {
     return moveBuilding(state, action.id, { x: action.x, z: action.z, rot: action.rot })
+  }
+  if (action.type === 'moveLodge') {
+    return moveLodge(state, action.lodgeId, { x: action.x, z: action.z, rot: action.rot })
+  }
+  if (action.type === 'buildLodge') {
+    return startLodge(state, action.kind, { x: action.x, z: action.z, rot: action.rot }, action.now)
+  }
+  if (action.type === 'placeRoad') {
+    return placeRoad(state, action.cells)
+  }
+  if (action.type === 'removeRoad') {
+    return removeRoad(state, action.cells)
   }
   if (action.type === 'finishBuild') {
     return finishConstruction(state, Math.max(action.now, state.construction?.finishAt ?? action.now), [])
@@ -1687,6 +1707,15 @@ function finishConstruction(state: GameState, now: number, completed: string[]):
   }
   const id = state.construction.id
   completed.push(id)
+  const lodgeId = state.construction.lodge
+  if (lodgeId) {
+    return {
+      ...state,
+      construction: null,
+      fame: state.fame + villageRules.buildingFame,
+      layout: { ...state.layout, lodges: state.layout.lodges.map((lodge) => (lodge.id === lodgeId ? { ...lodge, built: true } : lodge)) },
+    }
+  }
   // The fountain fills at its old level until the upgrade is done (Docs/fountain.md 2).
   const fountain = id === 'fountain' ? upgradeFountain(state.fountain, state.buildings.fountain, state.buildings.fountain + 1, state.construction.finishAt) : state.fountain
   return {
@@ -1812,6 +1841,10 @@ export function startBuild(state: GameState, id: BuildingId, now: number): GameS
   if (townLevelOf(state).level < def.unlockLevel || !buildingStepOpen(state, id)) {
     return { ...state, notice: 'locked' }
   }
+  // Builders need a road to the door (Docs/layout.md L2).
+  if (!buildingOnRoad(state.layout, id)) {
+    return { ...state, notice: 'noRoad' }
+  }
   const current = state.buildings[id]
   const cost = def.levels.find((level) => level.level === current + 1) as (Cost & { level: number; ms: number; town?: number }) | undefined
   // The late levels wait for town levels 8-10 (Docs/endgame.md); say so
@@ -1828,6 +1861,43 @@ export function startBuild(state: GameState, id: BuildingId, now: number): GameS
   return {
     ...pay(state, cost),
     construction: { id, finishAt: now + Math.round(cost.ms * (1 - retireeBonus(state, 'hall'))) },
+  }
+}
+
+// A lodge beside the main house: one more building on the work slot, more
+// beds once it stands (Docs/layout.md L2).
+export function startLodge(state: GameState, kind: LodgeKind, spot: { x: number; z: number; rot: Rot }, now: number): GameState {
+  const rule = layoutRules.lodges.kinds[kind]
+  if (!rule) {
+    return { ...state, notice: 'missing' }
+  }
+  if (state.construction) {
+    return { ...state, notice: 'building' }
+  }
+  if (townLevelOf(state).level < rule.town || state.buildings.house < 1) {
+    return { ...state, notice: 'locked' }
+  }
+  if (state.layout.lodges.length >= lodgeCap(townLevelOf(state).level)) {
+    return { ...state, notice: 'lodgeCap' }
+  }
+  if (!Number.isInteger(spot.x) || !Number.isInteger(spot.z) || lodgeSpotProblem(state.layout, kind, spot) != null) {
+    return { ...state, notice: 'badSpot' }
+  }
+  if (!lodgeOnRoad(state.layout, { kind, ...spot })) {
+    return { ...state, notice: 'noRoad' }
+  }
+  const cost: Cost = { gold: rule.gold, wood: rule.wood, stone: rule.stone, iron: rule.iron }
+  if (!affordable(state, cost)) {
+    return { ...state, notice: 'resources' }
+  }
+  const id = nextLodgeId(state.layout)
+  const paid = pay(state, cost)
+  const lodge = { id, kind, x: spot.x, z: spot.z, rot: spot.rot, built: false }
+  return {
+    ...paid,
+    notice: null,
+    layout: { ...paid.layout, lodges: [...paid.layout.lodges, lodge], roads: clearRoads(paid.layout.roads, lodgeRect(lodge)) },
+    construction: { id: 'house', lodge: id, finishAt: now + Math.round(rule.ms * (1 - retireeBonus(state, 'hall'))) },
   }
 }
 
@@ -3252,6 +3322,13 @@ function withRecovery(hero: Hero, now: number): Hero {
   return next
 }
 
+// A lodge still marked unbuilt with no work on it (an edited save) is cleared away.
+function dropUnbuiltLodges(layout: Layout, construction: unknown): Layout {
+  const building = construction && typeof construction === 'object' ? (construction as { lodge?: unknown }).lodge : undefined
+  const lodges = layout.lodges.filter((lodge) => lodge.built || lodge.id === building)
+  return lodges.length === layout.lodges.length ? layout : { ...layout, lodges }
+}
+
 function normalize(record: Record<string, unknown>, now: number): GameState {
   const base = freshState(numberOr(record.seed, 1), now)
   const calendar = isCalendar(record.calendar) ? record.calendar : base.calendar
@@ -3270,7 +3347,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
     unlocks: readUnlocks(record.unlocks),
     // Saves before 41 had no grid: their town stands where it always stood.
-    layout: readLayout(record.layout),
+    layout: dropUnbuiltLodges(readLayout(record.layout), record.construction),
     returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),

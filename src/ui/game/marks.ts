@@ -3,12 +3,13 @@ import { fountainWishes } from '../../core/fountain'
 import type { BuildingId, GameState } from '../../core/game'
 import { townLevelOf } from '../../core/game'
 import { isOpen } from '../../core/unlocks'
+import { roadless } from '../../core/layout'
 
 // Icons above buildings (Docs/layout.md 5C, 2026-12-05): what waits to be
 // taken shows over the building that gives it, and a tap on it does the same
 // as a tap on the building (the fountain wishes, the rest open their screen).
 
-export type MarkKind = 'wish' | 'claim' | 'deliver' | 'done'
+export type MarkKind = 'wish' | 'claim' | 'deliver' | 'done' | 'noRoad'
 export type Mark = { kind: MarkKind; count?: number }
 export type Marks = Partial<Record<BuildingId, Mark>>
 
@@ -52,5 +53,7 @@ export function buildingMarks(state: GameState, now: number, done: readonly Buil
   if (delivers > 0) marks.guild = { kind: 'deliver', count: delivers }
   const claims = isOpen(state, 'achievements') ? achievementProgress(state, townLevelOf(state).level).filter(({ ready }) => ready).length : 0
   if (claims > 0) marks.hall = { kind: 'claim', count: claims }
+  // A building no road reaches says so above everything else (Docs/layout.md L2).
+  for (const id of roadless(state)) marks[id] = { kind: 'noRoad' }
   return marks
 }

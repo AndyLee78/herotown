@@ -1,4 +1,5 @@
 import { xpToNext } from '../../core/hero'
+import { layoutRules } from '../../core/layout'
 import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
 import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
@@ -240,7 +241,12 @@ export function Town({
   const villageMorale = adults.length > 0 ? Math.round(adults.reduce((total, hero) => total + moraleOf(hero), 0) / adults.length) : '—'
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
   const now = useNow(save.construction != null || save.invasion != null)
-  const total = save.construction ? villageRules.buildings.find((b) => b.id === save.construction?.id)?.levels.find((l) => l.level === save.buildings[save.construction!.id] + 1)?.ms ?? 1 : 1
+  const lodge = save.construction?.lodge ? save.layout.lodges.find((entry) => entry.id === save.construction?.lodge) : undefined
+  const total = lodge
+    ? layoutRules.lodges.kinds[lodge.kind].ms
+    : save.construction
+      ? villageRules.buildings.find((b) => b.id === save.construction?.id)?.levels.find((l) => l.level === save.buildings[save.construction!.id] + 1)?.ms ?? 1
+      : 1
   return (
     <>
       <div className="card summary">

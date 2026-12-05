@@ -1,27 +1,27 @@
 import layoutFile from '../data/layout.json'
 import type { BuildingId, GameState } from './game'
 
-// The village on a grid (Docs/layout.md 3, stage L1). Every function building
-// has a spot from the start, built or not; the player may later move and turn
-// them. Moving is free. One cell is one world unit.
+// The village on a grid (Docs/layout.md 3, stages L1-L2). Every function
+// building has a spot from the start, built or not; the player may later move
+// and turn them for free. Roads join doors to the gate; lodges beside the main
+// house add beds. One cell is one world unit.
 
 export type Rot = 0 | 1 | 2 | 3
 export type Placement = { x: number; z: number; rot: Rot }
-export type Layout = { buildings: Record<BuildingId, Placement> }
+export type LodgeKind = keyof typeof layoutFile.lodges.kinds
+export type Lodge = Placement & { id: string; kind: LodgeKind; built: boolean }
+export type Cell = [number, number]
+export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[] }
 export type Rect = { x: number; z: number; w: number; d: number }
 export type SpotProblem = 'outside' | 'reserved' | 'taken'
 
 export const layoutRules = layoutFile
 export const LAYOUT_BUILDINGS = Object.keys(layoutFile.footprints) as BuildingId[]
+export const LODGE_KINDS = Object.keys(layoutFile.lodges.kinds) as LodgeKind[]
+// The park is open ground: people walk across it like a road (Docs/layout.md 3.3).
+const PARK: BuildingId = 'fountain'
 
-export function defaultLayout(): Layout {
-  const buildings = {} as Record<BuildingId, Placement>
-  for (const id of LAYOUT_BUILDINGS) {
-    const start = layoutFile.start[id]
-    buildings[id] = { x: start.x, z: start.z, rot: start.rot as Rot }
-  }
-  return { buildings }
-}
+const key = (x: number, z: number) => `${x},${z}`
 
 // A building's size on the grid when turned: odd turns swap width and depth.
 export function footprintOf(id: BuildingId, rot: Rot): { w: number; d: number } {
@@ -29,12 +29,25 @@ export function footprintOf(id: BuildingId, rot: Rot): { w: number; d: number } 
   return rot % 2 === 0 ? { w: base.w, d: base.d } : { w: base.d, d: base.w }
 }
 
+export function lodgeFootprint(kind: LodgeKind, rot: Rot): { w: number; d: number } {
+  const base = layoutFile.lodges.kinds[kind]
+  return rot % 2 === 0 ? { w: base.w, d: base.d } : { w: base.d, d: base.w }
+}
+
 export function rectOf(id: BuildingId, spot: Placement): Rect {
   return { x: spot.x, z: spot.z, ...footprintOf(id, spot.rot) }
 }
 
+export function lodgeRect(lodge: Pick<Lodge, 'kind' | 'x' | 'z' | 'rot'>): Rect {
+  return { x: lodge.x, z: lodge.z, ...lodgeFootprint(lodge.kind, lodge.rot) }
+}
+
 function overlaps(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d
+}
+
+function inside(rect: Rect, x: number, z: number): boolean {
+  return x >= rect.x && x < rect.x + rect.w && z >= rect.z && z < rect.z + rect.d
 }
 
 function onLand(rect: Rect): boolean {
@@ -42,20 +55,156 @@ function onLand(rect: Rect): boolean {
   return rect.x >= land.minX && rect.z >= land.minZ && rect.x + rect.w <= land.maxX && rect.z + rect.d <= land.maxZ
 }
 
-// Why a building cannot stand at a spot, or null if it can. Its own current
-// spot does not count against it.
-export function spotProblem(layout: Layout, id: BuildingId, spot: Placement): SpotProblem | null {
-  const rect = rectOf(id, spot)
+// Everything that takes ground, keyed so a thing can skip itself.
+function solids(layout: Pick<Layout, 'buildings' | 'lodges'>): { key: string; rect: Rect }[] {
+  return [
+    ...LAYOUT_BUILDINGS.map((id) => ({ key: `b:${id}`, rect: rectOf(id, layout.buildings[id]) })),
+    ...layout.lodges.map((lodge) => ({ key: `l:${lodge.id}`, rect: lodgeRect(lodge) })),
+  ]
+}
+
+function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'>, self: string, rect: Rect): SpotProblem | null {
   if (!onLand(rect)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(rect, area))) return 'reserved'
-  for (const other of LAYOUT_BUILDINGS) {
-    if (other !== id && overlaps(rect, rectOf(other, layout.buildings[other]))) return 'taken'
-  }
+  if (solids(layout).some((other) => other.key !== self && overlaps(rect, other.rect))) return 'taken'
   return null
 }
 
+// Why a building cannot stand at a spot, or null if it can. Its own current
+// spot does not count against it. Roads under it are simply taken up.
+export function spotProblem(layout: Layout, id: BuildingId, spot: Placement): SpotProblem | null {
+  return rectProblem(layout, `b:${id}`, rectOf(id, spot))
+}
+
+export function lodgeSpotProblem(layout: Layout, kind: LodgeKind, spot: Placement, lodgeId = ''): SpotProblem | null {
+  return rectProblem(layout, `l:${lodgeId}`, lodgeRect({ kind, ...spot }))
+}
+
 export function layoutValid(layout: Layout): boolean {
-  return LAYOUT_BUILDINGS.every((id) => spotProblem(layout, id, layout.buildings[id]) == null)
+  return (
+    LAYOUT_BUILDINGS.every((id) => spotProblem(layout, id, layout.buildings[id]) == null) &&
+    layout.lodges.every((lodge) => lodgeSpotProblem(layout, lodge.kind, lodge, lodge.id) == null)
+  )
+}
+
+// The cells just outside a thing's door side: south at rot 0, then west,
+// north and east. The park opens on every side.
+function doorCells(rect: Rect, rot: Rot | 'all'): Cell[] {
+  const south: Cell[] = Array.from({ length: rect.w }, (_, i) => [rect.x + i, rect.z + rect.d])
+  const north: Cell[] = Array.from({ length: rect.w }, (_, i) => [rect.x + i, rect.z - 1])
+  const west: Cell[] = Array.from({ length: rect.d }, (_, i) => [rect.x - 1, rect.z + i])
+  const east: Cell[] = Array.from({ length: rect.d }, (_, i) => [rect.x + rect.w, rect.z + i])
+  if (rot === 'all') return [...south, ...west, ...north, ...east]
+  return [south, west, north, east][rot]!
+}
+
+function buildingDoors(layout: Layout, id: BuildingId): Cell[] {
+  const spot = layout.buildings[id]
+  return doorCells(rectOf(id, spot), id === PARK ? 'all' : spot.rot)
+}
+
+function gateCells(): Cell[] {
+  return layoutFile.reserved.flatMap((area) => Array.from({ length: area.w * area.d }, (_, i): Cell => [area.x + (i % area.w), area.z + Math.floor(i / area.w)]))
+}
+
+// Every road cell joined to the gate, walking over roads, the gate road and the park floor.
+export function reachable(layout: Layout): Set<string> {
+  const park = rectOf(PARK, layout.buildings[PARK])
+  const walk = new Set<string>([...layout.roads.map(([x, z]) => key(x, z)), ...gateCells().map(([x, z]) => key(x, z))])
+  for (let x = park.x; x < park.x + park.w; x += 1) for (let z = park.z; z < park.z + park.d; z += 1) walk.add(key(x, z))
+  const seen = new Set<string>()
+  const queue: Cell[] = gateCells()
+  for (const [x, z] of queue) seen.add(key(x, z))
+  while (queue.length) {
+    const [x, z] = queue.shift()!
+    for (const [nx, nz] of [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]] as Cell[]) {
+      const k = key(nx, nz)
+      if (walk.has(k) && !seen.has(k)) {
+        seen.add(k)
+        queue.push([nx, nz])
+      }
+    }
+  }
+  return seen
+}
+
+export function buildingOnRoad(layout: Layout, id: BuildingId, joined = reachable(layout)): boolean {
+  return buildingDoors(layout, id).some(([x, z]) => joined.has(key(x, z)))
+}
+
+export function lodgeOnRoad(layout: Layout, lodge: Pick<Lodge, 'kind' | 'x' | 'z' | 'rot'>, joined = reachable(layout)): boolean {
+  return doorCells(lodgeRect(lodge), lodge.rot).some(([x, z]) => joined.has(key(x, z)))
+}
+
+// Buildings standing (level 1 or more) whose door no road reaches.
+export function roadless(state: Pick<GameState, 'layout' | 'buildings'>): BuildingId[] {
+  const joined = reachable(state.layout)
+  return LAYOUT_BUILDINGS.filter((id) => (state.buildings[id] ?? 0) > 0 && !buildingOnRoad(state.layout, id, joined))
+}
+
+// Lays a road from a door to the nearest road joined to the gate, over free ground.
+function joinToRoad(layout: Layout, doors: Cell[]): Layout {
+  const joined = reachable(layout)
+  if (doors.some(([x, z]) => joined.has(key(x, z)))) return layout
+  const things = solids(layout)
+  const blocked = (x: number, z: number) => !onLand({ x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z))
+  const from = new Map<string, string | null>()
+  const queue: Cell[] = []
+  for (const [x, z] of doors) {
+    if (!blocked(x, z) && !from.has(key(x, z))) {
+      from.set(key(x, z), null)
+      queue.push([x, z])
+    }
+  }
+  while (queue.length) {
+    const [x, z] = queue.shift()!
+    for (const [nx, nz] of [[x, z + 1], [x + 1, z], [x - 1, z], [x, z - 1]] as Cell[]) {
+      const k = key(nx, nz)
+      if (from.has(k)) continue
+      if (joined.has(k)) {
+        // Walk back from the cell next to the joined road.
+        const path: Cell[] = []
+        let at: string | null = key(x, z)
+        while (at) {
+          const [px, pz] = at.split(',').map(Number) as Cell
+          path.push([px, pz])
+          at = from.get(at) ?? null
+        }
+        return { ...layout, roads: [...layout.roads, ...path.filter(([px, pz]) => !layout.roads.some(([rx, rz]) => rx === px && rz === pz))] }
+      }
+      if (blocked(nx, nz)) continue
+      from.set(k, key(x, z))
+      queue.push([nx, nz])
+    }
+  }
+  return layout
+}
+
+// Roads that join every building to the gate: the park first, then each
+// building in order. Used for new towns and for saves from before roads.
+export function defaultRoads(layout: Omit<Layout, 'roads'>): Cell[] {
+  let next: Layout = { ...layout, roads: [] }
+  next = joinToRoad(next, buildingDoors(next, PARK))
+  for (const id of LAYOUT_BUILDINGS) {
+    if (id !== PARK) next = joinToRoad(next, buildingDoors(next, id))
+  }
+  for (const lodge of layout.lodges) next = joinToRoad(next, doorCells(lodgeRect(lodge), lodge.rot))
+  return next.roads
+}
+
+// The starting town never changes, so its roads are worked out once.
+let startLayout: Layout | null = null
+
+export function defaultLayout(): Layout {
+  if (!startLayout) {
+    const buildings = {} as Record<BuildingId, Placement>
+    for (const id of LAYOUT_BUILDINGS) {
+      const start = layoutFile.start[id]
+      buildings[id] = { x: start.x, z: start.z, rot: start.rot as Rot }
+    }
+    startLayout = { buildings, lodges: [], roads: defaultRoads({ buildings, lodges: [] }) }
+  }
+  return { buildings: { ...startLayout.buildings }, lodges: [], roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
 }
 
 function readPlacement(raw: unknown): Placement | null {
@@ -65,28 +214,116 @@ function readPlacement(raw: unknown): Placement | null {
   return { x: x as number, z: z as number, rot }
 }
 
+function readLodge(raw: unknown): Lodge | null {
+  const spot = readPlacement(raw)
+  if (!spot) return null
+  const { id, kind, built } = raw as Record<string, unknown>
+  if (typeof id !== 'string' || typeof kind !== 'string' || !LODGE_KINDS.includes(kind as LodgeKind)) return null
+  return { ...spot, id, kind: kind as LodgeKind, built: built === true }
+}
+
 // Reads a saved layout. A missing or broken spot takes its starting place;
-// if that leaves the town overlapping, the whole town goes back to the start.
+// if that leaves the town overlapping, the buildings go back to the start.
+// Roads off the land or under something are dropped; a save from before
+// roads gets roads joining every door.
 export function readLayout(raw: unknown): Layout {
-  const saved = raw && typeof raw === 'object' ? (raw as Record<string, unknown>).buildings : null
+  const record = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const fallback = defaultLayout()
-  if (!saved || typeof saved !== 'object') return fallback
+  const saved = record.buildings && typeof record.buildings === 'object' ? (record.buildings as Record<string, unknown>) : {}
   const buildings = { ...fallback.buildings }
   for (const id of LAYOUT_BUILDINGS) {
-    const spot = readPlacement((saved as Record<string, unknown>)[id])
+    const spot = readPlacement(saved[id])
     if (spot) buildings[id] = spot
   }
-  const layout = { buildings }
-  return layoutValid(layout) ? layout : fallback
+  const seen = new Set<string>()
+  const lodges = (Array.isArray(record.lodges) ? record.lodges : []).map(readLodge).filter((lodge): lodge is Lodge => lodge != null && !seen.has(lodge.id) && (seen.add(lodge.id), true))
+  let layout: Layout = { buildings, lodges, roads: [] }
+  if (!layoutValid(layout)) {
+    // Keep the lodges that still fit beside the starting town.
+    const start = { buildings: fallback.buildings, lodges: [] as Lodge[], roads: [] as Cell[] }
+    for (const lodge of lodges) if (lodgeSpotProblem(start, lodge.kind, lodge, lodge.id) == null) start.lodges.push(lodge)
+    layout = start
+  }
+  if (!Array.isArray(record.roads)) return { ...layout, roads: defaultRoads(layout) }
+  const roads: Cell[] = []
+  const laid = new Set<string>()
+  for (const cell of record.roads) {
+    if (!Array.isArray(cell) || !Number.isInteger(cell[0]) || !Number.isInteger(cell[1])) continue
+    const [x, z] = cell as Cell
+    if (laid.has(key(x, z)) || rectProblem(layout, '', { x, z, w: 1, d: 1 }) != null) continue
+    laid.add(key(x, z))
+    roads.push([x, z])
+  }
+  return { ...layout, roads }
+}
+
+// Takes up road cells a thing now stands on.
+export function clearRoads(roads: Cell[], rect: Rect): Cell[] {
+  return roads.filter(([x, z]) => !inside(rect, x, z))
 }
 
 // Moves (and turns) a building. Free; refused with 'badSpot' where it cannot stand.
 export function moveBuilding(state: GameState, id: BuildingId, spot: Placement): GameState {
-  if (!LAYOUT_BUILDINGS.includes(id) || readPlacement(spot) == null) {
+  if (!LAYOUT_BUILDINGS.includes(id) || readPlacement(spot) == null || spotProblem(state.layout, id, spot) != null) {
     return { ...state, notice: 'badSpot' }
   }
-  if (spotProblem(state.layout, id, spot) != null) {
+  const placed = { x: spot.x, z: spot.z, rot: spot.rot }
+  return {
+    ...state,
+    notice: null,
+    layout: { ...state.layout, buildings: { ...state.layout.buildings, [id]: placed }, roads: clearRoads(state.layout.roads, rectOf(id, placed)) },
+  }
+}
+
+export function moveLodge(state: GameState, lodgeId: string, spot: Placement): GameState {
+  const lodge = state.layout.lodges.find((entry) => entry.id === lodgeId)
+  if (!lodge || readPlacement(spot) == null || lodgeSpotProblem(state.layout, lodge.kind, spot, lodge.id) != null) {
     return { ...state, notice: 'badSpot' }
   }
-  return { ...state, notice: null, layout: { buildings: { ...state.layout.buildings, [id]: { x: spot.x, z: spot.z, rot: spot.rot } } } }
+  const moved = { ...lodge, x: spot.x, z: spot.z, rot: spot.rot }
+  return {
+    ...state,
+    notice: null,
+    layout: { ...state.layout, lodges: state.layout.lodges.map((entry) => (entry.id === lodgeId ? moved : entry)), roads: clearRoads(state.layout.roads, lodgeRect(moved)) },
+  }
+}
+
+// Lays road on free cells for roads.gold each; cells already road are skipped.
+export function placeRoad(state: GameState, cells: Cell[]): GameState {
+  const laid = new Set(state.layout.roads.map(([x, z]) => key(x, z)))
+  const gate = new Set(gateCells().map(([x, z]) => key(x, z)))
+  const fresh: Cell[] = []
+  for (const cell of cells) {
+    if (!Array.isArray(cell) || !Number.isInteger(cell[0]) || !Number.isInteger(cell[1])) return { ...state, notice: 'badSpot' }
+    const [x, z] = cell
+    const k = key(x, z)
+    if (laid.has(k) || gate.has(k)) continue
+    if (rectProblem(state.layout, '', { x, z, w: 1, d: 1 }) != null) return { ...state, notice: 'badSpot' }
+    laid.add(k)
+    fresh.push([x, z])
+  }
+  const cost = fresh.length * layoutFile.roads.gold
+  if (state.gold < cost) return { ...state, notice: 'poor' }
+  return { ...state, notice: null, gold: state.gold - cost, layout: { ...state.layout, roads: [...state.layout.roads, ...fresh] } }
+}
+
+export function removeRoad(state: GameState, cells: Cell[]): GameState {
+  const gone = new Set(cells.filter((cell) => Array.isArray(cell)).map(([x, z]) => key(x, z)))
+  return { ...state, notice: null, layout: { ...state.layout, roads: state.layout.roads.filter(([x, z]) => !gone.has(key(x, z))) } }
+}
+
+// Beds the built lodges add to the main house's (Docs/layout.md 3.3).
+export function lodgeBeds(layout: Pick<Layout, 'lodges'>): number {
+  return layout.lodges.filter((lodge) => lodge.built).reduce((sum, lodge) => sum + layoutFile.lodges.kinds[lodge.kind].beds, 0)
+}
+
+// How many lodges a town of this level may have.
+export function lodgeCap(townLevel: number): number {
+  const cap = layoutFile.lodges.cap
+  return cap[Math.max(0, Math.min(cap.length - 1, townLevel - 1))] ?? 0
+}
+
+export function nextLodgeId(layout: Pick<Layout, 'lodges'>): string {
+  const top = layout.lodges.reduce((max, lodge) => Math.max(max, Number(lodge.id.replace(/^lodge-/, '')) || 0), 0)
+  return `lodge-${top + 1}`
 }

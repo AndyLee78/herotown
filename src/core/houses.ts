@@ -3,6 +3,7 @@ import { dungeonById, familyRules } from './data'
 import { isLegend } from './family'
 import type { GameState } from './game'
 import { affordable, bedCount, pay, townLevelOf, type Cost } from './game'
+import { lodgeBeds } from './layout'
 import { bloodRules } from './blood'
 import type { BloodlineId, Hero } from './types'
 
@@ -251,7 +252,8 @@ export function housing(state: GameState): Housing {
   }
   // Expecting retirees keep a bed for the baby (as bedsTaken counts).
   common += state.retirees.filter(({ hero }) => hero.expecting).length
-  return { common: { used: common, total: bedCount(state.buildings.house) }, estates }
+  // Lodges beside the main house add their beds to the common pool (Docs/layout.md L2).
+  return { common: { used: common, total: bedCount(state.buildings.house) + lodgeBeds(state.layout) }, estates }
 }
 
 // Whether a newcomer of this house (or a visitor, with none) finds a bed.

@@ -1,5 +1,5 @@
 import { chronicle } from './chronicle'
-import { bandForAge, ageBands, classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, villageRules, personalityRules, legendsRules } from './data'
+import { bandForAge, ageBands, classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
 import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
@@ -166,7 +166,7 @@ export function population(state: GameState): Population {
     married,
     single: all.length - married,
     expecting: all.filter((hero) => hero.expecting).length,
-    beds: { used: state.roster.length, total: state.buildings.house * villageRules.house.bedsPerLevel },
+    beds: { used: state.roster.length, total: housing(state).common.total },
   }
 }
 

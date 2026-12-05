@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { freshState, migrate, reduce, SAVE_VERSION } from './game'
-import { defaultLayout, footprintOf, layoutValid, LAYOUT_BUILDINGS, readLayout, spotProblem } from './layout'
+import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
+import { buildingOnRoad, defaultLayout, footprintOf, layoutRules, layoutValid, LAYOUT_BUILDINGS, lodgeOnRoad, lodgeSpotProblem, readLayout, roadless, spotProblem, type Layout, type LodgeKind, type Rot } from './layout'
+import { housing } from './houses'
 import { villageRules } from './data'
 
 // The village on a grid (Docs/layout.md L1).
@@ -47,11 +48,11 @@ describe('village grid', () => {
   it('reads a saved layout and falls back on broken spots', () => {
     const start = defaultLayout()
     const moved = { buildings: { ...start.buildings, guild: { x: 11, z: 6, rot: 1 } } }
-    expect(readLayout(moved).buildings.guild).toEqual({ x: 11, z: 6, rot: 1 })
+    expect(readLayout({ ...moved, roads: start.roads }).buildings.guild).toEqual({ x: 11, z: 6, rot: 1 })
     // A broken spot takes its starting place.
     expect(readLayout({ buildings: { ...start.buildings, guild: { x: 'a', z: 6, rot: 0 } } }).buildings.guild).toEqual(start.buildings.guild)
     // Overlapping buildings send the whole town back to the start.
-    expect(readLayout({ buildings: { ...start.buildings, guild: start.buildings.smith } })).toEqual(start)
+    expect(readLayout({ buildings: { ...start.buildings, guild: start.buildings.smith }, roads: start.roads })).toEqual(start)
     expect(readLayout(undefined)).toEqual(start)
   })
 })
@@ -69,5 +70,108 @@ describe('older saves (save 41)', () => {
     const moved = reduce(freshState(3, now), { type: 'moveBuilding', id: 'smith', x: 9, z: 8, rot: 1 })
     const loaded = migrate(JSON.parse(JSON.stringify(moved)), now)
     expect(loaded.layout.buildings.smith).toEqual({ x: 9, z: 8, rot: 1 })
+  })
+})
+
+const fameFor = (level: number) => villageRules.levels.find((entry) => entry.level === level)!.fame
+
+// The first free spot for a lodge whose door meets a road.
+function lodgeSpot(layout: Layout, kind: LodgeKind): { x: number; z: number; rot: Rot } {
+  for (let z = -15; z < 15; z += 1) {
+    for (let x = -15; x < 15; x += 1) {
+      const spot = { x, z, rot: 0 as Rot }
+      if (lodgeSpotProblem(layout, kind, spot) == null && lodgeOnRoad(layout, { kind, ...spot })) return spot
+    }
+  }
+  throw new Error('no spot')
+}
+
+describe('roads (L2)', () => {
+  it('join every building to the gate in a new town', () => {
+    const layout = defaultLayout()
+    expect(LAYOUT_BUILDINGS.filter((id) => !buildingOnRoad(layout, id))).toEqual([])
+    expect(roadless(freshState(3, now))).toEqual([])
+  })
+
+  it('cost gold for each new cell and cannot go under a building', () => {
+    const state = { ...freshState(3, now), gold: 100 }
+    const laid = reduce(state, { type: 'placeRoad', cells: [[13, 13], [13, 14], [13, 13]] })
+    expect(laid.notice).toBeNull()
+    expect(laid.gold).toBe(100 - 2 * layoutRules.roads.gold)
+    expect(laid.layout.roads.length).toBe(state.layout.roads.length + 2)
+    expect(reduce(state, { type: 'placeRoad', cells: [[0, 0]] }).notice).toBe('badSpot')
+    const taken = reduce(laid, { type: 'removeRoad', cells: [[13, 13]] })
+    expect(taken.layout.roads.length).toBe(laid.layout.roads.length - 1)
+    expect(taken.gold).toBe(laid.gold)
+  })
+
+  it('must reach a door before builders will work there', () => {
+    const base = { ...freshState(3, now), gold: 9999, materials: { ...freshState(3, now).materials, wood: 999, stone: 999, iron: 999 } }
+    const cut: GameState = { ...base, layout: { ...base.layout, roads: [] } }
+    expect(reduce(cut, { type: 'build', id: 'hall', now }).notice).toBe('noRoad')
+    expect(roadless(cut)).toContain('hall')
+    expect(reduce(base, { type: 'build', id: 'hall', now }).construction?.id).toBe('hall')
+  })
+
+  it('are taken up where a building is moved onto them', () => {
+    const state = freshState(3, now)
+    const [x, z] = state.layout.roads.find(([rx, rz]) => spotProblem(state.layout, 'smith', { x: rx, z: rz, rot: 0 }) == null)!
+    const moved = reduce(state, { type: 'moveBuilding', id: 'smith', x, z, rot: 0 })
+    expect(moved.notice).toBeNull()
+    expect(moved.layout.roads.some(([rx, rz]) => rx === x && rz === z)).toBe(false)
+  })
+})
+
+describe('lodges (L2)', () => {
+  const rich = (fame: number): GameState => {
+    const base = freshState(3, now)
+    return { ...base, fame, gold: 99999, materials: { ...base.materials, wood: 9999, stone: 9999, iron: 9999 } }
+  }
+
+  it('wait for the town to grow', () => {
+    const state = rich(0)
+    const spot = lodgeSpot(state.layout, 'cottage')
+    expect(reduce(state, { type: 'buildLodge', kind: 'cottage', ...spot, now }).notice).toBe('locked')
+  })
+
+  it('go up on the work slot and add their beds when done', () => {
+    const state = rich(fameFor(2))
+    const before = housing(state).common.total
+    const spot = lodgeSpot(state.layout, 'cottage')
+    const started = reduce(state, { type: 'buildLodge', kind: 'cottage', ...spot, now })
+    expect(started.notice).toBeNull()
+    expect(started.construction?.lodge).toBe('lodge-1')
+    expect(started.gold).toBe(state.gold - layoutRules.lodges.kinds.cottage.gold)
+    expect(housing(started).common.total).toBe(before)
+    const done = reduce(started, { type: 'catchUp', now: now + layoutRules.lodges.kinds.cottage.ms + 1000 })
+    expect(done.construction).toBeNull()
+    expect(done.layout.lodges[0]?.built).toBe(true)
+    expect(done.buildings.house).toBe(state.buildings.house)
+    expect(housing(done).common.total).toBe(before + layoutRules.lodges.kinds.cottage.beds)
+    // Town 2 allows one lodge.
+    const again = reduce(done, { type: 'buildLodge', kind: 'cottage', ...lodgeSpot(done.layout, 'cottage'), now: now + 2 * layoutRules.lodges.kinds.cottage.ms })
+    expect(again.notice).toBe('lodgeCap')
+  })
+
+  it('need a free spot with a road at the door', () => {
+    const state = rich(fameFor(2))
+    expect(reduce(state, { type: 'buildLodge', kind: 'cottage', x: 0, z: 0, rot: 0, now }).notice).toBe('badSpot')
+    expect(reduce(state, { type: 'buildLodge', kind: 'cottage', x: 12, z: 12, rot: 0, now }).notice).toBe('noRoad')
+  })
+
+  it('survive a save and load; a lodge left unbuilt with no work is cleared', () => {
+    const state = rich(fameFor(2))
+    const started = reduce(state, { type: 'buildLodge', kind: 'cottage', ...lodgeSpot(state.layout, 'cottage'), now })
+    const loaded = migrate(JSON.parse(JSON.stringify(started)), now)
+    expect(loaded.layout.lodges).toEqual(started.layout.lodges)
+    const stray = migrate(JSON.parse(JSON.stringify({ ...started, construction: null })), now)
+    expect(stray.layout.lodges).toEqual([])
+  })
+
+  it('give an old save without roads roads to every door', () => {
+    const old = { ...freshState(3, now), version: 41 } as unknown as Record<string, unknown>
+    old.layout = { buildings: defaultLayout().buildings }
+    const state = migrate(old, now)
+    expect(roadless({ ...state, buildings: Object.fromEntries(LAYOUT_BUILDINGS.map((id) => [id, 1])) as GameState['buildings'] })).toEqual([])
   })
 })

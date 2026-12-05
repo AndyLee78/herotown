@@ -1,5 +1,5 @@
 {
-  "_comment": "Village grid (Docs/layout.md 3, stage L1). One cell is one world unit. A building sits on the cells x..x+w-1, z..z+d-1 from its north-west corner; rot 0-3 turns it 90 degrees at a time (the door faces south at 0) and odd turns swap w and d. 'land' is the town's ground before any clearing; 'reserved' keeps the gate road free. 'start' is today's fixed village, moved onto the grid; the park (fountain) is 8x8 with the lucky fountain in its middle.",
+  "_comment": "Village grid (Docs/layout.md 3, stage L1). One cell is one world unit. A building sits on the cells x..x+w-1, z..z+d-1 from its north-west corner; rot 0-3 turns it 90 degrees at a time (the door faces south at 0) and odd turns swap w and d. 'land' is the town's ground before any clearing; 'reserved' keeps the gate road free. Roads cost 'roads.gold' a cell; the park floor and the gate road count as road, and a building works with the road only if a cell along its door side (south at rot 0, then west, north, east) is road joined to the gate. 'start' is today's fixed village, moved onto the grid; the park (fountain) is 8x8 with the lucky fountain in its middle.",
   "land": { "minX": -15, "maxX": 15, "minZ": -15, "maxZ": 15 },
   "reserved": [{ "x": -1, "z": 11, "w": 2, "d": 4 }],
   "footprints": {
@@ -17,6 +17,16 @@
     "guild": { "w": 3, "d": 3 },
     "smith": { "w": 3, "d": 3 },
     "fountain": { "w": 8, "d": 8 }
+  },
+  "roads": { "gold": 2 },
+  "lodges": {
+    "_comment": "Lodges beside the main house (Docs/layout.md 3.3, stage L2): each adds beds once built. 'cap' is how many a town may have, by town level 1-10 (index 0 = level 1).",
+    "cap": [0, 1, 1, 2, 2, 3, 3, 4, 5, 6],
+    "kinds": {
+      "cottage": { "w": 2, "d": 2, "beds": 3, "town": 2, "gold": 120, "wood": 60, "stone": 20, "iron": 0, "ms": 600000 },
+      "lodge": { "w": 3, "d": 3, "beds": 6, "town": 5, "gold": 320, "wood": 160, "stone": 100, "iron": 10, "ms": 1800000 },
+      "manor": { "w": 4, "d": 3, "beds": 10, "town": 8, "gold": 800, "wood": 420, "stone": 320, "iron": 40, "ms": 3600000 }
+    }
   },
   "start": {
     "hall": { "x": -12, "z": -12, "rot": 0 },

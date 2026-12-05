@@ -576,6 +576,8 @@
     "noAlchemy": "There is no alchemy workshop yet.",
     "alchemyBusy": "The workshop is already brewing.",
     "badSpot": "It cannot stand there.",
+    "noRoad": "No road reaches the door. Lay a road first.",
+    "lodgeCap": "The town must grow before it can have more lodges.",
     "noMagic": "There is no magic workshop yet.",
     "magicBusy": "The workshop is already making a trinket.",
     "scoutHero": "Only an unhurt rogue can scout.",
