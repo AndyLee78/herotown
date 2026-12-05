@@ -3,6 +3,7 @@ import { dungeons, schoolRules, specialDungeons, villageRules } from './data'
 import { specialReached, townLevelOf, type BuildingId, type GameState } from './game'
 import { districtOpen } from './houses'
 import { isChild } from './hero'
+import { defaultLayout, landCount } from './layout'
 
 // Content opens one step at a time (Docs/unlock.md, 2026-12-05).
 // A step opens when the steps it follows are tried, its needs are met and
@@ -227,6 +228,28 @@ export function legacyUnlocks(state: GameState): GameState {
     }
   }
   return { ...state, unlocks }
+}
+
+// A town already laid out by hand (placement came before its steps, L7)
+// keeps what it was using: moved buildings, own roads or lodges open
+// 'arrange', decor opens 'decor', cleared land opens 'land'.
+export function layoutUnlocks(state: GameState): GameState {
+  const layout = state.layout
+  const start = defaultLayout()
+  const key = (cells: [number, number][]) => cells.map(([x, z]) => `${x},${z}`).sort().join(';')
+  const arranged = JSON.stringify(layout.buildings) !== JSON.stringify(start.buildings) || key(layout.roads) !== key(start.roads) || layout.lodges.length > 0
+  const used: [UnlockId, boolean][] = [
+    ['arrange', arranged || layout.decor.length > 0 || landCount(layout.land) > 0],
+    ['decor', layout.decor.length > 0],
+    ['land', landCount(layout.land) > 0],
+  ]
+  const now = state.lastTickAt
+  let unlocks: Unlocks = state.unlocks ?? {}
+  for (const [id, yes] of used) {
+    if (!yes || unlocks[id]?.triedAt != null) continue
+    unlocks = mark(mark(unlocks, id, 'openedAt', unlocks[id]?.openedAt ?? now), id, 'triedAt', now)
+  }
+  return unlocks === state.unlocks ? state : { ...state, unlocks }
 }
 
 // For tests and the settings "open everything" switch.

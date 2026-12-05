@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { RotateCw, Trash2 } from 'lucide-react'
 import type { BuildingId, GameAction, GameState } from '../../core/game'
 import { freshState, reduce, townLevelOf } from '../../core/game'
+import { isOpen } from '../../core/unlocks'
 import { charmRest, festivalCharm, nearPairs, NEIGHBOUR_PAIRS, type NeighbourPair } from '../../core/charm'
 import {
   buildingOnRoad,
@@ -463,7 +464,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
       <header className="place-head">
         <strong>{t('place.title')}</strong>
         <div className="place-tabs" role="tablist">
-          {(['buildings', 'lodges', 'decor', 'roads', 'land'] as const).map((id) => (
+          {(['buildings', 'lodges', 'decor', 'roads', 'land'] as const).filter((id) => (id === 'decor' || id === 'land' ? isOpen(save, id) : true)).map((id) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => placing.setTab(id)}>
               {t(`place.tabs.${id}`)}
             </button>

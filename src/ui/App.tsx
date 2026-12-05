@@ -742,7 +742,7 @@ export function App() {
         onIdle={idleOn && !idle ? startIdle : undefined}
         onMini={miniSupported() && isTried(save, 'chapter') && !mini.win ? () => void mini.open() : undefined}
         // Until the "arrange" step joins the content order (Docs/layout.md L7), it opens with the market.
-        onPlace={isOpen(save, 'market') && !placing.active && !mini.win ? () => { play('open'); setScreen(null); placing.open() } : undefined}
+        onPlace={isOpen(save, 'arrange') && !placing.active && !mini.win ? () => { play('open'); setScreen(null); placing.open() } : undefined}
       />
       {placing.active ? <PlacementPanel save={save} placing={placing} /> : null}
       {idle ? (
@@ -754,7 +754,7 @@ export function App() {
       <div className="corner-cards">
         {/* One card on the left at a time: a newly opened step, else the guide (Docs/unlock.md). */}
         {newStep ? (
-          <UnlockCard save={save} step={newStep} onGo={(target) => { if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
+          <UnlockCard save={save} step={newStep} onGo={(target) => { if (target === 'place') { setScreen(null); placing.open() } else if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
         ) : (
           <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         )}

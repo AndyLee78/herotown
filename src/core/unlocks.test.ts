@@ -3,7 +3,7 @@ import { classById } from './data'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
-import { cardUnlock, isOpen, isTried, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { cardUnlock, isOpen, isTried, layoutUnlocks, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
 import { villageRules } from './data'
 
 // Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
@@ -62,8 +62,9 @@ describe('unlock chain', () => {
     const before = unlockSteps.slice(0, unlockSteps.findIndex((step) => step.id === 'achievements')).map((step) => step.id)
     const unlocks = { ...Object.fromEntries(before.map((id) => [id, done])), achievements: { openedAt: now } }
     const state = { ...freshState(3, now), unlocks }
-    expect(isOpen(tick(state, now + minute), 'morale')).toBe(false)
-    expect(isOpen(tick(state, now + unlockPatienceMs + minute), 'morale')).toBe(true)
+    // The step listed next (arranging the town since L7) waits, then opens.
+    expect(isOpen(tick(state, now + minute), 'arrange')).toBe(false)
+    expect(isOpen(tick(state, now + unlockPatienceMs + minute), 'arrange')).toBe(true)
   })
 
   it('skips a step whose need is not met and opens a later one', () => {
@@ -152,5 +153,26 @@ describe('older saves (save 39)', () => {
   it('reads only known steps and numeric times', () => {
     expect(readUnlocks({ hire: { openedAt: 5, triedAt: 'x' }, bogus: { openedAt: 1 }, smith: 3 })).toEqual({ hire: { openedAt: 5 } })
     expect(readUnlocks(null)).toEqual({})
+  })
+})
+
+describe('placement steps (Docs/layout.md L7)', () => {
+  it('come after the market, decor after arranging, land at town 4', () => {
+    const step = (id: string) => unlockSteps.find((entry) => entry.id === id)!
+    expect(step('arrange').after).toEqual(['market'])
+    expect(step('decor').after).toEqual(['arrange'])
+    expect(step('land').after).toEqual(['decor'])
+    expect(step('land').needs.town).toBe(4)
+  })
+
+  it('stay open for a town already laid out by hand', () => {
+    const base = freshState(3, now)
+    expect(layoutUnlocks(base).unlocks).toEqual(base.unlocks)
+    const moved = { ...base, layout: { ...base.layout, buildings: { ...base.layout.buildings, smith: { x: 4, z: 9, rot: 1 as const } } } }
+    const kept = layoutUnlocks(moved)
+    expect(isTried(kept, 'arrange')).toBe(true)
+    expect(isOpen(kept, 'decor')).toBe(false)
+    const decorated = layoutUnlocks({ ...base, layout: { ...base.layout, decor: [{ id: 'decor-1', kind: 'lamp' as const, x: 8, z: -12 }], land: { west: 1, north: 0, east: 0 } } })
+    expect(['arrange', 'decor', 'land'].every((id) => isTried(decorated, id))).toBe(true)
   })
 })

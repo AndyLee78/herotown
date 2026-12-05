@@ -21,10 +21,12 @@
     { "id": "alchemy", "act": 3, "after": ["smith"], "needs": { "building": "alchemy" }, "try": { "actions": ["brew"] }, "screen": "alchemy", "gold": 30 },
     { "id": "incidents", "act": 3, "after": ["market"], "needs": {}, "try": { "actions": ["resolveIncident"] }, "screen": "incident", "gold": 20 },
     { "id": "achievements", "act": 3, "after": ["alchemy"], "needs": {}, "try": { "actions": ["claimAchievement"] }, "screen": "achievements", "gold": 20 },
+    { "id": "arrange", "act": 3, "after": ["market"], "needs": {}, "try": { "actions": ["moveBuilding", "moveLodge", "buildLodge", "placeRoad", "removeRoad"] }, "screen": "place", "gold": 30 },
 
     { "id": "morale", "act": 4, "after": ["achievements"], "needs": {}, "try": { "view": true }, "screen": "roster", "gold": 10 },
     { "id": "tavern", "act": 4, "after": ["morale"], "needs": { "building": "tavern" }, "try": { "actions": ["gather"] }, "screen": "tavern", "gold": 30 },
     { "id": "festival", "act": 4, "after": ["tavern"], "needs": {}, "try": { "actions": ["festival"] }, "screen": "festival", "gold": 30 },
+    { "id": "decor", "act": 4, "after": ["arrange"], "needs": {}, "try": { "actions": ["placeDecor"] }, "screen": "place", "gold": 30 },
     { "id": "magic", "act": 4, "after": ["morale"], "needs": { "building": "magic" }, "try": { "actions": ["enchant"] }, "screen": "magic", "gold": 60 },
     { "id": "school", "act": 4, "after": ["morale"], "needs": { "building": "school", "pupil": true }, "try": { "actions": ["enroll"] }, "screen": "school", "gold": 50 },
     { "id": "family", "act": 4, "after": ["morale"], "needs": { "couple": true }, "try": { "check": "married" }, "screen": "roster", "gold": 40 },
@@ -32,6 +34,7 @@
     { "id": "legends", "act": 5, "after": ["family"], "needs": { "building": "legends" }, "try": { "actions": ["enshrine"] }, "screen": "legends", "gold": 50 },
     { "id": "houses", "act": 5, "after": ["family"], "needs": { "district": true, "married": true }, "try": { "check": "house" }, "screen": "houses", "gold": 80 },
     { "id": "bloodline", "act": 5, "after": ["houses"], "needs": {}, "try": { "view": true }, "screen": "roster", "gold": 20 },
+    { "id": "land", "act": 5, "after": ["decor"], "needs": { "town": 4 }, "try": { "actions": ["expandLand"] }, "screen": "place", "gold": 100 },
 
     { "id": "trials", "act": 6, "after": ["morale"], "needs": { "special": "weekday" }, "try": { "check": "trialRun" }, "screen": "battle", "gold": 80 },
     { "id": "abyss", "act": 6, "after": ["trials"], "needs": { "special": "endless" }, "try": { "check": "abyssRun" }, "screen": "battle", "gold": 100 },

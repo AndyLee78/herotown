@@ -45,7 +45,7 @@ import { chooseAnnex, homeOf, houseRules, perkOf, shrineScale, type AnnexId, dis
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
-import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
+import { buildingStepOpen, isOpen, layoutUnlocks, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
 import { buildingOnRoad, clearRoads, decorCap, expandStep, LAND_SIDES, type LandSide, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
 import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
@@ -754,7 +754,9 @@ export function migrate(raw: unknown, now: number): GameState {
     // Save 39: what the town had already reached stays open (Docs/unlock.md).
     const chained = record.version < 39 ? legacyUnlocks(tried) : tried
     // Save 40: the guide was cut down to its main road (Docs/unlock.md U5).
-    const next = record.version < 40 ? { ...chained, guideStep: guideIndexFromOld(chained.guideStep) } : chained
+    const guided = record.version < 40 ? { ...chained, guideStep: guideIndexFromOld(chained.guideStep) } : chained
+    // A town laid out before the placement steps keeps them open (Docs/layout.md L7).
+    const next = layoutUnlocks(guided)
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {

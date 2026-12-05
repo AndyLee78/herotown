@@ -3658,6 +3658,9 @@
     "paid": "{{name}} first try: +{{gold}} gold",
     "buildFirst": "Build the {{building}} first",
     "name": {
+      "arrange": "Arranging the town",
+      "decor": "Decor",
+      "land": "Clearing land",
       "guild": "Guild: a second party",
       "smith": "Smithy",
       "skills": "Skills",
@@ -3683,6 +3686,9 @@
       "raid": "Raids and invasions"
     },
     "what": {
+      "arrange": "Move and turn buildings, lay roads and build lodges beside the house to lay the town out your way.",
+      "decor": "Set down flower beds, trees, benches and lamps for charm, which helps rest and festivals.",
+      "land": "Clear land to the west, north and east to make the town bigger.",
       "guild": "With a guild, two parties can be out at once.",
       "smith": "Make and improve weapons and armor. Better gear makes the same dungeon much easier.",
       "skills": "Levels bring skill points. Each hero can learn new skills.",
@@ -3708,6 +3714,9 @@
       "raid": "Each week parties take turns on a mighty boss. When an invasion comes, defend the town."
     },
     "task": {
+      "arrange": "First goal: move a building or lay a road",
+      "decor": "First goal: set down one piece of decor",
+      "land": "First goal: clear one strip of land",
       "guild": "First goal: send two parties together",
       "smith": "First goal: make or equip one piece of gear",
       "skills": "First goal: learn one skill",
