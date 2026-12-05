@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { defaultLayout } from '../../core/layout'
 import {
   buildFestivalDecor,
+  applyLayout,
   festivalDecorAnchors,
+  GATHER,
+  lampSpots,
   LOTS,
+  PARK,
   onBuildingLot,
   pickClearSpots,
   type FestivalKind,
@@ -46,5 +51,26 @@ describe('festival decor placement', () => {
       expect(buildFestivalDecor(kind, true).children.length).toBeGreaterThan(0)
       expect(buildFestivalDecor(kind, false).children.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('plaza follows the park (Docs/layout.md L10)', () => {
+  it('moves the festival props, corner lamps and the gathering spot with it', () => {
+    const start = defaultLayout()
+    const away = { ...start, buildings: { ...start.buildings, fountain: { x: -23, z: -4, rot: 0 as const } } }
+    try {
+      applyLayout(away)
+      expect(PARK).toEqual({ x: -19, z: 0 })
+      expect(GATHER).toEqual({ x: -19, z: 4.2 })
+      expect(lampSpots().slice(0, 4).every(([x, z]) => Math.abs(x - PARK.x) < 4 && Math.abs(z - PARK.z) < 4)).toBe(true)
+      for (const kind of KINDS) {
+        for (const spot of festivalDecorAnchors(kind)) {
+          expect(Math.hypot(spot.x - PARK.x, spot.z - PARK.z)).toBeLessThan(6)
+        }
+      }
+    } finally {
+      applyLayout(start)
+    }
+    expect(PARK).toEqual({ x: 0, z: 0 })
   })
 })

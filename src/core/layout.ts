@@ -151,8 +151,12 @@ function rectProblem(layout: Ground, self: string, rect: Rect): SpotProblem | nu
   if (!onLand(layout, rect)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(rect, area))) return 'reserved'
   if (solids(layout).some((other) => other.key !== self && overlaps(rect, other.rect))) return 'taken'
-  // Decor stands in the way too, except inside the park it belongs to (L5).
-  if (self !== `b:${PARK}` && (layout.decor ?? []).some((item) => `d:${item.id}` !== self && inside(rect, item.x, item.z))) return 'taken'
+  // Decor stands in the way too, except on the park floor (L5); the park
+  // itself may go over decor only where its floor is open (L10).
+  const decor = layout.decor ?? []
+  if (self === `b:${PARK}`) {
+    if (decor.some((item) => parkKept(rect, item.x, item.z))) return 'taken'
+  } else if (decor.some((item) => `d:${item.id}` !== self && inside(rect, item.x, item.z))) return 'taken'
   return null
 }
 
@@ -414,10 +418,16 @@ function readDecor(raw: unknown): Decor | null {
 
 // The park's middle, kept clear round the fountain: the 2x2 in the centre
 // and a ring 'parkClear' wide.
-function parkMiddle(layout: Pick<Layout, 'buildings'>): Rect {
-  const park = rectOf(PARK, layout.buildings[PARK])
+function middleOf(park: Rect): Rect {
   const ring = layoutFile.decor.parkClear
   return { x: park.x + park.w / 2 - 1 - ring, z: park.z + park.d / 2 - 1 - ring, w: 2 + ring * 2, d: 2 + ring * 2 }
+}
+
+// Cells of a park spot decor may not take: its middle and the lamp on each
+// corner, which moves with the park (Docs/layout.md L10).
+function parkKept(park: Rect, x: number, z: number): boolean {
+  const corner = (x === park.x || x === park.x + park.w - 1) && (z === park.z || z === park.z + park.d - 1)
+  return corner || inside(middleOf(park), x, z)
 }
 
 // Why a piece of decor cannot go on a cell, or null if it can: on open ground
@@ -430,7 +440,7 @@ export function decorProblem(layout: Layout, x: number, z: number, decorId = '')
   if (layout.roads.some(([rx, rz]) => rx === x && rz === z)) return 'taken'
   if (layoutFile.scenery.some(([sx, sz]) => sx === x && sz === z)) return 'taken'
   const park = rectOf(PARK, layout.buildings[PARK])
-  if (inside(park, x, z)) return inside(parkMiddle(layout), x, z) ? 'taken' : null
+  if (inside(park, x, z)) return parkKept(park, x, z) ? 'taken' : null
   if (solids(layout).some((other) => inside(other.rect, x, z))) return 'taken'
   return null
 }
@@ -487,11 +497,21 @@ export function moveBuilding(state: GameState, id: BuildingId, spot: Placement):
     return { ...state, notice: 'badSpot' }
   }
   const placed = { x: spot.x, z: spot.z, rot: spot.rot }
-  return {
-    ...state,
-    notice: null,
-    layout: { ...state.layout, buildings: { ...state.layout.buildings, [id]: placed }, roads: clearRoads(state.layout.roads, rectOf(id, placed)) },
+  const layout = { ...state.layout, buildings: { ...state.layout.buildings, [id]: placed }, roads: clearRoads(state.layout.roads, rectOf(id, placed)) }
+  // The old park floor was a road for the buildings round it: it stays as
+  // road, free, wherever the ground is open (Docs/layout.md L10).
+  if (id === PARK) {
+    const old = rectOf(PARK, state.layout.buildings[PARK])
+    const laid = new Set(layout.roads.map(([x, z]) => key(x, z)))
+    const kept: Cell[] = []
+    for (let x = old.x; x < old.x + old.w; x += 1) {
+      for (let z = old.z; z < old.z + old.d; z += 1) {
+        if (!laid.has(key(x, z)) && rectProblem(layout, '', { x, z, w: 1, d: 1 }) == null) kept.push([x, z])
+      }
+    }
+    return { ...state, notice: null, layout: { ...layout, roads: [...layout.roads, ...kept] } }
   }
+  return { ...state, notice: null, layout }
 }
 
 export function moveLodge(state: GameState, lodgeId: string, spot: Placement): GameState {

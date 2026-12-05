@@ -1,6 +1,7 @@
 import {
   GATE,
-  LAMP_SPOTS,
+  lampSpots,
+  PARK,
   ESTATE_SPOTS,
   LODGE_VIEWS,
   LOTS,
@@ -112,7 +113,7 @@ export function villageObstacles(options: ObstacleOptions = {}): Obstacle[] {
   TREE_SPOTS.forEach(([x, z, s], index) => {
     list.push({ id: `tree:${index}`, kind: 'circle', x, z, r: 0.35 + s * 0.25 })
   })
-  LAMP_SPOTS.forEach(([x, z], index) => {
+  lampSpots().forEach(([x, z], index) => {
     list.push({ id: `lamp:${index}`, kind: 'circle', x, z, r: 0.32 })
   })
   list.push({ id: 'well', kind: 'circle', x: WELL_SPOT.x, z: WELL_SPOT.z, r: 0.7 })
@@ -199,7 +200,7 @@ export function pickClearInArea(
 export function openPlazaFallback(random: () => number): { x: number; z: number } {
   // East-south plaza lane: clear of the fountain basin and most lots.
   return {
-    x: 2.4 + (random() - 0.5) * 1.6,
-    z: 2.6 + (random() - 0.5) * 1.6,
+    x: PARK.x + 2.4 + (random() - 0.5) * 1.6,
+    z: PARK.z + 2.6 + (random() - 0.5) * 1.6,
   }
 }

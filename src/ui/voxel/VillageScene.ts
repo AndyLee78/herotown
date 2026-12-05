@@ -36,7 +36,9 @@ import {
   LODGE_VIEWS,
   LAND,
   LOTS,
+  PARK,
   PLAZA,
+  plazaArea,
   applyLayout,
   buildCemetery,
   buildFamilyDistrict,
@@ -178,17 +180,21 @@ type MoodSlot = { group: THREE.Group; kind: MoodKind; life: number; host: Walker
 
 const MOOD_SPIKE = 8
 const MAX_MOODS = 4
-const BASE_OBSTACLES = villageObstacles()
-const EDGE_SPOTS: { x: number; z: number }[] = [
-  { x: PLAZA.min - 0.8, z: PLAZA.min - 0.6 },
-  { x: PLAZA.max + 0.8, z: PLAZA.min - 0.6 },
-  { x: PLAZA.min - 0.8, z: PLAZA.max + 0.6 },
-  { x: PLAZA.max + 0.8, z: PLAZA.max + 0.4 },
-  { x: PLAZA.min - 1.2, z: 0 },
-  { x: PLAZA.max + 1.2, z: 1.2 },
-  { x: -3.5, z: PLAZA.min - 1 },
-  { x: 3.5, z: PLAZA.min - 1 },
-].filter((spot) => isWalkable(spot.x, spot.z, BASE_OBSTACLES, 0.4))
+// Quiet spots just off the park's edge, where the park is now (Docs/layout.md L10).
+function edgeSpots(obstacles: readonly Obstacle[]): { x: number; z: number }[] {
+  const spots = [
+    { x: PLAZA.min - 0.8, z: PLAZA.min - 0.6 },
+    { x: PLAZA.max + 0.8, z: PLAZA.min - 0.6 },
+    { x: PLAZA.min - 0.8, z: PLAZA.max + 0.6 },
+    { x: PLAZA.max + 0.8, z: PLAZA.max + 0.4 },
+    { x: PLAZA.min - 1.2, z: 0 },
+    { x: PLAZA.max + 1.2, z: 1.2 },
+    { x: -3.5, z: PLAZA.min - 1 },
+    { x: 3.5, z: PLAZA.min - 1 },
+  ].map((spot) => ({ x: PARK.x + spot.x, z: PARK.z + spot.z }))
+  const open = spots.filter((spot) => isWalkable(spot.x, spot.z, obstacles, 0.4))
+  return open.length ? open : spots
+}
 
 type LotView = { key: string; group: THREE.Group; label: THREE.Sprite | null; labelText: string; top: number; mark: THREE.Sprite | null; markKey: string }
 
@@ -199,7 +205,6 @@ const PAN_LIMIT = 9
 // Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
 const PAN_LIMIT_PLACING = 13
 const PICK_RADIUS = 28
-const PLAZA_AREA: Area = { minX: PLAZA.min, maxX: PLAZA.max, minZ: PLAZA.min, maxZ: PLAZA.max }
 const YARD_AREA: Area = INN_YARD
 const PACE: Record<Hero['condition'], number> = { healthy: 1, fatigued: 0.8, injured: 0.6, critical: 0.4, dead: 0 }
 
@@ -438,6 +443,8 @@ export class VillageScene {
     applyLayout(layout)
     this.syncLand()
     this.obstacleList = villageObstacles({ festival: this.festivalKind })
+    // Festival props stand on the plaza, which may have moved (Docs/layout.md L10).
+    if (this.festivalKind) this.setFestivalDecor(this.festivalKind, this.festivalWithYard)
     const seen = new Set<string>()
     for (const view of LODGE_VIEWS) {
       seen.add(view.id)
@@ -736,14 +743,14 @@ export class VillageScene {
       second.state = 'vow'
       first.root.visible = true
       second.root.visible = true
-      first.root.position.set(PLAZA.min * 0.15, 0, 0.2)
-      second.root.position.set(PLAZA.max * 0.15, 0, 0.2)
+      first.root.position.set(PARK.x + PLAZA.min * 0.15, 0, PARK.z + 0.2)
+      second.root.position.set(PARK.x + PLAZA.max * 0.15, 0, PARK.z + 0.2)
       first.root.rotation.y = Math.atan2(second.root.position.x - first.root.position.x, second.root.position.z - first.root.position.z)
       second.root.rotation.y = Math.atan2(first.root.position.x - second.root.position.x, first.root.position.z - second.root.position.z)
       first.timer = 2.6
       second.timer = 2.6
     }
-    this.burst(0, 1.3, 0.2, 'wedding')
+    this.burst(PARK.x, 1.3, PARK.z + 0.2, 'wedding')
   }
 
   private playBirth(id: string) {
@@ -930,9 +937,9 @@ export class VillageScene {
     this.promoteTimer = 4.8
     const hall = LOTS.hall
     this.burst(hall.x, 3.2, hall.z, 'promote')
-    this.burst(0, 1.6, 0, 'promote')
-    this.burst(1.6, 1.4, 1.2, 'promote')
-    this.burst(-1.4, 1.4, -1.0, 'promote')
+    this.burst(PARK.x, 1.6, PARK.z, 'promote')
+    this.burst(PARK.x + 1.6, 1.4, PARK.z + 1.2, 'promote')
+    this.burst(PARK.x - 1.4, 1.4, PARK.z - 1.0, 'promote')
     let index = 0
     for (const walker of this.walkers.values()) {
       if (walker.kind !== 'roster' || !walker.root.visible || walker.state === 'gone' || walker.state === 'leave' || walker.state === 'pack') {
@@ -1228,9 +1235,9 @@ export class VillageScene {
     }
     this.setFestivalDecor(kind, withYard)
     if (opened) {
-      this.burst(0, 1.45, 0, 'festival')
-      this.burst(1.4, 1.25, -1.1, 'festival')
-      this.burst(-1.2, 1.25, 1.0, 'festival')
+      this.burst(PARK.x, 1.45, PARK.z, 'festival')
+      this.burst(PARK.x + 1.4, 1.25, PARK.z - 1.1, 'festival')
+      this.burst(PARK.x - 1.2, 1.25, PARK.z + 1.0, 'festival')
     }
   }
 
@@ -1431,6 +1438,8 @@ export class VillageScene {
         object.position.y = base + Math.sin(time * 3 + base) * 0.08
       }
     })
+    // The wish coins sit on the fountain, wherever the park is now.
+    this.wishDecor?.position.set(PARK.x, 0.42, PARK.z)
     this.wishDecor?.children.forEach((child, index) => {
       const base = child.userData.baseY
       if (typeof base === 'number') {
@@ -1467,7 +1476,7 @@ export class VillageScene {
       mesh.userData.materials = [material]
       group.add(mesh)
     }
-    group.position.set(0, 0.42, 0)
+    group.position.set(PARK.x, 0.42, PARK.z)
     this.scene.add(group)
     this.wishDecor = group
   }
@@ -1493,6 +1502,7 @@ export class VillageScene {
       jet.userData.materials = [material]
       group.add(jet)
     }
+    group.position.set(PARK.x, 0, PARK.z)
     this.scene.add(group)
     this.bursts.push({ group, life: jackpot ? 2.6 : 1.4 })
   }
@@ -1618,7 +1628,7 @@ export class VillageScene {
         existing.key = key
         if (existing.kind !== kind) {
           existing.kind = kind
-          this.placeIn(existing, kind === 'visitor' ? YARD_AREA : PLAZA_AREA)
+          this.placeIn(existing, kind === 'visitor' ? YARD_AREA : plazaArea())
         }
         if (existing.marker) {
           existing.marker.position.y = existing.rig.height + 0.2
@@ -1660,7 +1670,7 @@ export class VillageScene {
         routeAt: '',
       }
       walker.root.add(walker.rig.group)
-      this.placeIn(walker, kind === 'visitor' ? YARD_AREA : PLAZA_AREA)
+      this.placeIn(walker, kind === 'visitor' ? YARD_AREA : plazaArea())
       walker.root.rotation.y = random() * Math.PI * 2
       this.actors.add(walker.root)
       this.walkers.set(hero.id, walker)
@@ -1862,7 +1872,7 @@ export class VillageScene {
       const rim = fountainRimSpot(walker.random() * Math.PI * 2, FOUNTAIN_CLEAR + 0.4 + walker.random() * 0.3)
       walker.target.set(rim.x, 0, rim.z)
     } else {
-      const area = walker.kind === 'visitor' ? YARD_AREA : PLAZA_AREA
+      const area = walker.kind === 'visitor' ? YARD_AREA : plazaArea()
       const clear = pickClearInArea(area, this.obstacleList, walker.random, avoid)
       walker.target.set(clear.x, 0, clear.z)
     }
@@ -1892,7 +1902,8 @@ export class VillageScene {
     }
     if (personality === 'loner' && roll < 0.7) {
       for (let attempt = 0; attempt < 5; attempt += 1) {
-        const spot = EDGE_SPOTS[Math.floor(walker.random() * EDGE_SPOTS.length)]!
+        const edges = edgeSpots(this.obstacleList)
+        const spot = edges[Math.floor(walker.random() * edges.length)]!
         const x = spot.x + (walker.random() - 0.5) * 0.8
         const z = spot.z + (walker.random() - 0.5) * 0.8
         const crowded = [...this.walkers.values()].some(
@@ -1937,9 +1948,9 @@ export class VillageScene {
     }
     if (personality === 'hotheaded' && roll < 0.35) {
       walker.target.set(
-        PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min),
+        PARK.x + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min),
         0,
-        PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min),
+        PARK.z + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min),
       )
       return true
     }
@@ -1985,7 +1996,7 @@ export class VillageScene {
       } else if (!training && walker.state === 'drill') {
         walker.state = 'idle'
         walker.timer = 0.8
-        walker.target.set(PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min), 0, walker.random() * PLAZA.max)
+        walker.target.set(PARK.x + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min), 0, PARK.z + walker.random() * PLAZA.max)
         this.ensureWalkTarget(walker)
       }
     }

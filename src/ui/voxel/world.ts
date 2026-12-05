@@ -104,6 +104,10 @@ export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Lay
     LOTS[id].z = rect.z + rect.d / 2
     LOTS[id].rot = id === 'fountain' ? 0 : spot.rot
   }
+  PARK.x = LOTS.fountain.x
+  PARK.z = LOTS.fountain.z
+  GATHER.x = PARK.x
+  GATHER.z = PARK.z + 4.2
   // Visitors wait in the inn yard, in front of wherever the inn stands.
   Object.assign(INN_YARD, lotArea(LOTS.inn, -1.6, 1.6, LOTS.inn.d / 2 + 1.1, LOTS.inn.d / 2 + 1.9))
   LODGE_VIEWS.length = 0
@@ -272,9 +276,17 @@ export function tavernTableSpot(): { x: number; z: number; seats: { x: number; z
   }
 }
 
-// Where townsfolk wander: the park floor, less a step from its edge.
+// Where townsfolk wander: the park floor, less a step from its edge, measured
+// from the park's middle.
 export const PLAZA = { min: -3.4, max: 3.4 }
-// Parties gather here, then leave and come back through the south gate.
+// The middle of the park, wherever it has been moved (Docs/layout.md L10).
+// Everything drawn or walked "on the plaza" is placed from here.
+export const PARK = { x: 0, z: 0 }
+// The park floor now, as an area on the ground.
+export function plazaArea(): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  return { minX: PARK.x + PLAZA.min, maxX: PARK.x + PLAZA.max, minZ: PARK.z + PLAZA.min, maxZ: PARK.z + PLAZA.max }
+}
+// Parties gather just south of the park, then leave and come back through the south gate.
 export const GATHER = { x: 0, z: 4.2 }
 export const GATE = { x: 0, z: 12.2 }
 export const INN_YARD = { minX: 2.4, maxX: 5.6, minZ: -5.9, maxZ: -5.1 }
@@ -300,15 +312,21 @@ export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
   [15.2, -11.2, 0.8],
   [-4.6, 14, 1],
 ]
-// A lamp on each corner of the park, one by the inn yard and one on the south road.
-export const LAMP_SPOTS: readonly (readonly [number, number])[] = [
+// One lamp by the inn yard and one on the south road; and a lamp on each
+// corner of the park, which go where the park goes (Docs/layout.md L10).
+const FIXED_LAMPS: readonly (readonly [number, number])[] = [
+  [4.4, -4.6],
+  [2.2, 10],
+]
+const PARK_LAMPS: readonly (readonly [number, number])[] = [
   [-3.6, -3.6],
   [3.6, -3.6],
   [-3.6, 3.6],
   [3.6, 3.6],
-  [4.4, -4.6],
-  [2.2, 10],
 ]
+export function lampSpots(): [number, number][] {
+  return [...PARK_LAMPS.map(([x, z]): [number, number] => [PARK.x + x, PARK.z + z]), ...FIXED_LAMPS.map(([x, z]): [number, number] => [x, z])]
+}
 // The well stands in the open ground between the hall and the temple; the
 // picnic table in the south-east meadow (Docs/layout.md L4b).
 export const WELL_SPOT = { x: -5.5, z: -11 }
@@ -349,10 +367,10 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
   }
 
   // SE plaza lamp sits just south-west of the inn yard.
-  for (const [x, z] of LAMP_SPOTS) {
+  for (const [x, z] of lampSpots()) {
     b.box(0.32, 0.16, 0.32, '#6d6d6d', x, 0.08, z)
       .box(0.12, 1.4, 0.12, '#3a3a3a', x, 0.8, z)
-      .box(0.24, 0.26, 0.24, x < 0 && z < 0 ? '#9fe8ff' : '#ffd36b', x, 1.6, z, { glow: true })
+      .box(0.24, 0.26, 0.24, x < PARK.x && z < PARK.z ? '#9fe8ff' : '#ffd36b', x, 1.6, z, { glow: true })
       .box(0.3, 0.05, 0.3, '#3a3a3a', x, 1.76, z)
   }
 
@@ -1268,6 +1286,7 @@ export function walkClearance(lot: Lot, fountainClear = 1.75, pad = 0.3): number
 }
 
 // Prefer the listed spots; fill from a plaza ring so a moved lot never leaves a hole.
+// Spots are given from the park's middle and come back on the ground.
 export function pickClearSpots(preferred: readonly (readonly [number, number])[], count: number, pad = 0.4): [number, number][] {
   const rim: [number, number][] = []
   for (let i = 0; i < 16; i += 1) {
@@ -1285,9 +1304,9 @@ export function pickClearSpots(preferred: readonly (readonly [number, number])[]
     if (picked.length >= count) {
       break
     }
-    const x = spot[0]
-    const z = spot[1]
-    if (onBuildingLot(x, z, pad) || Math.hypot(x, z) < 1.7) {
+    const x = PARK.x + spot[0]
+    const z = PARK.z + spot[1]
+    if (onBuildingLot(x, z, pad) || Math.hypot(x - PARK.x, z - PARK.z) < 1.7) {
       continue
     }
     if (picked.some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.15)) {
@@ -1680,8 +1699,8 @@ export function festivalDecorAnchors(kind: FestivalKind): { x: number; z: number
     )
     const rope: [number, number][] = []
     for (let i = 0; i < 7; i += 1) {
-      const x = -3.2 + i * 1.05
-      const z = PLAZA.min + 0.35
+      const x = PARK.x - 3.2 + i * 1.05
+      const z = PARK.z + PLAZA.min + 0.35
       if (!onBuildingLot(x, z, 0.35)) {
         rope.push([x, z])
       }
@@ -1723,9 +1742,9 @@ export function festivalDecorAnchors(kind: FestivalKind): { x: number; z: number
       ],
       3,
     )
-    const cart: [number, number][] = onBuildingLot(0.4, 4.55, 0.5)
+    const cart: [number, number][] = onBuildingLot(PARK.x + 0.4, PARK.z + 4.55, 0.5)
       ? pickClearSpots([[0.4, 4.55], [1.2, 3.6], [-0.6, 3.5], [0, 3.8]], 1)
-      : [[0.4, 4.55]]
+      : [[PARK.x + 0.4, PARK.z + 4.55]]
     return [...sheaves, ...pumpkins, ...cart].map(([x, z]) => ({ x, z }))
   }
   const candles = pickClearSpots(
@@ -1775,8 +1794,8 @@ export function buildFestivalDecor(kind: FestivalKind, withYard: boolean): THREE
       b.box(0.1, 0.1, 0.1, '#9fd36b', x, 0.28, z)
     }
     for (let i = 0; i < 7; i += 1) {
-      const x = -3.2 + i * 1.05
-      const z = PLAZA.min + 0.35
+      const x = PARK.x - 3.2 + i * 1.05
+      const z = PARK.z + PLAZA.min + 0.35
       if (onBuildingLot(x, z, 0.35)) {
         continue
       }
@@ -1835,9 +1854,9 @@ export function buildFestivalDecor(kind: FestivalKind, withYard: boolean): THREE
       b.box(0.28, 0.24, 0.28, '#e07b2a', x, 0.18, z)
       b.box(0.08, 0.1, 0.08, '#3f8f5a', x, 0.32, z)
     }
-    const cart = onBuildingLot(0.4, 4.55, 0.5)
+    const cart = onBuildingLot(PARK.x + 0.4, PARK.z + 4.55, 0.5)
       ? pickClearSpots([[0.4, 4.55], [1.2, 3.6], [-0.6, 3.5], [0, 3.8]], 1)[0]
-      : ([0.4, 4.55] as [number, number])
+      : ([PARK.x + 0.4, PARK.z + 4.55] as [number, number])
     if (cart) {
       const [cx, cz] = cart
       b.box(0.9, 0.12, 0.5, WOOD, cx, 0.35, cz)

@@ -191,10 +191,6 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
       setHint(null)
       if (!picked) return setDraft(null)
       if (picked.kind === 'building') {
-        if (picked.id === PARK) {
-          setHint('park')
-          return setDraft(null)
-        }
         return setDraft({ picked, spot: { ...save.layout.buildings[picked.id] } })
       }
       if (picked.kind === 'lodge') {
@@ -228,7 +224,8 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
 
   const rotate = useCallback(() => {
     setDraft((current) => {
-      if (!current || isDecor(current.picked)) return current
+      // Decor and the square park have nothing to turn.
+      if (!current || isDecor(current.picked) || (current.picked.kind === 'building' && current.picked.id === PARK)) return current
       const before = sizeOf(save, current.picked, current.spot.rot)
       const rot = ((current.spot.rot + 1) % 4) as Rot
       const after = sizeOf(save, current.picked, rot)
@@ -286,7 +283,7 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     if (!active || !loaded) return null
     const ghost =
       draft && preview
-        ? isDecor(draft.picked)
+        ? isDecor(draft.picked) || (draft.picked.kind === 'building' && draft.picked.id === PARK)
           ? { rect: preview.rect, body: preview.rect, step: [], ok: preview.ok }
           : { rect: preview.rect, body: splitPorch(preview.rect, draft.spot.rot).body, step: doorstepOf(preview.rect, draft.spot.rot), ok: preview.ok }
         : null
@@ -516,7 +513,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
             </ul>
           ) : null}
           <div className="place-actions">
-            {isDecor(draft.picked) ? null : (
+            {isDecor(draft.picked) || (draft.picked.kind === 'building' && draft.picked.id === PARK) ? null : (
               <button type="button" className="btn" onClick={placing.rotate}>
                 <RotateCw size={16} aria-hidden="true" /> {t('place.rotate')}
               </button>
@@ -538,7 +535,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
         <div className="place-body">
           <p className="muted">{placing.hint ? t(`place.${placing.hint}`) : t('place.pickHint')}</p>
           <div className="place-chips">
-            {LAYOUT_BUILDINGS.filter((id) => id !== PARK).map((id) => (
+            {LAYOUT_BUILDINGS.map((id) => (
               <button key={id} type="button" className={missing.includes(id) ? 'chip warn' : 'chip'} onClick={() => placing.pick({ kind: 'building', id })}>
                 {t(`building.${id}`)}
               </button>

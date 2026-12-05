@@ -2733,7 +2733,6 @@
     "taken": "It overlaps another building.",
     "noRoad": "No road reaches the doorstep. Lay one after placing it.",
     "noRoadLodge": "Build where a road reaches the doorstep.",
-    "park": "The park cannot be moved yet.",
     "kinds": {
       "cottage": "Cottage",
       "lodge": "Lodge",
