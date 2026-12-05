@@ -2679,6 +2679,49 @@
       "marsh": "Clear the venom marsh"
     }
   },
+  "place": {
+    "gold": "{{amount}} gold",
+    "open": "Arrange",
+    "title": "Arrange town",
+    "done": "Done",
+    "tabs": {
+      "buildings": "Buildings",
+      "lodges": "Lodges",
+      "roads": "Roads"
+    },
+    "pickHint": "Tap a building in town, or pick one below.",
+    "moveHint": "Drag the footprint or tap where it should go. Moving is free.",
+    "rotate": "Turn",
+    "cancel": "Cancel",
+    "confirm": "Place here",
+    "build": "Build here",
+    "ok": "It fits here.",
+    "outside": "That is off the town's land.",
+    "reserved": "The gate road must stay clear.",
+    "taken": "It overlaps another building.",
+    "noRoad": "No road reaches the doorstep. Lay one after placing it.",
+    "noRoadLodge": "Build where a road reaches the doorstep.",
+    "park": "The park cannot be moved yet.",
+    "kinds": {
+      "cottage": "Cottage",
+      "lodge": "Lodge",
+      "manor": "Manor"
+    },
+    "lodgeCount": "Lodges {{count}}/{{cap}}",
+    "lodgeBeds": "{{beds}} beds",
+    "lodgeTown": "From town Lv{{level}}",
+    "lodgeFull": "Your town level allows no more lodges yet.",
+    "lodgeBusy": "Something else is being built.",
+    "lodgeUnbuilt": "Going up",
+    "lodgeHint": "Pick a lodge and its footprint appears in a free spot near the house.",
+    "roadLay": "Lay",
+    "roadTake": "Take up",
+    "roadHint": "Drag a finger to draw road. {{gold}} gold a cell. Move the view with two fingers.",
+    "roadTakeHint": "Drag to take road up. Gold spent is not returned.",
+    "roadCost": "{{count}} cells · {{gold}} gold",
+    "roadless": "No road reaches: {{names}}",
+    "allJoined": "Every building has a road."
+  },
   "mini": {
     "open": "Pop out a small window",
     "back": "Back to the big window",

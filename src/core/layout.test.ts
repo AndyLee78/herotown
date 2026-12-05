@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
-import { bodyOf, buildingOnRoad, defaultLayout, footprintOf, layoutRules, layoutValid, LAYOUT_BUILDINGS, lodgeOnRoad, lodgeSpotProblem, porchOf, readLayout, roadless, spotProblem, type Layout, type LodgeKind, type Rot } from './layout'
+import { bodyOf, buildingOnRoad, canLayRoad, defaultLayout, footprintOf, layoutRules, layoutValid, LAYOUT_BUILDINGS, lodgeOnRoad, lodgeSpotProblem, porchOf, readLayout, roadless, spotProblem, thingAt, type Layout, type LodgeKind, type Rot } from './layout'
 import { housing } from './houses'
 import { villageRules } from './data'
 
@@ -191,5 +191,24 @@ describe('lodges (L2)', () => {
     old.layout = { buildings: defaultLayout().buildings }
     const state = migrate(old, now)
     expect(roadless({ ...state, buildings: Object.fromEntries(LAYOUT_BUILDINGS.map((id) => [id, 1])) as GameState['buildings'] })).toEqual([])
+  })
+})
+
+describe('placement screen helpers (L3)', () => {
+  it('find what stands on a cell, porch included', () => {
+    const layout = defaultLayout()
+    const smith = layout.buildings.smith
+    expect(thingAt(layout, smith.x, smith.z)).toEqual({ kind: 'building', id: 'smith' })
+    // The porch row in front of the smith is still the smith's.
+    expect(thingAt(layout, smith.x, smith.z + 3)).toEqual({ kind: 'building', id: 'smith' })
+    expect(thingAt(layout, 14, 14)).toBeNull()
+  })
+
+  it('allow road only on free land off the gate road', () => {
+    const layout = defaultLayout()
+    expect(canLayRoad(layout, 14, 14)).toBe(true)
+    expect(canLayRoad(layout, 0, 0)).toBe(false)
+    expect(canLayRoad(layout, -1, 12)).toBe(false)
+    expect(canLayRoad(layout, 15, 0)).toBe(false)
   })
 })

@@ -1,4 +1,4 @@
-import { Clock, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
+import { Clock, Hammer, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -62,6 +62,7 @@ import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
 import { buildingMarks, finishedWork } from './game/marks'
+import { constructionName, PlacementPanel, usePlacement } from './game/placement'
 import { MiniStrip, miniSupported, useMiniWindow } from './miniWindow'
 import { createPortal } from 'react-dom'
 import { buildingStepOpen, cardUnlock, isOpen, isTried, materialShown, nextBuilding, unlockSteps } from '../core/unlocks'
@@ -625,6 +626,9 @@ export function App() {
     open(next)
   }
 
+  // The placement screen (Docs/layout.md L3).
+  const placing = usePlacement(save, apply, gameNow)
+
   if (!save) {
     return (
       <div className="loading">
@@ -689,10 +693,13 @@ export function App() {
         }}
         villageLabel={t('label.village')}
         buildings={save.buildings}
-        constructing={save.construction?.id ?? null}
+        // A lodge going up has its own scaffolding (Docs/layout.md L3), not the house's.
+        constructing={save.construction && !save.construction.lodge ? save.construction.id : null}
         buildingLabels={buildingLabels}
         marks={buildingMarks(save, gameNow(), doneWork)}
         layout={save.layout}
+        placement={placing.view}
+        onPlace={placing.onInput}
         expeditions={save.expeditions.length}
         graves={save.graveyard}
         district={districtView}
@@ -716,7 +723,7 @@ export function App() {
   )
 
   return (
-    <div className="game">
+    <div className={placing.active ? 'game placing' : 'game'}>
       {mini.win ? (
         <div className="village-canvas mini-away">
           <p>{t('mini.away')}</p>
@@ -729,7 +736,15 @@ export function App() {
       )}
       {mini.win ? createPortal(<MiniStrip save={save} village={village} onBack={mini.close} />, mini.win.document.body) : null}
 
-      <Hud save={save} onOpen={open} onIdle={idleOn && !idle ? startIdle : undefined} onMini={miniSupported() && isTried(save, 'chapter') && !mini.win ? () => void mini.open() : undefined} />
+      <Hud
+        save={save}
+        onOpen={open}
+        onIdle={idleOn && !idle ? startIdle : undefined}
+        onMini={miniSupported() && isTried(save, 'chapter') && !mini.win ? () => void mini.open() : undefined}
+        // Until the "arrange" step joins the content order (Docs/layout.md L7), it opens with the market.
+        onPlace={isOpen(save, 'market') && !placing.active && !mini.win ? () => { play('open'); setScreen(null); placing.open() } : undefined}
+      />
+      {placing.active ? <PlacementPanel save={save} placing={placing} /> : null}
       {idle ? (
         <button type="button" className="idle-banner" onClick={() => { lastInput.current = Date.now(); idleRef.current = false; setIdle(false) }}>
           <strong>{t('idle.on')}</strong>
@@ -1004,7 +1019,7 @@ export function App() {
   )
 }
 
-function Hud({ save, onOpen, onIdle, onMini }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void; onMini?: () => void }) {
+function Hud({ save, onOpen, onIdle, onMini, onPlace }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void; onMini?: () => void; onPlace?: () => void }) {
   const { t } = useTranslation()
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
@@ -1034,10 +1049,15 @@ function Hud({ save, onOpen, onIdle, onMini }: { save: GameState; onOpen: (scree
         {save.construction ? (
           <button type="button" className="res timer" onClick={() => onOpen('town')}>
             <Clock size={18} />
-            {t(`building.${save.construction.id}`)} {waitLabel(save.construction.finishAt - now)}
+            {constructionName(save, t)} {waitLabel(save.construction.finishAt - now)}
           </button>
         ) : null}
       </div>
+      {onPlace ? (
+        <button type="button" className="icon-btn" aria-label={t('place.open')} title={t('place.open')} onClick={onPlace}>
+          <Hammer size={22} aria-hidden="true" />
+        </button>
+      ) : null}
       {onMini ? (
         <button type="button" className="icon-btn" aria-label={t('mini.open')} title={t('mini.open')} onClick={onMini}>
           <PictureInPicture2 size={22} aria-hidden="true" />

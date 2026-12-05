@@ -33,13 +33,16 @@ import {
   GATE,
   GATHER,
   INN_YARD,
+  LODGE_VIEWS,
   LOTS,
   PLAZA,
+  applyLayout,
   buildCemetery,
   buildFamilyDistrict,
   buildFestivalDecor,
   buildInvasionAftermath,
   buildInvasionCamp,
+  buildLodgeModel,
   buildLot,
   buildMerchantCart,
   buildMonuments,
@@ -62,7 +65,8 @@ import {
   type MonumentStages,
 } from './world'
 import { buildEnemy } from './enemies'
-import type { Layout } from '../../core/layout'
+import type { Cell, Layout } from '../../core/layout'
+import { PlacementLayer, type PlacementInput, type PlacementView } from './placement'
 
 type LegendProp = { id: string; name: string; classId: string; gender?: string; genes?: unknown }
 type ShrineProp = { id: string; slot: string; grade: string }
@@ -85,6 +89,10 @@ export type VillageSceneProps = {
   marks?: Partial<Record<BuildingId, { kind: string; count?: number }>>
   // The town grid: the ground follows its roads and park (Docs/layout.md L4a).
   layout?: Layout
+  // Placement mode (Docs/layout.md L3): what to draw over the town, and where
+  // to report the finger. Taps then place instead of opening buildings.
+  placement?: PlacementView | null
+  onPlace?: (input: PlacementInput) => void
   expeditions: number
   weddings: [string, string][]
   births: string[]
@@ -196,6 +204,13 @@ export class VillageScene {
   private readonly actors = new THREE.Group()
   private terrain: THREE.Group | null = null
   private terrainKey: string | null = null
+  private layoutKey = ''
+  private readonly lodges = new Map<string, { key: string; group: THREE.Group }>()
+  private readonly placementLayer = new PlacementLayer()
+  private placement: PlacementView | null = null
+  private onPlace: ((input: PlacementInput) => void) | null = null
+  // The cell a placing finger is dragging over, while it holds the view still.
+  private placeDrag: string | null = null
   private readonly ring: THREE.Mesh
   private readonly clock = new THREE.Clock()
   private readonly resizer: ResizeObserver
@@ -327,15 +342,18 @@ export class VillageScene {
 
     canvas.addEventListener('pointerdown', this.handleDown)
     canvas.addEventListener('pointerup', this.handleUp)
+    canvas.addEventListener('pointermove', this.handleMove)
+    canvas.addEventListener('pointercancel', this.handleUp)
+    this.scene.add(this.placementLayer.group)
     this.resizer = new this.host.ResizeObserver(() => this.resize())
     this.resizer.observe(canvas)
     this.resize()
     this.frame = this.host.requestAnimationFrame(this.tick)
   }
 
-  // Redraw the ground only when the roads or the park move.
+  // Redraw the ground only when the roads, buildings or lodges move.
   private syncTerrain(layout: Layout | undefined) {
-    const key = layout ? `${layout.buildings.fountain.x},${layout.buildings.fountain.z}|${layout.roads.map(([x, z]) => `${x},${z}`).sort().join(';')}` : ''
+    const key = layout ? `${this.layoutKey}|${layout.roads.map(([x, z]) => `${x},${z}`).sort().join(';')}` : ''
     if (key === this.terrainKey) return
     this.terrainKey = key
     if (this.terrain) {
@@ -346,8 +364,44 @@ export class VillageScene {
     this.scene.add(this.terrain)
   }
 
+  // Moved or turned buildings and new lodges (Docs/layout.md L3): put the lots
+  // where the grid says, redraw them and let walkers know.
+  private syncLayout(layout: Layout | undefined) {
+    if (!layout) return
+    const key = JSON.stringify([layout.buildings, layout.lodges])
+    if (key === this.layoutKey) return
+    this.layoutKey = key
+    applyLayout(layout)
+    this.obstacleList = villageObstacles({ festival: this.festivalKind })
+    const seen = new Set<string>()
+    for (const view of LODGE_VIEWS) {
+      seen.add(view.id)
+      const lodgeKey = JSON.stringify(view)
+      const old = this.lodges.get(view.id)
+      if (old?.key === lodgeKey) continue
+      if (old) {
+        this.scene.remove(old.group)
+        disposeTree(old.group)
+      }
+      const built = buildLodgeModel(view)
+      this.scene.add(built.group)
+      this.lodges.set(view.id, { key: lodgeKey, group: built.group })
+    }
+    for (const [id, old] of [...this.lodges]) {
+      if (seen.has(id)) continue
+      this.scene.remove(old.group)
+      disposeTree(old.group)
+      this.lodges.delete(id)
+    }
+  }
+
   update(props: VillageSceneProps) {
+    this.syncLayout(props.layout)
     this.syncTerrain(props.layout)
+    this.placement = props.placement ?? null
+    this.onPlace = props.onPlace ?? null
+    this.placementLayer.set(this.placement)
+    if (!this.placement && this.placeDrag) this.endPlaceDrag()
     this.syncLots(props)
     this.syncCemetery(props.graves)
     this.syncDistrict(props.district)
@@ -408,6 +462,9 @@ export class VillageScene {
     this.resizer.disconnect()
     this.canvas.removeEventListener('pointerdown', this.handleDown)
     this.canvas.removeEventListener('pointerup', this.handleUp)
+    this.canvas.removeEventListener('pointermove', this.handleMove)
+    this.canvas.removeEventListener('pointercancel', this.handleUp)
+    this.placementLayer.dispose()
     this.controls.dispose()
     for (const slot of this.moodSlots) {
       this.releaseMood(slot)
@@ -1425,7 +1482,8 @@ export class VillageScene {
     for (const id of Object.keys(LOTS) as BuildingId[]) {
       const level = props.buildings[id] ?? 0
       const constructing = props.constructing === id
-      const key = `${level}:${constructing ? 1 : 0}`
+      const spot = LOTS[id]
+      const key = `${level}:${constructing ? 1 : 0}:${spot.x},${spot.z},${spot.rot ?? 0}`
       let view = this.lots.get(id)
       if (!view || view.key !== key) {
         if (view) {
@@ -2361,14 +2419,65 @@ export class VillageScene {
     }
   }
 
+  // The grid cell under a pointer, on the ground plane.
+  private cellAt(event: PointerEvent): Cell | null {
+    const bounds = this.canvas.getBoundingClientRect()
+    const pointer = new THREE.Vector2(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1)
+    this.raycaster.setFromCamera(pointer, this.camera)
+    const hit = new THREE.Vector3()
+    if (!this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return null
+    return [Math.floor(hit.x), Math.floor(hit.z)]
+  }
+
+  private endPlaceDrag() {
+    this.placeDrag = null
+    this.controls.enabled = true
+  }
+
   private readonly handleDown = (event: PointerEvent) => {
     this.downAt = [event.clientX, event.clientY]
+    const view = this.placement
+    if (!view) return
+    // A second finger pans and zooms the view instead.
+    if (this.placeDrag) {
+      this.endPlaceDrag()
+      return
+    }
+    const cell = this.cellAt(event)
+    if (!cell) return
+    const ghost = view.ghost?.rect
+    const onGhost = view.tool === 'move' && ghost != null && cell[0] >= ghost.x && cell[0] < ghost.x + ghost.w && cell[1] >= ghost.z && cell[1] < ghost.z + ghost.d
+    if (view.tool === 'road' || view.tool === 'unroad' || onGhost) {
+      // Hold the view still while the finger draws or drags the footprint.
+      this.controls.enabled = false
+      this.placeDrag = cell.join(',')
+      this.onPlace?.({ phase: 'down', cell })
+    }
+  }
+
+  private readonly handleMove = (event: PointerEvent) => {
+    if (!this.placeDrag) return
+    const cell = this.cellAt(event)
+    if (!cell || cell.join(',') === this.placeDrag) return
+    this.placeDrag = cell.join(',')
+    this.onPlace?.({ phase: 'drag', cell })
   }
 
   private readonly handleUp = (event: PointerEvent) => {
     const start = this.downAt
     this.downAt = null
+    if (this.placeDrag) {
+      const cell = this.cellAt(event) ?? (this.placeDrag.split(',').map(Number) as Cell)
+      this.endPlaceDrag()
+      this.onPlace?.({ phase: 'up', cell })
+      return
+    }
     if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 6) {
+      return
+    }
+    if (this.placement) {
+      const cell = this.cellAt(event)
+      if (cell) this.onPlace?.({ phase: 'tap', cell })
       return
     }
     // Small, moving heroes are hard to hit exactly, so pick the hero whose

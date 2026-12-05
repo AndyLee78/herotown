@@ -99,6 +99,7 @@ import { InvasionCard } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
 import { Monuments, Prosperity } from './lateTown'
 import { SpecialRewardChips } from './specialDungeons'
+import { constructionName } from './placement'
 import type { useGameNotifications } from '../notifications'
 
 const BattleView = lazy(() => import('../BattleView').then((mod) => ({ default: mod.BattleView })))
@@ -296,7 +297,7 @@ export function Town({
         <div className="card building-now">
           <UiIcon name="town" size={22} />
           <div className="grow">
-            <strong>{t('town.building', { name: t(`building.${save.construction.id}`), time: waitLabel(save.construction.finishAt - now) })}</strong>
+            <strong>{t('town.building', { name: constructionName(save, t), time: waitLabel(save.construction.finishAt - now) })}</strong>
             <Bar value={total - (save.construction.finishAt - now)} max={total} tone="info" />
           </div>
           <button type="button" className="btn ad small" disabled={busy} onClick={onWatch}>

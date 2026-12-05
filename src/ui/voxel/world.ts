@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, layoutRules, porchOf, rectOf, type Layout } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -9,7 +9,9 @@ import { mixHex, seeded } from './look'
 // park around the fountain, the roads and the gate road. Grid cell (x, z) is the
 // ground tile from x to x + 1 and z to z + 1.
 
-export type Lot = { x: number; z: number; w: number; d: number }
+// x, z: the middle of the house part of the spot. w, d: the drawn size before
+// turning; rot turns the drawing (door south at 0, then west, north, east).
+export type Lot = { x: number; z: number; w: number; d: number; rot?: Rot }
 
 // The camera looks from the south-east, so a building north-west of a taller
 // one hides behind it. Each side keeps its doors (and stepping stones, south
@@ -49,20 +51,54 @@ export const LOTS: Record<BuildingId, Lot> = {
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
 }
 
-// Where each building's front wall stands: the edge of its porch row.
-const WALL_LINE: Partial<Record<BuildingId, number>> = {}
+// The house part of each building's grid spot.
+const BODIES: Partial<Record<BuildingId, Rect>> = {}
 
-// Centre each lot on the house part of its grid spot (the porch row in front
-// stays open); the sizes above stay the drawn size.
-// Turned buildings are not drawn turned yet (Docs/layout.md L4).
-export function applyLayout(layout: Pick<Layout, 'buildings'>): void {
+// Lodges beside the main house (Docs/layout.md L2), as the scene draws them.
+export type LodgeView = { id: string; kind: LodgeKind; built: boolean; rot: Rot; body: Rect; lot: Lot }
+export const LODGE_VIEWS: LodgeView[] = []
+
+// Ground a lot covers once turned.
+export function lotSpan(lot: Lot): { hx: number; hz: number } {
+  return (lot.rot ?? 0) % 2 === 0 ? { hx: lot.w / 2, hz: lot.d / 2 } : { hx: lot.d / 2, hz: lot.w / 2 }
+}
+
+const DOOR_DIR: Record<Rot, readonly [number, number]> = { 0: [0, 1], 1: [-1, 0], 2: [0, -1], 3: [1, 0] }
+
+// Where to stand a drawing whose front wall is 'front' ahead of its middle so
+// the wall meets the porch row of 'body' (Docs/layout.md L4b).
+function againstPorch(body: Rect, rot: Rot, front: number): { x: number; z: number } {
+  const [dx, dz] = DOOR_DIR[rot]
+  const depth = rot % 2 === 0 ? body.d : body.w
+  const shift = depth / 2 - front
+  return { x: body.x + body.w / 2 + dx * shift, z: body.z + body.d / 2 + dz * shift }
+}
+
+// Read the town grid into the scene: each lot sits on the house part of its
+// spot, turned to face its door; the sizes above stay the drawn size.
+export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges'>>): void {
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
     if (!spot) continue
     const rect = bodyOf(id, spot)
+    BODIES[id] = rect
     LOTS[id].x = rect.x + rect.w / 2
     LOTS[id].z = rect.z + rect.d / 2
-    WALL_LINE[id] = rect.z + rect.d
+    LOTS[id].rot = id === 'fountain' ? 0 : spot.rot
+  }
+  LODGE_VIEWS.length = 0
+  for (const lodge of layout.lodges ?? []) {
+    const body = splitPorch(lodgeRect(lodge), lodge.rot).body
+    const across = lodge.rot % 2 === 0 ? body.w : body.d
+    const deep = lodge.rot % 2 === 0 ? body.d : body.w
+    LODGE_VIEWS.push({
+      id: lodge.id,
+      kind: lodge.kind,
+      built: lodge.built,
+      rot: lodge.rot,
+      body,
+      lot: { x: body.x + body.w / 2, z: body.z + body.d / 2, w: across - 0.4, d: deep - 0.3, rot: lodge.rot },
+    })
   }
 }
 applyLayout(defaultLayout())
@@ -255,26 +291,33 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
 
   // Porches (Docs/layout.md L4b): a doorstep under the door, where the road
   // meets the building, and grass with a shrub or flowers either side.
+  const porches: { rect: Rect; rot: Rot }[] = []
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
-    const porch = porchOf(id, spot)
-    if (!porch) continue
-    const lot = LOTS[id]
-    const step = doorstepOf(rectOf(id, spot), spot.rot)
-    const stepZ = porch.z + 0.5
-    b.box(1, 0.06, 1, '#cfccc4', lot.x, 0.03, stepZ).box(0.84, 0.05, 0.84, '#dcd9d1', lot.x, 0.07, stepZ)
+    if (id !== 'fountain') porches.push({ rect: rectOf(id, spot), rot: spot.rot })
+  }
+  for (const lodge of layout.lodges) porches.push({ rect: lodgeRect(lodge), rot: lodge.rot })
+  for (const { rect, rot } of porches) {
+    const porch = splitPorch(rect, rot).porch
+    const step: Cell[] = doorstepOf(rect, rot)
+    const sx = step.reduce((sum, [x]) => sum + x + 0.5, 0) / step.length
+    const sz = step.reduce((sum, [, z]) => sum + z + 0.5, 0) / step.length
+    b.box(1, 0.06, 1, '#cfccc4', sx, 0.03, sz).box(0.84, 0.05, 0.84, '#dcd9d1', sx, 0.07, sz)
+    // Plantings sit a little toward the building, clear of the step.
+    const [dx, dz] = DOOR_DIR[rot]
     for (let x = porch.x; x < porch.x + porch.w; x += 1) {
-      if (step.some(([sx]) => sx === x)) continue
-      const cx = x + 0.5
-      // Keep a little grass between the step and the planting.
-      const away = Math.sign(cx - lot.x) * 0.12
-      if (random() < 0.55) {
-        const leaf = pick(['#6fa83a', '#7cb342', '#5f9a35'])
-        const s = range(0.38, 0.52)
-        b.box(s, s * 0.8, s, leaf, cx + away, (s * 0.8) / 2, stepZ - 0.1).box(s * 0.6, s * 0.4, s * 0.6, mixHex(leaf, '#ffffff', 0.15), cx + away, s * 0.8 + s * 0.2, stepZ - 0.1)
-      } else {
-        for (let i = 0; i < 3; i += 1) {
-          b.box(0.1, 0.14, 0.1, pick(['#ffffff', '#ffe27a', '#f7a8c4', '#c9a0f0']), cx + away + range(-0.3, 0.3), 0.07, stepZ + range(-0.3, 0.2))
+      for (let z = porch.z; z < porch.z + porch.d; z += 1) {
+        if (step.some(([cx, cz]) => cx === x && cz === z)) continue
+        const cx = x + 0.5 - dx * 0.1 + Math.sign(x + 0.5 - sx) * 0.12
+        const cz = z + 0.5 - dz * 0.1 + Math.sign(z + 0.5 - sz) * 0.12
+        if (random() < 0.55) {
+          const leaf = pick(['#6fa83a', '#7cb342', '#5f9a35'])
+          const size = range(0.38, 0.52)
+          b.box(size, size * 0.8, size, leaf, cx, (size * 0.8) / 2, cz).box(size * 0.6, size * 0.4, size * 0.6, mixHex(leaf, '#ffffff', 0.15), cx, size, cz)
+        } else {
+          for (let i = 0; i < 3; i += 1) {
+            b.box(0.1, 0.14, 0.1, pick(['#ffffff', '#ffe27a', '#f7a8c4', '#c9a0f0']), cx + range(-0.3, 0.3), 0.07, cz + range(-0.3, 0.3))
+          }
         }
       }
     }
@@ -294,7 +337,10 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
 }
 
 function nearLot(x: number, z: number): boolean {
-  return Object.values(LOTS).some((lot) => Math.abs(x - lot.x) < lot.w / 2 + 1 && Math.abs(z - lot.z) < lot.d / 2 + 1.8)
+  return [...Object.values(LOTS), ...LODGE_VIEWS.map((view) => view.lot)].some((lot) => {
+    const { hx, hz } = lotSpan(lot)
+    return Math.abs(x - lot.x) < hx + 1 && Math.abs(z - lot.z) < hz + 1.8
+  })
 }
 
 type HouseSpec = {
@@ -370,9 +416,37 @@ export function buildLot(id: BuildingId, level: number, constructing: boolean): 
   }
   // A standing building is drawn with its front wall on the porch, so the
   // doorstep meets the door (Docs/layout.md L4b). Empty plots stay centred.
-  const wall = WALL_LINE[id]
-  const z = level > 0 && id !== 'fountain' && wall != null ? wall - frontOf(id, lot, level) : lot.z
-  group.position.set(lot.x, 0, z)
+  const body = BODIES[id]
+  const rot = lot.rot ?? 0
+  const at = level > 0 && id !== 'fountain' && body ? againstPorch(body, rot, frontOf(id, lot, level)) : lot
+  group.position.set(at.x, 0, at.z)
+  group.rotation.y = (-rot * Math.PI) / 2
+  return { group, top }
+}
+
+const LODGE_LOOK: Record<LodgeKind, { wall: string; roof: string; h: number }> = {
+  cottage: { wall: '#f1e4c8', roof: '#c8735a', h: 1.0 },
+  lodge: { wall: '#e3d3b4', roof: '#6c8fb3', h: 1.35 },
+  manor: { wall: '#efe7d6', roof: '#7a5c8e', h: 1.7 },
+}
+
+// A lodge: a fenced plot with scaffolding while it goes up, then a small house.
+export function buildLodgeModel(view: LodgeView): BuiltLot {
+  const b = new Builder()
+  const { lot } = view
+  let top = 0.6
+  if (!view.built) {
+    drawEmptyLot(b, lot)
+    b.box(lot.w * 0.9, 0.5, lot.d * 0.9, '#d8cbb0', 0, 0.25, 0)
+    top = drawScaffold(b, lot, 1.1)
+  } else {
+    const look = LODGE_LOOK[view.kind]
+    top = house(b, { w: lot.w, d: lot.d, h: look.h, wall: look.wall, roof: look.roof, steps: view.kind === 'cottage' ? 3 : 4, chimney: view.kind !== 'cottage' })
+  }
+  const group = b.build()
+  const at = view.built ? againstPorch(view.body, view.rot, lot.d / 2) : lot
+  group.position.set(at.x, 0, at.z)
+  group.rotation.y = (-view.rot * Math.PI) / 2
   return { group, top }
 }
 
@@ -1100,9 +1174,10 @@ export type FestivalKind = 'spring' | 'summer' | 'autumn' | 'winter'
 // True when (x, z) sits on a building lot (empty plot, worksite or finished).
 // Festival props and plaza strolls use this so lots can move without hard-coded gaps.
 export function onBuildingLot(x: number, z: number, pad = 0.4): boolean {
-  return Object.values(LOTS).some(
-    (lot) => Math.abs(x - lot.x) < lot.w / 2 + pad && Math.abs(z - lot.z) < lot.d / 2 + pad,
-  )
+  return [...Object.values(LOTS), ...LODGE_VIEWS.map((view) => view.lot)].some((lot) => {
+    const { hx, hz } = lotSpan(lot)
+    return Math.abs(x - lot.x) < hx + pad && Math.abs(z - lot.z) < hz + pad
+  })
 }
 
 // South doorstep outside a lot — safe sightseeing / timid stop (not past the fence).

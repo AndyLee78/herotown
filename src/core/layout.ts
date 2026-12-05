@@ -305,6 +305,18 @@ export function readLayout(raw: unknown): Layout {
   return { ...layout, roads }
 }
 
+// Whether a road may go on a cell: on the land, off the gate road, and not under anything.
+export function canLayRoad(layout: Layout, x: number, z: number): boolean {
+  return rectProblem(layout, '', { x, z, w: 1, d: 1 }) == null
+}
+
+// What stands on a cell (its porch included), for picking on the placement screen.
+export function thingAt(layout: Layout, x: number, z: number): { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | null {
+  for (const id of LAYOUT_BUILDINGS) if (inside(rectOf(id, layout.buildings[id]), x, z)) return { kind: 'building', id }
+  for (const lodge of layout.lodges) if (inside(lodgeRect(lodge), x, z)) return { kind: 'lodge', id: lodge.id }
+  return null
+}
+
 // Takes up road cells a thing now stands on.
 export function clearRoads(roads: Cell[], rect: Rect): Cell[] {
   return roads.filter(([x, z]) => !inside(rect, x, z))

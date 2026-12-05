@@ -3175,3 +3175,145 @@ button.chip {
   text-align: center;
   cursor: default;
 }
+
+/* Placement screen (Docs/layout.md L3): the town stays visible above a bottom panel. */
+.game.placing .dock,
+.game.placing .corner-cards,
+.game.placing .wish-button,
+.game.placing .reward-badge,
+.game.placing .expedition-panel,
+.game.placing .idle-banner {
+  display: none;
+}
+
+.place-panel {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: calc(10px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 20px));
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  background: linear-gradient(#f6e6c8, #ead6ae);
+  border: 3px solid var(--wood);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--wood-dark), 0 12px 28px rgba(0, 0, 0, 0.22);
+  color: var(--wood-dark);
+}
+
+.place-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.place-head > strong {
+  font-size: 15px;
+}
+
+.place-tabs {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.place-tabs button {
+  padding: 6px 12px;
+  font-weight: 800;
+  color: var(--wood-dark);
+  background: var(--paper-2);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.place-tabs button[aria-selected='true'],
+.place-actions .btn[aria-pressed='true'] {
+  color: #fff;
+  background: var(--gold);
+  border-color: var(--gold-dark);
+}
+
+.place-body {
+  display: grid;
+  gap: 8px;
+}
+
+.place-body p {
+  margin: 0;
+}
+
+.place-name {
+  display: grid;
+  gap: 2px;
+}
+
+.place-status {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.place-status.ok { color: #2f7d32; }
+.place-status.warn { color: #a8670b; }
+.place-status.bad { color: #b3352b; }
+
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.place-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.place-actions .btn.primary {
+  margin-left: auto;
+}
+
+.place-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.place-chips .chip {
+  flex: none;
+  padding: 6px 10px;
+  font-weight: 700;
+  color: var(--wood-dark);
+  background: var(--paper-2);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+
+.place-chips .chip.warn {
+  border-color: #d98b1f;
+}
+
+.place-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.place-card {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--wood-dark);
+  background: var(--paper-2);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.place-card:disabled {
+  opacity: 0.55;
+}

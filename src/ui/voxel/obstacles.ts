@@ -1,12 +1,14 @@
 import {
   GATE,
   LAMP_SPOTS,
+  LODGE_VIEWS,
   LOTS,
   PICNIC_SPOT,
   TREE_SPOTS,
   WELL_SPOT,
   festivalDecorAnchors,
   lotFront,
+  lotSpan,
   type FestivalKind,
 } from './world'
 
@@ -95,14 +97,12 @@ export function villageObstacles(options: ObstacleOptions = {}): Obstacle[] {
     if (id === 'training') {
       continue
     }
-    list.push({
-      id: `lot:${id}`,
-      kind: 'box',
-      x: lot.x,
-      z: lot.z,
-      hx: lot.w / 2 + pad,
-      hz: lot.d / 2 + pad,
-    })
+    const { hx, hz } = lotSpan(lot)
+    list.push({ id: `lot:${id}`, kind: 'box', x: lot.x, z: lot.z, hx: hx + pad, hz: hz + pad })
+  }
+  for (const view of LODGE_VIEWS) {
+    const { hx, hz } = lotSpan(view.lot)
+    list.push({ id: `lodge:${view.id}`, kind: 'box', x: view.lot.x, z: view.lot.z, hx: hx + pad, hz: hz + pad })
   }
   TREE_SPOTS.forEach(([x, z, s], index) => {
     list.push({ id: `tree:${index}`, kind: 'circle', x, z, r: 0.35 + s * 0.25 })

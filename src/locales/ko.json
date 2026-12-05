@@ -2679,6 +2679,49 @@
       "marsh": "독늪을 클리어하자"
     }
   },
+  "place": {
+    "gold": "골드 {{amount}}",
+    "open": "꾸미기",
+    "title": "꾸미기",
+    "done": "다 됐어요",
+    "tabs": {
+      "buildings": "건물",
+      "lodges": "숙소",
+      "roads": "길"
+    },
+    "pickHint": "옮길 건물을 마을에서 누르거나 아래에서 고르세요.",
+    "moveHint": "발자국을 끌거나 놓을 칸을 누르세요. 옮기기는 공짜입니다.",
+    "rotate": "돌리기",
+    "cancel": "취소",
+    "confirm": "여기에 놓기",
+    "build": "여기에 짓기",
+    "ok": "놓을 수 있습니다.",
+    "outside": "마을 땅 밖입니다.",
+    "reserved": "마을 문 앞 길은 비워 둬야 합니다.",
+    "taken": "다른 건물과 겹칩니다.",
+    "noRoad": "발판에 길이 닿지 않습니다. 놓은 뒤 길을 이어 주세요.",
+    "noRoadLodge": "발판 앞에 길이 닿는 자리여야 지을 수 있습니다.",
+    "park": "공원은 아직 옮길 수 없습니다.",
+    "kinds": {
+      "cottage": "오두막",
+      "lodge": "숙소",
+      "manor": "저택"
+    },
+    "lodgeCount": "숙소 {{count}}/{{cap}}채",
+    "lodgeBeds": "침대 {{beds}}",
+    "lodgeTown": "마을 Lv{{level}}부터",
+    "lodgeFull": "지금 마을 레벨로는 더 지을 수 없습니다.",
+    "lodgeBusy": "다른 건물을 짓는 중입니다.",
+    "lodgeUnbuilt": "짓는 중",
+    "lodgeHint": "숙소를 고르면 집 근처 빈자리에 발자국이 뜹니다.",
+    "roadLay": "깔기",
+    "roadTake": "걷기",
+    "roadHint": "손가락으로 끌어 길을 그리세요. 칸당 골드 {{gold}}. 화면은 두 손가락으로 옮깁니다.",
+    "roadTakeHint": "끌어서 길을 걷어 냅니다. 낸 골드는 돌려받지 않습니다.",
+    "roadCost": "{{count}}칸 · 골드 {{gold}}",
+    "roadless": "길이 닿지 않은 건물: {{names}}",
+    "allJoined": "모든 건물에 길이 닿아 있습니다."
+  },
   "mini": {
     "open": "작은 창으로 띄우기",
     "back": "큰 창으로",
