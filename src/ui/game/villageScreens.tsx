@@ -1,5 +1,5 @@
 import { xpToNext } from '../../core/hero'
-import { buildingStepOpen, nextBuilding } from '../../core/unlocks'
+import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
 import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
@@ -257,15 +257,20 @@ export function Town({
             {t('town.beds', { used: housing(save).common.used, count: housing(save).common.total })}
             {kids.length > 0 ? ` ${t('family.withChildren', { count: kids.length })}` : ''}
           </Chip>
-          <button type="button" className="chip" onClick={() => setCensus(true)}>
-            {t('family.population')}
-          </button>
-          <button type="button" className="chip" onClick={() => save.buildings.legends > 0 ? onLegends() : setHall(true)}>
-            {t('family.hall')}
-          </button>
+          {/* Census, hall, morale and festival join as their steps open (Docs/unlock.md). */}
+          {isOpen(save, 'family') ? (
+            <button type="button" className="chip" onClick={() => setCensus(true)}>
+              {t('family.population')}
+            </button>
+          ) : null}
+          {isOpen(save, 'legends') || save.buildings.legends > 0 ? (
+            <button type="button" className="chip" onClick={() => save.buildings.legends > 0 ? onLegends() : setHall(true)}>
+              {t('family.hall')}
+            </button>
+          ) : null}
           <Chip>{t('town.parties', { count: expeditionSlots(save.buildings.guild) })}</Chip>
           <Chip>{t('town.visitors', { count: visitorCap(save.buildings.inn) })}</Chip>
-          <Chip>{t('morale.village', { value: villageMorale })}</Chip>
+          {isOpen(save, 'morale') ? <Chip>{t('morale.village', { value: villageMorale })}</Chip> : null}
           {save.buildings.guild > 0 ? (
             <Chip tone={save.guild && save.guild.seasonal.length > 0 && save.guild.seasonal.every((c) => c.done) ? 'good' : 'info'}>
               {t('town.contracts', {
@@ -275,7 +280,7 @@ export function Town({
             </Chip>
           ) : null}
         </span>
-        <button type="button" className="btn gold small" onClick={onFestival}>{t('morale.festival.open')}</button>
+        {isOpen(save, 'festival') ? <button type="button" className="btn gold small" onClick={onFestival}>{t('morale.festival.open')}</button> : null}
       </div>
 
       <InvasionCard save={save} now={now} onAction={onAction} />

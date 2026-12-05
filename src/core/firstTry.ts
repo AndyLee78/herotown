@@ -48,12 +48,12 @@ export function untriedFeatures(state: Pick<GameState, 'tried' | 'guild' | 'buil
   return FEATURES.filter((id) => state.buildings[id as BuildingId] > 0 && !triedFeature(state, id) && (id !== 'school' || pupil))
 }
 
-// Called after every action: a first successful use is recorded and paid.
+// Called after every action: a first successful use is recorded. The gold
+// for it now comes with the unlock chain's first try (Docs/unlock.md U4).
 export function noteFirstTry(before: GameState, after: GameState, actionType: string): GameState {
   const id = BY_ACTION[actionType]
   if (!id || after === before || after.notice != null || (after.tried ?? []).includes(id)) return after
-  const reward = after.buildings[id as BuildingId] > 0 ? firstTryRewards[id].gold : 0
-  return { ...after, tried: [...(after.tried ?? []), id], gold: after.gold + reward }
+  return { ...after, tried: [...(after.tried ?? []), id] }
 }
 
 // Saves before this kept their built features: those count as tried.

@@ -60,9 +60,8 @@ import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
-import { FirstTryCard, SuggestionCard, type GoTo } from './game/advice'
-import { firstTryRewards, untriedFeatures, type FeatureId } from '../core/firstTry'
-import { buildingStepOpen, isOpen, isTried, materialShown, nextBuilding } from '../core/unlocks'
+import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
+import { buildingStepOpen, cardUnlock, isOpen, isTried, materialShown, nextBuilding, unlockSteps } from '../core/unlocks'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -211,6 +210,8 @@ export function App() {
   }, [save])
   const [confirm, setConfirm] = useState<'seenDeath' | 'wornParty' | 'fallenInParty' | 'restingInParty' | 'busyInParty' | null>(null)
   const [proposalLater, setProposalLater] = useState<string[]>([])
+  // New-content cards put off this visit (Docs/unlock.md U4).
+  const [unlockLater, setUnlockLater] = useState<string[]>([])
   const [reportUnseen, setReportUnseen] = useState(false)
   const toastId = useRef(0)
   const coinId = useRef(0)
@@ -393,12 +394,12 @@ export function App() {
     } else if (next.notice) {
       pushToast(t(`result.${next.notice}`))
     }
-    // The first use of a new building pays a little (Docs/onboarding.md).
-    const triedNow = (next.tried ?? []).filter((id) => !(current.tried ?? []).includes(id)) as FeatureId[]
-    for (const id of triedNow) {
-      if (next.buildings[id] > 0) {
+    // The first try of a newly opened step pays a little (Docs/unlock.md U4).
+    for (const step of unlockSteps) {
+      const was = current.unlocks?.[step.id]
+      if (step.gold > 0 && was?.openedAt != null && was.triedAt == null && next.unlocks?.[step.id]?.triedAt != null) {
         play('coin')
-        pushToast(t('firstTry.paid', { building: t(`building.${id}`), gold: firstTryRewards[id].gold }))
+        pushToast(t('unlock.paid', { name: t(`unlock.name.${step.id}`), gold: step.gold }))
       }
     }
     if (action.type === 'claimGuide' && next !== current && !guideStatus(next).step) {
@@ -622,6 +623,7 @@ export function App() {
   const buildingLabels = Object.fromEntries(villageRules.buildings.map((building) => [building.id, buildingStepOpen(save, building.id as BuildingId) || comingBuilding === building.id ? t(`building.${building.id}`) : ''])) as Record<BuildingId, string>
   // The coming-of-age welcome waits until the absence report is closed.
   const welcoming = save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
+  const newStep = cardUnlock(save, unlockLater)
   const covered = screen != null || save.absence != null || confirm != null || welcoming
   const away = new Set(save.expeditions.flatMap((expedition) => expedition.heroIds))
   if (save.scout) {
@@ -631,14 +633,14 @@ export function App() {
   // What the town badge counts, said in words (2026-11-30).
   const townBadgeLabel = [
     save.loot.length ? t('townBadge.loot', { count: save.loot.length }) : '',
-    readyAchievements ? t('townBadge.achievements', { count: readyAchievements }) : '',
+    readyAchievements && isOpen(save, 'achievements') ? t('townBadge.achievements', { count: readyAchievements }) : '',
     save.incident ? t('townBadge.incident') : '',
   ]
     .filter(Boolean)
     .join(' · ')
   // Numbers only for what waits to be taken; new gear and notable visitors
   // get a dot (2026-12-02: '37' on the town meant nothing to act on).
-  const claimable = readyAchievements + Number(!!save.incident)
+  const claimable = (isOpen(save, 'achievements') ? readyAchievements : 0) + Number(!!save.incident)
   const badges: Partial<Record<Screen, number | boolean>> = {
     town: claimable > 0 ? claimable : save.loot.length > 0,
     inn: save.visitors.some((hero) => hero.gift != null || hero.prospect || hero.story != null),
@@ -696,9 +698,13 @@ export function App() {
         </button>
       ) : null}
       <div className="corner-cards">
-        <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
-        <FirstTryCard save={save} onGo={(feature) => open(BUILDING_SCREEN[feature as BuildingId])} />
-        {isTried(save, 'chapter') ? <SuggestionCard save={save} now={gameNow()} count={untriedFeatures(save).length > 0 ? 2 : 3} onGo={goTo} /> : null}
+        {/* One card on the left at a time: a newly opened step, else the guide (Docs/unlock.md). */}
+        {newStep ? (
+          <UnlockCard save={save} step={newStep} onGo={(target) => { if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
+        ) : (
+          <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
+        )}
+        {isTried(save, 'chapter') ? <SuggestionCard save={save} now={gameNow()} count={newStep ? 2 : 3} onGo={goTo} /> : null}
       </div>
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">

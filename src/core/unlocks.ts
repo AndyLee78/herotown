@@ -23,7 +23,7 @@ type Needs = {
 }
 type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun'
 type Try = { actions?: string[]; check?: Check; view?: boolean }
-export type UnlockStep = { id: string; act: number; after?: string[]; needs: Needs; try: Try }
+export type UnlockStep = { id: string; act: number; after?: string[]; needs: Needs; try: Try; screen?: string; gold: number }
 export type UnlockMark = { openedAt?: number; triedAt?: number }
 export type Unlocks = Record<string, UnlockMark>
 
@@ -52,6 +52,7 @@ const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 
     }
     if (step.try.check && !CHECKS.includes(step.try.check)) throw new Error(`Unlock ${step.id} has unknown check ${step.try.check}`)
     if (!step.try.actions?.length && !step.try.check && !step.try.view) throw new Error(`Unlock ${step.id} has no way to try it`)
+    if (!Number.isInteger(step.gold) || step.gold < 0) throw new Error(`Unlock ${step.id} needs a whole gold reward`)
     seen.add(step.id)
   }
 }
@@ -63,6 +64,12 @@ export const isTried = (state: Pick<GameState, 'unlocks'>, id: UnlockId): boolea
 // Opened but not tried yet, in chain order: what the new-content card shows.
 export function waitingUnlocks(state: GameState): UnlockStep[] {
   return unlockSteps.filter((step) => isOpen(state, step.id) && !isTried(state, step.id))
+}
+
+// The step the new-content card shows (U4). The first act is the guide's to teach.
+// Steps the player put off this visit are passed over.
+export function cardUnlock(state: GameState, later: readonly string[] = []): UnlockStep | undefined {
+  return waitingUnlocks(state).find((step) => step.act > 1 && !later.includes(step.id))
 }
 
 // The next step that will open, for the faint "coming soon" line.
@@ -185,15 +192,18 @@ export function openable(state: GameState, now: number): UnlockStep | undefined 
 export function noteUnlocks(before: GameState, after: GameState, actionType: string, viewId?: UnlockId): GameState {
   const now = after.lastTickAt
   let unlocks = after.unlocks ?? {}
+  let gold = 0
   for (const step of unlockSteps) {
     if (unlocks[step.id]?.triedAt != null) continue
     const viewed = step.try.view && viewId === step.id
     const acted = after !== before && after.notice == null && step.try.actions?.includes(actionType)
     if (viewed || acted || (step.try.check && checkMet(before, after, step.try.check))) {
+      // A first try of an opened step pays a little; one done before it opened does not (U4).
+      if (unlocks[step.id]?.openedAt != null) gold += step.gold
       unlocks = mark(unlocks, step.id, 'triedAt', now)
     }
   }
-  const next = unlocks === after.unlocks ? after : { ...after, unlocks }
+  const next = unlocks === after.unlocks ? after : { ...after, unlocks, gold: after.gold + gold }
   const step = openable(next, now)
   return step ? { ...next, unlocks: mark(next.unlocks ?? {}, step.id, 'openedAt', now) } : next
 }

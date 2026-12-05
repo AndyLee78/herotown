@@ -3,7 +3,7 @@ import { classById } from './data'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
-import { isOpen, isTried, legacyUnlocks, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { cardUnlock, isOpen, isTried, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSteps, waitingUnlocks } from './unlocks'
 
 // Content opens one step at a time (Docs/unlock.md, 2026-12-05).
 
@@ -83,6 +83,31 @@ describe('unlock chain', () => {
     const base = { ...freshState(3, now), unlocks: { wish: { openedAt: now } } }
     const state = reduce(base, { type: 'wish', now: now + 1000 })
     expect(isTried(state, 'wish')).toBe(state.notice == null)
+  })
+})
+
+describe('new-content card and first-try gold (U4)', () => {
+  it('shows the first waiting step past the first act, unless put off', () => {
+    const state = { ...freshState(3, now), unlocks: { hire: { openedAt: now }, smith: { openedAt: now }, market: { openedAt: now } } }
+    expect(cardUnlock(state)?.id).toBe('smith')
+    expect(cardUnlock(state, ['smith'])?.id).toBe('market')
+    // The first act is the guide's: no card for hiring.
+    expect(cardUnlock({ ...state, unlocks: { hire: { openedAt: now } } })).toBeUndefined()
+  })
+
+  it('pays the gold once when an opened step is first tried', () => {
+    const base = { ...freshState(3, now), unlocks: { morale: { openedAt: now } } }
+    const seen = reduce(base, { type: 'seeUnlock', id: 'morale' })
+    expect(seen.gold).toBe(base.gold + unlockStep('morale')!.gold)
+    const again = reduce(seen, { type: 'seeUnlock', id: 'morale' })
+    expect(again.gold).toBe(seen.gold)
+  })
+
+  it('pays nothing for a step done before it opened', () => {
+    const base = { ...freshState(3, now), roster: [hero('a', 'warrior', { spouseId: 'b' }), hero('b', 'cleric', { gender: 'male', spouseId: 'a' })] }
+    const state = tick(base, now + 1000)
+    expect(isTried(state, 'family')).toBe(true)
+    expect(state.gold).toBe(base.gold)
   })
 })
 

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { growthAdvice, missedChance, suggestions, type Advice, type AdviceScreen, type Suggestion } from '../../core/advice'
-import { firstTryRewards, untriedFeatures } from '../../core/firstTry'
+import type { UnlockStep } from '../../core/unlocks'
 import type { DungeonReport, GameState } from '../../core'
 import { Res } from './kit'
 
@@ -45,23 +45,27 @@ export function SuggestionCard({ save, now, count, onGo }: { save: GameState; no
   )
 }
 
-// A newly built feature, what it is for, and the first thing to try there.
-export function FirstTryCard({ save, onGo }: { save: GameState; onGo: (feature: string) => void }) {
+// A step of the unlock chain that just opened: what it is, the first thing to
+// try, the gold that pays, and a way there (Docs/unlock.md U4).
+export function UnlockCard({ save, step, onGo, onLater }: { save: GameState; step: UnlockStep; onGo: (screen: string | null) => void; onLater: () => void }) {
   const { t } = useTranslation()
-  const feature = untriedFeatures(save)[0]
-  if (!feature) return null
+  const building = step.needs.building
+  // A building not up yet is the first thing to do.
+  const unbuilt = building != null && save.buildings[building] === 0
+  const screen = unbuilt ? 'town' : step.screen === 'incident' && !save.incident ? null : step.screen ?? null
   return (
     <aside className="guide first-try">
-      <button type="button" className="guide-body" onClick={() => onGo(feature)}>
-        <span className="guide-tag"><Sparkles size={11} aria-hidden="true" /> {t('firstTry.tag')}</span>
-        <strong>{t(`building.${feature}`)}</strong>
-        <span className="first-try-what">{t(`firstTry.what.${feature}`)}</span>
+      <button type="button" className="guide-body" onClick={() => onGo(screen)}>
+        <span className="guide-tag"><Sparkles size={11} aria-hidden="true" /> {t('unlock.tag')}</span>
+        <strong>{t(`unlock.name.${step.id}`)}</strong>
+        <span className="first-try-what">{t(`unlock.what.${step.id}`)}</span>
         <span className="first-try-task">
-          <span>{t(`firstTry.task.${feature}`)}</span>
-          <Res kind="gold" amount={firstTryRewards[feature].gold} light />
+          <span>{unbuilt ? t('unlock.buildFirst', { building: t(`building.${building}`) }) : t(`unlock.task.${step.id}`)}</span>
+          {step.gold > 0 ? <Res kind="gold" amount={step.gold} light /> : null}
         </span>
       </button>
-      <button type="button" className="btn gold tiny first-try-go" onClick={() => onGo(feature)}>{t('firstTry.go')}</button>
+      {screen ? <button type="button" className="btn gold tiny first-try-go" onClick={() => onGo(screen)}>{t('unlock.go')}</button> : null}
+      <button type="button" className="btn tiny advice-close" aria-label={t('unlock.later')} title={t('unlock.later')} onClick={onLater}>×</button>
     </aside>
   )
 }

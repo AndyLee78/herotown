@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { allSuggestions, growthAdvice, missedChance, suggestions } from './advice'
 import { classById } from './data'
-import { firstTryRewards, untriedFeatures } from './firstTry'
+import { untriedFeatures } from './firstTry'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
@@ -75,13 +75,14 @@ describe('suggestions', () => {
 })
 
 describe('first tries', () => {
-  it('lists a built feature until it is used once, then pays once', () => {
+  // The gold for a first try comes with the unlock chain now (Docs/unlock.md U4).
+  it('lists a built feature until it is used once', () => {
     const base = village()
     const state = { ...base, gold: 200, materials: { ...base.materials, herb: 20 }, buildings: { ...base.buildings, alchemy: 1 } }
     expect(untriedFeatures(state)).toContain('alchemy')
     const brewed = reduce(state, { type: 'brew', potionId: 'heal', now })
     expect(untriedFeatures(brewed)).not.toContain('alchemy')
-    expect(brewed.gold).toBe(state.gold - 8 + firstTryRewards.alchemy.gold)
+    expect(brewed.gold).toBe(state.gold - 8)
     const again = reduce({ ...brewed, alchemy: null }, { type: 'brew', potionId: 'heal', now })
     expect(again.gold).toBe(brewed.gold - 8)
   })
