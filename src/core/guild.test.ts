@@ -4,7 +4,7 @@ import { guildRules, timeRules, villageRules } from './data'
 import { expeditionSlots, freshState, migrate, reduce, type GameState } from './game'
 import { ensureBoard, guildLevel, progressClear, type Contract } from './guild'
 import { createHero, statRange } from './hero'
-import { guideSteps } from './guide'
+import { GUIDE_BEFORE_40, guideSteps } from './guide'
 import { seasonKey } from './nest'
 import type { ClassId, Hero } from './types'
 import { openAll } from './unlocks'
@@ -171,13 +171,15 @@ describe('review 1208be3 fixes', () => {
   })
 
   it('moves a version 14 player past the swapped guild and auto steps with the guild reward', () => {
-    const guildAt = guideSteps.findIndex((step) => step.id === 'guild')
+    // Counted in the guide before save 40, then mapped onto the shorter one (Docs/unlock.md U5).
+    const guildAt = GUIDE_BEFORE_40.indexOf('guild')
     const old = { ...town(0), version: 14, guideStep: guildAt + 1 } as Record<string, unknown>
     const loaded = migrate(JSON.parse(JSON.stringify(old)), now)
-    expect(loaded.guideStep).toBe(guildAt + 2)
-    expect(loaded.materials.iron).toBe((old.materials as { iron: number }).iron + ((guideSteps[guildAt]?.reward as { iron?: number }).iron ?? 0))
+    expect(guideSteps[loaded.guideStep]?.id).toBe('mine')
+    expect(loaded.materials.iron).toBe((old.materials as { iron: number }).iron + 5)
     const early = migrate(JSON.parse(JSON.stringify({ ...old, guideStep: guildAt })), now)
-    expect(early.guideStep).toBe(guildAt)
+    expect(guideSteps[early.guideStep]?.id).toBe('mine')
+    expect(early.materials.iron).toBe((old.materials as { iron: number }).iron)
   })
 })
 

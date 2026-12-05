@@ -8,7 +8,7 @@ import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
 import { atLevelCap, awaken as awakenLevels, levelLimit, oldLevelLimit, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
-import { claimGuide, guideSteps } from './guide'
+import { claimGuide, GUIDE_BEFORE_40, guideIndexFromOld } from './guide'
 import { advanceIncident, hurryFirstIncident, nextIncidentTime, readIncidentState, resolveIncident, type Incident, type IncidentLog } from './incidents'
 import { claimAchievement, codexDungeons, readAchievements, readCodex, recordCollection, recordDungeonClear, recordEncounter, restoreCollection, type Codex } from './codex'
 import { canLearn, skillPicks } from './skills'
@@ -52,7 +52,7 @@ import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 39
+export const SAVE_VERSION = 40
 // Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
 // and bloodlines change what a hero is, so old villages are not carried over.
 export const RESET_VERSION = 38
@@ -728,7 +728,9 @@ export function migrate(raw: unknown, now: number): GameState {
     // Save 36: features already built count as tried (2026-12-02).
     const tried = record.version < 37 ? markBuiltTried(opened) : opened
     // Save 39: what the town had already reached stays open (Docs/unlock.md).
-    const next = record.version < 39 ? legacyUnlocks(tried) : tried
+    const chained = record.version < 39 ? legacyUnlocks(tried) : tried
+    // Save 40: the guide was cut down to its main road (Docs/unlock.md U5).
+    const next = record.version < 40 ? { ...chained, guideStep: guideIndexFromOld(chained.guideStep) } : chained
     return record.version < 30 ? restoreCollection(next) : next
   }
   if (typeof record.version === 'number' && record.version > SAVE_VERSION) {
@@ -3352,16 +3354,18 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
 // Saves from before the fountain step was added to the guide: a player past
 // the first step moves one further so they keep their place (Docs/fountain.md 4).
 function shiftGuide(record: Record<string, unknown>): number {
+  // These count in the guide as it was before save 40; migrate() maps that
+  // onto the shorter guide afterwards (Docs/unlock.md U5).
   let step = numberOr(record.guideStep, 0)
-  const wishAt = guideSteps.findIndex((entry) => entry.id === 'wish')
+  const wishAt = GUIDE_BEFORE_40.indexOf('wish')
   const version = typeof record.version === 'number' ? record.version : SAVE_VERSION
   if (version < 10 && wishAt >= 0 && step >= wishAt) {
-    step = Math.min(guideSteps.length, step + 1)
+    step = Math.min(GUIDE_BEFORE_40.length, step + 1)
   }
   // Version 15 put the guild before auto runs. A player who already took the
   // auto reward and stood on the guild step moves past both; the guild's
   // reward is paid on loading (review 1208be3).
-  const guildAt = guideSteps.findIndex((entry) => entry.id === 'guild')
+  const guildAt = GUIDE_BEFORE_40.indexOf('guild')
   if (version < 15 && guildAt >= 0 && step === guildAt + 1) {
     step = guildAt + 2
   }
@@ -3378,12 +3382,13 @@ function addMaterials(materials: Materials, more: Partial<Materials>): Materials
 
 // The guild step's reward for a player moved past it by shiftGuide.
 function skippedGuildReward(record: Record<string, unknown>): Partial<Materials> {
-  const guildAt = guideSteps.findIndex((entry) => entry.id === 'guild')
+  const guildAt = GUIDE_BEFORE_40.indexOf('guild')
   const version = typeof record.version === 'number' ? record.version : SAVE_VERSION
   if (version >= 15 || guildAt < 0 || numberOr(record.guideStep, 0) !== guildAt + 1) {
     return {}
   }
-  return (guideSteps[guildAt]?.reward ?? {}) as Partial<Materials>
+  // The old guild step paid 5 iron (guide.json before save 40).
+  return { iron: 5 }
 }
 
 function isCalendar(value: unknown): value is Calendar {

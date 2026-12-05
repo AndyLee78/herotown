@@ -20,26 +20,24 @@ describe('first-play guide', () => {
     expect(guideStatus(hired).done).toBe(true)
     const claimed = reduce(hired, { type: 'claimGuide' })
     expect(claimed.gold).toBe(hired.gold + (guideSteps[0]?.reward.gold ?? 0))
-    expect(guideStatus(claimed).step?.id).toBe('wish')
+    // The guide follows the unlock chain: the team, the cave, then the wish (Docs/unlock.md U5).
+    expect(guideStatus(claimed).step?.id).toBe('team')
+    expect(guideStatus(claimed).current).toBe(1)
     expect(guideStatus(claimed).done).toBe(false)
     expect(reduce(claimed, { type: 'claimGuide' }).guideStep).toBe(1)
-    // One wish at the fountain clears the step; it pays nothing, the coins are the reward.
-    const wished = reduce(claimed, { type: 'wish', now })
+    // One wish at the fountain clears its step; it pays nothing, the coins are the reward.
+    const atWish = { ...claimed, guideStep: guideSteps.findIndex((step) => step.id === 'wish') }
+    const wished = reduce(atWish, { type: 'wish', now })
     expect(guideStatus(wished).done).toBe(true)
-    const next = reduce(wished, { type: 'claimGuide' })
-    expect(next.gold).toBe(wished.gold)
-    expect(guideStatus(next).step?.id).toBe('team')
-    expect(guideStatus(next).current).toBe(1)
+    expect(reduce(wished, { type: 'claimGuide' }).gold).toBe(wished.gold)
   })
 
-  it('counts construction, auto runs and cleared dungeons', () => {
-    const start = { ...freshState(3, now), guideStep: 4 }
+  it('counts construction and cleared dungeons', () => {
+    const at = (id: string) => guideSteps.findIndex((step) => step.id === id)
+    const start = openAll({ ...freshState(3, now), guideStep: at('build') })
     expect(guideStatus(start).done).toBe(false)
     expect(guideStatus(reduce(start, { type: 'build', id: 'house', now })).done).toBe(true)
-    // The guild comes before auto runs now (Docs/guild.md).
-    const auto = openAll({ ...start, guideStep: 6, buildings: { ...start.buildings, guild: 1 } })
-    expect(guideStatus(reduce(auto, { type: 'auto', enabled: true })).done).toBe(true)
-    const cave = { ...start, guideStep: 3, cleared: ['hill_cave'] }
+    const cave = { ...start, guideStep: at('cave'), cleared: ['hill_cave'] }
     expect(guideStatus(cave).done).toBe(true)
   })
 
@@ -53,6 +51,16 @@ describe('first-play guide', () => {
     const old = { ...freshState(3, now), version: 4 } as Record<string, unknown>
     delete old.guideStep
     expect(migrate(old, now).guideStep).toBe(0)
+  })
+
+  it('moves an older save to the first step of the shorter guide it had not claimed (save 40)', () => {
+    // Old list: hire, wish, team, cave, build, guild, auto, mine, ...
+    const onSmith = migrate({ ...freshState(3, now), version: 39, guideStep: 8 } as Record<string, unknown>, now)
+    expect(guideSteps[onSmith.guideStep]?.id).toBe('house')
+    const onWish = migrate({ ...freshState(3, now), version: 39, guideStep: 1 } as Record<string, unknown>, now)
+    expect(guideSteps[onWish.guideStep]?.id).toBe('team')
+    const done = migrate({ ...freshState(3, now), version: 39, guideStep: 20 } as Record<string, unknown>, now)
+    expect(done.guideStep).toBe(guideSteps.length)
   })
 
   it('keeps an older player on the same step after the fountain step was added', () => {

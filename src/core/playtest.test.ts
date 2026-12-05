@@ -138,23 +138,12 @@ describe('early resources and the longer guide', () => {
     }
   })
 
-  it('tracks the new goals: gear, a skill, a contract and a hero level', () => {
-    const steps = Object.fromEntries(guideSteps.map((step, index) => [step.id, index]))
-    expect(guideSteps.length).toBeGreaterThanOrEqual(20)
-    const base = village()
-    const at = (id: string, state: GameState) => guideStatus({ ...state, guideStep: steps[id]! })
-    expect(at('equip', base).done).toBe(false)
-    // A dropped piece no longer counts; a smith-made one for a hero does (Docs/smith.md).
-    const dropped = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: 'g', recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
-    expect(at('equip', dropped).done).toBe(false)
-    const geared = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, gear: [{ id: `${base.seed}-g1`, recipeId: 'iron.blade', slot: 'weapon' as const, grade: 'common' as const, enhance: 0 }] } : entry)) }
-    expect(at('equip', geared).done).toBe(true)
-    const ordering = { ...base, smith: { kind: 'craft' as const, recipeId: 'iron.blade', forHeroId: base.roster[0]?.id ?? 'x', gear: null, finishAt: base.lastTickAt + 1 } }
-    expect(at('equip', ordering).done).toBe(true)
-    const skilled = { ...base, roster: base.roster.map((entry, index) => (index === 0 ? { ...entry, learned: [...entry.learned, 'x'] } : entry)) }
-    expect(at('skill', skilled).done).toBe(true)
-    expect(at('contract', { ...base, guild: { season: '', seasonal: [], repeat: null, record: 1, repeatNonce: 0 } }).done).toBe(true)
-    expect(at('level10', base).current).toBe(9)
+  // Gear, skills and contracts are the unlock chain's cards now; the guide
+  // keeps the main road of dungeons and levels (Docs/unlock.md U5).
+  it('walks the main road: the team, the cave, the wish, then dungeons and a hero level', () => {
+    expect(guideSteps.map((step) => step.id)).toEqual(['hire', 'team', 'cave', 'wish', 'build', 'mine', 'house', 'barrow', 'level10', 'crypt', 'marsh'])
+    const level10 = guideSteps.findIndex((step) => step.id === 'level10')
+    expect(guideStatus({ ...village(), guideStep: level10 }).current).toBe(9)
   })
 })
 

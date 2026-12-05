@@ -92,6 +92,17 @@ function progress(state: GameState, goal: GuideGoal): { current: number; target:
   }
 }
 
+// The guide before save 40 (Docs/unlock.md U5): feature steps moved to the
+// unlock chain's cards, and the wish waits for the first trip home.
+export const GUIDE_BEFORE_40 = ['hire', 'wish', 'team', 'cave', 'build', 'guild', 'auto', 'mine', 'smith', 'equip', 'skill', 'house', 'barrow', 'contract', 'training', 'level10', 'crypt', 'market', 'alchemy', 'marsh']
+
+// Where an older save stands in the new guide: the first step it had not claimed.
+export function guideIndexFromOld(oldIndex: number): number {
+  const claimed = new Set(GUIDE_BEFORE_40.slice(0, Math.max(0, oldIndex)))
+  const next = guideSteps.findIndex((step) => !claimed.has(step.id))
+  return next < 0 ? guideSteps.length : next
+}
+
 export function guideStatus(state: GameState): GuideStatus {
   const index = Math.max(0, Math.min(state.guideStep, guideSteps.length))
   const step = guideSteps[index] ?? null

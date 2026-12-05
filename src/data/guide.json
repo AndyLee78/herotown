@@ -12,14 +12,6 @@
       }
     },
     {
-      "id": "wish",
-      "goal": {
-        "type": "wish"
-      },
-      "screen": "town",
-      "reward": {}
-    },
-    {
       "id": "team",
       "goal": {
         "type": "roster",
@@ -42,6 +34,14 @@
       }
     },
     {
+      "id": "wish",
+      "goal": {
+        "type": "wish"
+      },
+      "screen": "town",
+      "reward": {}
+    },
+    {
       "id": "build",
       "goal": {
         "type": "build"
@@ -49,28 +49,6 @@
       "screen": "town",
       "reward": {
         "stone": 10
-      }
-    },
-    {
-      "id": "guild",
-      "goal": {
-        "type": "building",
-        "building": "guild",
-        "target": 1
-      },
-      "screen": "town",
-      "reward": {
-        "iron": 5
-      }
-    },
-    {
-      "id": "auto",
-      "goal": {
-        "type": "auto"
-      },
-      "screen": "battle",
-      "reward": {
-        "gold": 20
       }
     },
     {
@@ -82,39 +60,6 @@
       "screen": "battle",
       "reward": {
         "gold": 50
-      }
-    },
-    {
-      "id": "smith",
-      "goal": {
-        "type": "building",
-        "building": "smith",
-        "target": 1
-      },
-      "screen": "town",
-      "reward": {
-        "iron": 10,
-        "wood": 6
-      }
-    },
-    {
-      "id": "equip",
-      "goal": {
-        "type": "fitCraft"
-      },
-      "screen": "smith",
-      "reward": {
-        "gold": 40
-      }
-    },
-    {
-      "id": "skill",
-      "goal": {
-        "type": "skill"
-      },
-      "screen": "roster",
-      "reward": {
-        "gold": 30
       }
     },
     {
@@ -141,29 +86,6 @@
       }
     },
     {
-      "id": "contract",
-      "goal": {
-        "type": "contract",
-        "target": 1
-      },
-      "screen": "guild",
-      "reward": {
-        "gold": 50
-      }
-    },
-    {
-      "id": "training",
-      "goal": {
-        "type": "building",
-        "building": "training",
-        "target": 1
-      },
-      "screen": "town",
-      "reward": {
-        "stone": 15
-      }
-    },
-    {
       "id": "level10",
       "goal": {
         "type": "heroLevel",
@@ -183,30 +105,6 @@
       "screen": "battle",
       "reward": {
         "gold": 100
-      }
-    },
-    {
-      "id": "market",
-      "goal": {
-        "type": "building",
-        "building": "market",
-        "target": 1
-      },
-      "screen": "town",
-      "reward": {
-        "wood": 20
-      }
-    },
-    {
-      "id": "alchemy",
-      "goal": {
-        "type": "building",
-        "building": "alchemy",
-        "target": 1
-      },
-      "screen": "town",
-      "reward": {
-        "gold": 80
       }
     },
     {
