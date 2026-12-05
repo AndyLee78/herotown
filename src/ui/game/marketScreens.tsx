@@ -64,7 +64,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
           {save.stash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
           <ul className="plain">{save.stash.map((gear) => {
             const name = itemLabel(t, gear, 'warrior')
-            const value = gearValue(gear)
+            const value = gearValue(gear, save)
             return <li key={gear.id} className="line">
               <div className="column gear-entry"><span className={gearNameClass(gear)}>{name}</span><GearOptions item={gear} /></div>
               <button type="button" className="btn small" disabled={value <= 0} onClick={() => setSale({ action: { type: 'sellGear', gearId: gear.id }, name })}>{t('market.sellGold', { gold: value })}</button>

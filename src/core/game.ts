@@ -46,7 +46,8 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
-import { buildingOnRoad, clearRoads, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveLodge, nextLodgeId, placeRoad, readLayout, removeRoad, type Cell, type Layout, type LodgeKind, type Rot } from './layout'
+import { buildingOnRoad, clearRoads, decorCap, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
+import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
@@ -248,6 +249,7 @@ export type GameNotice =
   | 'badSpot'
   | 'noRoad'
   | 'lodgeCap'
+  | 'decorCap'
   | 'maxLevel'
   | 'resources'
   | 'wages'
@@ -509,6 +511,10 @@ export type GameAction =
   | { type: 'buildLodge'; kind: LodgeKind; x: number; z: number; rot: Rot; now: number }
   | { type: 'placeRoad'; cells: Cell[] }
   | { type: 'removeRoad'; cells: Cell[] }
+  // Decor on the grid (Docs/layout.md L5).
+  | { type: 'placeDecor'; kind: DecorKind; x: number; z: number }
+  | { type: 'moveDecor'; decorId: string; x: number; z: number }
+  | { type: 'removeDecor'; decorId: string }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
   | { type: 'autoMaterial'; material: MaterialName }
@@ -876,6 +882,15 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'removeRoad') {
     return removeRoad(state, action.cells)
   }
+  if (action.type === 'placeDecor') {
+    return placeDecor(state, action.kind, action.x, action.z)
+  }
+  if (action.type === 'moveDecor') {
+    return moveDecor(state, action.decorId, action.x, action.z)
+  }
+  if (action.type === 'removeDecor') {
+    return removeDecor(state, action.decorId)
+  }
   if (action.type === 'finishBuild') {
     return finishConstruction(state, Math.max(action.now, state.construction?.finishAt ?? action.now), [])
   }
@@ -1008,7 +1023,7 @@ function apply(state: GameState, action: GameAction): GameState {
     const now = state.lastTickAt
     const visitors = generateVisitors(
       state.seed + visitorNonce * progression.visitorNonceStride,
-      visitorCap(state.buildings.inn),
+      visitorRoom(state),
       townLevelOf(state).visitorPotential + retireeBonus(state, 'inn') + lighthousePotential(state),
       femaleChance(state),
       neededClasses(state, []),
@@ -1462,6 +1477,12 @@ export function visitorCap(innLevel: number): number {
   return villageRules.inn.visitorsByLevel[innLevel] ?? 0
 }
 
+// The inn's room for visitors, one more beside the tavern (Docs/layout.md L5).
+export function visitorRoom(state: GameState): number {
+  const base = visitorCap(state.buildings.inn)
+  return base > 0 ? base + neighbourBonus(state, 'visitors') : 0
+}
+
 // Beds by house level: room for five full parties and their children at the
 // top (2026-11-30); past the table, five more a level.
 export function bedCount(houseLevel: number): number {
@@ -1739,7 +1760,7 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   const bonus = retireeBonus(state, 'inn') + lighthousePotential(state)
   // A talent manager at the inn brings one more and doubles the gifted chance (Docs/growth.md).
   const scout = postHolder(state, 'talent')
-  const count = visitorCap(state.buildings.inn) + (scout ? postRules.talent.extraVisitors : 0)
+  const count = visitorRoom(state) + (scout ? postRules.talent.extraVisitors : 0)
   const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1, openClasses(state))
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
@@ -1899,6 +1920,25 @@ export function startLodge(state: GameState, kind: LodgeKind, spot: { x: number;
     layout: { ...paid.layout, lodges: [...paid.layout.lodges, lodge], roads: clearRoads(paid.layout.roads, lodgeRect(lodge)) },
     construction: { id: 'house', lodge: id, finishAt: now + Math.round(rule.ms * (1 - retireeBonus(state, 'hall'))) },
   }
+}
+
+// Buys a piece of decor and sets it down (Docs/layout.md L5).
+function placeDecor(state: GameState, kind: DecorKind, x: number, z: number): GameState {
+  const rule = layoutRules.decor.kinds[kind]
+  if (!rule) {
+    return { ...state, notice: 'missing' }
+  }
+  if (state.layout.decor.length >= decorCap(townLevelOf(state).level)) {
+    return { ...state, notice: 'decorCap' }
+  }
+  if (!Number.isInteger(x) || !Number.isInteger(z) || decorProblem(state.layout, x, z) != null) {
+    return { ...state, notice: 'badSpot' }
+  }
+  if (state.gold < rule.gold) {
+    return { ...state, notice: 'poor' }
+  }
+  const item = { id: nextDecorId(state.layout), kind, x, z }
+  return { ...state, notice: null, gold: state.gold - rule.gold, layout: { ...state.layout, decor: [...state.layout.decor, item] } }
 }
 
 function dungeonForMaterial(state: GameState): string | null {
@@ -2239,7 +2279,7 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
 }
 
 function scheduleVisitor(state: GameState, now: number): GameState {
-  if (state.visitors.length >= visitorCap(state.buildings.inn)) {
+  if (state.visitors.length >= visitorRoom(state)) {
     return state
   }
   const soon = now + villageRules.inn.arriveEveryMs
@@ -2291,7 +2331,9 @@ function giftBonus(state: GameState): number {
 function fatigueRecoveryRate(state: GameState): number {
   return (
     (lifeRules.fatigue.recoverPerHour + lifeRules.fatigue.recoverPerHouseLevel * Math.max(0, state.buildings.house - 1)) *
-    (1 + retireeBonus(state, 'house'))
+    (1 + retireeBonus(state, 'house')) *
+    // A charming place to sleep rests heroes faster (Docs/layout.md L5).
+    (1 + charmRest(state))
   )
 }
 
@@ -2914,8 +2956,13 @@ function startTreat(state: GameState, id: string, now: number): GameState {
   return {
     ...state,
     notice: null,
-    roster: state.roster.map((entry) => (entry.id === id ? { ...entry, treatAt: now + Math.round(lifeRules.treatMs * (1 - retireeBonus(state, 'temple'))) } : entry)),
+    roster: state.roster.map((entry) => (entry.id === id ? { ...entry, treatAt: now + Math.round(lifeRules.treatMs * (1 - retireeBonus(state, 'temple')) * (1 - neighbourBonus(state, 'heal'))) } : entry)),
   }
+}
+
+// The temple's price to raise the fallen, less beside the alchemist (Docs/layout.md L5).
+export function reviveCost(state: GameState): number {
+  return Math.round(lifeRules.reviveCost * (1 - neighbourBonus(state, 'heal')))
 }
 
 function startRevive(state: GameState, id: string, now: number): GameState {
@@ -2926,13 +2973,14 @@ function startRevive(state: GameState, id: string, now: number): GameState {
   if (!hero || hero.condition !== 'dead' || hero.deaths !== 1 || hero.resurrectAt != null) {
     return { ...state, notice: 'missing' }
   }
-  if (state.gold < lifeRules.reviveCost) {
+  const cost = reviveCost(state)
+  if (state.gold < cost) {
     return { ...state, notice: 'poor' }
   }
   return {
     ...state,
     notice: null,
-    gold: state.gold - lifeRules.reviveCost,
+    gold: state.gold - cost,
     roster: state.roster.map((entry) => (entry.id === id ? { ...entry, resurrectAt: now + Math.round(lifeRules.reviveMs * (1 - retireeBonus(state, 'temple'))) } : entry)),
   }
 }
@@ -3567,7 +3615,8 @@ function holdFestival(state: GameState): GameState {
   const before = new Map(state.roster.map((hero) => [hero.id, hero.morale ?? moraleRules.base]))
   // A tavern hosting the festival makes it bigger (Docs/tavern.md).
   const scale = festivalScale(state)
-  let roster = state.roster.map((hero) => feel(hero, 'joy', rules.morale * scale))
+  // A charming town makes it bigger still (Docs/layout.md L5).
+  let roster = state.roster.map((hero) => feel(hero, 'joy', rules.morale * scale * (1 + festivalCharm(state))))
   let materials = state.materials
   if (kind === 'summer') {
     roster = roster.map((hero) => (isChild(hero) || hero.condition === 'dead' ? hero : gainXp(hero, Math.round(xpToNext(hero.level) * rules.xpShare), { gear: false })))

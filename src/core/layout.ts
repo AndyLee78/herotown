@@ -11,13 +11,16 @@ export type Placement = { x: number; z: number; rot: Rot }
 export type LodgeKind = keyof typeof layoutFile.lodges.kinds
 export type Lodge = Placement & { id: string; kind: LodgeKind; built: boolean }
 export type Cell = [number, number]
-export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[] }
+export type DecorKind = keyof typeof layoutFile.decor.kinds
+export type Decor = { id: string; kind: DecorKind; x: number; z: number }
+export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[]; decor: Decor[] }
 export type Rect = { x: number; z: number; w: number; d: number }
 export type SpotProblem = 'outside' | 'reserved' | 'taken'
 
 export const layoutRules = layoutFile
 export const LAYOUT_BUILDINGS = Object.keys(layoutFile.footprints) as BuildingId[]
 export const LODGE_KINDS = Object.keys(layoutFile.lodges.kinds) as LodgeKind[]
+export const DECOR_KINDS = Object.keys(layoutFile.decor.kinds) as DecorKind[]
 // The park is open ground: people walk across it like a road (Docs/layout.md 3.3).
 const PARK: BuildingId = 'fountain'
 
@@ -102,10 +105,12 @@ function solids(layout: Pick<Layout, 'buildings' | 'lodges'>): { key: string; re
   ]
 }
 
-function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'>, self: string, rect: Rect): SpotProblem | null {
+function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor'>>, self: string, rect: Rect): SpotProblem | null {
   if (!onLand(rect)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(rect, area))) return 'reserved'
   if (solids(layout).some((other) => other.key !== self && overlaps(rect, other.rect))) return 'taken'
+  // Decor stands in the way too, except inside the park it belongs to (L5).
+  if (self !== `b:${PARK}` && (layout.decor ?? []).some((item) => `d:${item.id}` !== self && inside(rect, item.x, item.z))) return 'taken'
   return null
 }
 
@@ -250,9 +255,9 @@ export function defaultLayout(): Layout {
       const start = layoutFile.start[id]
       buildings[id] = { x: start.x, z: start.z, rot: start.rot as Rot }
     }
-    startLayout = { buildings, lodges: [], roads: defaultRoads({ buildings, lodges: [] }) }
+    startLayout = { buildings, lodges: [], decor: [], roads: defaultRoads({ buildings, lodges: [], decor: [] }) }
   }
-  return { buildings: { ...startLayout.buildings }, lodges: [], roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
+  return { buildings: { ...startLayout.buildings }, lodges: [], decor: [], roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
 }
 
 function readPlacement(raw: unknown): Placement | null {
@@ -285,24 +290,91 @@ export function readLayout(raw: unknown): Layout {
   }
   const seen = new Set<string>()
   const lodges = (Array.isArray(record.lodges) ? record.lodges : []).map(readLodge).filter((lodge): lodge is Lodge => lodge != null && !seen.has(lodge.id) && (seen.add(lodge.id), true))
-  let layout: Layout = { buildings, lodges, roads: [] }
+  let layout: Layout = { buildings, lodges, decor: [], roads: [] }
   if (!layoutValid(layout)) {
     // Keep the lodges that still fit beside the starting town.
-    const start = { buildings: fallback.buildings, lodges: [] as Lodge[], roads: [] as Cell[] }
+    const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], roads: [] }
     for (const lodge of lodges) if (lodgeSpotProblem(start, lodge.kind, lodge, lodge.id) == null) start.lodges.push(lodge)
     layout = start
   }
-  if (!Array.isArray(record.roads)) return { ...layout, roads: defaultRoads(layout) }
+  layout = { ...layout, roads: Array.isArray(record.roads) ? readRoads(layout, record.roads) : defaultRoads(layout) }
+  // Decor that no longer has room is dropped (a save from before L5 has none).
+  const decorSeen = new Set<string>()
+  for (const entry of Array.isArray(record.decor) ? record.decor : []) {
+    const item = readDecor(entry)
+    if (!item || decorSeen.has(item.id) || decorProblem(layout, item.x, item.z) != null) continue
+    decorSeen.add(item.id)
+    layout = { ...layout, decor: [...layout.decor, item] }
+  }
+  return layout
+}
+
+// Roads off the land, on the gate road or under something are dropped.
+function readRoads(layout: Layout, raw: unknown[]): Cell[] {
   const roads: Cell[] = []
   const laid = new Set<string>()
-  for (const cell of record.roads) {
+  for (const cell of raw) {
     if (!Array.isArray(cell) || !Number.isInteger(cell[0]) || !Number.isInteger(cell[1])) continue
     const [x, z] = cell as Cell
     if (laid.has(key(x, z)) || rectProblem(layout, '', { x, z, w: 1, d: 1 }) != null) continue
     laid.add(key(x, z))
     roads.push([x, z])
   }
-  return { ...layout, roads }
+  return roads
+}
+
+function readDecor(raw: unknown): Decor | null {
+  if (!raw || typeof raw !== 'object') return null
+  const { id, kind, x, z } = raw as Record<string, unknown>
+  if (typeof id !== 'string' || typeof kind !== 'string' || !DECOR_KINDS.includes(kind as DecorKind) || !Number.isInteger(x) || !Number.isInteger(z)) return null
+  return { id, kind: kind as DecorKind, x: x as number, z: z as number }
+}
+
+// The park's middle, kept clear round the fountain: the 2x2 in the centre
+// and a ring 'parkClear' wide.
+function parkMiddle(layout: Pick<Layout, 'buildings'>): Rect {
+  const park = rectOf(PARK, layout.buildings[PARK])
+  const ring = layoutFile.decor.parkClear
+  return { x: park.x + park.w / 2 - 1 - ring, z: park.z + park.d / 2 - 1 - ring, w: 2 + ring * 2, d: 2 + ring * 2 }
+}
+
+// Why a piece of decor cannot go on a cell, or null if it can: on open ground
+// off the roads, or on the park floor away from the fountain (L5).
+export function decorProblem(layout: Layout, x: number, z: number, decorId = ''): SpotProblem | null {
+  const cell = { x, z, w: 1, d: 1 }
+  if (!onLand(cell)) return 'outside'
+  if (layoutFile.reserved.some((area) => overlaps(cell, area))) return 'reserved'
+  if (layout.decor.some((item) => item.id !== decorId && item.x === x && item.z === z)) return 'taken'
+  if (layout.roads.some(([rx, rz]) => rx === x && rz === z)) return 'taken'
+  if (layoutFile.scenery.some(([sx, sz]) => sx === x && sz === z)) return 'taken'
+  const park = rectOf(PARK, layout.buildings[PARK])
+  if (inside(park, x, z)) return inside(parkMiddle(layout), x, z) ? 'taken' : null
+  if (solids(layout).some((other) => inside(other.rect, x, z))) return 'taken'
+  return null
+}
+
+export function decorCap(townLevel: number): number {
+  const cap = layoutFile.decor.cap
+  return cap[Math.max(0, Math.min(cap.length - 1, townLevel - 1))] ?? 0
+}
+
+export function nextDecorId(layout: Pick<Layout, 'decor'>): string {
+  const top = layout.decor.reduce((max, item) => Math.max(max, Number(item.id.replace(/^decor-/, '')) || 0), 0)
+  return `decor-${top + 1}`
+}
+
+// Moving decor is free; taking it up gives nothing back.
+export function moveDecor(state: GameState, decorId: string, x: number, z: number): GameState {
+  const item = state.layout.decor.find((entry) => entry.id === decorId)
+  if (!item || !Number.isInteger(x) || !Number.isInteger(z) || decorProblem(state.layout, x, z, decorId) != null) {
+    return { ...state, notice: 'badSpot' }
+  }
+  return { ...state, notice: null, layout: { ...state.layout, decor: state.layout.decor.map((entry) => (entry.id === decorId ? { ...entry, x, z } : entry)) } }
+}
+
+export function removeDecor(state: GameState, decorId: string): GameState {
+  if (!state.layout.decor.some((entry) => entry.id === decorId)) return { ...state, notice: 'missing' }
+  return { ...state, notice: null, layout: { ...state.layout, decor: state.layout.decor.filter((entry) => entry.id !== decorId) } }
 }
 
 // Whether a road may go on a cell: on the land, off the gate road, and not under anything.
@@ -311,7 +383,9 @@ export function canLayRoad(layout: Layout, x: number, z: number): boolean {
 }
 
 // What stands on a cell (its porch included), for picking on the placement screen.
-export function thingAt(layout: Layout, x: number, z: number): { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | null {
+export function thingAt(layout: Layout, x: number, z: number): { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | { kind: 'decor'; id: string } | null {
+  // Decor first: it may stand on the park floor.
+  for (const item of layout.decor) if (item.x === x && item.z === z) return { kind: 'decor', id: item.id }
   for (const id of LAYOUT_BUILDINGS) if (inside(rectOf(id, layout.buildings[id]), x, z)) return { kind: 'building', id }
   for (const lodge of layout.lodges) if (inside(lodgeRect(lodge), x, z)) return { kind: 'lodge', id: lodge.id }
   return null

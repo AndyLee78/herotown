@@ -1,6 +1,7 @@
 import { seasonedOf, TEST_IDS, veteranCap } from '../../core/veteran'
 import { BloodChips } from './houseScreens'
 import { xpToNext } from '../../core/hero'
+import { reviveCost } from '../../core/game'
 import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
 import { gainXp } from '../../core/dungeon'
@@ -274,8 +275,8 @@ export function Temple({ save, onAction, busy, onWatch, onSelectHero }: { save: 
                 </button>
               ) : null}
               {!reviving && hero.condition === 'dead' && hero.deaths === 1 ? (
-                <button type="button" className="btn gold" disabled={save.gold < lifeRules.reviveCost} onClick={() => onAction({ type: 'revive', id: hero.id, now: gameNow() })}>
-                  {t('ui.revive')} <Res kind="gold" amount={lifeRules.reviveCost} light />
+                <button type="button" className="btn gold" disabled={save.gold < reviveCost(save)} onClick={() => onAction({ type: 'revive', id: hero.id, now: gameNow() })}>
+                  {t('ui.revive')} <Res kind="gold" amount={reviveCost(save)} light />
                 </button>
               ) : null}
             </div>
@@ -821,8 +822,8 @@ function HeroDetail({
           </button>
         ) : null}
         {hero.condition === 'dead' && hero.deaths === 1 ? (
-          <button type="button" className="btn gold" disabled={save.gold < lifeRules.reviveCost} onClick={() => onAction({ type: 'revive', id: hero.id, now: gameNow() })}>
-            {t('ui.revive')} <Res kind="gold" amount={lifeRules.reviveCost} light />
+          <button type="button" className="btn gold" disabled={save.gold < reviveCost(save)} onClick={() => onAction({ type: 'revive', id: hero.id, now: gameNow() })}>
+            {t('ui.revive')} <Res kind="gold" amount={reviveCost(save)} light />
           </button>
         ) : null}
         {hero.age >= retirementRules.minAge && hero.condition !== 'dead' ? (

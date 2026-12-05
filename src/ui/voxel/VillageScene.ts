@@ -50,6 +50,7 @@ import {
   buildProsperityDecor,
   buildShrineRelic,
   buildTerrain,
+  buildDecor,
   buildToastTable,
   buildTownDecor,
   roadRoute,
@@ -212,6 +213,8 @@ export class VillageScene {
   private readonly actors = new THREE.Group()
   private terrain: THREE.Group | null = null
   private terrainKey: string | null = null
+  private decor: THREE.Group | null = null
+  private decorKey: string | null = null
   private layoutKey = ''
   // Where walkers may follow the roads: road, park and gate cells and doorsteps.
   private walkGrid: Set<string> | null = null
@@ -375,6 +378,20 @@ export class VillageScene {
     this.walkGrid = layout ? walkCells(layout) : null
   }
 
+  // Decor the player set down (Docs/layout.md L5); walkers go round it.
+  private syncDecor(layout: Layout | undefined) {
+    const key = JSON.stringify(layout?.decor ?? [])
+    if (key === this.decorKey) return
+    this.decorKey = key
+    if (this.decor) {
+      this.scene.remove(this.decor)
+      disposeTree(this.decor)
+    }
+    this.decor = buildDecor(layout?.decor ?? [])
+    this.scene.add(this.decor)
+    if (layout) this.walkGrid = walkCells(layout)
+  }
+
   // A far walk goes by the roads: onto the nearest road, along it, then off
   // to the target. Only the corners become waypoints.
   private planRoute(walker: Walker) {
@@ -424,6 +441,7 @@ export class VillageScene {
   update(props: VillageSceneProps) {
     this.syncLayout(props.layout)
     this.syncTerrain(props.layout)
+    this.syncDecor(props.layout)
     this.placement = props.placement ?? null
     this.onPlace = props.onPlace ?? null
     this.placementLayer.set(this.placement)

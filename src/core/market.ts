@@ -1,5 +1,6 @@
 import { alchemyRules, lootRules, magicRules, marketRules, retirementRules, smithRules } from './data'
 import type { GameState, MaterialName } from './game'
+import { neighbourBonus } from './charm'
 import { forgeGear } from './gear'
 import { seasonKey } from './nest'
 import { createRng } from './rng'
@@ -155,10 +156,12 @@ function recipeValue(recipeId: string): number {
 }
 
 // What a spare piece of gear fetches: part of what it took to make, more when enhanced.
-export function gearValue(gear: Gear): number {
+// With a state, a smith beside the market adds its share (Docs/layout.md L5).
+export function gearValue(gear: Gear, state?: GameState): number {
   // A unique fetches its own price (Docs/identity.md 5c).
   const unique = gear.unique ? lootRules.uniques.find((entry) => entry.id === gear.unique) : undefined
-  return Math.floor((unique ? unique.value : recipeValue(gear.recipeId)) * marketRules.gearSellRatio * (1 + gear.enhance * marketRules.enhanceSellBonus))
+  const pair = state ? 1 + neighbourBonus(state, 'gearSell') : 1
+  return Math.floor((unique ? unique.value : recipeValue(gear.recipeId)) * marketRules.gearSellRatio * (1 + gear.enhance * marketRules.enhanceSellBonus) * pair)
 }
 
 // What one bottle takes to brew: a batch makes several (review bb1c2cf).
@@ -181,10 +184,10 @@ export function sellGear(state: GameState, gearId: string): GameState {
   }
   // Only spare gear in the stash; what heroes wear stays on them.
   const gear = state.stash.find((item) => item.id === gearId)
-  if (!gear || gearValue(gear) <= 0) {
+  if (!gear || gearValue(gear, state) <= 0) {
     return { ...state, notice: 'missing' }
   }
-  return { ...state, notice: null, gold: state.gold + gearValue(gear), stash: state.stash.filter((item) => item.id !== gearId) }
+  return { ...state, notice: null, gold: state.gold + gearValue(gear, state), stash: state.stash.filter((item) => item.id !== gearId) }
 }
 
 export function sellPotion(state: GameState, potionId: PotionId, count: number): GameState {

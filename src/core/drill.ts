@@ -3,6 +3,7 @@ import { statueXp } from './monuments'
 import { automationRules, retirementRules, trainingRules } from './data'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
+import { neighbourBonus } from './charm'
 import { canDeploy, isChild, xpToNext } from './hero'
 import { canForget, normalizeLearned } from './skills'
 import { annexOf, houseRules } from './houses'
@@ -24,7 +25,8 @@ export function drillXp(state: GameState, hero: Hero): number {
   const share = trainingRules.shares.find((entry) => gap >= entry.gap)?.share ?? 0
   // A house with a training hall annex trains harder (Docs/bloodline.md 5.1).
   const hall = annexOf(state, hero) === 'hall' ? houseRules.annexes.hall.drillXp : 0
-  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp) * (1 + hall))
+  // Training beside the guild teaches a little more (Docs/layout.md L5).
+  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp) * (1 + hall) * (1 + neighbourBonus(state, 'drillXp')))
 }
 
 // The coach, a retired hero, helps everyone training (Docs/growth.md;

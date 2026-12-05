@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -151,6 +151,8 @@ export function walkCells(layout: Layout): Set<string> {
     if (id !== 'fountain') for (const [x, z] of doorstepOf(rectOf(id, spot), spot.rot)) cells.add(cellKey(x, z))
   }
   for (const lodge of layout.lodges) for (const [x, z] of doorstepOf(lodgeRect(lodge), lodge.rot)) cells.add(cellKey(x, z))
+  // Walkers go round decor on the park floor (Docs/layout.md L5).
+  for (const item of layout.decor ?? []) cells.delete(cellKey(item.x, item.z))
   return cells
 }
 
@@ -1368,6 +1370,51 @@ export function buildTownDecor(townLevel: number): THREE.Group {
     for (const side of [-1, 1] as const) {
       b.box(0.35, 0.12, 0.35, '#d9b54a', hall.x + side * 1.5, 2.15, hall.z + hall.d / 2 + 0.1)
     }
+  }
+  root.add(b.build())
+  return root
+}
+
+// Decor the player set down (Docs/layout.md L5): one model a cell.
+export function buildDecor(decor: readonly Decor[]): THREE.Group {
+  const root = new THREE.Group()
+  root.name = 'decor'
+  if (!decor.length) return root
+  const b = new Builder()
+  for (const item of decor) {
+    const x = item.x + 0.5
+    const z = item.z + 0.5
+    const y = groundTop(x, z)
+    // Each piece looks a little its own, but the same every time it is drawn.
+    const random = seeded(Math.abs(item.x * 73856093) ^ Math.abs(item.z * 19349663) ^ item.id.length)
+    const pick = (list: readonly string[]) => list[Math.floor(random() * list.length)] as string
+    b.within(x, y, z, 0, 0, 0, () => {
+      if (item.kind === 'flowers') {
+        b.box(0.86, 0.1, 0.86, '#7a5a40', 0, 0.05, 0).box(0.76, 0.06, 0.76, '#5d4433', 0, 0.11, 0)
+        const colors = [pick(['#f7a8c4', '#e0584f', '#ffffff']), pick(['#ffe27a', '#c9a0f0', '#ff9f5a'])]
+        for (let i = 0; i < 9; i += 1) {
+          const fx = ((i % 3) - 1) * 0.24
+          const fz = (Math.floor(i / 3) - 1) * 0.24
+          b.box(0.06, 0.16, 0.06, '#5f9a35', fx, 0.2, fz).box(0.14, 0.1, 0.14, colors[i % 2]!, fx, 0.32, fz)
+        }
+      } else if (item.kind === 'tree') {
+        const leaf = pick(['#7cb342', '#6fa83a', '#86bd4a'])
+        b.box(0.18, 0.5, 0.18, '#6d4c33', 0, 0.25, 0)
+          .box(0.8, 0.5, 0.8, leaf, 0, 0.72, 0)
+          .box(0.56, 0.4, 0.56, mixHex(leaf, '#ffffff', 0.12), 0, 1.12, 0)
+          .box(0.28, 0.24, 0.28, leaf, 0, 1.42, 0)
+      } else if (item.kind === 'bench') {
+        b.box(0.86, 0.08, 0.34, '#a56b3e', 0, 0.38, 0.05)
+          .box(0.86, 0.26, 0.07, '#8a5a32', 0, 0.58, -0.14)
+          .box(0.08, 0.34, 0.3, '#3a3a3a', -0.36, 0.17, 0.05)
+          .box(0.08, 0.34, 0.3, '#3a3a3a', 0.36, 0.17, 0.05)
+      } else {
+        b.box(0.3, 0.14, 0.3, '#6d6d6d', 0, 0.07, 0)
+          .box(0.1, 1.3, 0.1, '#3a3a3a', 0, 0.75, 0)
+          .box(0.22, 0.24, 0.22, '#ffd36b', 0, 1.5, 0, { glow: true })
+          .box(0.28, 0.05, 0.28, '#3a3a3a', 0, 1.65, 0)
+      }
+    })
   }
   root.add(b.build())
   return root

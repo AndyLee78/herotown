@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RotateCw } from 'lucide-react'
+import { RotateCw, Trash2 } from 'lucide-react'
 import type { BuildingId, GameAction, GameState } from '../../core/game'
 import { freshState, reduce, townLevelOf } from '../../core/game'
+import { charmRest, festivalCharm, nearPairs, NEIGHBOUR_PAIRS, type NeighbourPair } from '../../core/charm'
 import {
   buildingOnRoad,
   canLayRoad,
+  decorCap,
+  decorProblem,
+  DECOR_KINDS,
   doorstepOf,
   footprintOf,
   layoutRules,
@@ -22,6 +26,7 @@ import {
   spotProblem,
   thingAt,
   type Cell,
+  type DecorKind,
   type LodgeKind,
   type Placement,
   type Rect,
@@ -34,13 +39,21 @@ import type { PlacementInput, PlacementView } from '../voxel/placement'
 // buildings, build and move lodges, draw and take up roads. The screen holds
 // what is picked and where; the scene draws it and reports the finger.
 
-type Tab = 'buildings' | 'lodges' | 'roads'
-type Picked = { kind: 'building'; id: BuildingId } | { kind: 'lodge'; id: string } | { kind: 'new'; lodge: LodgeKind }
+type Tab = 'buildings' | 'lodges' | 'decor' | 'roads'
+type Picked =
+  | { kind: 'building'; id: BuildingId }
+  | { kind: 'lodge'; id: string }
+  | { kind: 'new'; lodge: LodgeKind }
+  | { kind: 'decor'; id: string }
+  | { kind: 'newDecor'; decor: DecorKind }
+
+const isDecor = (picked: Picked) => picked.kind === 'decor' || picked.kind === 'newDecor'
 type Draft = { picked: Picked; spot: Placement }
 
 const PARK: BuildingId = 'fountain'
 
 function sizeOf(save: GameState, picked: Picked, rot: Rot): { w: number; d: number } {
+  if (isDecor(picked)) return { w: 1, d: 1 }
   if (picked.kind === 'building') return footprintOf(picked.id, rot)
   if (picked.kind === 'new') return lodgeFootprint(picked.lodge, rot)
   const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
@@ -50,6 +63,7 @@ function sizeOf(save: GameState, picked: Picked, rot: Rot): { w: number; d: numb
 function rectFor(save: GameState, draft: Draft): Rect {
   const { picked, spot } = draft
   if (picked.kind === 'building') return rectOf(picked.id, spot)
+  if (isDecor(picked)) return { x: spot.x, z: spot.z, w: 1, d: 1 }
   const kind = picked.kind === 'new' ? picked.lodge : (save.layout.lodges.find((entry) => entry.id === picked.id)?.kind ?? 'cottage')
   return lodgeRect({ kind, ...spot })
 }
@@ -58,6 +72,8 @@ function actionFor(save: GameState, draft: Draft, now: number): GameAction {
   const { picked, spot } = draft
   if (picked.kind === 'building') return { type: 'moveBuilding', id: picked.id, ...spot }
   if (picked.kind === 'lodge') return { type: 'moveLodge', lodgeId: picked.id, ...spot }
+  if (picked.kind === 'decor') return { type: 'moveDecor', decorId: picked.id, x: spot.x, z: spot.z }
+  if (picked.kind === 'newDecor') return { type: 'placeDecor', kind: picked.decor, x: spot.x, z: spot.z }
   void save
   return { type: 'buildLodge', kind: picked.lodge, ...spot, now }
 }
@@ -66,6 +82,8 @@ function problemOf(save: GameState, draft: Draft): SpotProblem | null {
   const { picked, spot } = draft
   if (picked.kind === 'building') return spotProblem(save.layout, picked.id, spot)
   if (picked.kind === 'new') return lodgeSpotProblem(save.layout, picked.lodge, spot)
+  if (picked.kind === 'decor') return decorProblem(save.layout, spot.x, spot.z, picked.id)
+  if (picked.kind === 'newDecor') return decorProblem(save.layout, spot.x, spot.z)
   const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
   return lodge ? lodgeSpotProblem(save.layout, lodge.kind, spot, lodge.id) : 'taken'
 }
@@ -87,6 +105,33 @@ function lodgeStart(save: GameState, kind: LodgeKind): Placement | null {
     free ??= spot
   }
   return free
+}
+
+// The free cell for decor nearest a point (the main house by default).
+function decorStart(save: GameState, near?: Cell): Placement | null {
+  const house = rectOf('house', save.layout.buildings.house)
+  const [cx, cz] = near ?? [house.x + house.w / 2, house.z + house.d / 2]
+  const land = layoutRules.land
+  let best: Placement | null = null
+  let far = Infinity
+  for (let x = land.minX; x < land.maxX; x += 1) {
+    for (let z = land.minZ; z < land.maxZ; z += 1) {
+      const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz)
+      if (d < far && decorProblem(save.layout, x, z) == null) {
+        far = d
+        best = { x, z, rot: 0 }
+      }
+    }
+  }
+  return best
+}
+
+// What the layout does for the town now: the charm bonuses and the
+// neighbour pairs near enough (Docs/layout.md L5).
+export type Effects = { rest: number; festival: number; pairs: NeighbourPair[] }
+
+export function effectsOf(save: GameState): Effects {
+  return { rest: charmRest(save), festival: festivalCharm(save), pairs: nearPairs(save.layout) }
 }
 
 // The cells a finger crossed from one cell to the next, one step at a time.
@@ -140,6 +185,14 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
         const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
         return setDraft(lodge ? { picked, spot: { x: lodge.x, z: lodge.z, rot: lodge.rot } } : null)
       }
+      if (picked.kind === 'decor') {
+        const item = save.layout.decor.find((entry) => entry.id === picked.id)
+        return setDraft(item ? { picked, spot: { x: item.x, z: item.z, rot: 0 } } : null)
+      }
+      if (picked.kind === 'newDecor') {
+        const spot = decorStart(save)
+        return setDraft(spot ? { picked, spot } : null)
+      }
       const spot = lodgeStart(save, picked.lodge)
       setDraft(spot ? { picked, spot } : null)
     },
@@ -155,7 +208,7 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
 
   const rotate = useCallback(() => {
     setDraft((current) => {
-      if (!current) return current
+      if (!current || isDecor(current.picked)) return current
       const before = sizeOf(save, current.picked, current.spot.rot)
       const rot = ((current.spot.rot + 1) % 4) as Rot
       const after = sizeOf(save, current.picked, rot)
@@ -168,9 +221,22 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
 
   const confirm = useCallback(() => {
     if (!draft) return
-    apply(actionFor(save, draft, now()))
+    const action = actionFor(save, draft, now())
+    apply(action)
+    // New decor stays in hand on the next free cell, to set down several.
+    if (draft.picked.kind === 'newDecor') {
+      const after = reduce(save, action)
+      const next = after.notice == null ? decorStart(after, [draft.spot.x + 0.5, draft.spot.z + 0.5]) : null
+      return setDraft(next ? { ...draft, spot: next } : null)
+    }
     setDraft(null)
   }, [apply, draft, now, save])
+
+  const remove = useCallback(() => {
+    if (draft?.picked.kind !== 'decor') return
+    apply({ type: 'removeDecor', decorId: draft.picked.id })
+    setDraft(null)
+  }, [apply, draft])
 
   // What the move would do, tried on the real rules without keeping it.
   const preview = useMemo(() => {
@@ -178,23 +244,27 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     const rect = rectFor(save, draft)
     const problem = problemOf(save, draft)
     const tried = reduce(save, actionFor(save, draft, now()))
-    let road = false
+    let road = true
     if (draft.picked.kind === 'building') road = buildingOnRoad(tried.layout, draft.picked.id)
     else if (draft.picked.kind === 'lodge') {
       const id = draft.picked.id
       const lodge = tried.layout.lodges.find((entry) => entry.id === id)
       road = lodge ? lodgeOnRoad(tried.layout, lodge) : false
-    } else road = lodgeOnRoad(save.layout, { kind: draft.picked.lodge, ...draft.spot })
-    // A new lodge must pass every rule; a move only needs room.
-    const refused = draft.picked.kind === 'new' ? tried.notice : problem ? 'badSpot' : null
-    return { rect, problem, road, refused, ok: refused == null }
+    } else if (draft.picked.kind === 'new') road = lodgeOnRoad(save.layout, { kind: draft.picked.lodge, ...draft.spot })
+    // New things must pass every rule; a move only needs room.
+    const refused = draft.picked.kind === 'new' || draft.picked.kind === 'newDecor' ? tried.notice : problem ? 'badSpot' : null
+    // What changes for the town, shown before it is kept.
+    const effects = refused == null ? { before: effectsOf(save), after: effectsOf(tried) } : null
+    return { rect, problem, road, refused, ok: refused == null, effects }
   }, [draft, now, save])
 
   const view: PlacementView | null = useMemo(() => {
     if (!active || !loaded) return null
     const ghost =
       draft && preview
-        ? { rect: preview.rect, body: splitPorch(preview.rect, draft.spot.rot).body, step: doorstepOf(preview.rect, draft.spot.rot), ok: preview.ok }
+        ? isDecor(draft.picked)
+          ? { rect: preview.rect, body: preview.rect, step: [], ok: preview.ok }
+          : { rect: preview.rect, body: splitPorch(preview.rect, draft.spot.rot).body, step: doorstepOf(preview.rect, draft.spot.rot), ok: preview.ok }
         : null
     const laid = new Set(save.layout.roads.map(([x, z]) => `${x},${z}`))
     const paint = stroke.filter(([x, z]) => (roadTool === 'road' ? !laid.has(`${x},${z}`) && canLayRoad(save.layout, x, z) : laid.has(`${x},${z}`)))
@@ -248,9 +318,12 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
       if (phase !== 'tap') return
       // A tap on another building or lodge picks it; elsewhere it moves what is picked.
       const thing = thingAt(save.layout, cell[0], cell[1])
-      const same = draft && thing && ((draft.picked.kind === 'building' && thing.kind === 'building' && draft.picked.id === thing.id) || (draft.picked.kind === 'lodge' && thing.kind === 'lodge' && draft.picked.id === thing.id))
-      if (thing && !same && (tab === 'buildings' ? thing.kind === 'building' : thing.kind === 'lodge')) {
-        pick(thing.kind === 'building' ? { kind: 'building', id: thing.id } : { kind: 'lodge', id: thing.id })
+      const same = draft && thing && draft.picked.kind === thing.kind && 'id' in draft.picked && draft.picked.id === thing.id
+      const wanted = tab === 'buildings' ? 'building' : tab === 'lodges' ? 'lodge' : 'decor'
+      // Setting down new decor: a tap on a free cell moves it, never picks.
+      const placingDecor = draft?.picked.kind === 'newDecor'
+      if (thing && !same && thing.kind === wanted && !placingDecor) {
+        pick(thing.kind === 'building' ? { kind: 'building', id: thing.id } : thing.kind === 'lodge' ? { kind: 'lodge', id: thing.id } : { kind: 'decor', id: thing.id })
         return
       }
       if (thing && !draft && tab === 'buildings' && thing.kind === 'lodge') {
@@ -297,6 +370,7 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     pick,
     rotate,
     confirm,
+    remove,
     roadTool,
     setRoadTool,
     stroke: view?.paint ?? [],
@@ -314,6 +388,12 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
   const statusText = (): { text: string; tone: 'ok' | 'warn' | 'bad' } | null => {
     if (!draft || !preview) return null
     if (preview.problem) return { text: t(`place.${preview.problem}`), tone: 'bad' }
+    if (draft.picked.kind === 'newDecor') {
+      if (preview.refused === 'decorCap') return { text: t('place.decorFull'), tone: 'bad' }
+      if (preview.refused) return { text: t(`result.${preview.refused}`), tone: 'bad' }
+      return { text: t('place.decorCost', { gold: layoutRules.decor.kinds[draft.picked.decor].gold }), tone: 'ok' }
+    }
+    if (draft.picked.kind === 'decor') return { text: t('place.ok'), tone: 'ok' }
     if (draft.picked.kind === 'new') {
       if (preview.refused === 'noRoad') return { text: t('place.noRoadLodge'), tone: 'bad' }
       if (preview.refused === 'building') return { text: t('place.lodgeBusy'), tone: 'bad' }
@@ -325,6 +405,11 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
   const status = statusText()
   const nameOf = (picked: Picked): string => {
     if (picked.kind === 'building') return t(`building.${picked.id}`)
+    if (picked.kind === 'newDecor') return t(`place.decorKinds.${picked.decor}`)
+    if (picked.kind === 'decor') {
+      const item = save.layout.decor.find((entry) => entry.id === picked.id)
+      return item ? t(`place.decorKinds.${item.kind}`) : ''
+    }
     if (picked.kind === 'new') return t(`place.kinds.${picked.lodge}`)
     const lodge = save.layout.lodges.find((entry) => entry.id === picked.id)
     return lodge ? t(`place.kinds.${lodge.kind}`) : ''
@@ -334,13 +419,35 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
     return [t('place.gold', { amount: rule.gold }), t('resource.wood', { amount: rule.wood }), t('resource.stone', { amount: rule.stone }), ...(rule.iron ? [t('resource.iron', { amount: rule.iron })] : [])].join(' · ')
   }
   const roadGold = placing.stroke.length * layoutRules.roads.gold
+  const now = effectsOf(save)
+  const pct = (value: number) => Math.round(value * 100)
+  const pairText = (pair: NeighbourPair) => `${t(`building.${pair.a}`)}+${t(`building.${pair.b}`)}: ${t(`place.pairEffect.${pair.effect}`)}`
+  const pairKey = (pair: NeighbourPair) => `${pair.a}-${pair.b}`
+  // Before → after, in green when it gets better and red when worse.
+  const changes = (): { text: string; tone: 'up' | 'down' }[] => {
+    const effects = preview?.effects
+    if (!effects) return []
+    const { before, after } = effects
+    const list: { text: string; tone: 'up' | 'down' }[] = []
+    for (const [key, from, to] of [['rest', before.rest, after.rest], ['festival', before.festival, after.festival]] as const) {
+      if (pct(from) !== pct(to)) list.push({ text: t(`place.effect.${key}`, { from: pct(from), to: pct(to) }), tone: to > from ? 'up' : 'down' })
+    }
+    const had = new Set(before.pairs.map(pairKey))
+    const has = new Set(after.pairs.map(pairKey))
+    for (const pair of after.pairs) if (!had.has(pairKey(pair))) list.push({ text: t('place.pairOn', { pair: pairText(pair) }), tone: 'up' })
+    for (const pair of before.pairs) if (!has.has(pairKey(pair))) list.push({ text: t('place.pairOff', { pair: pairText(pair) }), tone: 'down' })
+    return list
+  }
+  const changeList = changes()
+  const decorCount = save.layout.decor.length
+  const decorRoom = decorCap(level)
 
   return (
     <section className="place-panel" aria-label={t('place.title')}>
       <header className="place-head">
         <strong>{t('place.title')}</strong>
         <div className="place-tabs" role="tablist">
-          {(['buildings', 'lodges', 'roads'] as const).map((id) => (
+          {(['buildings', 'lodges', 'decor', 'roads'] as const).map((id) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => placing.setTab(id)}>
               {t(`place.tabs.${id}`)}
             </button>
@@ -355,18 +462,34 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
         <div className="place-body">
           <p className="place-name">
             <strong>{nameOf(draft.picked)}</strong>
-            <span className="muted">{t('place.moveHint')}</span>
+            <span className="muted">{isDecor(draft.picked) ? t('place.decorMoveHint') : t('place.moveHint')}</span>
           </p>
           {status ? <p className={`place-status ${status.tone}`}>{status.text}</p> : null}
+          {changeList.length ? (
+            <ul className="place-changes">
+              {changeList.map((change) => (
+                <li key={change.text} className={change.tone}>
+                  {change.text}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="place-actions">
-            <button type="button" className="btn" onClick={placing.rotate}>
-              <RotateCw size={16} aria-hidden="true" /> {t('place.rotate')}
-            </button>
+            {isDecor(draft.picked) ? null : (
+              <button type="button" className="btn" onClick={placing.rotate}>
+                <RotateCw size={16} aria-hidden="true" /> {t('place.rotate')}
+              </button>
+            )}
+            {draft.picked.kind === 'decor' ? (
+              <button type="button" className="btn danger" onClick={placing.remove}>
+                <Trash2 size={16} aria-hidden="true" /> {t('place.decorRemove')}
+              </button>
+            ) : null}
             <button type="button" className="btn" onClick={() => placing.pick(null)}>
               {t('place.cancel')}
             </button>
             <button type="button" className="btn primary" disabled={!preview?.ok} onClick={placing.confirm}>
-              {draft.picked.kind === 'new' ? t('place.build') : t('place.confirm')}
+              {draft.picked.kind === 'new' ? t('place.build') : draft.picked.kind === 'newDecor' ? t('place.put') : t('place.confirm')}
             </button>
           </div>
         </div>
@@ -383,6 +506,41 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
           <p className={missing.length ? 'place-status warn' : 'place-status ok'}>
             {missing.length ? t('place.roadless', { names: missing.map((id) => t(`building.${id}`)).join(', ') }) : t('place.allJoined')}
           </p>
+          <div className="place-pairs">
+            <strong>{t('place.pairsTitle')}</strong>
+            <ul>
+              {NEIGHBOUR_PAIRS.map((pair) => {
+                const near = now.pairs.some((entry) => pairKey(entry) === pairKey(pair))
+                const built = save.buildings[pair.a] >= 1 && save.buildings[pair.b] >= 1
+                return (
+                  <li key={pairKey(pair)} className={near ? (built ? 'up' : 'wait') : 'muted'}>
+                    {pairText(pair)}
+                    {near ? (built ? '' : ` · ${t('place.pairUnbuilt')}`) : ` · ${t('place.pairFar')}`}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+      ) : tab === 'decor' ? (
+        <div className="place-body">
+          <p className="muted">
+            {t('place.decorCount', { count: decorCount, cap: decorRoom })} · {t('place.decorHint')}
+          </p>
+          <div className="place-cards">
+            {DECOR_KINDS.map((kind) => {
+              const rule = layoutRules.decor.kinds[kind]
+              return (
+                <button key={kind} type="button" className="place-card" disabled={decorCount >= decorRoom || save.gold < rule.gold} onClick={() => placing.pick({ kind: 'newDecor', decor: kind })}>
+                  <strong>{t(`place.decorKinds.${kind}`)}</strong>
+                  <span>{t('place.decorCharm', { charm: rule.charm })}</span>
+                  <span className="muted">{t('place.gold', { amount: rule.gold })}</span>
+                </button>
+              )
+            })}
+          </div>
+          {decorCount >= decorRoom ? <p className="place-status warn">{t('place.decorFull')}</p> : null}
+          <p className="place-status ok">{t('place.charmNow', { rest: pct(now.rest), festival: pct(now.festival) })}</p>
         </div>
       ) : tab === 'lodges' ? (
         <div className="place-body">

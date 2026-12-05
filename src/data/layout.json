@@ -32,6 +32,38 @@
       "manor": { "w": 4, "d": 3, "beds": 10, "town": 8, "gold": 800, "wood": 420, "stone": 320, "iron": 40, "ms": 3600000 }
     }
   },
+  "_scenery": "Cells under the fixed trees, lamps, well and picnic table drawn in src/ui/voxel/world.ts (TREE_SPOTS, LAMP_SPOTS, WELL_SPOT, PICNIC_SPOT). Decor cannot go there.",
+  "scenery": [[-14,-2],[-14,3],[-14,10],[-5,-14],[4,-14],[14,4],[13,8],[13,13],[-14,13],[14,-14],[-15,-14],[3,14],[-14,-7],[-5,14],[-4,-4],[3,-4],[-4,3],[3,3],[4,-5],[2,10],[-6,-12],[-5,-12],[-6,-11],[-5,-11],[10,9],[11,9],[10,10],[11,10]],
+  "decor": {
+    "_comment": "Small things set on open ground or the park floor (Docs/layout.md 3.6, stage L5). Each takes one cell, costs 'gold' once, and adds 'charm' to everything within 'reach' cells of it. Moving one is free; taking one up gives nothing back. 'cap' is how many a town may have, by town level 1-10. The park keeps the cells round its fountain ('parkClear', a ring this many cells wide round the middle 2x2) free.",
+    "cap": [4, 6, 8, 10, 12, 15, 18, 21, 24, 30],
+    "reach": 2,
+    "parkClear": 1,
+    "kinds": {
+      "flowers": { "gold": 20, "charm": 2 },
+      "tree": { "gold": 25, "charm": 2 },
+      "bench": { "gold": 30, "charm": 2 },
+      "lamp": { "gold": 40, "charm": 3 }
+    }
+  },
+  "charm": {
+    "_comment": "What charm does (Docs/layout.md 3.6, stage L5). The park adds 'park.base' + 'park.perLevel' a fountain level to whatever is within 'park.reach' cells. Rest: the average charm round the main house and the built lodges speeds fatigue recovery by 'restPerCharm' a point, up to 'restMax'. Festival: the charm of all the decor (the park is every town's, so it does not count) lifts the festival's morale by 'festivalPerCharm' a point, up to 'festivalMax'.",
+    "park": { "base": 4, "perLevel": 2, "reach": 2 },
+    "restPerCharm": 0.01,
+    "restMax": 0.15,
+    "festivalPerCharm": 0.005,
+    "festivalMax": 0.3
+  },
+  "neighbours": {
+    "_comment": "Pairs of built buildings that help each other when their spots (porch included) are at most 'gap' cells apart (Docs/layout.md 3.4, stage L5; the starting town has no pair). gearSell: spare gear sells for more; heal: the temple revives for less gold and treats faster; visitors: more visitors at the inn; drillXp: training gives more XP.",
+    "gap": 1,
+    "pairs": [
+      { "a": "smith", "b": "market", "effect": "gearSell", "value": 0.05 },
+      { "a": "alchemy", "b": "temple", "effect": "heal", "value": 0.1 },
+      { "a": "inn", "b": "tavern", "effect": "visitors", "value": 1 },
+      { "a": "training", "b": "guild", "effect": "drillXp", "value": 0.05 }
+    ]
+  },
   "start": {
     "hall": { "x": -12, "z": -12, "rot": 0 },
     "temple": { "x": -3, "z": -12, "rot": 0 },
