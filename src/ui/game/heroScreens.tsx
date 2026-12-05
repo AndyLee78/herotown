@@ -1,5 +1,5 @@
 import { seasonedOf, TEST_IDS, veteranCap } from '../../core/veteran'
-import { BloodChips } from './houseScreens'
+import { BloodChips, HeroHousePerks } from './houseScreens'
 import { xpToNext } from '../../core/hero'
 import { reviveCost } from '../../core/game'
 import { atLevelCap } from '../../core/growth'
@@ -900,6 +900,7 @@ function FamilyPanel({
         )}
       </p>
       {showBlood ? <BloodChips blood={hero.blood} /> : null}
+      <HeroHousePerks save={save} hero={hero} />
       {house ? (
         <p className="muted">{t('family.legends', { count: familyLegends(save, house).length, bonus: legendBonus(save, house) })}</p>
       ) : null}

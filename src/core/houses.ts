@@ -341,6 +341,26 @@ export function perkOf(state: GameState, hero: Hero): HousePerk | undefined {
   return { houseId: house.id, bloodline: house.bloodline, stage, ...(house.annex ? { annex: house.annex } : {}) }
 }
 
+// The houses a party carries and which of their perks it gets (Docs/bloodline.md
+// 7, shown on the party screen 2026-12-05): the bond needs two of one house,
+// the house skill one member at the skill level, the secret art stage 5.
+export type PartyHouse = { houseId: string; name: string; bloodline: BloodlineId; stage: number; members: number; bond: boolean; skill: boolean; secret: boolean }
+
+export function partyHouses(state: GameState, heroes: Hero[]): PartyHouse[] {
+  const found = new Map<string, PartyHouse>()
+  for (const hero of heroes) {
+    const perk = perkOf(state, hero)
+    if (!perk || perk.stage < 1) continue
+    const name = state.houses.find((house) => house.id === perk.houseId)?.name ?? ''
+    const entry = found.get(perk.houseId) ?? { houseId: perk.houseId, name, bloodline: perk.bloodline, stage: perk.stage, members: 0, bond: false, skill: false, secret: perk.stage >= 5 }
+    entry.members += 1
+    entry.bond = entry.stage >= 2 && entry.members >= 2
+    if (entry.stage >= 3 && hero.level >= houseRules.perks.skillLevel) entry.skill = true
+    found.set(perk.houseId, entry)
+  }
+  return [...found.values()]
+}
+
 export function annexOf(state: GameState, hero: Hero): AnnexId | undefined {
   return homeOf(state, hero)?.annex
 }

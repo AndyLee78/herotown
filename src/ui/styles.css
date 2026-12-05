@@ -3097,6 +3097,11 @@ button.chip {
 .perks summary { cursor: pointer; font-weight: 600; }
 .perks ul { margin: 0.4rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.88rem; }
 .perks .perk-on { color: var(--good, #3f8a2c); }
+/* House perks on the party and hero screens (Docs/bloodline.md 7, 2026-12-05). */
+.party-houses { display: grid; gap: 0.4rem; }
+.party-house { display: grid; gap: 0.2rem; }
+.perk-rows { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.15rem; font-size: 0.86rem; }
+.perk-rows .perk-on { color: var(--good, #3f8a2c); }
 
 /* ---------- Small always-on-top window (Docs/layout.md 5A) ---------- */
 

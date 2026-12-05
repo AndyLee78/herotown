@@ -21,6 +21,8 @@ import {
   houseStage,
   housing,
   nextStageFame,
+  partyHouses,
+  perkOf,
   plotCount,
   type AnnexId,
   type Blood,
@@ -30,6 +32,7 @@ import {
   type House,
 } from '../../core'
 import type { BloodlineId, Hero } from '../../core/types'
+import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
 import { Bar, Chip, CostList, Portrait, affordable, useNow, waitLabel } from './kit'
 
@@ -136,7 +139,7 @@ function HouseCard({ save, house, beds, busy, onAction, onSelectHero }: { save: 
       </div>
       <p className="muted">{t('houses.fameParts', { births: fame.births, adults: fame.adults, feats: fame.feats, legends: fame.legends })}</p>
       {capped ? <p className="banner">{t('houses.capped')}</p> : null}
-      <Perks house={house} stage={stage} />
+      <Perks house={house} stage={stage} fame={fame.total} />
       <Annex house={house} onAction={onAction} />
       {house.estate === 0 ? <p className="muted">{t('houses.noEstate')}</p> : null}
       <div className="chips">
@@ -290,24 +293,97 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
 const pct = (value: number | undefined) => Math.round((value ?? 0) * 100)
 const first = (table: Record<string, number> | undefined) => Object.values(table ?? {})[0]
 
+// One perk of a bloodline in words, for the house, party and hero screens.
+function perkText(t: TFunction, kind: 'passive' | 'bond' | 'skill' | 'secret', line: string): string {
+  const { passive, bond, skill } = houseRules.perks
+  if (kind === 'passive') return t(`perk.passive.${line}`, { v: pct(first(passive[line as keyof typeof passive])) })
+  if (kind === 'bond') return t(`perk.bond.${line}`, { v: pct(first(bond[line as keyof typeof bond])) })
+  if (kind === 'skill') return t(`perk.skill.${line}.text`, { v: pct(first(skill[line as keyof typeof skill])) })
+  return t(`perk.secret.${line}`)
+}
+
+type PerkRow = { key: string; on: boolean; text: string }
+
+function PerkRows({ rows }: { rows: PerkRow[] }) {
+  return <ul className="perk-rows">{rows.map((row) => <li key={row.key} className={row.on ? 'perk-on' : 'muted'}>{row.on ? '✓ ' : ''}{row.text}</li>)}</ul>
+}
+
+// The house perks a party gets as it stands (Docs/bloodline.md 7, 2026-12-05):
+// active ones ticked, the bond and the skill hinted while one step short.
+export function PartyHousePerks({ save, heroes }: { save: GameState; heroes: Hero[] }) {
+  const { t } = useTranslation()
+  const houses = partyHouses(save, heroes)
+  if (houses.length === 0) return null
+  return (
+    <div className="party-houses">
+      {houses.map((house) => {
+        const line = house.bloodline
+        const skillName = t(`perk.skill.${line}.name`)
+        const rows: PerkRow[] = [{ key: 'passive', on: true, text: t('houses.perkLine.passive', { text: perkText(t, 'passive', line) }) }]
+        if (house.stage >= 2) rows.push(house.bond
+          ? { key: 'bond', on: true, text: t('houses.perkLine.bond', { text: perkText(t, 'bond', line) }) }
+          : { key: 'bond', on: false, text: t('houses.perkLine.bondHint', { text: perkText(t, 'bond', line) }) })
+        if (house.stage >= 3) rows.push(house.skill
+          ? { key: 'skill', on: true, text: t('houses.perkLine.skill', { name: skillName, text: perkText(t, 'skill', line) }) }
+          : { key: 'skill', on: false, text: t('houses.perkLine.skillHint', { name: skillName, level: houseRules.perks.skillLevel }) })
+        if (house.secret) rows.push({ key: 'secret', on: true, text: t('houses.perkLine.secret', { text: perkText(t, 'secret', line) }) })
+        return (
+          <div key={house.houseId} className="party-house">
+            <span className="chips"><Chip tone="info">{t('houses.perkLine.house', { name: house.name, stage: house.stage })}</Chip><Chip>{t('houses.perkLine.members', { count: house.members })}</Chip></span>
+            <PerkRows rows={rows} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// What one hero gets from their house (Docs/bloodline.md 7, 2026-12-05).
+export function HeroHousePerks({ save, hero }: { save: GameState; hero: Hero }) {
+  const { t } = useTranslation()
+  const perk = perkOf(save, hero)
+  if (!perk || perk.stage < 1) return null
+  const line = perk.bloodline
+  const skillName = t(`perk.skill.${line}.name`)
+  const rows: PerkRow[] = [{ key: 'passive', on: true, text: t('houses.perkLine.passive', { text: perkText(t, 'passive', line) }) }]
+  if (perk.stage >= 2) rows.push({ key: 'bond', on: false, text: t('houses.perkLine.bondWith', { text: perkText(t, 'bond', line) }) })
+  if (perk.stage >= 3) rows.push(hero.level >= houseRules.perks.skillLevel
+    ? { key: 'skill', on: true, text: t('houses.perkLine.skill', { name: skillName, text: perkText(t, 'skill', line) }) }
+    : { key: 'skill', on: false, text: t('houses.perkLine.skillAt', { name: skillName, level: houseRules.perks.skillLevel }) })
+  if (perk.stage >= 4) rows.push({ key: 'legacy', on: true, text: t('houses.perkLine.legacy') })
+  if (perk.stage >= 5) rows.push({ key: 'secret', on: true, text: t('houses.perkLine.secret', { text: perkText(t, 'secret', line) }) })
+  return (
+    <div className="party-house">
+      <span className="chips"><Chip tone="info">{t('houses.perkLine.stage', { stage: perk.stage })}</Chip></span>
+      <PerkRows rows={rows} />
+    </div>
+  )
+}
+
 // What each crest stage gives this house (Docs/bloodline.md 7).
-function Perks({ house, stage }: { house: House; stage: number }) {
+function Perks({ house, stage, fame }: { house: House; stage: number; fame: number }) {
   const { t } = useTranslation()
   const line = house.bloodline
-  const { passive, bond, skill, skillLevel } = houseRules.perks
   const rows = [
-    t('houses.perk.s1', { text: t(`perk.passive.${line}`, { v: pct(first(passive[line])) }) }),
-    t('houses.perk.s2', { text: t(`perk.bond.${line}`, { v: pct(first(bond[line])) }) }),
-    t('houses.perk.s3', { name: t(`perk.skill.${line}.name`), level: skillLevel, text: t(`perk.skill.${line}.text`, { v: pct(first(skill[line])) }) }),
+    t('houses.perk.s1', { text: perkText(t, 'passive', line) }),
+    t('houses.perk.s2', { text: perkText(t, 'bond', line) }),
+    t('houses.perk.s3', { name: t(`perk.skill.${line}.name`), level: houseRules.perks.skillLevel, text: perkText(t, 'skill', line) }),
     t('houses.perk.s4'),
-    t('houses.perk.s5', { text: t(`perk.secret.${line}`) }),
+    t('houses.perk.s5', { text: perkText(t, 'secret', line) }),
   ]
+  const need = nextStageFame(stage)
+  // What the next stage still waits for: fame, the estate level, or both.
+  const next = need == null ? null : [
+    fame < need ? t('houses.perkLine.needFame', { fame, need }) : null,
+    house.estate < stage + 1 ? t('houses.perkLine.needEstate', { level: stage + 1 }) : null,
+  ].filter(Boolean).join(' · ')
   return (
-    <details className="perks">
+    <details className="perks" open={stage >= 1}>
       <summary>{t('houses.perk.title', { stage })}</summary>
       <ul>
         {rows.map((row, index) => <li key={index} className={index < stage ? 'perk-on' : 'muted'}>{index < stage ? '✓ ' : ''}{row}</li>)}
       </ul>
+      {next ? <p className="muted">{t('houses.perkLine.next', { stage: stage + 1, what: next })}</p> : null}
     </details>
   )
 }

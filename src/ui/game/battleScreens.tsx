@@ -8,6 +8,7 @@ import { TitleAwards } from './titleBadges'
 import { ChevronLeft, Clock, Lock } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
+import { PartyHousePerks } from './houseScreens'
 import { useTranslation } from 'react-i18next'
 import { autoStatus,
   POTION_IDS,
@@ -52,6 +53,7 @@ import { autoStatus,
   tripRoom,
   lowMorale,
   lifeRules,
+  perkOf,
 } from '../../core'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
@@ -904,6 +906,7 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
   return (
     <div className="column">
       <PartyNotes heroes={members} />
+      <PartyHousePerks save={save} heroes={members} />
       <CaptainPicker save={save} presetId={preset.id} onAction={onAction} />
       <div className="split wide-right editor">
       <div className="column">
@@ -942,6 +945,7 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
                   <span className="chips">
                     <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                     <Chip>{t('ui.level', { level: hero.level })}</Chip>
+                    {hero.family && (perkOf(save, hero)?.stage ?? 0) >= 1 ? <Chip>{t('houses.houseOf', { name: hero.family })}</Chip> : null}
                     {hero.expecting ? <Chip tone="info">{t('battle.expecting')}</Chip> : null}
                     {fit !== 0 ? <Chip tone={fit > 0 ? 'good' : 'bad'}>{t(fit > 0 ? 'personality.fit' : 'personality.clash', { percent: Math.abs(fit) })}</Chip> : null}
                   </span>

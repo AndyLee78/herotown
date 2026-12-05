@@ -5,7 +5,7 @@ import { forecastChild } from './family'
 import { freshState, reduce, withBonds, type GameState } from './game'
 import { heirloomBonus } from './heirloom'
 import { createHero } from './hero'
-import { houseRules, houseStage, type House } from './houses'
+import { houseRules, houseStage, partyHouses, type House } from './houses'
 import type { Gear, Hero, PartyMember } from './types'
 
 // House perks and annexes (Docs/bloodline.md 5.1 and 7, stage G4).
@@ -81,5 +81,17 @@ describe('house perks', () => {
     expect(houseStage(state, state.houses[0]!)).toBe(4)
     expect(heirloomBonus(state, cousin, item)).toBeGreaterThan(0)
     expect(heirloomBonus(village([...born, cousin], [house({ estate: 3 })]), cousin, item)).toBe(0)
+  })
+
+  it('tell the party screen which perks its houses give (2026-12-05)', () => {
+    const roster = [person('arn', 'male', { family: 'arn', spouseId: 'bea' }), person('bea', 'female', { spouseId: 'arn' }), person('cal', 'male')]
+    const state = village(roster)
+    expect(partyHouses(state, [roster[2]!])).toEqual([])
+    const alone = partyHouses(state, [roster[0]!, roster[2]!])
+    expect(alone).toEqual([{ houseId: 'h1', name: 'arn', bloodline: 'steel', stage: 1, members: 1, bond: false, skill: false, secret: false }])
+    // Stage 1 has no bond yet even with two of the house: the same as the battle.
+    const pair = partyHouses(state, roster)
+    expect(pair[0]!.members).toBe(2)
+    expect(pair[0]!.bond).toBe(withBonds(state, roster.map(plain))[0]!.house!.bond && pair[0]!.stage >= 2)
   })
 })
