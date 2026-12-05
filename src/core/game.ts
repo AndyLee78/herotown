@@ -46,13 +46,14 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
+import { defaultLayout, moveBuilding, readLayout, type Layout, type Rot } from './layout'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
-export const SAVE_VERSION = 40
+export const SAVE_VERSION = 41
 // Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
 // and bloodlines change what a hero is, so old villages are not carried over.
 export const RESET_VERSION = 38
@@ -242,6 +243,7 @@ export type GameNotice =
   | 'beds'
   | 'building'
   | 'locked'
+  | 'badSpot'
   | 'maxLevel'
   | 'resources'
   | 'wages'
@@ -379,6 +381,8 @@ export type GameState = {
   tried?: string[]
   // Content opened one step at a time (Docs/unlock.md, save 39).
   unlocks?: Unlocks
+  // Where each building stands on the village grid (Docs/layout.md, save 41).
+  layout: Layout
   notice: GameNotice
   auto: AutoPlan
   ads: AdUses
@@ -495,6 +499,8 @@ export type GameAction =
   | { type: 'buildEstate'; houseId: string; now: number }
   | { type: 'chooseAnnex'; houseId: string; annex: AnnexId }
   | { type: 'finishBuild'; now: number }
+  // Move or turn a building on the village grid (Docs/layout.md L1).
+  | { type: 'moveBuilding'; id: BuildingId; x: number; z: number; rot: Rot }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
   | { type: 'autoMaterial'; material: MaterialName }
@@ -617,6 +623,7 @@ export function freshState(seed: number, now: number): GameState {
     tried: [],
     // A new village starts on the first step of the chain (Docs/unlock.md).
     unlocks: { [unlockSteps[0]!.id]: { openedAt: now } },
+    layout: defaultLayout(),
     presets: makePresets(),
     presetId: 'p1',
     expeditions: [],
@@ -845,6 +852,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'build') {
     return startBuild(state, action.id, action.now)
+  }
+  if (action.type === 'moveBuilding') {
+    return moveBuilding(state, action.id, { x: action.x, z: action.z, rot: action.rot })
   }
   if (action.type === 'finishBuild') {
     return finishConstruction(state, Math.max(action.now, state.construction?.finishAt ?? action.now), [])
@@ -3259,6 +3269,8 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     posts: retireeCoach(record),
     tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
     unlocks: readUnlocks(record.unlocks),
+    // Saves before 41 had no grid: their town stands where it always stood.
+    layout: readLayout(record.layout),
     returns: Array.isArray(record.returns) ? record.returns.filter((id): id is string => typeof id === 'string').slice(-RETURNS_KEEP) : [],
     casualties: Array.isArray(record.casualties) ? (record.casualties as Casualty[]).filter((entry) => entry && typeof entry.heroId === 'string' && typeof entry.name === 'string' && ['dead', 'lost', 'critical'].includes(entry.kind)).slice(-CASUALTY_KEEP) : [],
     achievements: readAchievements(record.achievements),

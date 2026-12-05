@@ -1,0 +1,37 @@
+{
+  "_comment": "Village grid (Docs/layout.md 3, stage L1). One cell is one world unit. A building sits on the cells x..x+w-1, z..z+d-1 from its north-west corner; rot 0-3 turns it 90 degrees at a time (the door faces south at 0) and odd turns swap w and d. 'land' is the town's ground before any clearing; 'reserved' keeps the gate road free. 'start' is today's fixed village, moved onto the grid; the park (fountain) is 8x8 with the lucky fountain in its middle.",
+  "land": { "minX": -15, "maxX": 15, "minZ": -15, "maxZ": 15 },
+  "reserved": [{ "x": -1, "z": 11, "w": 2, "d": 4 }],
+  "footprints": {
+    "hall": { "w": 5, "d": 4 },
+    "temple": { "w": 4, "d": 3 },
+    "inn": { "w": 4, "d": 3 },
+    "house": { "w": 5, "d": 4 },
+    "legends": { "w": 3, "d": 3 },
+    "alchemy": { "w": 3, "d": 3 },
+    "magic": { "w": 3, "d": 3 },
+    "school": { "w": 3, "d": 3 },
+    "market": { "w": 3, "d": 3 },
+    "tavern": { "w": 3, "d": 3 },
+    "training": { "w": 4, "d": 3 },
+    "guild": { "w": 3, "d": 3 },
+    "smith": { "w": 3, "d": 3 },
+    "fountain": { "w": 8, "d": 8 }
+  },
+  "start": {
+    "hall": { "x": -12, "z": -12, "rot": 0 },
+    "temple": { "x": -4, "z": -12, "rot": 0 },
+    "inn": { "x": 2, "z": -10, "rot": 0 },
+    "house": { "x": 7, "z": -10, "rot": 0 },
+    "legends": { "x": -6, "z": -8, "rot": 0 },
+    "alchemy": { "x": -12, "z": -6, "rot": 0 },
+    "magic": { "x": -12, "z": 0, "rot": 0 },
+    "school": { "x": -12, "z": 9, "rot": 0 },
+    "market": { "x": 9, "z": -4, "rot": 0 },
+    "tavern": { "x": 4, "z": -3, "rot": 0 },
+    "training": { "x": -12, "z": 4, "rot": 0 },
+    "guild": { "x": 8, "z": 2, "rot": 0 },
+    "smith": { "x": 4, "z": 8, "rot": 0 },
+    "fountain": { "x": -4, "z": -4, "rot": 0 }
+  }
+}

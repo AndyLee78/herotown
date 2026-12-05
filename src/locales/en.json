@@ -575,6 +575,7 @@
     "noWish": "No wish is ready yet.",
     "noAlchemy": "There is no alchemy workshop yet.",
     "alchemyBusy": "The workshop is already brewing.",
+    "badSpot": "It cannot stand there.",
     "noMagic": "There is no magic workshop yet.",
     "magicBusy": "The workshop is already making a trinket.",
     "scoutHero": "Only an unhurt rogue can scout.",
