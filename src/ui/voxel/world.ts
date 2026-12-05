@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, landRect, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -76,7 +76,17 @@ function againstPorch(body: Rect, rot: Rot, front: number): { x: number; z: numb
 
 // Read the town grid into the scene: each lot sits on the house part of its
 // spot, turned to face its door; the sizes above stay the drawn size.
-export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges'>>): void {
+// The town's ground now (Docs/layout.md L6): the starting square plus the
+// strips cleared since. Everything drawn on the edge follows it.
+export const LAND = landRect()
+// The raised rim round the flat ground, this deep from the land's edge.
+const RIM_DEPTH = 2.5
+export function landEdge(inset: number): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  return { minX: LAND.minX + inset, maxX: LAND.maxX - inset, minZ: LAND.minZ + inset, maxZ: LAND.maxZ - inset }
+}
+
+export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges' | 'land'>>): void {
+  Object.assign(LAND, landRect(layout.land))
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
     if (!spot) continue
@@ -288,12 +298,11 @@ export const LAMP_SPOTS: readonly (readonly [number, number])[] = [
 export const WELL_SPOT = { x: -5.5, z: -11 }
 export const PICNIC_SPOT = { x: 11, z: 9.5 }
 
-const HALF = 15
 const GRASS = ['#a5d46a', '#9acb5e', '#b0da78', '#94c55a']
 const DIRT = ['#e2cfa6', '#dcc79b', '#e6d5b0', '#d8c294']
 const WOOD = '#6b4a33'
 
-const groundTop = (x: number, z: number) => (Math.max(Math.abs(x), Math.abs(z)) > 12.5 ? 0.3 : 0)
+const groundTop = (x: number, z: number) => (x < LAND.minX + RIM_DEPTH || x > LAND.maxX - RIM_DEPTH || z < LAND.minZ + RIM_DEPTH || z > LAND.maxZ - RIM_DEPTH ? 0.3 : 0)
 
 // Ground, trees, lamps and props. Rebuilt when the roads change.
 export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
@@ -303,8 +312,8 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
   const range = (a: number, b: number) => a + random() * (b - a)
   const b = new Builder()
 
-  for (let x = -HALF; x < HALF; x += 1) {
-    for (let z = -HALF; z < HALF; z += 1) {
+  for (let x = LAND.minX; x < LAND.maxX; x += 1) {
+    for (let z = LAND.minZ; z < LAND.maxZ; z += 1) {
       const cx = x + 0.5
       const cz = z + 0.5
       const top = groundTop(cx, cz)
@@ -404,9 +413,10 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
   }
 
   // Grass tufts and flowers outside the plaza.
-  for (let i = 0; i < 90; i += 1) {
-    const x = range(-14, 14)
-    const z = range(-14, 14)
+  const tufts = Math.round((90 * (LAND.maxX - LAND.minX) * (LAND.maxZ - LAND.minZ)) / 900)
+  for (let i = 0; i < tufts; i += 1) {
+    const x = range(LAND.minX + 1, LAND.maxX - 1)
+    const z = range(LAND.minZ + 1, LAND.maxZ - 1)
     if (dirt.has(cellKey(x, z)) || (Math.abs(x) < 4.5 && Math.abs(z) < 4.5) || nearLot(x, z)) {
       continue
     }
@@ -1020,6 +1030,8 @@ export function buildFamilyDistrict(plots: number, estates: EstateView[]): THREE
   })
   const group = b.build()
   group.userData.district = true
+  // The district stays just past the east edge as the land grows (Docs/layout.md L6).
+  group.position.x = LAND.maxX - DISTRICT.minX
   return group
 }
 
@@ -1332,24 +1344,26 @@ export function buildTownDecor(townLevel: number): THREE.Group {
     const cap = '#6e675f'
     const y = 0.45
     const h = 0.9
-    // North, east, west stretches; south leaves a gap at the gate.
-    for (let x = -13; x <= 13; x += 1.2) {
-      b.box(1.05, h, 0.28, wall, x, y, -13.4)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, -13.4)
+    // North, east, west stretches; south leaves a gap at the gate. The
+    // wall follows the land as it grows (Docs/layout.md L6).
+    const edge = landEdge(1.6)
+    for (let x = edge.minX + 0.4; x <= edge.maxX - 0.4; x += 1.2) {
+      b.box(1.05, h, 0.28, wall, x, y, edge.minZ)
+      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.minZ)
     }
-    for (let z = -12.5; z <= 12.5; z += 1.2) {
-      b.box(0.28, h, 1.05, wall, -13.4, y, z)
-      b.box(0.36, 0.12, 1.05, cap, -13.4, y + h / 2 + 0.04, z)
-      b.box(0.28, h, 1.05, wall, 13.4, y, z)
-      b.box(0.36, 0.12, 1.05, cap, 13.4, y + h / 2 + 0.04, z)
+    for (let z = edge.minZ + 0.9; z <= edge.maxZ - 0.9; z += 1.2) {
+      b.box(0.28, h, 1.05, wall, edge.minX, y, z)
+      b.box(0.36, 0.12, 1.05, cap, edge.minX, y + h / 2 + 0.04, z)
+      b.box(0.28, h, 1.05, wall, edge.maxX, y, z)
+      b.box(0.36, 0.12, 1.05, cap, edge.maxX, y + h / 2 + 0.04, z)
     }
-    for (let x = -13; x <= -2.6; x += 1.2) {
-      b.box(1.05, h, 0.28, wall, x, y, 13.4)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, 13.4)
+    for (let x = edge.minX + 0.4; x <= -2.6; x += 1.2) {
+      b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
+      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
     }
-    for (let x = 2.6; x <= 13; x += 1.2) {
-      b.box(1.05, h, 0.28, wall, x, y, 13.4)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, 13.4)
+    for (let x = 2.6; x <= edge.maxX - 0.4; x += 1.2) {
+      b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
+      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
     }
     // Lantern posts along the south road toward the gate.
     for (const z of [3.5, 6.2, 9.0, 11.2]) {
@@ -1452,7 +1466,7 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
     }
   }
   if (lighthouse > 0) {
-    const x = 14.2
+    const x = landEdge(0.8).maxX
     const z = 1.2
     const h = 2.4 + lighthouse * 0.85
     b.box(1.1, 0.25, 1.1, '#8a8580', x, 0.14, z)
@@ -1464,26 +1478,27 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
     }
   }
   if (walls > 0) {
+    const { minX: w, maxX: e, minZ: n, maxZ: s } = landEdge(1.6)
     const towers: [number, number][] =
       walls === 1
         ? [
-            [-13.4, -13.4],
-            [13.4, 13.4],
+            [w, n],
+            [e, s],
           ]
         : walls === 2
           ? [
-              [-13.4, -13.4],
-              [13.4, -13.4],
-              [-13.4, 13.4],
-              [13.4, 13.4],
+              [w, n],
+              [e, n],
+              [w, s],
+              [e, s],
             ]
           : [
-              [-13.4, -13.4],
-              [13.4, -13.4],
-              [-13.4, 13.4],
-              [13.4, 13.4],
-              [-13.4, 0],
-              [13.4, 0],
+              [w, n],
+              [e, n],
+              [w, s],
+              [e, s],
+              [w, 0],
+              [e, 0],
             ]
     for (const [x, z] of towers) {
       const th = 1.6 + walls * 0.25
@@ -1524,7 +1539,7 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
       new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.55 }),
     )
     beam.name = 'lighthouseBeam'
-    beam.position.set(14.2, 2.4 + lighthouse * 0.85 + 0.65, 1.2)
+    beam.position.set(landEdge(0.8).maxX, 2.4 + lighthouse * 0.85 + 0.65, 1.2)
     root.add(beam)
   }
   return root

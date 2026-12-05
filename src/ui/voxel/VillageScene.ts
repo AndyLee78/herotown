@@ -34,6 +34,7 @@ import {
   GATHER,
   INN_YARD,
   LODGE_VIEWS,
+  LAND,
   LOTS,
   PLAZA,
   applyLayout,
@@ -236,6 +237,8 @@ export class VillageScene {
   private cemeteryKey = ''
   private cemetery: THREE.Group | null = null
   private districtKey = ''
+  private landKey = ''
+  private sun: THREE.DirectionalLight | null = null
   private district: THREE.Group | null = null
   private wishMode = ''
   private wishDecor: THREE.Group | null = null
@@ -329,6 +332,7 @@ export class VillageScene {
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 })
+    this.sun = sun
     sun.shadow.bias = -0.0005
     sun.shadow.normalBias = 0.02
     this.scene.add(sun, sun.target)
@@ -407,14 +411,33 @@ export class VillageScene {
     walker.routeAt = `${walker.target.x},${walker.target.z}`
   }
 
+  // Cleared land (Docs/layout.md L6): the shadows, the wall, the monuments
+  // on the edge and the family district past it are redrawn for the new size.
+  private syncLand() {
+    const key = `${LAND.minX},${LAND.maxX},${LAND.minZ},${LAND.maxZ}`
+    if (key === this.landKey) return
+    const first = this.landKey === ''
+    this.landKey = key
+    if (this.sun) {
+      const reach = Math.max(-LAND.minX, LAND.maxX, -LAND.minZ, LAND.maxZ) + 2
+      Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach })
+      this.sun.shadow.camera.updateProjectionMatrix()
+    }
+    if (first) return
+    this.monumentsKey = ''
+    this.districtKey = ''
+    this.setTownDecor(this.townLevel)
+  }
+
   // Moved or turned buildings and new lodges (Docs/layout.md L3): put the lots
   // where the grid says, redraw them and let walkers know.
   private syncLayout(layout: Layout | undefined) {
     if (!layout) return
-    const key = JSON.stringify([layout.buildings, layout.lodges])
+    const key = JSON.stringify([layout.buildings, layout.lodges, layout.land])
     if (key === this.layoutKey) return
     this.layoutKey = key
     applyLayout(layout)
+    this.syncLand()
     this.obstacleList = villageObstacles({ festival: this.festivalKind })
     const seen = new Set<string>()
     for (const view of LODGE_VIEWS) {
@@ -2469,9 +2492,12 @@ export class VillageScene {
   private clampPan() {
     const target = this.controls.target
     // The family district lies east of the village, so the view may pan further that way once it opens.
+    // Limits are kept from the starting land's edge (15) and move out with it.
     const limit = this.placement ? PAN_LIMIT_PLACING : PAN_LIMIT
-    const x = Math.max(-limit, Math.min(this.district ? Math.max(limit, PAN_LIMIT_DISTRICT) : limit, target.x))
-    const z = Math.max(-limit, Math.min(limit, target.z))
+    const margin = 15 - limit
+    const east = LAND.maxX - margin
+    const x = Math.max(LAND.minX + margin, Math.min(this.district ? Math.max(east, LAND.maxX - 15 + PAN_LIMIT_DISTRICT) : east, target.x))
+    const z = Math.max(LAND.minZ + margin, Math.min(LAND.maxZ - margin, target.z))
     if (x !== target.x || z !== target.z) {
       const shift = new THREE.Vector3(x - target.x, 0, z - target.z)
       target.add(shift)

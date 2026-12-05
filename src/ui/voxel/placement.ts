@@ -22,6 +22,8 @@ export type PlacementView = {
   ghost: PlacementGhost | null
   // Cells of the road stroke being drawn (or taken up).
   paint: Cell[]
+  // Land that would be cleared (Docs/layout.md L6), shown beyond the edge.
+  zone?: { rect: Rect; ok: boolean } | null
   land: { minX: number; maxX: number; minZ: number; maxZ: number }
 }
 
@@ -51,9 +53,11 @@ export class PlacementLayer {
   private ghostKey = ''
   private readonly paint = new THREE.Group()
   private paintKey = ''
+  private readonly zone = new THREE.Group()
+  private zoneKey = ''
 
   constructor() {
-    this.group.add(this.ghost, this.paint)
+    this.group.add(this.ghost, this.paint, this.zone)
     this.group.visible = false
   }
 
@@ -63,6 +67,21 @@ export class PlacementLayer {
     this.syncGrid(view.land)
     this.syncGhost(view.ghost)
     this.syncPaint(view.paint, view.tool)
+    this.syncZone(view.zone ?? null)
+  }
+
+  private syncZone(zone: PlacementView['zone']) {
+    const key = zone ? JSON.stringify(zone) : ''
+    if (key === this.zoneKey) return
+    this.zoneKey = key
+    this.clear(this.zone)
+    if (!zone) return
+    const { rect, ok } = zone
+    const color = ok ? OK : BAD
+    this.zone.add(flat(see(color, 0.3), rect.w, rect.d, rect.x + rect.w / 2, 0.05, rect.z + rect.d / 2))
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(rect.w, 0.04, rect.d)), new THREE.LineBasicMaterial({ color }))
+    edges.position.set(rect.x + rect.w / 2, 0.06, rect.z + rect.d / 2)
+    this.zone.add(edges)
   }
 
   private syncGrid(land: PlacementView['land']) {
@@ -122,6 +141,7 @@ export class PlacementLayer {
   dispose() {
     this.clear(this.ghost)
     this.clear(this.paint)
+    this.clear(this.zone)
     if (this.grid) disposeTree(this.grid)
   }
 }

@@ -10,6 +10,11 @@ import {
   decorCap,
   decorProblem,
   DECOR_KINDS,
+  expandStep,
+  landRect,
+  landStrip,
+  LAND_SIDES,
+  type LandSide,
   doorstepOf,
   footprintOf,
   layoutRules,
@@ -39,7 +44,7 @@ import type { PlacementInput, PlacementView } from '../voxel/placement'
 // buildings, build and move lodges, draw and take up roads. The screen holds
 // what is picked and where; the scene draws it and reports the finger.
 
-type Tab = 'buildings' | 'lodges' | 'decor' | 'roads'
+type Tab = 'buildings' | 'lodges' | 'decor' | 'roads' | 'land'
 type Picked =
   | { kind: 'building'; id: BuildingId }
   | { kind: 'lodge'; id: string }
@@ -94,7 +99,7 @@ function lodgeStart(save: GameState, kind: LodgeKind): Placement | null {
   const house = rectOf('house', save.layout.buildings.house)
   const cx = house.x + house.w / 2
   const cz = house.z + house.d / 2
-  const land = layoutRules.land
+  const land = landRect(save.layout.land)
   const spots: Placement[] = []
   for (let x = land.minX; x < land.maxX; x += 1) for (let z = land.minZ; z < land.maxZ; z += 1) spots.push({ x, z, rot: 0 })
   spots.sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz))
@@ -111,7 +116,7 @@ function lodgeStart(save: GameState, kind: LodgeKind): Placement | null {
 function decorStart(save: GameState, near?: Cell): Placement | null {
   const house = rectOf('house', save.layout.buildings.house)
   const [cx, cz] = near ?? [house.x + house.w / 2, house.z + house.d / 2]
-  const land = layoutRules.land
+  const land = landRect(save.layout.land)
   let best: Placement | null = null
   let far = Infinity
   for (let x = land.minX; x < land.maxX; x += 1) {
@@ -167,6 +172,7 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
   const [roadTool, setRoadTool] = useState<'road' | 'unroad'>('road')
   const [stroke, setStroke] = useState<Cell[]>([])
   const [hint, setHint] = useState<string | null>(null)
+  const [side, setSide] = useState<LandSide | null>(null)
   const grab = useRef<[number, number] | null>(null)
   const last = useRef<Cell | null>(null)
 
@@ -270,14 +276,16 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
     const paint = stroke.filter(([x, z]) => (roadTool === 'road' ? !laid.has(`${x},${z}`) && canLayRoad(save.layout, x, z) : laid.has(`${x},${z}`)))
     return {
       tool: tab === 'roads' ? roadTool : draft ? 'move' : 'pick',
-      ghost: tab === 'roads' ? null : ghost,
+      ghost: tab === 'roads' || tab === 'land' ? null : ghost,
       paint: tab === 'roads' ? paint : [],
-      land: layoutRules.land,
+      zone: tab === 'land' && side && save.layout.land[side] < layoutRules.expand.perSide ? { rect: landStrip(save.layout.land, side), ok: reduce(save, { type: 'expandLand', side }).notice == null } : null,
+      land: landRect(save.layout.land),
     }
-  }, [active, draft, loaded, preview, roadTool, save.layout, stroke, tab])
+  }, [active, draft, loaded, preview, roadTool, save, side, stroke, tab])
 
   const onInput = useCallback(
     ({ phase, cell }: PlacementInput) => {
+      if (tab === 'land') return
       if (tab === 'roads') {
         if (phase === 'down') {
           last.current = cell
@@ -363,6 +371,14 @@ export function usePlacement(loaded: GameState | null, apply: (action: GameActio
       setDraft(null)
       setStroke([])
       setHint(null)
+      setSide(null)
+    },
+    side,
+    setSide,
+    expand: () => {
+      if (!side) return
+      apply({ type: 'expandLand', side })
+      setSide(null)
     },
     draft,
     preview,
@@ -447,7 +463,7 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
       <header className="place-head">
         <strong>{t('place.title')}</strong>
         <div className="place-tabs" role="tablist">
-          {(['buildings', 'lodges', 'decor', 'roads'] as const).map((id) => (
+          {(['buildings', 'lodges', 'decor', 'roads', 'land'] as const).map((id) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => placing.setTab(id)}>
               {t(`place.tabs.${id}`)}
             </button>
@@ -542,6 +558,8 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
           {decorCount >= decorRoom ? <p className="place-status warn">{t('place.decorFull')}</p> : null}
           <p className="place-status ok">{t('place.charmNow', { rest: pct(now.rest), festival: pct(now.festival) })}</p>
         </div>
+      ) : tab === 'land' ? (
+        <LandTab save={save} placing={placing} />
       ) : tab === 'lodges' ? (
         <div className="place-body">
           <p className="muted">
@@ -594,5 +612,48 @@ export function PlacementPanel({ save, placing }: { save: GameState; placing: Pl
         </div>
       )}
     </section>
+  )
+}
+
+// Clearing land (Docs/layout.md L6): pick a side, see the strip on the map
+// and its price, then clear it.
+function LandTab({ save, placing }: { save: GameState; placing: Placing }) {
+  const { t } = useTranslation()
+  const step = expandStep(save.layout.land)
+  const level = townLevelOf(save).level
+  const land = landRect(save.layout.land)
+  const tried = placing.side ? reduce(save, { type: 'expandLand', side: placing.side }) : null
+  const price = step ? [t('place.gold', { amount: step.gold }), t('resource.wood', { amount: step.wood }), t('resource.stone', { amount: step.stone })].join(' · ') : ''
+  return (
+    <div className="place-body">
+      <p className="muted">
+        {t('place.landSize', { w: land.maxX - land.minX, d: land.maxZ - land.minZ })} · {t('place.landHint', { size: layoutRules.expand.size })}
+      </p>
+      <div className="place-cards">
+        {LAND_SIDES.map((id) => {
+          const full = save.layout.land[id] >= layoutRules.expand.perSide
+          return (
+            <button key={id} type="button" className="place-card" aria-pressed={placing.side === id} disabled={full || !step} onClick={() => placing.setSide(placing.side === id ? null : id)}>
+              <strong>{t(`place.sides.${id}`)}</strong>
+              <span>{t('place.landCount', { count: save.layout.land[id], cap: layoutRules.expand.perSide })}</span>
+              {id === 'east' ? <span className="muted">{t('place.landEast')}</span> : null}
+            </button>
+          )
+        })}
+      </div>
+      {step ? (
+        <p className={level < step.town ? 'place-status bad' : 'place-status ok'}>
+          {level < step.town ? `${t('place.landTown', { level: step.town })} ${t('place.landPrice', { price })}` : t('place.landPrice', { price })}
+        </p>
+      ) : (
+        <p className="place-status ok">{t('place.landDone')}</p>
+      )}
+      {placing.side && tried?.notice && tried.notice !== 'locked' ? <p className="place-status bad">{t(`result.${tried.notice}`)}</p> : null}
+      <div className="place-actions">
+        <button type="button" className="btn primary" disabled={!placing.side || tried?.notice != null} onClick={placing.expand}>
+          {t('place.landClear')}
+        </button>
+      </div>
+    </div>
   )
 }

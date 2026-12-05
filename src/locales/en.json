@@ -577,6 +577,7 @@
     "alchemyBusy": "The workshop is already brewing.",
     "badSpot": "It cannot stand there.",
     "noRoad": "No road reaches the door. Lay a road first.",
+    "landFull": "No more land can be cleared on that side.",
     "decorCap": "The town must grow before it can have more decor.",
     "lodgeCap": "The town must grow before it can have more lodges.",
     "noMagic": "There is no magic workshop yet.",
@@ -2681,6 +2682,15 @@
     }
   },
   "place": {
+    "sides": {"west": "West", "north": "North", "east": "East"},
+    "landSize": "Land now {{w}}×{{d}}",
+    "landHint": "Pick a side to clear a strip {{size}} cells deep. The south keeps the gate and cannot grow.",
+    "landCount": "{{count}}/{{cap}} cleared",
+    "landEast": "The family district moves out with it",
+    "landPrice": "Next clearing: {{price}}",
+    "landTown": "Clearing opens at town Lv{{level}}.",
+    "landDone": "All the land is cleared.",
+    "landClear": "Clear land",
     "decorMoveHint": "Drag it or tap a free cell. Moving is free.",
     "put": "Put it here",
     "decorKinds": {"flowers": "Flower bed", "tree": "Small tree", "bench": "Bench", "lamp": "Lamp post"},
@@ -2706,7 +2716,8 @@
       "buildings": "Buildings",
       "lodges": "Lodges",
       "decor": "Decor",
-      "roads": "Roads"
+      "roads": "Roads",
+      "land": "Land"
     },
     "pickHint": "Tap a building in town, or pick one below.",
     "moveHint": "Drag the footprint or tap where it should go. Moving is free.",

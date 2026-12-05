@@ -13,7 +13,10 @@ export type Lodge = Placement & { id: string; kind: LodgeKind; built: boolean }
 export type Cell = [number, number]
 export type DecorKind = keyof typeof layoutFile.decor.kinds
 export type Decor = { id: string; kind: DecorKind; x: number; z: number }
-export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[]; decor: Decor[] }
+// How many strips of land have been cleared on each side (Docs/layout.md L6).
+export type LandSide = 'west' | 'north' | 'east'
+export type Land = Record<LandSide, number>
+export type Layout = { buildings: Record<BuildingId, Placement>; roads: Cell[]; lodges: Lodge[]; decor: Decor[]; land: Land }
 export type Rect = { x: number; z: number; w: number; d: number }
 export type SpotProblem = 'outside' | 'reserved' | 'taken'
 
@@ -92,8 +95,32 @@ function inside(rect: Rect, x: number, z: number): boolean {
   return x >= rect.x && x < rect.x + rect.w && z >= rect.z && z < rect.z + rect.d
 }
 
-function onLand(rect: Rect): boolean {
-  const land = layoutFile.land
+export const LAND_SIDES: LandSide[] = ['west', 'north', 'east']
+export const NO_LAND: Land = { west: 0, north: 0, east: 0 }
+
+// The town's ground: the starting square and every strip cleared since.
+// The south side keeps the gate and never grows.
+export function landRect(cleared: Land = NO_LAND): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  const base = layoutFile.land
+  const size = layoutFile.expand.size
+  return { minX: base.minX - cleared.west * size, maxX: base.maxX + cleared.east * size, minZ: base.minZ - cleared.north * size, maxZ: base.maxZ }
+}
+
+// The strip a side would clear next.
+export function landStrip(cleared: Land, side: LandSide): Rect {
+  const land = landRect(cleared)
+  const size = layoutFile.expand.size
+  if (side === 'west') return { x: land.minX - size, z: land.minZ, w: size, d: land.maxZ - land.minZ }
+  if (side === 'east') return { x: land.maxX, z: land.minZ, w: size, d: land.maxZ - land.minZ }
+  return { x: land.minX, z: land.minZ - size, w: land.maxX - land.minX, d: size }
+}
+
+export function landCount(cleared: Land): number {
+  return cleared.west + cleared.north + cleared.east
+}
+
+function onLand(layout: { land?: Land }, rect: Rect): boolean {
+  const land = landRect(layout.land)
   return rect.x >= land.minX && rect.z >= land.minZ && rect.x + rect.w <= land.maxX && rect.z + rect.d <= land.maxZ
 }
 
@@ -105,8 +132,8 @@ function solids(layout: Pick<Layout, 'buildings' | 'lodges'>): { key: string; re
   ]
 }
 
-function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor'>>, self: string, rect: Rect): SpotProblem | null {
-  if (!onLand(rect)) return 'outside'
+function rectProblem(layout: Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor' | 'land'>>, self: string, rect: Rect): SpotProblem | null {
+  if (!onLand(layout, rect)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(rect, area))) return 'reserved'
   if (solids(layout).some((other) => other.key !== self && overlaps(rect, other.rect))) return 'taken'
   // Decor stands in the way too, except inside the park it belongs to (L5).
@@ -197,7 +224,7 @@ function joinToRoad(layout: Layout, doors: Cell[]): Layout {
   const joined = reachable(layout)
   if (doors.some(([x, z]) => joined.has(key(x, z)))) return layout
   const things = solids(layout)
-  const blocked = (x: number, z: number) => !onLand({ x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z))
+  const blocked = (x: number, z: number) => !onLand(layout, { x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z))
   const from = new Map<string, string | null>()
   const queue: Cell[] = []
   for (const [x, z] of doors) {
@@ -255,9 +282,9 @@ export function defaultLayout(): Layout {
       const start = layoutFile.start[id]
       buildings[id] = { x: start.x, z: start.z, rot: start.rot as Rot }
     }
-    startLayout = { buildings, lodges: [], decor: [], roads: defaultRoads({ buildings, lodges: [], decor: [] }) }
+    startLayout = { buildings, lodges: [], decor: [], land: { ...NO_LAND }, roads: defaultRoads({ buildings, lodges: [], decor: [], land: { ...NO_LAND } }) }
   }
-  return { buildings: { ...startLayout.buildings }, lodges: [], decor: [], roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
+  return { buildings: { ...startLayout.buildings }, lodges: [], decor: [], land: { ...NO_LAND }, roads: startLayout.roads.map(([x, z]): Cell => [x, z]) }
 }
 
 function readPlacement(raw: unknown): Placement | null {
@@ -290,10 +317,11 @@ export function readLayout(raw: unknown): Layout {
   }
   const seen = new Set<string>()
   const lodges = (Array.isArray(record.lodges) ? record.lodges : []).map(readLodge).filter((lodge): lodge is Lodge => lodge != null && !seen.has(lodge.id) && (seen.add(lodge.id), true))
-  let layout: Layout = { buildings, lodges, decor: [], roads: [] }
+  const land = readLand(record.land)
+  let layout: Layout = { buildings, lodges, decor: [], land, roads: [] }
   if (!layoutValid(layout)) {
     // Keep the lodges that still fit beside the starting town.
-    const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], roads: [] }
+    const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], land, roads: [] }
     for (const lodge of lodges) if (lodgeSpotProblem(start, lodge.kind, lodge, lodge.id) == null) start.lodges.push(lodge)
     layout = start
   }
@@ -323,6 +351,23 @@ function readRoads(layout: Layout, raw: unknown[]): Cell[] {
   return roads
 }
 
+// Cleared strips, each side 0..perSide (a save from before L6 has none).
+function readLand(raw: unknown): Land {
+  const record = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const land = { ...NO_LAND }
+  for (const side of LAND_SIDES) {
+    const value = record[side]
+    land[side] = Number.isInteger(value) ? Math.max(0, Math.min(layoutFile.expand.perSide, value as number)) : 0
+  }
+  return land
+}
+
+// What clearing the next strip costs: the price rises with every strip,
+// whichever side it is on.
+export function expandStep(cleared: Land): (typeof layoutFile.expand.steps)[number] | null {
+  return layoutFile.expand.steps[landCount(cleared)] ?? null
+}
+
 function readDecor(raw: unknown): Decor | null {
   if (!raw || typeof raw !== 'object') return null
   const { id, kind, x, z } = raw as Record<string, unknown>
@@ -342,7 +387,7 @@ function parkMiddle(layout: Pick<Layout, 'buildings'>): Rect {
 // off the roads, or on the park floor away from the fountain (L5).
 export function decorProblem(layout: Layout, x: number, z: number, decorId = ''): SpotProblem | null {
   const cell = { x, z, w: 1, d: 1 }
-  if (!onLand(cell)) return 'outside'
+  if (!onLand(layout, cell)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(cell, area))) return 'reserved'
   if (layout.decor.some((item) => item.id !== decorId && item.x === x && item.z === z)) return 'taken'
   if (layout.roads.some(([rx, rz]) => rx === x && rz === z)) return 'taken'

@@ -3258,6 +3258,11 @@ button.chip {
 .place-status.warn { color: #a8670b; }
 .place-status.bad { color: #b3352b; }
 
+.place-card[aria-pressed='true'] {
+  outline: 3px solid #e2b340;
+  outline-offset: -3px;
+}
+
 .place-changes,
 .place-pairs ul {
   list-style: none;

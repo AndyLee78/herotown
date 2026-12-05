@@ -34,6 +34,19 @@
   },
   "_scenery": "Cells under the fixed trees, lamps, well and picnic table drawn in src/ui/voxel/world.ts (TREE_SPOTS, LAMP_SPOTS, WELL_SPOT, PICNIC_SPOT). Decor cannot go there.",
   "scenery": [[-14,-2],[-14,3],[-14,10],[-5,-14],[4,-14],[14,4],[13,8],[13,13],[-14,13],[14,-14],[-15,-14],[3,14],[-14,-7],[-5,14],[-4,-4],[3,-4],[-4,3],[3,3],[4,-5],[2,10],[-6,-12],[-5,-12],[-6,-11],[-5,-11],[10,9],[11,9],[10,10],[11,10]],
+  "expand": {
+    "_comment": "Clearing more land (Docs/layout.md L6). Each clearing adds a strip 'size' cells deep along the west, north or east edge, up to 'perSide' a side; the south keeps the gate. 'steps' is the price of the 1st, 2nd... clearing whichever side it is on, and the town level it needs. The family district stays just past the east edge.",
+    "size": 8,
+    "perSide": 2,
+    "steps": [
+      { "gold": 3000, "wood": 300, "stone": 300, "town": 4 },
+      { "gold": 6000, "wood": 600, "stone": 600, "town": 5 },
+      { "gold": 12000, "wood": 1000, "stone": 1000, "town": 6 },
+      { "gold": 25000, "wood": 1600, "stone": 1600, "town": 7 },
+      { "gold": 50000, "wood": 2500, "stone": 2500, "town": 8 },
+      { "gold": 100000, "wood": 4000, "stone": 4000, "town": 9 }
+    ]
+  },
   "decor": {
     "_comment": "Small things set on open ground or the park floor (Docs/layout.md 3.6, stage L5). Each takes one cell, costs 'gold' once, and adds 'charm' to everything within 'reach' cells of it. Moving one is free; taking one up gives nothing back. 'cap' is how many a town may have, by town level 1-10. The park keeps the cells round its fountain ('parkClear', a ring this many cells wide round the middle 2x2) free.",
     "cap": [4, 6, 8, 10, 12, 15, 18, 21, 24, 30],

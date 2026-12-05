@@ -577,6 +577,7 @@
     "alchemyBusy": "연금술 공방이 이미 물약을 만들고 있습니다.",
     "badSpot": "그 자리에는 놓을 수 없습니다.",
     "noRoad": "문 앞까지 이어진 길이 없습니다. 먼저 길을 깔아 주세요.",
+    "landFull": "그쪽은 더 넓힐 수 없습니다.",
     "decorCap": "마을 레벨이 더 올라야 장식을 더 놓을 수 있습니다.",
     "lodgeCap": "마을 레벨이 더 올라야 숙소를 더 지을 수 있습니다.",
     "noMagic": "마법 공방이 없습니다.",
@@ -2681,6 +2682,15 @@
     }
   },
   "place": {
+    "sides": {"west": "서쪽", "north": "북쪽", "east": "동쪽"},
+    "landSize": "지금 땅 {{w}}×{{d}}칸",
+    "landHint": "한쪽을 골라 {{size}}칸 깊이로 개간합니다. 남쪽은 마을 문이라 넓힐 수 없습니다.",
+    "landCount": "{{count}}/{{cap}}번",
+    "landEast": "가문 구역도 함께 밀려납니다",
+    "landPrice": "다음 개간: {{price}}",
+    "landTown": "마을 Lv{{level}}부터 개간할 수 있습니다.",
+    "landDone": "땅을 모두 넓혔습니다.",
+    "landClear": "개간하기",
     "decorMoveHint": "끌거나 빈 칸을 누르세요. 옮기기는 공짜입니다.",
     "put": "여기에 놓기",
     "decorKinds": {"flowers": "꽃밭", "tree": "작은 나무", "bench": "벤치", "lamp": "가로등"},
@@ -2706,7 +2716,8 @@
       "buildings": "건물",
       "lodges": "숙소",
       "decor": "장식",
-      "roads": "길"
+      "roads": "길",
+      "land": "땅"
     },
     "pickHint": "옮길 건물을 마을에서 누르거나 아래에서 고르세요.",
     "moveHint": "발자국을 끌거나 놓을 칸을 누르세요. 옮기기는 공짜입니다.",

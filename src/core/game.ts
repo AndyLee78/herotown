@@ -46,7 +46,7 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
 import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
-import { buildingOnRoad, clearRoads, decorCap, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
+import { buildingOnRoad, clearRoads, decorCap, expandStep, LAND_SIDES, type LandSide, decorProblem, defaultLayout, layoutRules, lodgeRect, lodgeCap, lodgeOnRoad, lodgeSpotProblem, moveBuilding, moveDecor, moveLodge, nextDecorId, nextLodgeId, placeRoad, readLayout, removeDecor, removeRoad, type Cell, type DecorKind, type Layout, type LodgeKind, type Rot } from './layout'
 import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
@@ -250,6 +250,7 @@ export type GameNotice =
   | 'noRoad'
   | 'lodgeCap'
   | 'decorCap'
+  | 'landFull'
   | 'maxLevel'
   | 'resources'
   | 'wages'
@@ -515,6 +516,8 @@ export type GameAction =
   | { type: 'placeDecor'; kind: DecorKind; x: number; z: number }
   | { type: 'moveDecor'; decorId: string; x: number; z: number }
   | { type: 'removeDecor'; decorId: string }
+  // Clear another strip of land (Docs/layout.md L6).
+  | { type: 'expandLand'; side: LandSide }
   | { type: 'auto'; enabled: boolean }
   | { type: 'autoPolicy'; policy: AutoPolicy }
   | { type: 'autoMaterial'; material: MaterialName }
@@ -890,6 +893,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'removeDecor') {
     return removeDecor(state, action.decorId)
+  }
+  if (action.type === 'expandLand') {
+    return expandLand(state, action.side)
   }
   if (action.type === 'finishBuild') {
     return finishConstruction(state, Math.max(action.now, state.construction?.finishAt ?? action.now), [])
@@ -1920,6 +1926,26 @@ export function startLodge(state: GameState, kind: LodgeKind, spot: { x: number;
     layout: { ...paid.layout, lodges: [...paid.layout.lodges, lodge], roads: clearRoads(paid.layout.roads, lodgeRect(lodge)) },
     construction: { id: 'house', lodge: id, finishAt: now + Math.round(rule.ms * (1 - retireeBonus(state, 'hall'))) },
   }
+}
+
+// Clears a strip of land on one side, at once (Docs/layout.md L6).
+function expandLand(state: GameState, side: LandSide): GameState {
+  if (!LAND_SIDES.includes(side)) {
+    return { ...state, notice: 'missing' }
+  }
+  const step = expandStep(state.layout.land)
+  if (!step || state.layout.land[side] >= layoutRules.expand.perSide) {
+    return { ...state, notice: 'landFull' }
+  }
+  if (townLevelOf(state).level < step.town) {
+    return { ...state, notice: 'locked' }
+  }
+  const cost: Cost = { gold: step.gold, wood: step.wood, stone: step.stone, iron: 0 }
+  if (!affordable(state, cost)) {
+    return { ...state, notice: 'resources' }
+  }
+  const paid = pay(state, cost)
+  return { ...paid, notice: null, layout: { ...paid.layout, land: { ...paid.layout.land, [side]: paid.layout.land[side] + 1 } } }
 }
 
 // Buys a piece of decor and sets it down (Docs/layout.md L5).
