@@ -692,6 +692,7 @@ export function App() {
         constructing={save.construction?.id ?? null}
         buildingLabels={buildingLabels}
         marks={buildingMarks(save, gameNow(), doneWork)}
+        layout={save.layout}
         expeditions={save.expeditions.length}
         graves={save.graveyard}
         district={districtView}

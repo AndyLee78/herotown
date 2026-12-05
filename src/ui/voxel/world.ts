@@ -1,10 +1,13 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
+import { defaultLayout, layoutRules, rectOf, type Layout } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
-// Village layout in world units (one ground tile = 1). The plaza is the dirt
-// square |x|, |z| <= 6 where residents walk.
+// Village layout in world units (one ground tile = 1). Since Docs/layout.md L4a
+// the grid (src/data/layout.json) places each building and the dirt: the 8x8
+// park around the fountain, the roads and the gate road. Grid cell (x, z) is the
+// ground tile from x to x + 1 and z to z + 1.
 
 export type Lot = { x: number; z: number; w: number; d: number }
 
@@ -44,6 +47,35 @@ export const LOTS: Record<BuildingId, Lot> = {
   smith: { x: 5.5, z: 9.5, w: 3, d: 2.6 },
   // The lucky fountain stands in the middle of the square (Docs/fountain.md).
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
+}
+
+// Centre each lot on its grid spot; the sizes above stay the drawn size.
+// Turned buildings are not drawn turned yet (Docs/layout.md L4).
+export function applyLayout(layout: Pick<Layout, 'buildings'>): void {
+  for (const id of Object.keys(LOTS) as BuildingId[]) {
+    const spot = layout.buildings[id]
+    if (!spot) continue
+    const rect = rectOf(id, spot)
+    LOTS[id].x = rect.x + rect.w / 2
+    LOTS[id].z = rect.z + rect.d / 2
+  }
+}
+applyLayout(defaultLayout())
+
+const cellKey = (x: number, z: number) => `${Math.floor(x)},${Math.floor(z)}`
+
+// Grid cells drawn as dirt: the park floor, the roads and the gate road.
+export function dirtCells(layout: Layout): Set<string> {
+  const cells = new Set<string>()
+  const fill = (rect: { x: number; z: number; w: number; d: number }) => {
+    for (let x = rect.x; x < rect.x + rect.w; x += 1) {
+      for (let z = rect.z; z < rect.z + rect.d; z += 1) cells.add(cellKey(x, z))
+    }
+  }
+  fill(rectOf('fountain', layout.buildings.fountain))
+  for (const rect of layoutRules.reserved) fill(rect)
+  for (const [x, z] of layout.roads) cells.add(cellKey(x, z))
+  return cells
 }
 
 // Where a drilling hero stands to hit the scarecrow.
@@ -96,7 +128,8 @@ export function tavernTableSpot(): { x: number; z: number; seats: { x: number; z
   }
 }
 
-export const PLAZA = { min: -5.3, max: 5.3 }
+// Where townsfolk wander: the park floor, less a step from its edge.
+export const PLAZA = { min: -3.4, max: 3.4 }
 // Parties gather here, then leave and come back through the south gate.
 export const GATHER = { x: 0, z: 4.2 }
 export const GATE = { x: 0, z: 12.2 }
@@ -120,11 +153,13 @@ export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
   [15.2, -11.2, 0.8],
   [-2.6, 13.5, 1],
 ]
+// A lamp on each corner of the park, one by the inn yard and one on the south road.
 export const LAMP_SPOTS: readonly (readonly [number, number])[] = [
-  [-6.4, -6.4],
+  [-3.6, -3.6],
+  [3.6, -3.6],
+  [-3.6, 3.6],
+  [3.6, 3.6],
   [4.4, -4.6],
-  [-6.4, 6.4],
-  [6.4, 6.4],
   [2.2, 10],
 ]
 export const WELL_SPOT = { x: 6.5, z: -4.2 }
@@ -135,11 +170,11 @@ const GRASS = ['#a5d46a', '#9acb5e', '#b0da78', '#94c55a']
 const DIRT = ['#e2cfa6', '#dcc79b', '#e6d5b0', '#d8c294']
 const WOOD = '#6b4a33'
 
-const inPlaza = (x: number, z: number) => (Math.abs(x) <= 6 && Math.abs(z) <= 6) || (Math.abs(x) <= 1 && z > 0) || (Math.abs(z) <= 1 && x > 0)
 const groundTop = (x: number, z: number) => (Math.max(Math.abs(x), Math.abs(z)) > 12.5 ? 0.3 : 0)
 
-// Ground, trees, lamps and props: everything that never changes.
-export function buildTerrain(): THREE.Group {
+// Ground, trees, lamps and props. Rebuilt when the roads change.
+export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
+  const dirt = dirtCells(layout)
   const random = seeded(20261122)
   const pick = (list: readonly string[]) => list[Math.floor(random() * list.length)] as string
   const range = (a: number, b: number) => a + random() * (b - a)
@@ -151,7 +186,7 @@ export function buildTerrain(): THREE.Group {
       const cz = z + 0.5
       const top = groundTop(cx, cz)
       const h = 0.4 + top
-      b.box(1, h, 1, inPlaza(cx, cz) && top === 0 ? pick(DIRT) : pick(GRASS), cx, top - h / 2, cz)
+      b.box(1, h, 1, dirt.has(cellKey(x, z)) ? pick(DIRT) : pick(GRASS), cx, top - h / 2, cz)
     }
   }
 
@@ -211,9 +246,10 @@ export function buildTerrain(): THREE.Group {
       .box(0.7, 0.08, 0.12, '#8a5a32', 2.45, 1.58, 0.42)
   })
 
-  // Stepping stones to each door.
+  // Stepping stones to each door that no road reaches.
   for (const lot of Object.values(LOTS)) {
     const front = lot.z + lot.d / 2
+    if (lot === LOTS.fountain || dirt.has(cellKey(lot.x, front + 0.65))) continue
     b.box(0.7, 0.06, 0.7, '#cfd3d6', lot.x, 0.03, front + 0.65).box(0.7, 0.06, 0.7, '#cfd3d6', lot.x + 0.15, 0.03, front + 1.45)
   }
 
@@ -221,7 +257,7 @@ export function buildTerrain(): THREE.Group {
   for (let i = 0; i < 90; i += 1) {
     const x = range(-14, 14)
     const z = range(-14, 14)
-    if (inPlaza(x, z) || (Math.abs(x) < 7.5 && Math.abs(z) < 7.5) || nearLot(x, z)) {
+    if (dirt.has(cellKey(x, z)) || (Math.abs(x) < 4.5 && Math.abs(z) < 4.5) || nearLot(x, z)) {
       continue
     }
     const flower = random() < 0.4

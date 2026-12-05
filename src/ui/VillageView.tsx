@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { releaseWhenGone } from './voxel/kit'
 import type { BuildingId, Hero } from '../core'
+import type { Layout } from '../core/layout'
 import { portraitUrl } from './voxel/portrait'
 import { VillageScene } from './voxel/VillageScene'
 
@@ -25,6 +26,7 @@ type Props = {
   buildingLabels: Record<BuildingId, string>
   // Icons above buildings (Docs/layout.md 5C).
   marks?: Partial<Record<BuildingId, { kind: string; count?: number }>>
+  layout?: Layout
   expeditions: number
   active: boolean
   graves: { legend?: boolean }[]
@@ -53,7 +55,7 @@ export function VillageView(props: Props) {
   return <VillageCanvas key={generation} {...props} onLost={() => setGeneration((value) => value + 1)} />
 }
 
-function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, marks, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
+function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, marks, layout, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, onWish, onLost }: Props & { onLost: () => void }) {
   const onLostRef = useRef(onLost)
   onLostRef.current = onLost
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -131,6 +133,7 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, retirees, p
       constructing,
       labels: buildingLabels,
       marks,
+      layout,
       expeditions,
       weddings,
       births,

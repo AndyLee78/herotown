@@ -62,6 +62,7 @@ import {
   type MonumentStages,
 } from './world'
 import { buildEnemy } from './enemies'
+import type { Layout } from '../../core/layout'
 
 type LegendProp = { id: string; name: string; classId: string; gender?: string; genes?: unknown }
 type ShrineProp = { id: string; slot: string; grade: string }
@@ -82,6 +83,8 @@ export type VillageSceneProps = {
   labels: Record<BuildingId, string>
   // Icons above buildings: what waits to be taken there (Docs/layout.md 5C).
   marks?: Partial<Record<BuildingId, { kind: string; count?: number }>>
+  // The town grid: the ground follows its roads and park (Docs/layout.md L4a).
+  layout?: Layout
   expeditions: number
   weddings: [string, string][]
   births: string[]
@@ -191,6 +194,8 @@ export class VillageScene {
   private readonly walkers = new Map<string, Walker>()
   private readonly lots = new Map<BuildingId, LotView>()
   private readonly actors = new THREE.Group()
+  private terrain: THREE.Group | null = null
+  private terrainKey: string | null = null
   private readonly ring: THREE.Mesh
   private readonly clock = new THREE.Clock()
   private readonly resizer: ResizeObserver
@@ -300,7 +305,8 @@ export class VillageScene {
     sun.shadow.normalBias = 0.02
     this.scene.add(sun, sun.target)
 
-    this.scene.add(buildTerrain(), this.actors)
+    this.scene.add(this.actors)
+    this.syncTerrain(undefined)
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.42, 0.54, 28),
       new THREE.MeshBasicMaterial({ color: '#ffd84d', transparent: true, opacity: 0.95 }),
@@ -327,7 +333,21 @@ export class VillageScene {
     this.frame = this.host.requestAnimationFrame(this.tick)
   }
 
+  // Redraw the ground only when the roads or the park move.
+  private syncTerrain(layout: Layout | undefined) {
+    const key = layout ? `${layout.buildings.fountain.x},${layout.buildings.fountain.z}|${layout.roads.map(([x, z]) => `${x},${z}`).sort().join(';')}` : ''
+    if (key === this.terrainKey) return
+    this.terrainKey = key
+    if (this.terrain) {
+      this.scene.remove(this.terrain)
+      disposeTree(this.terrain)
+    }
+    this.terrain = buildTerrain(layout)
+    this.scene.add(this.terrain)
+  }
+
   update(props: VillageSceneProps) {
+    this.syncTerrain(props.layout)
     this.syncLots(props)
     this.syncCemetery(props.graves)
     this.syncDistrict(props.district)

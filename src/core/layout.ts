@@ -180,10 +180,13 @@ function joinToRoad(layout: Layout, doors: Cell[]): Layout {
   return layout
 }
 
-// Roads that join every building to the gate: the park first, then each
-// building in order. Used for new towns and for saves from before roads.
+// Roads that join every building to the gate: the hand-drawn streets, then
+// a path for the park and each building they miss. Used for new towns and for saves from before roads.
 export function defaultRoads(layout: Omit<Layout, 'roads'>): Cell[] {
-  let next: Layout = { ...layout, roads: [] }
+  // The hand-drawn streets first, wherever the ground is free, then a path to any door they miss.
+  const things = solids(layout)
+  const streets = (layoutFile.startRoads as Cell[]).filter(([x, z]) => !things.some((thing) => inside(thing.rect, x, z)))
+  let next: Layout = { ...layout, roads: streets.map(([x, z]): Cell => [x, z]) }
   next = joinToRoad(next, buildingDoors(next, PARK))
   for (const id of LAYOUT_BUILDINGS) {
     if (id !== PARK) next = joinToRoad(next, buildingDoors(next, id))
