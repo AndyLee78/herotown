@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { openAll } from './unlocks'
 import { freshState, migrate, reduce } from './game'
 import { guideStatus, guideSteps } from './guide'
 
@@ -36,7 +37,7 @@ describe('first-play guide', () => {
     expect(guideStatus(start).done).toBe(false)
     expect(guideStatus(reduce(start, { type: 'build', id: 'house', now })).done).toBe(true)
     // The guild comes before auto runs now (Docs/guild.md).
-    const auto = { ...start, guideStep: 6, buildings: { ...start.buildings, guild: 1 } }
+    const auto = openAll({ ...start, guideStep: 6, buildings: { ...start.buildings, guild: 1 } })
     expect(guideStatus(reduce(auto, { type: 'auto', enabled: true })).done).toBe(true)
     const cave = { ...start, guideStep: 3, cleared: ['hill_cave'] }
     expect(guideStatus(cave).done).toBe(true)

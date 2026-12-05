@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { expeditionRules } from './data'
 import { heroPower } from './dungeon'
 import { busyHeroIds, dungeonUnlocked, freshState, migrate, reduce, type GameState } from './game'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 const now = 1_700_000_000_000
 
 // Hires every visitor into the first preset.
 function hiredParty(seed = 7): GameState {
-  let state = freshState(seed, now)
+  let state = openFresh(seed, now)
   for (const visitor of [...state.visitors]) {
     state = reduce(state, { type: 'hire', id: visitor.id, now })
   }
@@ -103,7 +107,7 @@ describe('presets and unlocks', () => {
   })
 
   it('opens each tier after a dungeon of the tier below is cleared', () => {
-    const start = freshState(1, now)
+    const start = openFresh(1, now)
     expect(dungeonUnlocked(start, 'hill_cave')).toBe(true)
     expect(dungeonUnlocked(start, 'abandoned_mine')).toBe(false)
     expect(dungeonUnlocked({ ...start, cleared: ['moss_path'] }, 'abandoned_mine')).toBe(true)

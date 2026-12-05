@@ -11,6 +11,10 @@ import { moraleOf } from './morale'
 import { affinityScale } from './personality'
 import { festivalScale, gatherLeft, gatherPreview } from './tavern'
 import type { Hero, PersonalityId } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/tavern.md: rounds at the tavern, mingling, festivals, heirlooms.
 
@@ -23,7 +27,7 @@ function hero(id: string, personality: PersonalityId = 'timid', extra: Partial<H
 }
 
 function town(roster: Hero[], tavern = 1, extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   return { ...base, tried: [...FEATURES], gold: 1000, roster, buildings: { ...base.buildings, tavern }, ...extra }
 }
 

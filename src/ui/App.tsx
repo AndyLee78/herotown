@@ -62,6 +62,7 @@ import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { FirstTryCard, SuggestionCard, type GoTo } from './game/advice'
 import { firstTryRewards, untriedFeatures, type FeatureId } from '../core/firstTry'
+import { buildingStepOpen, isOpen, isTried, materialShown, nextBuilding } from '../core/unlocks'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -613,10 +614,12 @@ export function App() {
   }
 
   const districtView = {
-    plots: districtOpen(save) ? plotCount(save) : 0,
+    plots: districtOpen(save) && isOpen(save, 'houses') ? plotCount(save) : 0,
     estates: (save.houses ?? []).map((house) => ({ plot: house.plot, estate: house.estate, color: crestColor(house.crest), building: save.estateWork?.houseId === house.id })),
   }
-  const buildingLabels = Object.fromEntries(villageRules.buildings.map((building) => [building.id, t(`building.${building.id}`)])) as Record<BuildingId, string>
+  // Lots of buildings the chain has not opened carry no sign, except the next one (Docs/unlock.md).
+  const comingBuilding = nextBuilding(save)
+  const buildingLabels = Object.fromEntries(villageRules.buildings.map((building) => [building.id, buildingStepOpen(save, building.id as BuildingId) || comingBuilding === building.id ? t(`building.${building.id}`) : ''])) as Record<BuildingId, string>
   // The coming-of-age welcome waits until the absence report is closed.
   const welcoming = save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
   const covered = screen != null || save.absence != null || confirm != null || welcoming
@@ -639,7 +642,7 @@ export function App() {
   const badges: Partial<Record<Screen, number | boolean>> = {
     town: claimable > 0 ? claimable : save.loot.length > 0,
     inn: save.visitors.some((hero) => hero.gift != null || hero.prospect || hero.story != null),
-    roster: save.roster.some((hero) => needsWarning(hero) || hero.skillPoints > 0 || (!isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
+    roster: save.roster.some((hero) => needsWarning(hero) || hero.skillPoints > 0 || (isOpen(save, 'morale') && !isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
     battle: reportUnseen || save.expeditions.length > 0,
   }
 
@@ -695,14 +698,14 @@ export function App() {
       <div className="corner-cards">
         <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         <FirstTryCard save={save} onGo={(feature) => open(BUILDING_SCREEN[feature as BuildingId])} />
-        {save.guideStep >= 3 ? <SuggestionCard save={save} now={gameNow()} count={untriedFeatures(save).length > 0 ? 2 : 3} onGo={goTo} /> : null}
+        {isTried(save, 'chapter') ? <SuggestionCard save={save} now={gameNow()} count={untriedFeatures(save).length > 0 ? 2 : 3} onGo={goTo} /> : null}
       </div>
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">
-        <ChapterCard save={save} onPick={(choice) => { play('open'); apply({ type: 'closeChapter', choice, now: gameNow() }) }} />
-        <ContractsCard save={save} onOpen={() => open('guild')} />
-        <FestivalCard save={save} onOpen={() => open('festival')} />
-        <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} />
+        {isOpen(save, 'chapter') ? <ChapterCard save={save} onPick={(choice) => { play('open'); apply({ type: 'closeChapter', choice, now: gameNow() }) }} /> : null}
+        {isOpen(save, 'contracts') ? <ContractsCard save={save} onOpen={() => open('guild')} /> : null}
+        {isOpen(save, 'festival') ? <FestivalCard save={save} onOpen={() => open('festival')} /> : null}
+        {isOpen(save, 'auto') ? <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} /> : null}
         {news.map((item) => (
           <aside key={item.key} className="guide news-card">
             <button type="button" className="guide-body" onClick={() => {
@@ -738,7 +741,7 @@ export function App() {
         </Suspense>
       ) : null}
 
-      <WishButton save={save} coins={coins} onWish={() => apply({ type: 'wish', now: gameNow() })} />
+      {isOpen(save, 'wish') ? <WishButton save={save} coins={coins} onWish={() => apply({ type: 'wish', now: gameNow() })} /> : null}
 
       {(save.rewardChoices ?? []).length > 0 && !covered ? (
         <button type="button" className={save.incident ? 'btn gold reward-badge stacked' : 'btn gold reward-badge'} onClick={() => { play('open'); setPicking(true) }}>
@@ -759,7 +762,8 @@ export function App() {
       ) : null}
 
       <nav className="dock" aria-label={t('label.village')}>
-        {DOCK.map((item) => {
+        {/* Expeditions and the smith join the dock as their steps open (Docs/unlock.md). */}
+        {DOCK.filter((item) => (item.screen !== 'battle' || isOpen(save, 'expedition') || save.expeditions.length > 0) && (item.screen !== 'smith' || isOpen(save, 'smith') || save.buildings.smith > 0)).map((item) => {
           const badge = badges[item.screen]
           return (
           <button key={item.screen} type="button" aria-pressed={screen === item.screen || (screen === 'festival' && item.screen === 'town')} onClick={() => { play('tap'); open(item.screen) }}>
@@ -789,15 +793,15 @@ export function App() {
             screen === 'alchemy' ? <UiIcon name="alchemy" size={24} /> : screen === 'magic' ? <UiIcon name="magic" size={24} /> : screen === 'training' || screen === 'school' || screen === 'temple' ? <UiIcon name="roster" size={24} /> : screen === 'guild' ? <UiIcon name="party" size={24} /> : screen === 'house' ? <UiIcon name="town" size={24} /> : DOCK.find((item) => item.screen === screen)?.icon ?? <UiIcon name="settings" size={24} />
           }
           onClose={() => { play('close'); setScreen(null) }}
-          footer={screen === 'battle' ? <BattleViewTabs view={battleView} onView={setBattleView} /> : undefined}
+          footer={screen === 'battle' && (isOpen(save, 'trials') || isOpen(save, 'raid')) ? <BattleViewTabs view={battleView} onView={setBattleView} views={(['dungeons', 'special', 'raid'] as const).filter((view) => view === 'dungeons' || isOpen(save, view === 'special' ? 'trials' : 'raid'))} /> : undefined}
         >
           {screen === 'town' ? (
             <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
-              {districtOpen(save) ? <button type="button" className="btn" onClick={() => open('houses')}>{t('screen.houses')}</button> : null}
-              <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button>
-              <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button>
-              <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button>
+              {districtOpen(save) && isOpen(save, 'houses') ? <button type="button" className="btn" onClick={() => open('houses')}>{t('screen.houses')}</button> : null}
+              {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button> : null}
+              {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
+              {isOpen(save, 'chapter') ? <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button> : null}
             </div>
             <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} />
             </>
@@ -975,12 +979,12 @@ function Hud({ save, onOpen, onIdle }: { save: GameState; onOpen: (screen: Scree
       </button>
       <div className="resources">
         <Res kind="gold" amount={save.gold} />
-        <Res kind="wood" amount={save.materials.wood} />
-        <Res kind="stone" amount={save.materials.stone} />
-        <Res kind="iron" amount={save.materials.iron} />
-        <Res kind="bone" amount={save.materials.bone} />
-        <Res kind="herb" amount={save.materials.herb} />
-        <Res kind="crystal" amount={save.materials.crystal} />
+        {materialShown(save, 'wood') ? <Res kind="wood" amount={save.materials.wood} /> : null}
+        {materialShown(save, 'stone') ? <Res kind="stone" amount={save.materials.stone} /> : null}
+        {materialShown(save, 'iron') ? <Res kind="iron" amount={save.materials.iron} /> : null}
+        {materialShown(save, 'bone') ? <Res kind="bone" amount={save.materials.bone} /> : null}
+        {materialShown(save, 'herb') ? <Res kind="herb" amount={save.materials.herb} /> : null}
+        {materialShown(save, 'crystal') ? <Res kind="crystal" amount={save.materials.crystal} /> : null}
         {save.warning ? <span className="res alert">{t('ui.wagesShort')}</span> : null}
         {save.construction ? (
           <button type="button" className="res timer" onClick={() => onOpen('town')}>

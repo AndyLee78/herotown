@@ -7,6 +7,10 @@ import { createHero, statRange } from './hero'
 import { guideSteps } from './guide'
 import { seasonKey } from './nest'
 import type { ClassId, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/guild.md: contract board, guild record, parties, auto runs and appraisal.
 
@@ -18,7 +22,7 @@ function hero(id: string, classId: ClassId, level = 6): Hero {
 }
 
 function town(guild = 1, extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   return ensureBoard({ ...base, tried: [...FEATURES], gold: 500, cleared: ['hill_cave', 'moss_path', 'abandoned_mine'], buildings: { ...base.buildings, guild }, ...extra })
 }
 

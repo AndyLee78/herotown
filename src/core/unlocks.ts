@@ -1,6 +1,6 @@
 import unlockFile from '../data/unlocks.json'
 import { dungeons, schoolRules, specialDungeons, villageRules } from './data'
-import { dungeonUnlocked, townLevelOf, type BuildingId, type GameState } from './game'
+import { specialReached, townLevelOf, type BuildingId, type GameState } from './game'
 import { districtOpen } from './houses'
 import { isChild } from './hero'
 
@@ -73,7 +73,38 @@ export function nextUnlock(state: GameState): UnlockStep | undefined {
 const adults = (state: GameState) => state.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
 
 function special(state: GameState, kind: Needs['special']): boolean {
-  return specialDungeons.some((dungeon) => dungeon.special === kind && dungeonUnlocked(state, dungeon.id))
+  return kind != null && specialReached(state, kind)
+}
+
+// Buildings whose first construction waits for their step (U2).
+const BUILDING_STEP: Partial<Record<BuildingId, UnlockId>> = {
+  guild: 'guild', smith: 'smith', training: 'training', market: 'market', alchemy: 'alchemy',
+  tavern: 'tavern', magic: 'magic', school: 'school', legends: 'legends',
+}
+// A building already standing stays usable and may be raised further.
+export function buildingStepOpen(state: GameState, id: BuildingId): boolean {
+  const step = BUILDING_STEP[id]
+  return step == null || state.buildings[id] > 0 || isOpen(state, step)
+}
+
+// The one locked building shown faintly as "coming soon": the earliest in the chain.
+export function nextBuilding(state: GameState): BuildingId | null {
+  const step = unlockSteps.find((entry) => !isOpen(state, entry.id) && Object.values(BUILDING_STEP).includes(entry.id))
+  const id = step ? (Object.keys(BUILDING_STEP) as BuildingId[]).find((key) => BUILDING_STEP[key] === step.id) : undefined
+  return id && state.buildings[id] === 0 ? id : null
+}
+
+// Materials show in the top bar once the step that brings them opens (U3).
+const MATERIAL_STEP: Record<string, UnlockId> = { wood: 'build', stone: 'build', iron: 'smith', bone: 'market', herb: 'alchemy', crystal: 'magic' }
+export function materialShown(state: Pick<GameState, 'unlocks'>, kind: string): boolean {
+  const step = MATERIAL_STEP[kind]
+  return step == null || isOpen(state, step)
+}
+
+const SPECIAL_STEP: Record<string, UnlockId> = { weekday: 'trials', event: 'trials', endless: 'abyss', raid: 'raid' }
+export function specialStepOpen(state: Pick<GameState, 'unlocks'>, kind: string): boolean {
+  const step = SPECIAL_STEP[kind]
+  return step == null || isOpen(state, step)
 }
 
 export function needsMet(state: GameState, needs: Needs): boolean {

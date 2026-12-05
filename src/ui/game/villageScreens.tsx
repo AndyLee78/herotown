@@ -1,4 +1,5 @@
 import { xpToNext } from '../../core/hero'
+import { buildingStepOpen, nextBuilding } from '../../core/unlocks'
 import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
@@ -194,7 +195,7 @@ function buildOrder(save: GameState, building: (typeof villageRules.buildings)[n
   const current = save.buildings[building.id as BuildingId]
   const cost = building.levels.find((entry) => entry.level === current + 1)
   if (!cost || current >= level.maxBuildingLevel) return 3
-  if (level.level < Math.max(building.unlockLevel, cost.town ?? 0)) return 2
+  if (level.level < Math.max(building.unlockLevel, cost.town ?? 0) || !buildingStepOpen(save, building.id as BuildingId)) return 2
   return affordable(cost, save) ? 0 : 1
 }
 
@@ -302,12 +303,14 @@ export function Town({
 
       {/* What can be built comes first; full or locked buildings last (UX pass 2026-11-30). */}
       <div className="grid">
-        {[...villageRules.buildings].sort((a, b) => buildOrder(save, a, level) - buildOrder(save, b, level)).map((building) => {
+        {/* Buildings join the list as the chain opens them; the next one shows faintly (Docs/unlock.md). */}
+        {[...villageRules.buildings].filter((building) => buildingStepOpen(save, building.id as BuildingId) || nextBuilding(save) === building.id).sort((a, b) => buildOrder(save, a, level) - buildOrder(save, b, level)).map((building) => {
           const id = building.id as BuildingId
           const current = save.buildings[id]
           const cost = building.levels.find((entry) => entry.level === current + 1)
           const requiredTown = Math.max(building.unlockLevel, cost?.town ?? 0)
-          const locked = level.level < requiredTown
+          const soon = !buildingStepOpen(save, id)
+          const locked = level.level < requiredTown || soon
           const capped = !cost || current >= level.maxBuildingLevel
           const disabled = locked || capped || save.construction != null || !cost || !affordable(cost, save)
           return (
@@ -328,7 +331,7 @@ export function Town({
               })()}
               {locked ? (
                 <p className="locked-note">
-                  <Lock size={14} /> {t('town.locked', { level: requiredTown })}
+                  <Lock size={14} /> {soon ? t('town.soon') : t('town.locked', { level: requiredTown })}
                 </p>
               ) : capped ? (
                 <p className="muted">{t('town.maxed')}</p>

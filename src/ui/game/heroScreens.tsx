@@ -8,7 +8,8 @@ import { passOnXp } from '../../core/mentor'
 import { TitleBadges, DeedProgress } from './titleBadges'
 import { QuestPanel } from './questPanel'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { isOpen, isTried } from '../../core/unlocks'
 import { useTranslation } from 'react-i18next'
 import { housing,
   STAT_KEYS,
@@ -349,7 +350,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                         {t(`story.line.${hero.story.kind}`, { name: save.roster.find((entry) => entry.id === hero.story!.heroId)?.name ?? '?' })}
                       </Chip>
                     ) : null}
-                    <Chip>{t(`personality.names.${personalityOf(hero)}`)}</Chip>
+                    {isOpen(save, 'morale') ? <Chip>{t(`personality.names.${personalityOf(hero)}`)}</Chip> : null}
                   </span>
                   <span className="muted">{korean ? t('hint.inn', { name: josa(hero.name, '이') }) : t('hint.inn', { name: hero.name })}</span>
                 </div>
@@ -444,7 +445,7 @@ function RosterFilters({ role, sort, onRole, onSort, counts }: { role: RosterRol
   )
 }
 
-function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void }) {
+function HeroLine({ hero, selected, status, onSelect, showMorale = true }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void; showMorale?: boolean }) {
   const { t } = useTranslation()
   const xpMax = xpToNext(hero.level)
   const morale = Math.round(moraleOf(hero))
@@ -466,7 +467,7 @@ function HeroLine({ hero, selected, status, onSelect }: { hero: Hero; selected: 
             <span style={{ width: atLevelCap(hero) ? '100%' : `${Math.round((100 * Math.min(hero.xp, xpMax)) / xpMax)}%` }} />
           </span>
           <span className={`dot ${fatigueTone(hero)}`} title={fatigueText(t, hero)}>{t('roster.fatigue', { value: fatigue })}</span>
-          <span className={`dot ${lowMorale(hero) ? 'bad' : morale >= moraleRules.high ? 'good' : 'warn'}`}>{t('roster.morale', { value: morale })}</span>
+          {showMorale ? <span className={`dot ${lowMorale(hero) ? 'bad' : morale >= moraleRules.high ? 'good' : 'warn'}`}>{t('roster.morale', { value: morale })}</span> : null}
         </span>
       </span>
       {needsWarning(hero) ? <span className="warn-dot" aria-label={t('hero.warning')} /> : null}
@@ -511,7 +512,7 @@ export function Roster({
         {/* Many heroes at a glance: one compact line each (2026-11-30). */}
         <div className="hero-lines">
           {listed.map((hero) => (
-            <HeroLine
+            <HeroLine showMorale={isOpen(save, 'morale')}
               key={hero.id}
               hero={hero}
               selected={hero.id === shownId}
@@ -604,6 +605,17 @@ function HeroDetail({
     .map((emotion) => t(`personality.emotions.${emotion}`)).join(', ')
   const strongEmotions = describeEmotions(true)
   const mildEmotions = describeEmotions(false)
+  // Morale, family and bloodline join the hero window step by step (Docs/unlock.md).
+  const showMorale = isOpen(save, 'morale')
+  const showFamily = isOpen(save, 'family') || hero.spouseId != null
+  const showBlood = isOpen(save, 'bloodline')
+  // Seeing a view-only step once counts as trying it.
+  const seeMorale = inRoster && showMorale && !isTried(save, 'morale')
+  const seeBlood = inRoster && showBlood && showFamily && hero.blood != null && !isTried(save, 'bloodline')
+  useEffect(() => {
+    if (seeMorale) onAction({ type: 'seeUnlock', id: 'morale' })
+    if (seeBlood) onAction({ type: 'seeUnlock', id: 'bloodline' })
+  }, [seeMorale, seeBlood, onAction])
   return (
     <article className="card detail">
       <button type="button" className="btn small back" onClick={onBack}>
@@ -624,7 +636,7 @@ function HeroDetail({
           />
           <HeroXp hero={hero} detailed />
           <span className="chips">
-            <Chip tone="info">{t(`personality.names.${personality}`)}</Chip>
+            {showMorale ? <Chip tone="info">{t(`personality.names.${personality}`)}</Chip> : null}
             {ancestorBonus > 0 ? <Chip tone="good">{t('legends.blessing', { percent: Math.round(100 * ancestorBonus) })}</Chip> : null}
             {hero.traitIds.map((trait) => (
               <Chip key={trait}>{t(`trait.${trait}`)}</Chip>
@@ -639,24 +651,24 @@ function HeroDetail({
       <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
       {!isChild(hero) ? <QuestPanel save={save} hero={hero} editable={inRoster} onAction={onAction} /> : null}
       <Chronicle hero={hero} />
-      <div className="personality-detail">
+      {showMorale ? <div className="personality-detail">
         <span>{t(`personality.descriptions.${personality}`)}</span>
         {strongEmotions ? <span className="muted">{t('personality.strong', { emotions: strongEmotions })}</span> : null}
         {mildEmotions ? <span className="muted">{t('personality.mild', { emotions: mildEmotions })}</span> : null}
         {(hero.losses ?? 0) > 0 ? <span className="muted">{t('personality.losses', { count: hero.losses })}</span> : null}
         {(hero.benched ?? 0) > 0 ? <span className="muted">{t('personality.benched', { count: hero.benched })}</span> : null}
-      </div>
+      </div> : null}
       <span className="fatigue">
         <Bar value={hero.fatigue} max={100} tone={fatigueTone(hero)} />
         <span className="muted">{fatigueText(t, hero)}</span>
       </span>
-      <MoraleBar hero={hero} />
-      <p className="muted">{t('morale.recovery', { base: moraleRules.base })}</p>
+      {showMorale ? <MoraleBar hero={hero} /> : null}
+      {showMorale ? <p className="muted">{t('morale.recovery', { base: moraleRules.base })}</p> : null}
       {recovery ? <p className="muted">{recovery}</p> : null}
       {careAt != null ? <p className="banner">{t(hero.resurrectAt != null ? 'hero.reviving' : 'hero.treating', { time: waitLabel(careAt - now) })}</p> : null}
 
       {isChild(hero) ? <p><SchoolInfo hero={hero} /></p> : null}
-      <FamilyPanel hero={hero} save={save} now={now} onSelect={onSelect} onOpenTree={onOpenTree} />
+      {showFamily ? <FamilyPanel hero={hero} save={save} now={now} showBlood={showBlood} onSelect={onSelect} onOpenTree={onOpenTree} /> : null}
 
       <h3 className="section-title">{t('ui.stats')}</h3>
       <dl className="stat-bars">
@@ -858,12 +870,14 @@ function FamilyPanel({
   hero,
   save,
   now,
+  showBlood = true,
   onSelect,
   onOpenTree,
 }: {
   hero: Hero
   save: GameState
   now: number
+  showBlood?: boolean
   onSelect: (id: string) => void
   onOpenTree: (house: string) => void
 }) {
@@ -884,7 +898,7 @@ function FamilyPanel({
           <span className="muted">{t('family.none')}</span>
         )}
       </p>
-      <BloodChips blood={hero.blood} />
+      {showBlood ? <BloodChips blood={hero.blood} /> : null}
       {house ? (
         <p className="muted">{t('family.legends', { count: familyLegends(save, house).length, bonus: legendBonus(save, house) })}</p>
       ) : null}

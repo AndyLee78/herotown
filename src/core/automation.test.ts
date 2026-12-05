@@ -6,6 +6,10 @@ import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { lifeRules, timeRules, villageRules } from './data'
 import type { ClassId, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/automation.md: workshop queues, standing potion stock, auto care and auto training.
 
@@ -17,7 +21,7 @@ function hero(id: string, classId: ClassId = 'warrior', level = 6, extra: Partia
 }
 
 function town(extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   return {
     ...base,
     gold: 2000,

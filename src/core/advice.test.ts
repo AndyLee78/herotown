@@ -5,6 +5,10 @@ import { firstTryRewards, untriedFeatures } from './firstTry'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // What to do next, first tries and growth advice (Docs/onboarding.md, 2026-12-02).
 
@@ -17,7 +21,7 @@ function hero(id: string, classId: ClassId, level = 5, extra: Partial<Hero> = {}
 }
 
 function village(extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   const roster = [hero('w', 'warrior'), hero('c', 'cleric'), hero('m', 'mage')]
   const presets = base.presets.map((preset, index) => (index === 0 ? { ...preset, slots: roster.map((entry, at) => ({ id: entry.id, row: at === 0 ? 'front' as const : 'back' as const })) } : preset))
   return { ...base, roster, presets, cleared: ['hill_cave'], guideStep: 6, ...extra }

@@ -1,4 +1,5 @@
 import { deliverQuest, questGoal } from './quests'
+import { isOpen } from './unlocks'
 import { startBrew } from './alchemy'
 import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
@@ -197,6 +198,7 @@ export function growthAdvice(state: GameState, report: DungeonReport): Advice[] 
   const stock = Object.values(state.potions ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)
   if (used === 0 && stock === 0) out.push({ id: 'noPotions', screen: state.buildings.alchemy > 0 ? 'alchemy' : 'town' })
   const worn = party.filter((hero) => lowMorale(hero))
-  if (worn.length) out.push({ id: 'morale', screen: state.buildings.tavern > 0 ? 'tavern' : null })
+  // Morale is not shown before its step opens (Docs/unlock.md).
+  if (worn.length && isOpen(state, 'morale')) out.push({ id: 'morale', screen: state.buildings.tavern > 0 ? 'tavern' : null })
   return out.slice(0, 3)
 }

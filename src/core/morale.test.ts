@@ -6,6 +6,10 @@ import { createHero, xpToNext } from './hero'
 import { cheer, driftMorale, griefFor, lowMorale, moraleOf, mourn } from './morale'
 import { emotionScale } from './personality'
 import type { ClassId, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/morale.md: morale, grief, joy, pride and seasonal festivals.
 
@@ -19,7 +23,7 @@ function hero(id: string, classId: ClassId = 'warrior', extra: Partial<Hero> = {
 }
 
 function town(roster: Hero[], season: 'spring' | 'summer' | 'autumn' | 'winter' = 'spring'): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   return { ...base, gold: 1000, roster, calendar: { ...base.calendar, season } }
 }
 

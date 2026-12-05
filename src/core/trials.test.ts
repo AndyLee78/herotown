@@ -4,6 +4,10 @@ import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { abyssFloors, abyssShards, settleSpecial, specialBlock, todayElement, trialsLeft } from './trials'
 import type { Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/endgame.md 4a: weekday trials and the endless abyss.
 
@@ -17,7 +21,7 @@ function hero(id: string, classId: 'warrior' | 'cleric' | 'archer' | 'mage', row
 }
 
 function town(level: number, extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, monday)
+  const base = openFresh(5, monday)
   const fame = villageRules.levels.find((entry) => entry.level === level)!.fame
   const party = [hero('w', 'warrior', 'front'), hero('c', 'cleric', 'back'), hero('a', 'archer', 'back'), hero('m', 'mage', 'back')]
   return {

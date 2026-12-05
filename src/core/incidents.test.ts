@@ -4,6 +4,10 @@ import { bondOf } from './family'
 import { exportSave, freshState, importSave, migrate, reduce, type GameState } from './game'
 import { advanceIncident, applyIncidentEffects, incidentChoices, incidentDefinitions, nextIncidentTime } from './incidents'
 import { createRng } from './rng'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 const now = 1_800_000_000_000
 const season = timeRules.seasonMs
@@ -11,7 +15,7 @@ const season = timeRules.seasonMs
 // batch (2026-12-03) is kept out by marking it as recently seen.
 const later = incidentDefinitions.slice(12).map(({ id }) => id)
 function staffedVillage(seed: number): GameState {
-  const state = freshState(seed, now)
+  const state = openFresh(seed, now)
   return { ...state, roster: state.visitors.slice(0, 2), visitors: [] }
 }
 
@@ -43,7 +47,7 @@ describe('village incidents', () => {
   })
 
   it('defers the first incident until two adult heroes have been hired', () => {
-    const initial = { ...freshState(1, now), nextIncidentAt: now + 10 }
+    const initial = { ...openFresh(1, now), nextIncidentAt: now + 10 }
     const empty = reduce(initial, { type: 'catchUp', now: initial.nextIncidentAt })
     expect(empty).toMatchObject({ incident: null, incidentNonce: 0, recentIncidents: [], incidentLog: [] })
     expect(empty.nextIncidentAt).toBeGreaterThan(initial.nextIncidentAt)
@@ -111,7 +115,7 @@ describe('village incidents', () => {
   })
 
   it('applies every effect kind and limits resources and fatigue', () => {
-    const base = freshState(4, now)
+    const base = openFresh(4, now)
     const [a, b] = base.visitors
     const before = { ...base, roster: [a!, b!], visitors: [] }
     const effects = applyIncidentEffects(before, [a!.id, b!.id], [

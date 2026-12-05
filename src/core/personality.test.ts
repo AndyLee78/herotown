@@ -7,6 +7,10 @@ import { createHero } from './hero'
 import { moraleOf } from './morale'
 import { afterTrip, affinityScale, benchAtDeparture, emotionScale, feel, inheritPersonality, PERSONALITY_IDS, personalityFor } from './personality'
 import type { Hero, PersonalityId } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/personality.md: personalities, the new emotions, matches and clashes.
 
@@ -18,7 +22,7 @@ function hero(id: string, personality: PersonalityId, extra: Partial<Hero> = {})
 }
 
 function town(roster: Hero[], extra: Partial<GameState> = {}): GameState {
-  return { ...freshState(5, now), roster, ...extra }
+  return { ...openFresh(5, now), roster, ...extra }
 }
 
 describe('personalities', () => {

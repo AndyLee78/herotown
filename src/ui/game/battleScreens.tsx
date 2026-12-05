@@ -1,4 +1,5 @@
 import { monsterStage } from '../../core/intel'
+import { isOpen } from '../../core/unlocks'
 import { MasteryCard, MockCard, ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
@@ -78,11 +79,11 @@ function lockedText(t: TFunction, save: GameState, dungeon: { tier: number; unlo
   return t('battle.lockedHint', { tier: dungeon.tier - 1 })
 }
 
-export function BattleViewTabs({ view, onView }: { view: BattleView; onView: (view: BattleView) => void }) {
+export function BattleViewTabs({ view, onView, views = ['dungeons', 'special', 'raid'] }: { view: BattleView; onView: (view: BattleView) => void; views?: readonly BattleView[] }) {
   const { t } = useTranslation()
   return (
     <div className="foot-tabs" role="tablist">
-      {(['dungeons', 'special', 'raid'] as const).map((item) => (
+      {views.map((item) => (
         <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => onView(item)}>
           {t(`battle.view.${item}`)}
         </button>
@@ -123,7 +124,8 @@ export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { sav
     setTab('prep')
   }
   const [opened, setOpened] = useState<DungeonReport | null>(null)
-  const tabs: Tab[] = ['dungeons', 'prep', 'history']
+  // The record tab waits for the first trip home (Docs/unlock.md).
+  const tabs: Tab[] = save.history.length > 0 ? ['dungeons', 'prep', 'history'] : ['dungeons', 'prep']
   return (
     <>
       <div className="tabs" role="tablist">
@@ -264,7 +266,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
           <>
             <RewardRow label={t('battle.firstClear')} gold={dungeon.gold} drop={drop} scale={1} fame={drop.fame} />
             <RewardRow label={t('battle.repeat')} gold={Math.floor(dungeon.gold * repeat)} drop={drop} scale={repeat} />
-            <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} drop={drop} scale={auto} />
+            {isOpen(save, 'auto') ? <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} drop={drop} scale={auto} /> : null}
           </>
         ) : (
           <p className="muted">???</p>

@@ -6,6 +6,10 @@ import { freshState, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { createRng } from './rng'
 import type { BloodlineId, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Bloodlines on heroes (Docs/bloodline.md 6.2, stage G3).
 
@@ -16,7 +20,7 @@ const line = (id: BloodlineId, level: number) => ({ id, level })
 const share = (count: number, test: (index: number) => boolean) => Array.from({ length: count }, (_, index) => index).filter(test).length / count
 
 function village(fame: number, roster: Hero[]): GameState {
-  return { ...freshState(1, 0), fame, gold: 10_000, roster, visitors: [] }
+  return { ...openFresh(1, 0), fame, gold: 10_000, roster, visitors: [] }
 }
 
 describe('bloodlines', () => {

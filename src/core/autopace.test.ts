@@ -4,6 +4,10 @@ import { tripFatigue } from './dungeon'
 import { autoRunMs, freshState, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Deeper dungeons tire heroes more, and an auto run there takes longer
 // (2026-12-01).
@@ -16,7 +20,7 @@ function hero(id: string, classId: ClassId, level = 30): Hero {
 }
 
 function village(dungeonId: string): GameState {
-  const base = freshState(5, now)
+  const base = openFresh(5, now)
   let state: GameState = { ...base, buildings: { ...base.buildings, guild: 1 }, cleared: [dungeonId], roster: [hero('w', 'warrior'), hero('c', 'cleric'), hero('a', 'archer')] }
   for (const id of ['w', 'c', 'a']) state = reduce(state, { type: 'add', id })
   state = reduce(reduce(state, { type: 'auto', enabled: true }), { type: 'autoDungeon', id: dungeonId })

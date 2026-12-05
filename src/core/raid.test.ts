@@ -5,6 +5,10 @@ import { createHero } from './hero'
 import { resolveInvasion, warned } from './invasion'
 import { currentRaid, raidBoss, raidWeek, settleRaid } from './raid'
 import type { Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Docs/endgame.md 4c: the weekly raid and town invasions.
 
@@ -16,7 +20,7 @@ function hero(id: string, classId: 'warrior' | 'cleric' | 'archer' | 'mage', lev
 }
 
 function town(level: number, extra: Partial<GameState> = {}): GameState {
-  const base = freshState(5, monday)
+  const base = openFresh(5, monday)
   const roster = [hero('w', 'warrior'), hero('c', 'cleric'), hero('a', 'archer'), hero('m', 'mage')]
   return {
     ...base,

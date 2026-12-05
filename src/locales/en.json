@@ -489,6 +489,7 @@
     "buildingLevel": "Level {{level}}",
     "cost": "Gold {{gold}} · Wood {{wood}} · Stone {{stone}} · Iron {{iron}}",
     "maxed": "Max level for now.",
+    "soon": "Opens a little further along the story",
     "locked": "Unlocks at village Lv {{level}}.",
     "contracts": "Contracts {{done}}/{{count}}"
   },

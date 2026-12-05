@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { openAll } from './unlocks'
 import { FEATURES } from './firstTry'
 import { adRules, classById, villageRules } from './data'
 import { guideStatus, guideSteps } from './guide'
@@ -175,8 +176,15 @@ describe('the first half hour', () => {
     expect(state.firstHero).toBeNull()
   })
 
-  it('brings the first incident ten minutes after two heroes, and makes it gentle', () => {
+  it('waits for its step of the unlock chain before the first incident (Docs/unlock.md)', () => {
     let state = { ...freshState(3, now), gold: 1000 }
+    const [first, second] = state.visitors
+    state = reduce(reduce(state, { type: 'hire', id: first!.id, now }), { type: 'hire', id: second!.id, now })
+    expect(reduce(state, { type: 'catchUp', now: now + 600_001 }).incident).toBeNull()
+  })
+
+  it('brings the first incident ten minutes after two heroes, and makes it gentle', () => {
+    let state = openAll({ ...freshState(3, now), gold: 1000 })
     const [first, second] = state.visitors
     state = reduce(state, { type: 'hire', id: first!.id, now })
     const late = state.nextIncidentAt

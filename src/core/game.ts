@@ -45,7 +45,7 @@ import { chooseAnnex, homeOf, houseRules, perkOf, shrineScale, type AnnexId, dis
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
-import { legacyUnlocks, noteUnlocks, readUnlocks, unlockSteps, type Unlocks } from './unlocks'
+import { buildingStepOpen, isOpen, legacyUnlocks, noteUnlocks, readUnlocks, specialStepOpen, unlockSteps, type Unlocks } from './unlocks'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
@@ -852,6 +852,9 @@ function apply(state: GameState, action: GameAction): GameState {
     if (action.enabled && state.buildings.guild < 1) {
       return { ...state, notice: 'noGuild' }
     }
+    if (action.enabled && !isOpen(state, 'auto')) {
+      return { ...state, notice: 'locked' }
+    }
     return { ...state, notice: null, auto: { ...state.auto, enabled: action.enabled } }
   }
   if (action.type === 'autoPolicy') {
@@ -1101,7 +1104,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, automation: { ...state.automation, potions: { ...state.automation.potions, [action.potionId]: Math.max(0, Math.floor(action.count)) } } }
   }
   if (action.type === 'festival') {
-    return holdFestival(state)
+    return isOpen(state, 'festival') ? holdFestival(state) : { ...state, notice: 'locked' }
   }
   if (action.type === 'deliver') {
     return deliver(state, action.contractId)
@@ -1116,6 +1119,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return forgetSkill(state, action.heroId, action.skillId)
   }
   if (action.type === 'foundHouse') {
+    if (!isOpen(state, 'houses')) return { ...state, notice: 'locked' }
     return foundHouse(state, action.heroId, action.crest, action.bloodline, action.now)
   }
   if (action.type === 'chooseAnnex') {
@@ -1256,7 +1260,8 @@ function advance(state: GameState, now: number): GameState {
     // An invasion ends a piece too, so everyone home by then can defend (review 1650b75).
     const raidAt = next.invasion && next.invasion.nextAt > next.lastTickAt ? next.invasion.nextAt : Infinity
     // Always move forward, even if a broken save has the season overrun.
-    const incidentAt = next.incident?.expiresAt ?? next.nextIncidentAt
+    // Locked incidents do not cut the catch-up into steps (Docs/unlock.md).
+    const incidentAt = isOpen(next, 'incidents') ? next.incident?.expiresAt ?? next.nextIncidentAt : Infinity
     const until = Math.min(Math.max(Math.min(turnAt, builtAt, raidAt, incidentAt), next.lastTickAt + 1), effectiveNow)
     const piece = until - next.lastTickAt
     const from = next.lastTickAt
@@ -1311,7 +1316,8 @@ function advance(state: GameState, now: number): GameState {
     }
     // Widow and unbond at the moment someone left, not when the catch-up ends.
     next = tidyFamily({ ...next, lastTickAt: until }, until)
-    next = advanceIncident(next, until)
+    // Village incidents start once their step of the chain opens (Docs/unlock.md).
+    next = isOpen(next, 'incidents') ? advanceIncident(next, until) : next
     // The fountain fills offline too, up to its cap, at the level it had.
     next = { ...next, fountain: chargeFountain(next.fountain, next.buildings.fountain, until) }
   }
@@ -1791,7 +1797,7 @@ export function startBuild(state: GameState, id: BuildingId, now: number): GameS
   if (id === 'guild' && (state.guild?.record ?? 0) < guildLevel(state.buildings.guild + 1).record) {
     return { ...state, notice: 'guildRecord' }
   }
-  if (townLevelOf(state).level < def.unlockLevel) {
+  if (townLevelOf(state).level < def.unlockLevel || !buildingStepOpen(state, id)) {
     return { ...state, notice: 'locked' }
   }
   const current = state.buildings[id]
@@ -2461,6 +2467,16 @@ export function busyHeroIds(state: GameState): Set<string> {
 
 // Tier 1 is open from the start; each later tier opens once any dungeon of
 // the tier below has been cleared.
+// The town level a special dungeon kind waits for (Docs/endgame.md 4a).
+export function specialReached(state: Pick<GameState, 'fame' | 'promoted'>, kind: string): boolean {
+  const unlock =
+    kind === 'weekday' ? endgameRules.weekday.unlockTown
+    : kind === 'raid' ? endgameRules.raid.unlockTown
+    : kind === 'event' ? endgameRules.event.unlockTown
+    : endgameRules.abyss.unlockTown
+  return townLevelOf(state).level >= unlock
+}
+
 export function dungeonUnlocked(state: GameState, id: string): boolean {
   // Weekday trials and the abyss open with the town (Docs/endgame.md 4a).
   const special = specialDungeons.find((entry) => entry.id === id)
@@ -2469,12 +2485,8 @@ export function dungeonUnlocked(state: GameState, id: string): boolean {
     if (special.special === 'invasion') {
       return false
     }
-    const unlock =
-      special.special === 'weekday' ? endgameRules.weekday.unlockTown
-      : special.special === 'raid' ? endgameRules.raid.unlockTown
-      : special.special === 'event' ? endgameRules.event.unlockTown
-      : endgameRules.abyss.unlockTown
-    return townLevelOf(state).level >= unlock
+    // The town opens them; the unlock chain then lets them in one at a time (Docs/unlock.md).
+    return specialReached(state, special.special ?? '') && specialStepOpen(state, special.special ?? '')
   }
   const dungeon = dungeons.find((entry) => entry.id === id)
   if (!dungeon) {

@@ -1401,14 +1401,18 @@ export class VillageScene {
         this.lots.set(id, view)
       }
       const text = props.labels[id]
-      if (view.labelText !== text || !view.label) {
+      // An empty label means the lot is not open yet (Docs/unlock.md): no sign.
+      if (view.labelText !== text || (!view.label && text)) {
         if (view.label) {
           view.group.remove(view.label)
           disposeTree(view.label)
+          view.label = null
         }
-        view.label = makeLabel(text, 0.5)
-        view.label.position.y = view.top + 0.45
-        view.group.add(view.label)
+        if (text) {
+          view.label = makeLabel(text, 0.5)
+          view.label.position.y = view.top + 0.45
+          view.group.add(view.label)
+        }
         view.labelText = text
       }
     }

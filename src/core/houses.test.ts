@@ -4,6 +4,10 @@ import { freshState, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { estateCost, hasBed, houseFame, houseRules, housing, houseStage, plotCount } from './houses'
 import type { Hero } from './types'
+import { openAll } from './unlocks'
+
+// Feature tests start with the whole unlock chain open (Docs/unlock.md).
+const openFresh = (seed: number, at: number) => openAll(freshState(seed, at))
 
 // Houses, estates and the family district (Docs/bloodline.md 5, stage G2).
 
@@ -12,7 +16,7 @@ const person = (id: string, gender: 'male' | 'female', extra: Partial<Hero> = {}
   ({ ...createHero({ id, name: id, gender, classId: 'warrior', age: 25, potentials: stats, potential: 50 }), ...extra })
 
 function village(fame: number, roster: Hero[]): GameState {
-  const base = freshState(1, 0)
+  const base = openFresh(1, 0)
   return { ...base, fame, gold: 100_000, roster, materials: { wood: 99_999, stone: 99_999, iron: 99_999, bone: 99_999, herb: 99_999, crystal: 99_999 }, visitors: [] }
 }
 

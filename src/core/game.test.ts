@@ -1,6 +1,7 @@
 import { VISITOR_POTENTIAL_MAX } from './growth'
 import { masteryRules } from './mastery'
 import { describe, expect, it } from 'vitest'
+import { openAll } from './unlocks'
 import { adRules, lifeRules, progression, smithRules, timeRules, villageRules } from './data'
 import { createHeroUnit } from './combat'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
@@ -419,7 +420,7 @@ describe('economy fixes', () => {
   // Hire every visitor, field them all and clear the cave once by hand.
   function clearedCave(seed: number) {
     // Auto runs come with the guild (Docs/guild.md).
-    let state = { ...freshState(seed, now), buildings: { ...freshState(seed, now).buildings, guild: 1 } }
+    let state = openAll({ ...freshState(seed, now), buildings: { ...freshState(seed, now).buildings, guild: 1 } })
     for (const visitor of [...state.visitors]) {
       state = reduce(state, { type: 'hire', id: visitor.id, now })
     }

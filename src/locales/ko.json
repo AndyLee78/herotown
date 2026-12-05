@@ -489,6 +489,7 @@
     "buildingLevel": "레벨 {{level}}",
     "cost": "골드 {{gold}} · 목재 {{wood}} · 석재 {{stone}} · 철 {{iron}}",
     "maxed": "지금은 더 올릴 수 없다.",
+    "soon": "이야기를 조금 더 진행하면 지을 수 있어요",
     "locked": "마을 레벨 {{level}}에 열린다.",
     "contracts": "의뢰 {{done}}/{{count}}"
   },
