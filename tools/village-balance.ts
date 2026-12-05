@@ -6,6 +6,7 @@ import { housing } from '../src/core/houses'
 import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
+import { orderPrice, ordersOpen, ORDER_ITEMS } from '../src/core/market'
 import { alchemyRules, classById, dungeonById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
 import { bedsTaken, canCourt, isLegend } from '../src/core/family'
 import { canFound, districtOpen, estateCost, foundingLines, freePlots, homeOf, houseRules, perkOf } from '../src/core/houses'
@@ -54,6 +55,9 @@ const roleRank = (hero: Hero) => ({ tank: 0, healer: 1, dps: 2, support: 3 })[cl
 type RaidWeekSample = { week: string; boss: string; openedAt: number; departures: number; killedAt?: number }
 
 type GearStudy = { initial: GameState; option: 'control' | 'xp' | 'lucky' }
+
+// Gold the late player keeps back before placing special orders.
+const ORDER_RESERVE = 20_000
 
 export function simulateVillage(seed: number, days: number, stopAtTown?: number, lateGame = false, raidAndInvasion = false, postTownDays = 0, study?: GearStudy, lootStudy = false) {
   let state = study?.initial ?? freshState(seed, start)
@@ -114,6 +118,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const lateIncome: ResourceAmounts = {}
   const lateSpent: ResourceAmounts = {}
   const purchases: Record<string, number> = {}
+  let orderGold = 0
   const enhancements = new Map<string, { recipe: string; initial: number; best: number; attempts: number; spent: ResourceAmounts; expected: ResourceAmounts; planned: Set<number> }>()
   const raidTiers = new Map<string, { tier: number; won: boolean }>()
   const lateActivity = { minutes: 0, routine: 0, surplus: 0, eventRuns: 0 }
@@ -193,6 +198,17 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (!cost || cannotSpend(cost)) continue
       buyMissing({ ...cost, gold: cost.gold ?? 0 })
       cast({ type: 'raiseMonument', id })
+    }
+    // Special orders (Docs/market.md, 2026-12-05): spare gold above a reserve
+    // goes on the cheapest order this week. SIM_ORDERS=0 turns it off.
+    if (process.env.SIM_ORDERS !== '0' && ordersOpen(state)) {
+      for (let guard = 0; guard < 40; guard += 1) {
+        const offers = ORDER_ITEMS.map((item) => ({ item, price: orderPrice(state, item) })).filter((offer): offer is { item: typeof offer.item; price: number } => offer.price != null)
+        const cheapest = offers.sort((a, b) => a.price - b.price)[0]
+        if (!cheapest || state.gold - cheapest.price < ORDER_RESERVE) break
+        if (!cast({ type: 'specialOrder', item: cheapest.item })) break
+        orderGold += cheapest.price
+      }
     }
     for (const item of [...eventShop(state)].sort((a, b) => {
       const score = (item: typeof a) => item.gear ? 3 : item.vault ? 2 : item.materials ? 1 : 0
@@ -997,7 +1013,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     lodges: state.layout.lodges.filter((lodge) => lodge.built).length, decor: state.layout.decor.length, land: landCount(state.layout.land),
     beds: housing(state).common.total, rest: charmRest(state), festival: festivalCharm(state),
   }
-  return { layout, drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
+  return { orderGold, layout, drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
     startDay: (lateStart - start) / day, initial: lateInitial!, final: stock(state), income: lateIncome, spent: lateSpent,
     purchases, enhancements: [...enhancements.values()], tiers: [...raidTiers.values()], activity: lateActivity,
     studyLevels: [...studyStart].map(([id, initial]) => (studyLevels.get(id) ?? initial) - initial),

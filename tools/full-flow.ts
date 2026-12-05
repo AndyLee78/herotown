@@ -38,7 +38,8 @@ console.table(runs.map((run, index) => {
     seed: index + 1, chapter: state.chapter, cleared: state.cleared.length, fame: state.fame, gold: state.gold,
     heroes: state.roster.length, paladin: classes.paladin ?? 0, alchemist: classes.alchemist ?? 0,
     wood: mats.wood, stone: mats.stone, iron: mats.iron, bone: mats.bone, herb: mats.herb, crystal: mats.crystal,
-    abyss: state.abyss.best, raidKills: state.raidKills, prosperity: state.prosperity ?? 0,
+    abyss: state.abyss.best, raidKills: state.raidKills, prosperity: state.prosperity ?? 0, orders: run.orderGold,
+    monuments: Object.values(state.monuments ?? {}).join('/'),
     waitMat: Object.entries(run.materialWait).map(([key, ms]) => `${key} ${((ms ?? 0) / hour).toFixed(1)}h`).join(' '),
   }
 }))

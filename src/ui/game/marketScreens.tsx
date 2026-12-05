@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MARKET_MATERIALS, POTION_IDS, buyQuote, gearValue, marketRules, merchantHere, potionValue, pressureOf, seasonDeal, sellQuote, type GameAction, type GameState, type MerchantOffer } from '../../core'
+import { MARKET_MATERIALS, ORDER_ITEMS, POTION_IDS, buyQuote, gearValue, marketRules, merchantHere, orderPrice, ordersBought, ordersOpen, potionValue, pressureOf, seasonDeal, sellQuote, type GameAction, type GameState, type MerchantOffer } from '../../core'
 import { gearMods } from '../../core/gear'
-import { Chip, Res, gearNameClass, itemLabel, useNow, waitLabel } from './kit'
+import { Chip, Res, VaultAmount, gearNameClass, itemLabel, useNow, waitLabel } from './kit'
 import { GearOptions } from './gearDetails'
 
-const tabs = ['materials', 'sell', 'merchant'] as const
+const allTabs = ['materials', 'sell', 'merchant', 'orders'] as const
 type Sale = Extract<GameAction, { type: 'sellGear' | 'sellPotion' }>
 
 export function Market({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<typeof tabs[number]>('materials')
+  const [tab, setTab] = useState<typeof allTabs[number]>('materials')
   const [quantity, setQuantity] = useState(1)
   const [sale, setSale] = useState<{ action: Sale; name: string } | null>(null)
   const merchant = merchantHere(save)
@@ -20,6 +20,8 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
   const { cheap, wanted } = seasonDeal(save)
   const discount = Math.round(marketRules.deal.discount * 100)
   const demand = Math.round(marketRules.deal.demand * 100)
+  // Special orders show once they open (Docs/market.md, 2026-12-05).
+  const tabs = allTabs.filter((entry) => entry !== 'orders' || ordersOpen(save))
   return (
     <div className="column">
       <p className="banner">{t('market.deal', { cheap: t(`material.${cheap}`), wanted: t(`material.${wanted}`), discount, demand })}</p>
@@ -30,7 +32,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
         }}>{t(`market.${entry}`)}</button>)}
       </div>
       <div className="column" role="tabpanel" aria-label={t(`market.${tab}`)}>
-        {tab !== 'merchant' ? <label className="field">
+        {tab === 'materials' || tab === 'sell' ? <label className="field">
           {t('market.quantity')}
           <select value={quantity} onChange={(event) => { setQuantity(Number(event.target.value)); setSale(null) }}>
             {[1, 10, 50].map((count) => <option value={count} key={count}>{count}</option>)}
@@ -87,6 +89,21 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
           <p className="banner">{t('market.leaves', { time: waitLabel(merchant.leaveAt - now) })}</p>
           <div className="market-grid">{merchant.offers.map((offer) => <Offer key={offer.id} offer={offer} gold={save.gold} onBuy={() => onAction({ type: 'buyOffer', offerId: offer.id })} />)}</div>
         </> : <p className="muted">{t('market.absent')}</p> : null}
+        {tab === 'orders' ? <>
+          <p className="muted">{t('market.ordersNote', { growth: marketRules.orders.growth })}</p>
+          <div className="market-grid">{ORDER_ITEMS.map((item) => {
+            const price = orderPrice(save, item)
+            const rule = marketRules.orders.items[item]
+            return <article className="card column" key={item}>
+              <div className="line"><strong>{t('market.bundle', { name: t(`vault.${item}`), count: rule.amount })}</strong><VaultAmount kind={item} amount={save.vault[item]} /></div>
+              <span className="muted">{t('market.ordersCount', { count: ordersBought(save, item), max: marketRules.orders.perWeek })}</span>
+              <div className="row">
+                {price != null ? <Res kind="gold" amount={price} /> : null}
+                <button type="button" className="btn primary small" disabled={price == null || save.gold < price} onClick={() => onAction({ type: 'specialOrder', item })}>{t(price == null ? 'market.ordersDone' : 'market.buy')}</button>
+              </div>
+            </article>
+          })}</div>
+        </> : null}
       </div>
     </div>
   )

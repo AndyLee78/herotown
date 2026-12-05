@@ -5,6 +5,9 @@ import { forgeGear } from './gear'
 import { seasonKey } from './nest'
 import { createRng } from './rng'
 import { lighthouseOffers } from './monuments'
+import { raidWeek } from './raid'
+import { townLevelOf } from './game'
+import { freshVault } from './trials'
 import type { Gear, PotionId } from './types'
 
 // The market (Docs/market.md): materials bought and sold at prices that move
@@ -27,7 +30,12 @@ export type Market = {
   merchant: Merchant | null
   nextMerchantAt: number
   merchantNonce: number
+  // Special orders bought this week (Docs/market.md, 2026-12-05).
+  orders?: { week: string; bought: Partial<Record<OrderItem, number>> }
 }
+
+export type OrderItem = keyof typeof marketRules.orders.items
+export const ORDER_ITEMS = Object.keys(marketRules.orders.items) as OrderItem[]
 
 export function freshMarket(now: number): Market {
   return { pressure: {}, pressureAt: now, merchant: null, nextMerchantAt: now + marketRules.merchant.everyMs, merchantNonce: 0 }
@@ -296,4 +304,41 @@ function stockFor(state: GameState, nonce: number): MerchantOffer[] {
     }
   }
   return offers
+}
+
+// Special orders (Docs/market.md, 2026-12-05): gold for the late resources
+// that run short, dearer with each order of the same item in a week.
+export function ordersOpen(state: GameState): boolean {
+  return state.buildings.market >= 1 && townLevelOf(state).level >= marketRules.orders.unlockTown
+}
+
+export function ordersBought(state: GameState, item: OrderItem): number {
+  const orders = state.market.orders
+  return orders && orders.week === raidWeek(state.lastTickAt) ? orders.bought[item] ?? 0 : 0
+}
+
+// Gold for the next order of `item` this week; null when the week's orders are used up.
+export function orderPrice(state: GameState, item: OrderItem): number | null {
+  const bought = ordersBought(state, item)
+  if (bought >= marketRules.orders.perWeek) return null
+  return Math.round((marketRules.orders.items[item].gold * Math.pow(marketRules.orders.growth, bought)) / 10) * 10
+}
+
+export function specialOrder(state: GameState, item: OrderItem): GameState {
+  if (state.buildings.market < 1) return { ...state, notice: 'noMarket' }
+  if (!ordersOpen(state) || !(item in marketRules.orders.items)) return { ...state, notice: 'locked' }
+  const price = orderPrice(state, item)
+  if (price == null) return { ...state, notice: 'soldOut' }
+  if (state.gold < price) return { ...state, notice: 'poor' }
+  const week = raidWeek(state.lastTickAt)
+  const bought = state.market.orders?.week === week ? state.market.orders.bought : {}
+  const vault = { ...(state.vault ?? freshVault()) }
+  vault[item] += marketRules.orders.items[item].amount
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - price,
+    vault,
+    market: { ...state.market, orders: { week, bought: { ...bought, [item]: (bought[item] ?? 0) + 1 } } },
+  }
 }

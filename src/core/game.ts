@@ -26,7 +26,7 @@ import { resolveInvasion, setDefenders, type Invasion } from './invasion'
 import { buyEvent, eventBlock, settleEvent, spendEvent, type EventState } from './events'
 import { lighthousePotential, monumentStage, raiseMonument, statueXp, type MonumentId } from './monuments'
 import { prosper } from './prosperity'
-import { buyOffer, freshMarket, sellGear, sellPotion, trade, updateMerchant, type Market, type MerchantOffer } from './market'
+import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder, trade, updateMerchant, type Market, type MerchantOffer, type OrderItem } from './market'
 import { autoFormation } from './formation'
 import { forgetSkill, readDrills, runDrills, startDrill, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
@@ -575,6 +575,7 @@ export type GameAction =
   | { type: 'sellGear'; gearId: string }
   | { type: 'sellPotion'; potionId: PotionId; count: number }
   | { type: 'buyOffer'; offerId: string }
+  | { type: 'specialOrder'; item: OrderItem }
   | { type: 'gather'; heroIds: string[] }
   | { type: 'bequeath'; retireeId: string; gearId: string; toId: string | null }
   | { type: 'promote' }
@@ -1145,6 +1146,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'buyOffer') {
     return buyOffer(state, action.offerId)
+  }
+  if (action.type === 'specialOrder') {
+    return specialOrder(state, action.item)
   }
   if (action.type === 'enroll') {
     return enroll(state, action.heroId, action.focus, action.career)
@@ -4017,7 +4021,20 @@ function readMarket(value: unknown, now: number): Market {
     merchant: okMerchant,
     nextMerchantAt: numberOr(record.nextMerchantAt, fresh.nextMerchantAt),
     merchantNonce: numberOr(record.merchantNonce, 0),
+    ...readOrders(record.orders),
   }
+}
+
+function readOrders(value: unknown): Pick<Market, 'orders'> {
+  if (value == null || typeof value !== 'object') return {}
+  const record = value as { week?: unknown; bought?: unknown }
+  if (typeof record.week !== 'string' || record.bought == null || typeof record.bought !== 'object') return {}
+  const bought: Partial<Record<OrderItem, number>> = {}
+  for (const item of ORDER_ITEMS) {
+    const count = (record.bought as Record<string, unknown>)[item]
+    if (typeof count === 'number' && Number.isFinite(count) && count > 0) bought[item] = Math.floor(count)
+  }
+  return { orders: { week: record.week, bought } }
 }
 
 function readInterviews(value: unknown): Interviews | null {

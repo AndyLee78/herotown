@@ -183,6 +183,10 @@
     "bundle": "{{name}} ×{{count}}",
     "leaves": "Leaves in {{time}}",
     "absent": "We’ll let you know when a merchant arrives.",
+    "orders": "Special orders",
+    "ordersNote": "Order the essences and abyss stones that run short, for gold. Each order of the same item costs {{growth}} times the last, back to the first price every Monday.",
+    "ordersCount": "This week {{count}}/{{max}}",
+    "ordersDone": "Done this week",
     "arrived": "The wandering merchant is at the market.",
     "sold": "Sold",
     "buy": "Buy"

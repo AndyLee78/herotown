@@ -48,5 +48,17 @@
       "herb",
       "crystal"
     ]
+  },
+  "orders": {
+    "_comment": "Special orders (Docs/market.md, 2026-12-05): from town Lv 'unlockTown' the market takes gold for the late resources that run short. Each item comes in a bundle of 'amount' for 'gold'; every order of the same item in a week costs 'growth' times the last, up to 'perWeek' orders. The count starts again each Monday.",
+    "unlockTown": 9,
+    "growth": 1.5,
+    "perWeek": 8,
+    "items": {
+      "flame": { "amount": 10, "gold": 4000 },
+      "frost": { "amount": 10, "gold": 4000 },
+      "light": { "amount": 10, "gold": 3000 },
+      "abyss": { "amount": 5, "gold": 5000 }
+    }
   }
 }
