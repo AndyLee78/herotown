@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { eventDungeonId, eventRunsLeft, eventShop } from '../src/core/events'
 import { monumentStage, monumentCost, type MonumentId } from '../src/core/monuments'
 import { orderPrice, ordersOpen, ORDER_ITEMS } from '../src/core/market'
+import { prosperityRank, rankOffering } from '../src/core/prosperity'
 import { alchemyRules, classById, dungeonById, combatRules, dungeons, endgameRules, guildRules, lifeRules, lootRules, magicRules, marketRules, progression, retirementRules, schoolRules, smithRules, specialDungeons, villageRules } from '../src/core/data'
 import { bedsTaken, canCourt, isLegend } from '../src/core/family'
 import { canFound, districtOpen, estateCost, foundingLines, freePlots, homeOf, houseRules, perkOf } from '../src/core/houses'
@@ -119,6 +120,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const lateSpent: ResourceAmounts = {}
   const purchases: Record<string, number> = {}
   let orderGold = 0
+  // Why each prosperity attempt failed, for the late report.
+  const blockedRank: Record<string, number> = {}
   const enhancements = new Map<string, { recipe: string; initial: number; best: number; attempts: number; spent: ResourceAmounts; expected: ResourceAmounts; planned: Set<number> }>()
   const raidTiers = new Map<string, { tier: number; won: boolean }>()
   const lateActivity = { minutes: 0, routine: 0, surplus: 0, eventRuns: 0 }
@@ -143,6 +146,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   const mark = (key: string, timestamp = now) => { times[key] ??= (timestamp - start) / hour }
   const cast = (action: GameAction) => {
     const next = reduce(state, action)
+    if (action.type === 'prosper') blockedRank[next.notice ?? 'ok'] = (blockedRank[next.notice ?? 'ok'] ?? 0) + 1
     if (next.notice) return false
     growth.flow.byAction[action.type] = (growth.flow.byAction[action.type] ?? 0) + next.gold - state.gold
     if (lateGame && (action.type === 'promote' || action.type === 'build' || action.type === 'craft')) {
@@ -200,22 +204,32 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       cast({ type: 'raiseMonument', id })
     }
     // Special orders (Docs/market.md, 2026-12-05): spare gold above a reserve
-    // goes on the cheapest order this week. SIM_ORDERS=0 turns it off.
+    // goes on the cheapest order this week, only for what the next prosperity
+    // rank and the monuments' next stages still lack. SIM_ORDERS=0 turns it off.
     if (process.env.SIM_ORDERS !== '0' && ordersOpen(state)) {
+      const rank = prosperityRank(state)
+      const need: Partial<Record<string, number>> = rank < endgameRules.prosperity.maxRank ? { ...rankOffering(rank + 1) } : {}
+      for (const def of endgameRules.monuments.list) {
+        const cost = monumentCost(def.id as MonumentId, monumentStage(state, def.id as MonumentId) + 1) as Record<string, number> | null
+        for (const [key, amount] of Object.entries(cost ?? {})) need[key] = (need[key] ?? 0) + amount
+      }
       for (let guard = 0; guard < 40; guard += 1) {
-        const offers = ORDER_ITEMS.map((item) => ({ item, price: orderPrice(state, item) })).filter((offer): offer is { item: typeof offer.item; price: number } => offer.price != null)
+        const offers = ORDER_ITEMS.filter((item) => state.vault[item] < (need[item] ?? 0)).map((item) => ({ item, price: orderPrice(state, item) })).filter((offer): offer is { item: typeof offer.item; price: number } => offer.price != null)
         const cheapest = offers.sort((a, b) => a.price - b.price)[0]
         if (!cheapest || state.gold - cheapest.price < ORDER_RESERVE) break
         if (!cast({ type: 'specialOrder', item: cheapest.item })) break
         orderGold += cheapest.price
       }
     }
+    // Tokens the next prosperity rank asks for stay out of the event shop:
+    // spending every token there left the town at rank 0 (2026-12-05).
+    const keepTokens = prosperityRank(state) < endgameRules.prosperity.maxRank ? rankOffering(prosperityRank(state) + 1).token ?? 0 : 0
     for (const item of [...eventShop(state)].sort((a, b) => {
       const score = (item: typeof a) => item.gear ? 3 : item.vault ? 2 : item.materials ? 1 : 0
       return score(b) - score(a)
     })) {
-      if (item.gear && item.left > 0 && state.vault.token < item.cost) break
-      for (let left = item.left; left > 0 && state.vault.token >= item.cost; left -= 1) {
+      if (item.gear && item.left > 0 && state.vault.token - keepTokens < item.cost) break
+      for (let left = item.left; left > 0 && state.vault.token - keepTokens >= item.cost; left -= 1) {
         if (!cast({ type: 'buyEvent', itemId: item.id })) break
         purchases[item.id] = (purchases[item.id] ?? 0) + 1
       }
@@ -711,7 +725,11 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     // Raids and trials only with a party up to them (G7): a village whose
     // veterans had fallen sent its children, and lost them.
     const raid = raidAndInvasion && now >= raidRetryAt && dungeonUnlocked(state, 'raid') && !currentRaid(state, now).killed && strength >= dungeonById('raid').recommendedLevel
-    const event = lateStart != null && eventRunsLeft(state) > 0 ? eventDungeonId(state) : undefined
+    // The month-long late player (SIM_SPEND_EARLY) runs the season's event at
+    // Lv10 too; without it no tokens came in and prosperity stayed at rank 0
+    // (2026-12-05).
+    const lateEvents = lateStart != null || (lateGame && !!process.env.SIM_SPEND_EARLY && townLevelOf(state).level >= 10)
+    const event = lateEvents && eventRunsLeft(state) > 0 ? eventDungeonId(state) : undefined
     // Today's trials first: they are limited per day and feed the promotions'
     // essences; the raid's pool waits all week (2026-12-01).
     const doable = trial && trial.recommendedLevel <= strength ? trial : undefined
@@ -1013,7 +1031,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     lodges: state.layout.lodges.filter((lodge) => lodge.built).length, decor: state.layout.decor.length, land: landCount(state.layout.land),
     beds: housing(state).common.total, rest: charmRest(state), festival: festivalCharm(state),
   }
-  return { orderGold, layout, drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
+  return { orderGold, blockedRank, layout, drillSamples, deaths, growth, state, times, totals, beforeSeven, longest, materialWait, onlineMs, progressionMs, offlineMs, manualRuns, autoRuns, queued, bought, gatherings, festivals, fame: state.fame, gold: state.gold, cleared: state.cleared.length, peakUnlocks, fastUnlocks, income, spending, promotionWait, specialRuns, raidWeeks: [...raidWeeks.values()], invasions, late: lateStart == null ? undefined : {
     startDay: (lateStart - start) / day, initial: lateInitial!, final: stock(state), income: lateIncome, spent: lateSpent,
     purchases, enhancements: [...enhancements.values()], tiers: [...raidTiers.values()], activity: lateActivity,
     studyLevels: [...studyStart].map(([id, initial]) => (studyLevels.get(id) ?? initial) - initial),
