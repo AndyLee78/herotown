@@ -47,7 +47,7 @@ describe('gift stages', () => {
     expect(giftStageOf(opened.roster[1]!)).toBe(0)
   })
 
-  it('a shared gift comes down a stage higher, one parent’s at stage 1', () => {
+  it('a passed-down gift comes a stage higher than the parent’s', () => {
     const mother = hero('m', 'cleric', 'undying', 2)
     const father = { ...hero('f', 'warrior', 'undying'), gender: 'male' as const }
     const kids = Array.from({ length: 300 }, (_, index) => inheritGift(`kid-${index}`, mother, father)).filter((kid) => kid.gift === 'undying')
@@ -55,8 +55,12 @@ describe('gift stages', () => {
     expect(kids.filter((kid) => kid.stage === 3).length).toBeGreaterThan(150)
     expect(kids.every((kid) => kid.stage === 3 || kid.stage === 1)).toBe(true)
     expect(kids.filter((kid) => kid.stage === 1).length).toBeLessThan(10)
+    // From one parent it still grows a stage each generation.
     const single = Array.from({ length: 300 }, (_, index) => inheritGift(`kid-${index}`, mother, hero('g', 'warrior'))).filter((kid) => kid.gift === 'undying')
-    expect(single.every((kid) => kid.stage === 1)).toBe(true)
+    expect(single.filter((kid) => kid.stage === 3).length).toBeGreaterThan(80)
+    expect(single.every((kid) => kid.stage === 3 || kid.stage === 1)).toBe(true)
+    const fromOne = Array.from({ length: 300 }, (_, index) => inheritGift(`kid-${index}`, hero('h', 'cleric', 'lucky'), hero('g', 'warrior'))).filter((kid) => kid.gift === 'lucky')
+    expect(fromOne.filter((kid) => kid.stage === 2).length).toBeGreaterThan(80)
     const capped = inheritGift('kid-1', hero('x', 'cleric', 'lucky', 3), hero('y', 'cleric', 'lucky', 3))
     if (capped.gift === 'lucky') expect(capped.stage).toBe(3)
   })
@@ -65,9 +69,10 @@ describe('gift stages', () => {
     const shared = forecastGift(hero('m', 'cleric', 'songbird'), hero('f', 'warrior', 'songbird'))
     expect(shared).toEqual([{ gift: 'songbird', stage: 2, chance: expect.closeTo(0.64, 5) }])
     const split = forecastGift(hero('m', 'cleric', 'songbird'), hero('f', 'warrior', 'lucky'))
-    expect(split.map((entry) => entry.stage)).toEqual([1, 1])
+    expect(split.map((entry) => entry.stage)).toEqual([2, 2])
     expect(split[0]!.chance).toBeCloseTo(0.32, 5)
     expect(forecastGift(hero('m', 'cleric'), hero('f', 'warrior'))).toEqual([])
+    expect(forecastGift(hero('m', 'cleric', 'lucky', 2), hero('f', 'warrior'))).toEqual([{ gift: 'lucky', stage: 3, chance: giftRules.inherit }])
   })
 
   it('late bloomer and hero’s blood grow with the stage', () => {

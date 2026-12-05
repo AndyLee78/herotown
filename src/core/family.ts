@@ -381,28 +381,29 @@ export function deliverBirths(state: GameState, now: number, events: FamilyEvent
 
 // A parent's gift passes down often; otherwise a child may be born with a
 // fresh one (Docs/identity.md 5a). Its own stream, so other rolls stay put.
-// A gift both parents carry comes down a stage stronger than the stronger
-// parent's (Docs/bloodline.md 6.3); from one parent, or fresh, it is stage 1.
+// A passed-down gift grows a stage each generation: the child's stage is the
+// carrying parent's (the stronger, if both carry it) + 1, up to 3
+// (Docs/bloodline.md 6.3). A fresh gift is stage 1.
 export function inheritGift(id: string, mother: Hero, father: Hero): { gift?: GiftId; stage: GiftStage } {
   const rng = createRng(hashString(`gift-inherit:${id}`))
   const passed = [mother.gift, father.gift].filter((gift): gift is GiftId => gift != null && rng.next() < giftRules.inherit)
   if (passed.length) {
     const gift = rng.pick(passed)
-    return { gift, stage: sharedGiftStage(mother, father, gift) }
+    return { gift, stage: passedGiftStage(mother, father, gift) }
   }
   return { gift: rollGift(id, giftRules.chance), stage: 1 }
 }
 
-function sharedGiftStage(mother: Hero, father: Hero, gift: GiftId): GiftStage {
-  if (mother.gift !== gift || father.gift !== gift) return 1
-  return Math.min(giftRules.maxStage, Math.max(giftStageOf(mother), giftStageOf(father)) + 1) as GiftStage
+function passedGiftStage(mother: Hero, father: Hero, gift: GiftId): GiftStage {
+  const carried = [mother, father].filter((parent) => parent.gift === gift).map(giftStageOf)
+  return Math.min(giftRules.maxStage, Math.max(0, ...carried) + 1) as GiftStage
 }
 
 // The parents' gifts a child may carry, with the odds of each (the rare fresh gift left out).
 export type GiftForecast = { gift: GiftId; stage: GiftStage; chance: number }
 
-// Singles who share a gift and may court: the way to a stage 2 or 3 child
-// (Docs/bloodline.md 6.3). Strongest stage first, then the higher-stage parents.
+// Singles who share a gift and may court: the surest way to pass it on
+// (64% against 40%; Docs/bloodline.md 6.3). Strongest stage first, then the higher-stage parents.
 export type GiftMatch = { manId: string; womanId: string; gift: GiftId; stage: GiftStage }
 
 export function giftMatches(state: Pick<GameState, 'roster' | 'proposals'>, now: number): GiftMatch[] {
@@ -412,7 +413,7 @@ export function giftMatches(state: Pick<GameState, 'roster' | 'proposals'>, now:
   for (const man of singles.filter((hero) => hero.gender === 'male')) {
     for (const woman of singles.filter((hero) => hero.gender === 'female')) {
       if (man.gift !== woman.gift || !canCourt(man, woman, now)) continue
-      matches.push({ manId: man.id, womanId: woman.id, gift: man.gift!, stage: sharedGiftStage(woman, man, man.gift!), weight: giftStageOf(man) + giftStageOf(woman) })
+      matches.push({ manId: man.id, womanId: woman.id, gift: man.gift!, stage: passedGiftStage(woman, man, man.gift!), weight: giftStageOf(man) + giftStageOf(woman) })
     }
   }
   return matches.sort((a, b) => b.stage - a.stage || b.weight - a.weight).map(({ weight: _weight, ...match }) => match)
@@ -421,11 +422,11 @@ export function giftMatches(state: Pick<GameState, 'roster' | 'proposals'>, now:
 export function forecastGift(mother: Hero, father: Hero): GiftForecast[] {
   const p = giftRules.inherit
   if (mother.gift && mother.gift === father.gift) {
-    return [{ gift: mother.gift, stage: sharedGiftStage(mother, father, mother.gift), chance: 1 - (1 - p) ** 2 }]
+    return [{ gift: mother.gift, stage: passedGiftStage(mother, father, mother.gift), chance: 1 - (1 - p) ** 2 }]
   }
   const both = mother.gift != null && father.gift != null
   return [mother.gift, father.gift].filter((gift): gift is GiftId => gift != null)
-    .map((gift) => ({ gift, stage: 1 as GiftStage, chance: both ? p * (1 - p) + p * p / 2 : p }))
+    .map((gift) => ({ gift, stage: passedGiftStage(mother, father, gift), chance: both ? p * (1 - p) + p * p / 2 : p }))
 }
 
 // What the father's house adds to a child's potential: its legends (more with a
