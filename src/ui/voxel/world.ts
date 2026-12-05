@@ -86,6 +86,8 @@ export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Lay
     LOTS[id].z = rect.z + rect.d / 2
     LOTS[id].rot = id === 'fountain' ? 0 : spot.rot
   }
+  // Visitors wait in the inn yard, in front of wherever the inn stands.
+  Object.assign(INN_YARD, lotArea(LOTS.inn, -1.6, 1.6, LOTS.inn.d / 2 + 1.1, LOTS.inn.d / 2 + 1.9))
   LODGE_VIEWS.length = 0
   for (const lodge of layout.lodges ?? []) {
     const body = splitPorch(lodgeRect(lodge), lodge.rot).body
@@ -101,7 +103,6 @@ export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Lay
     })
   }
 }
-applyLayout(defaultLayout())
 
 const cellKey = (x: number, z: number) => `${Math.floor(x)},${Math.floor(z)}`
 
@@ -119,53 +120,127 @@ export function dirtCells(layout: Layout): Set<string> {
   return cells
 }
 
+// A point given beside a lot as if its door faced south (lx across, lz out
+// the front), turned to where the door really faces (Docs/layout.md L4).
+export function lotPoint(lot: Lot, lx: number, lz: number): { x: number; z: number } {
+  switch (lot.rot ?? 0) {
+    case 1:
+      return { x: lot.x - lz, z: lot.z + lx }
+    case 2:
+      return { x: lot.x - lx, z: lot.z - lz }
+    case 3:
+      return { x: lot.x + lz, z: lot.z - lx }
+    default:
+      return { x: lot.x + lx, z: lot.z + lz }
+  }
+}
+
+// An area beside a lot, given door-south like lotPoint.
+function lotArea(lot: Lot, minX: number, maxX: number, minZ: number, maxZ: number): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  const a = lotPoint(lot, minX, minZ)
+  const b = lotPoint(lot, maxX, maxZ)
+  return { minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minZ: Math.min(a.z, b.z), maxZ: Math.max(a.z, b.z) }
+}
+
+// Cells townsfolk walk along when going somewhere far (Docs/layout.md L4):
+// the dirt (roads, park, gate road) and each doorstep.
+export function walkCells(layout: Layout): Set<string> {
+  const cells = dirtCells(layout)
+  for (const id of Object.keys(LOTS) as BuildingId[]) {
+    const spot = layout.buildings[id]
+    if (id !== 'fountain') for (const [x, z] of doorstepOf(rectOf(id, spot), spot.rot)) cells.add(cellKey(x, z))
+  }
+  for (const lodge of layout.lodges) for (const [x, z] of doorstepOf(lodgeRect(lodge), lodge.rot)) cells.add(cellKey(x, z))
+  return cells
+}
+
+// The walkable cell nearest a point, within a few steps.
+function nearestWalk(grid: Set<string>, x: number, z: number): [number, number] | null {
+  const cx = Math.floor(x)
+  const cz = Math.floor(z)
+  let best: [number, number] | null = null
+  let bestDistance = Infinity
+  for (let dx = -3; dx <= 3; dx += 1) {
+    for (let dz = -3; dz <= 3; dz += 1) {
+      if (!grid.has(`${cx + dx},${cz + dz}`)) continue
+      const distance = Math.hypot(cx + dx + 0.5 - x, cz + dz + 0.5 - z)
+      if (distance < bestDistance) {
+        bestDistance = distance
+        best = [cx + dx, cz + dz]
+      }
+    }
+  }
+  return best
+}
+
+// The corners of a walk along the walk cells from the cell nearest 'from' to
+// the cell nearest 'to', each nudged 'lane' off the middle so people do not
+// walk in single file. Null when either end is far from a road or they do
+// not meet.
+export function roadRoute(grid: Set<string>, from: { x: number; z: number }, to: { x: number; z: number }, lane = 0): [number, number][] | null {
+  const start = nearestWalk(grid, from.x, from.z)
+  const goal = nearestWalk(grid, to.x, to.z)
+  if (!start || !goal) return null
+  const key = (x: number, z: number) => `${x},${z}`
+  const back = new Map<string, string | null>([[key(...start), null]])
+  const queue: [number, number][] = [start]
+  const goalKey = key(...goal)
+  while (queue.length && !back.has(goalKey)) {
+    const [x, z] = queue.shift()!
+    for (const [nx, nz] of [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]] as [number, number][]) {
+      const next = key(nx, nz)
+      if (back.has(next) || !grid.has(next)) continue
+      back.set(next, key(x, z))
+      queue.push([nx, nz])
+    }
+  }
+  if (!back.has(goalKey)) return null
+  const cells: [number, number][] = []
+  for (let at: string | null = goalKey; at; at = back.get(at) ?? null) cells.unshift(at.split(',').map(Number) as [number, number])
+  const points: [number, number][] = []
+  cells.forEach(([x, z], index) => {
+    const before = cells[index - 1]
+    const after = cells[index + 1]
+    const corner = !before || !after || before[0] - x !== x - after[0] || before[1] - z !== z - after[1]
+    if (corner) points.push([x + 0.5 + lane, z + 0.5 + lane])
+  })
+  return points
+}
+
 // Where a drilling hero stands to hit the scarecrow.
 export function trainingPad(): { x: number; z: number; faceX: number; faceZ: number } {
   const lot = LOTS.training
-  return { x: lot.x - 0.35, z: lot.z + 0.55, faceX: lot.x + 0.55, faceZ: lot.z - 0.35 }
+  const stand = lotPoint(lot, -0.35, 0.55)
+  const face = lotPoint(lot, 0.55, -0.35)
+  return { x: stand.x, z: stand.z, faceX: face.x, faceZ: face.z }
 }
 
 // Patch of dirt in front of the market where townsfolk sometimes browse.
 export function marketFront(): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const lot = LOTS.market
-  return {
-    minX: lot.x - 1.1,
-    maxX: lot.x + 0.6,
-    minZ: lot.z + lot.d / 2 + 0.15,
-    maxZ: lot.z + lot.d / 2 + 1.35,
-  }
+  return lotArea(lot, -1.1, 0.6, lot.d / 2 + 0.15, lot.d / 2 + 1.35)
 }
 
-// Parked spot for the wandering merchant's cart, just east of the stalls.
+// Parked spot for the wandering merchant's cart, just beside the stalls.
 export function merchantPark(): { x: number; z: number } {
   const lot = LOTS.market
-  return { x: lot.x + lot.w / 2 + 1.05, z: lot.z + 0.55 }
+  return lotPoint(lot, lot.w / 2 + 1.05, 0.55)
 }
 
 // Stone patch and benches in front of the tavern where townsfolk sit.
 export function tavernYard(): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const lot = LOTS.tavern
-  return {
-    minX: lot.x - 1.1,
-    maxX: lot.x + 1.1,
-    minZ: lot.z + lot.d / 2 + 0.35,
-    maxZ: lot.z + lot.d / 2 + 1.7,
-  }
+  return lotArea(lot, -1.1, 1.1, lot.d / 2 + 0.35, lot.d / 2 + 1.7)
 }
 
 // Round table in the tavern yard; seats face the middle for a toast.
 export function tavernTableSpot(): { x: number; z: number; seats: { x: number; z: number }[] } {
   const lot = LOTS.tavern
-  const x = lot.x + 0.15
-  const z = lot.z + lot.d / 2 + 1.15
+  const at = (lx: number, lz: number) => lotPoint(lot, lx, lz)
+  const middle = at(0.15, lot.d / 2 + 1.15)
   return {
-    x,
-    z,
-    seats: [
-      { x: x - 0.55, z: z + 0.35 },
-      { x: x + 0.55, z: z + 0.35 },
-      { x: x, z: z - 0.55 },
-    ],
+    ...middle,
+    seats: [at(-0.4, lot.d / 2 + 1.5), at(0.7, lot.d / 2 + 1.5), at(0.15, lot.d / 2 + 0.6)],
   }
 }
 
@@ -175,6 +250,9 @@ export const PLAZA = { min: -3.4, max: 3.4 }
 export const GATHER = { x: 0, z: 4.2 }
 export const GATE = { x: 0, z: 12.2 }
 export const INN_YARD = { minX: 2.4, maxX: 5.6, minZ: -5.9, maxZ: -5.1 }
+
+// The starting town, until a save says otherwise (after INN_YARD, which it moves).
+applyLayout(defaultLayout())
 
 // Terrain props shared with walk obstacles (src/ui/voxel/obstacles.ts).
 export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
@@ -1180,9 +1258,9 @@ export function onBuildingLot(x: number, z: number, pad = 0.4): boolean {
   })
 }
 
-// South doorstep outside a lot — safe sightseeing / timid stop (not past the fence).
+// Just outside a lot's door — safe sightseeing / timid stop (not past the fence).
 export function lotFront(lot: Lot, along = 0, out = 0.55): { x: number; z: number } {
-  return { x: lot.x + along, z: lot.z + lot.d / 2 + out }
+  return lotPoint(lot, along, lot.d / 2 + out)
 }
 
 // How much open ground lies between an expanded lot and the fountain clear circle.
@@ -1945,25 +2023,19 @@ function drawLegends(b: Builder, w: number, d: number, level: number): number {
 export function legendStatuePads(level: number): { x: number; z: number }[] {
   const count = level <= 0 ? 0 : level === 1 ? 2 : level === 2 ? 4 : 6
   const lot = LOTS.legends
-  const front = lot.z + lot.d / 2 + 0.85
+  const front = lot.d / 2 + 0.85
   const pads: { x: number; z: number }[] = []
   if (count <= 2) {
-    for (const x of [lot.x - 0.75, lot.x + 0.75]) {
-      pads.push({ x, z: front })
+    for (const x of [-0.75, 0.75]) {
+      pads.push(lotPoint(lot, x, front))
     }
   } else if (count <= 4) {
     for (let index = 0; index < 4; index += 1) {
-      pads.push({
-        x: lot.x - 0.85 + (index % 2) * 1.7,
-        z: front + Math.floor(index / 2) * 0.9,
-      })
+      pads.push(lotPoint(lot, -0.85 + (index % 2) * 1.7, front + Math.floor(index / 2) * 0.9))
     }
   } else {
     for (let index = 0; index < 6; index += 1) {
-      pads.push({
-        x: lot.x - 1.15 + (index % 3) * 1.15,
-        z: front + Math.floor(index / 3) * 0.9,
-      })
+      pads.push(lotPoint(lot, -1.15 + (index % 3) * 1.15, front + Math.floor(index / 3) * 0.9))
     }
   }
   return pads.slice(0, count)

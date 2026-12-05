@@ -52,6 +52,8 @@ import {
   buildTerrain,
   buildToastTable,
   buildTownDecor,
+  roadRoute,
+  walkCells,
   legendStatuePads,
   lotFront,
   marketFront,
@@ -164,6 +166,10 @@ type Walker = {
   // Obstacle id that last jammed this walker; skipped for the next few picks.
   avoidId: string | null
   avoidLeft: number
+  // Road waypoints still to walk before the target (Docs/layout.md L4), and
+  // the waypoint being walked to, so a target set elsewhere drops the route.
+  route: [number, number][]
+  routeAt: string
 }
 
 type MoodSlot = { group: THREE.Group; kind: MoodKind; life: number; host: Walker | null }
@@ -189,6 +195,8 @@ const WIDE_ASPECT = 2.4
 const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16)
 const PAN_LIMIT = 9
 const PAN_LIMIT_DISTRICT = 17
+// Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
+const PAN_LIMIT_PLACING = 13
 const PICK_RADIUS = 28
 const PLAZA_AREA: Area = { minX: PLAZA.min, maxX: PLAZA.max, minZ: PLAZA.min, maxZ: PLAZA.max }
 const YARD_AREA: Area = INN_YARD
@@ -205,6 +213,8 @@ export class VillageScene {
   private terrain: THREE.Group | null = null
   private terrainKey: string | null = null
   private layoutKey = ''
+  // Where walkers may follow the roads: road, park and gate cells and doorsteps.
+  private walkGrid: Set<string> | null = null
   private readonly lodges = new Map<string, { key: string; group: THREE.Group }>()
   private readonly placementLayer = new PlacementLayer()
   private placement: PlacementView | null = null
@@ -362,6 +372,22 @@ export class VillageScene {
     }
     this.terrain = buildTerrain(layout)
     this.scene.add(this.terrain)
+    this.walkGrid = layout ? walkCells(layout) : null
+  }
+
+  // A far walk goes by the roads: onto the nearest road, along it, then off
+  // to the target. Only the corners become waypoints.
+  private planRoute(walker: Walker) {
+    walker.route = []
+    walker.routeAt = ''
+    const from = walker.root.position
+    const to = walker.target
+    if (!this.walkGrid || Math.hypot(to.x - from.x, to.z - from.z) < 5) return
+    const points = roadRoute(this.walkGrid, from, to, (walker.random() - 0.5) * 0.45)
+    if (!points?.length) return
+    walker.route = [...points.slice(1), [to.x, to.z]]
+    walker.target.set(points[0]![0], 0, points[0]![1])
+    walker.routeAt = `${walker.target.x},${walker.target.z}`
   }
 
   // Moved or turned buildings and new lodges (Docs/layout.md L3): put the lots
@@ -401,6 +427,7 @@ export class VillageScene {
     this.placement = props.placement ?? null
     this.onPlace = props.onPlace ?? null
     this.placementLayer.set(this.placement)
+    this.controls.minZoom = this.placement ? 0.45 : 0.7
     if (!this.placement && this.placeDrag) this.endPlaceDrag()
     this.syncLots(props)
     this.syncCemetery(props.graves)
@@ -1588,6 +1615,8 @@ export class VillageScene {
         stuckZ: 0,
         avoidId: null,
         avoidLeft: 0,
+        route: [],
+        routeAt: '',
       }
       walker.root.add(walker.rig.group)
       this.placeIn(walker, kind === 'visitor' ? YARD_AREA : PLAZA_AREA)
@@ -1803,6 +1832,7 @@ export class VillageScene {
   private ensureWalkTarget(walker: Walker) {
     const avoid = walker.avoidLeft > 0 ? walker.avoidId : null
     resolveWalkTarget(walker.target, this.obstacleList, walker.random, avoid)
+    this.planRoute(walker)
   }
 
   private rollPersonalityTarget(walker: Walker, personality: PersonalityId): boolean {
@@ -2292,6 +2322,16 @@ export class VillageScene {
       }
     }
     const position = walker.root.position
+    if (walker.route.length) {
+      if (`${walker.target.x},${walker.target.z}` !== walker.routeAt) {
+        // Sent somewhere else meanwhile: forget the road.
+        walker.route = []
+      } else if (Math.hypot(walker.target.x - position.x, walker.target.z - position.z) < 0.3) {
+        const [nx, nz] = walker.route.shift()!
+        walker.target.set(nx, 0, nz)
+        walker.routeAt = walker.route.length ? `${nx},${nz}` : ''
+      }
+    }
     const dx = walker.target.x - position.x
     const dz = walker.target.z - position.z
     const distance = Math.hypot(dx, dz)
@@ -2378,6 +2418,7 @@ export class VillageScene {
 
   // After a short jam against any obstacle, skip ahead or pick a new stroll (and avoid that obstacle).
   private unstickWalker(walker: Walker) {
+    walker.route = []
     const jam =
       hitsObstacle(walker.root.position.x, walker.root.position.z, this.obstacleList, 0.55) ??
       hitsObstacle(walker.target.x, walker.target.z, this.obstacleList, 0.55)
@@ -2410,8 +2451,9 @@ export class VillageScene {
   private clampPan() {
     const target = this.controls.target
     // The family district lies east of the village, so the view may pan further that way once it opens.
-    const x = Math.max(-PAN_LIMIT, Math.min(this.district ? PAN_LIMIT_DISTRICT : PAN_LIMIT, target.x))
-    const z = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, target.z))
+    const limit = this.placement ? PAN_LIMIT_PLACING : PAN_LIMIT
+    const x = Math.max(-limit, Math.min(this.district ? Math.max(limit, PAN_LIMIT_DISTRICT) : limit, target.x))
+    const z = Math.max(-limit, Math.min(limit, target.z))
     if (x !== target.x || z !== target.z) {
       const shift = new THREE.Vector3(x - target.x, 0, z - target.z)
       target.add(shift)
