@@ -2849,7 +2849,11 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const rewarded = dungeonById(dungeonId).special === 'event' ? settleEvent(raided, report.victory) : raided
   const cleared = dropFromPresets(report.victory || raided.raidKills > state.raidKills ? recordDungeonClear(rewarded, dungeonId) : rewarded)
   const squadded = settleSquad(cleared, expedition, report.victory)
-  const titled = recordTripTitles(squadded, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills)
+  // Mastery stars, worked out first so a fresh ★★★ counts toward the conqueror title.
+  const party = expedition.heroIds.flatMap((id) => state.roster.filter((hero) => hero.id === id))
+  const earnedStars = dungeonById(dungeonId).special || expedition.idle ? null : starsOf(report, dungeonId, party)
+  const freshThree = !!earnedStars?.includes(3) && !(state.mastery?.[dungeonId] ?? []).includes(3)
+  const titled = recordTripTitles(squadded, report, expedition.heroIds, expedition.returnAt, expedition.abyssFrom, raided.raidKills > state.raidKills, freshThree)
   // A win sent by hand leaves a reward to pick (2026-11-30).
   const offered = report.victory && !expedition.idle ? offerReward(titled, dungeonId, expedition.heroIds, expedition.returnAt) : titled
   // What the party met on the road lands now (Docs/trail.md).
@@ -2858,8 +2862,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const { state: quested, events: questEvents } = advanceQuests(trailed, expedition.heroIds, dungeonId, report.victory, state, expedition.returnAt)
   // Boss tests lived through stay with the heroes; mastery stars pay once (Docs/combat-depth.md 8-4, 8-5).
   const met = testsMet(report)
-  const party = expedition.heroIds.flatMap((id) => state.roster.filter((hero) => hero.id === id))
-  const stars = dungeonById(dungeonId).special || expedition.idle ? null : awardStars(quested.mastery, dungeonId, starsOf(report, dungeonId, party))
+  const stars = earnedStars ? awardStars(quested.mastery, dungeonId, earnedStars) : null
   const next: GameState = {
     ...quested,
     roster: met.length ? quested.roster.map((hero) => (expedition.heroIds.includes(hero.id) ? addTrials(hero, met) : hero)) : quested.roster,

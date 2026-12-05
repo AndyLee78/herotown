@@ -8,7 +8,8 @@ import { dungeonById, monsterById } from '../../core/data'
 import type { PartyPreset } from '../../core/game'
 import { intelCost, intelRules, monsterStage, ordealChecks, scoutReport } from '../../core/intel'
 import { plannedFloors } from '../../core/plan'
-import { bossFloorOf, masteryRules, mockCost, starRule, type Star as StarCount } from '../../core/mastery'
+import { bossFloorOf, masteryRules, mockCost, starRule, totalStars, type Star as StarCount } from '../../core/mastery'
+import { starTotal } from '../../core/codex'
 import { seasonKey } from '../../core/nest'
 import { squadRules } from '../../core/squad'
 import type { DungeonReport, GameState, Hero } from '../../core'
@@ -314,7 +315,7 @@ export function MasteryCard({ save, dungeonId }: { save: GameState; dungeonId: s
   ]
   return (
     <section className="card mastery-card">
-      <strong><Star size={15} aria-hidden="true" /> {t('mastery.heading')}</strong>
+      <strong><Star size={15} aria-hidden="true" /> {t('mastery.heading')} <span className="muted small">· {t('mastery.village', { count: totalStars(save.mastery), total: starTotal() })}</span></strong>
       <ul className="plain column">
         {rows.map(({ star, text }) => (
           <li key={star} className={have.includes(star) ? 'done' : undefined}>
@@ -323,6 +324,7 @@ export function MasteryCard({ save, dungeonId }: { save: GameState; dungeonId: s
           </li>
         ))}
       </ul>
+      {rule && !have.includes(3) ? <span className="muted small">{t('mastery.conquerorHint', { title: t('deeds.names.conqueror'), count: 3 })}</span> : null}
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import rules from '../data/codex.json'
+import { masteryRules, totalStars } from './mastery'
 import { classList, dungeons, giftRules, lootRules, monsters, specialDungeons, villageRules } from './data'
 import type { GameState } from './game'
 import type { DungeonReport, Gear } from './types'
@@ -95,6 +96,9 @@ function generations(people: (GameState['graveyard'][number] | GameState['roster
     ? 3 : people.some(({ parents }) => parents?.length) ? 2 : people.length ? 1 : 0
 }
 
+// Every star there is: three for each dungeon with a star rule.
+export const starTotal = () => Object.keys(masteryRules.rules).length * 3
+
 export function achievementProgress(state: GameState, townLevel: number) {
   const people = [...state.roster, ...state.retirees.map(({ hero }) => hero), ...state.graveyard]
   const counts: Record<string, number> = {
@@ -109,10 +113,12 @@ export function achievementProgress(state: GameState, townLevel: number) {
     birth: Number(people.some(({ parents }) => parents?.length)),
     generations: generations(people),
     legends: state.graveyard.filter(({ legend }) => legend).length,
+    // Mastery stars across the village (Docs/combat-depth.md 8-5).
+    stars: totalStars(state.mastery),
   }
   return achievementRules.map((rule) => {
     const current = counts[rule.kind] ?? 0
-    const target = typeof rule.target === 'number' ? rule.target : rule.kind === 'clears' ? codexDungeons.length : codexEntries[rule.kind as keyof Codex].length
+    const target = typeof rule.target === 'number' ? rule.target : rule.kind === 'clears' ? codexDungeons.length : rule.kind === 'stars' ? starTotal() : codexEntries[rule.kind as keyof Codex].length
     const claimed = state.achievements.includes(rule.id)
     return { ...rule, current, target, claimed, ready: !claimed && current >= target }
   })

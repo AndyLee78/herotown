@@ -2114,7 +2114,8 @@
       "marriage": "Accept a marriage proposal",
       "birth": "Welcome a child",
       "generations": "Record {{target}} generations in a family",
-      "legends": "Record {{target}} legends"
+      "legends": "Record {{target}} legends",
+      "stars": "Collect {{target}} dungeon stars"
     },
     "claimed": "Claimed",
     "unknown": "???",
@@ -2917,7 +2918,8 @@
       "raider": "Raider",
       "deathKnown": "Death-Known",
       "healerSaint": "Saint",
-      "abyssWalker": "Abyss Walker"
+      "abyssWalker": "Abyss Walker",
+      "conqueror": "Conqueror"
     },
     "keys": {
       "wins": "Expeditions won",
@@ -2929,7 +2931,8 @@
       "raidKills": "Raid stages defeated",
       "downed": "Expeditions survived after falling",
       "healed": "Total healing",
-      "abyssBest": "Deepest abyss floor"
+      "abyssBest": "Deepest abyss floor",
+      "threeStars": "First ★★★ at a dungeon"
     },
     "effects": {
       "veteran": "Damage taken −4%",
@@ -2941,7 +2944,8 @@
       "raider": "Party attack +2%",
       "deathKnown": "Last stand attack +10%",
       "healerSaint": "Healing +5%",
-      "abyssWalker": "Damage over time taken −15%"
+      "abyssWalker": "Damage over time taken −15%",
+      "conqueror": "Damage taken −2%, critical chance +2%"
     }
   },
   "autoStatus": {
@@ -4347,6 +4351,8 @@
     }
   },
   "mastery": {
+    "village": "Village stars {{count}}/{{total}}",
+    "conquerorHint": "A first ★★★ adds one deed toward '{{title}}' for each hero along ({{count}} earn the title).",
     "heading": "Mastery stars",
     "star1": "Clear it",
     "star2": "Clear it with nobody falling",

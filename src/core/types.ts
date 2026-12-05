@@ -301,8 +301,8 @@ export type Gear = {
   heirloom?: { ownerId: string; ownerName: string; family?: string; generations: number; comforted?: string[] }
 }
 
-export type DeedKey = 'wins' | 'losses' | 'bossKills' | 'dragonKills' | 'undeadKills' | 'eliteKills' | 'raidKills' | 'downed' | 'healed' | 'abyssBest'
-export type TitleId = 'veteran' | 'resilient' | 'bossHunter' | 'dragonslayer' | 'undeadBane' | 'eliteHunter' | 'raider' | 'deathKnown' | 'healerSaint' | 'abyssWalker'
+export type DeedKey = 'wins' | 'losses' | 'bossKills' | 'dragonKills' | 'undeadKills' | 'eliteKills' | 'raidKills' | 'downed' | 'healed' | 'abyssBest' | 'threeStars'
+export type TitleId = 'veteran' | 'resilient' | 'bossHunter' | 'dragonslayer' | 'undeadBane' | 'eliteHunter' | 'raider' | 'deathKnown' | 'healerSaint' | 'abyssWalker' | 'conqueror'
 export type TitleRecord = { heroId: string; title: TitleId; at: number }
 export type TitleHistory = {
   deeds?: Partial<Record<DeedKey, number>>

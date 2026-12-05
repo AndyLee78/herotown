@@ -20,7 +20,8 @@ export function readTitleLog(raw: unknown): TitleRecord[] {
   return Array.isArray(raw) ? raw.filter(row => row && typeof row.heroId === 'string' && validTitle(row.title) && count(row.at)).slice(-20) : []
 }
 
-export function recordTripTitles(state: GameState, report: DungeonReport, ids: string[], at: number, abyssFrom?: number, raidKill = false): GameState {
+// threeStar: the party took a dungeon's ★★★ for the first time (Docs/combat-depth.md 8-5).
+export function recordTripTitles(state: GameState, report: DungeonReport, ids: string[], at: number, abyssFrom?: number, raidKill = false, threeStar = false): GameState {
   const participants = new Set(ids)
   const gains: TitleRecord[] = []
   const fallen = new Set<string>()
@@ -50,7 +51,7 @@ export function recordTripTitles(state: GameState, report: DungeonReport, ids: s
     const deeds = { ...hero.deeds }
     const delta = { wins: Number(report.victory), losses: Number(!report.victory && survived), bossKills: Number(bosses.has(id)),
       dragonKills: Number(dragons.has(id)), undeadKills: undead.get(id), eliteKills: elites.get(id), raidKills: Number(raidKill),
-      downed: Number(survived && fallen.has(id)), healed: report.units.find(unit => unit.id === id)?.healed }
+      downed: Number(survived && fallen.has(id)), threeStars: Number(threeStar && survived), healed: report.units.find(unit => unit.id === id)?.healed }
     for (const rule of titleRules) {
       if (rule.deed === 'abyssBest') continue
       const n = delta[rule.deed]

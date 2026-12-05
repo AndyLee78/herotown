@@ -79,5 +79,14 @@
     "effect": {
       "dotGuard": 0.15
     }
+  },
+  {
+    "id": "conqueror",
+    "deed": "threeStars",
+    "threshold": 3,
+    "effect": {
+      "guard": 0.02,
+      "crit": 0.02
+    }
   }
 ]

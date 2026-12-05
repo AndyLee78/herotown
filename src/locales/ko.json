@@ -2114,7 +2114,8 @@
       "marriage": "첫 청혼 승낙",
       "birth": "첫 아이 맞이",
       "generations": "가문 {{target}}대 기록",
-      "legends": "전설 {{target}}명 기록"
+      "legends": "전설 {{target}}명 기록",
+      "stars": "던전 별 {{target}}개 모으기"
     },
     "claimed": "받음",
     "unknown": "???",
@@ -2917,7 +2918,8 @@
       "raider": "레이드 용사",
       "deathKnown": "죽음을 아는 자",
       "healerSaint": "성자",
-      "abyssWalker": "심연을 걷는 자"
+      "abyssWalker": "심연을 걷는 자",
+      "conqueror": "정복자"
     },
     "keys": {
       "wins": "승리",
@@ -2929,7 +2931,8 @@
       "raidKills": "레이드 단계 처치 참여",
       "downed": "쓰러진 뒤 생환",
       "healed": "누적 회복량",
-      "abyssBest": "심연 최고 층"
+      "abyssBest": "심연 최고 층",
+      "threeStars": "던전 ★★★ 처음 따기"
     },
     "effects": {
       "veteran": "받는 피해 −4%",
@@ -2941,7 +2944,8 @@
       "raider": "파티 공격 +2%",
       "deathKnown": "위기 공격 +10%",
       "healerSaint": "회복 +5%",
-      "abyssWalker": "지속 피해 −15%"
+      "abyssWalker": "지속 피해 −15%",
+      "conqueror": "받는 피해 −2%, 치명타 확률 +2%"
     }
   },
   "autoStatus": {
@@ -4347,6 +4351,8 @@
     }
   },
   "mastery": {
+    "village": "마을 별 {{count}}/{{total}}",
+    "conquerorHint": "★★★를 처음 따면 함께 간 영웅마다 '{{title}}' 행적이 하나 쌓인다({{count}}번이면 칭호).",
     "heading": "숙련 별",
     "star1": "클리어",
     "star2": "아무도 쓰러지지 않고 클리어",
