@@ -6,7 +6,7 @@
       "recommendedLevel": 1,
       "betweenHeal": 0.45,
       "gold": 24,
-      "xp": 15,
+      "xp": 8,
       "floors": [
         {
           "monsters": [
@@ -36,7 +36,7 @@
       "recommendedLevel": 4,
       "betweenHeal": 0.28,
       "gold": 55,
-      "xp": 40,
+      "xp": 20,
       "floors": [
         {
           "monsters": [
@@ -64,7 +64,7 @@
       "recommendedLevel": 2,
       "betweenHeal": 0.45,
       "gold": 20,
-      "xp": 20,
+      "xp": 10,
       "floors": [
         {
           "monsters": [
@@ -92,7 +92,7 @@
       "recommendedLevel": 5,
       "betweenHeal": 0.28,
       "gold": 48,
-      "xp": 50,
+      "xp": 25,
       "floors": [
         {
           "monsters": [
@@ -120,7 +120,7 @@
       "recommendedLevel": 7,
       "betweenHeal": 0.22,
       "gold": 70,
-      "xp": 70,
+      "xp": 35,
       "floors": [
         {
           "monsters": [
@@ -148,7 +148,7 @@
       "recommendedLevel": 9,
       "betweenHeal": 0.18,
       "gold": 90,
-      "xp": 90,
+      "xp": 45,
       "floors": [
         {
           "monsters": [
