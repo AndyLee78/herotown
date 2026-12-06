@@ -201,7 +201,9 @@ type LotView = { key: string; group: THREE.Group; label: THREE.Sprite | null; la
 
 const FRUSTUM = 14
 const WIDE_ASPECT = 2.4
-const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16)
+// Far enough back that the near plane never cuts the ground at the bottom of
+// a tall or zoomed-out view (an orthographic camera looks the same from any distance).
+const CAMERA_OFFSET = new THREE.Vector3(60, 60, 60)
 const PAN_LIMIT = 9
 // Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
 const PAN_LIMIT_PLACING = 13
@@ -212,7 +214,7 @@ const PACE: Record<Hero['condition'], number> = { healthy: 1, fatigued: 0.8, inj
 export class VillageScene {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
-  private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200)
+  private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400)
   private readonly controls: MapControls
   private readonly walkers = new Map<string, Walker>()
   private readonly lots = new Map<BuildingId, LotView>()
@@ -2511,6 +2513,14 @@ export class VillageScene {
 
   private clampPan() {
     const target = this.controls.target
+    // Screen-space panning drifts the target off the ground; slide it back
+    // along the view line (the picture stays the same). Left alone, the camera
+    // sinks with every drag against the south edge until the near plane cuts the land.
+    if (target.y !== 0) {
+      const back = new THREE.Vector3(1, 1, 1).multiplyScalar(target.y)
+      target.sub(back)
+      this.camera.position.sub(back)
+    }
     // Limits are kept from the starting land's edge (15) and move out with it;
     // the family district is part of the land now (Docs/layout.md L9).
     const limit = this.placement ? PAN_LIMIT_PLACING : PAN_LIMIT
