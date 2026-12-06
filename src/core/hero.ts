@@ -330,7 +330,7 @@ export function openClasses(state: { chapter?: number; buildings: { alchemy: num
 // `forced` sets the class (the inn sending what the village lacks); the
 // draws stay the same so other visitors from the seed are unchanged.
 // `open` is every class that may come; by default the first seven.
-export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false, talentScale = 1, open: ClassId[] = BASE_CLASSES): Hero {
+export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleChance = 0.5, forced?: ClassId, giftBonus = 0, prospect = false, fresh = false, talentScale = 1, open: ClassId[] = BASE_CLASSES, maxLevel = Number.POSITIVE_INFINITY): Hero {
   const drawn: Gender = rng.next() < 1 - femaleChance ? 'male' : 'female'
   const gender: Gender = forced && classById(forced).femaleOnly ? 'female' : drawn
   const pool = classList.filter((klass) => open.includes(klass.id) && (gender === 'female' || !klass.femaleOnly))
@@ -351,9 +351,10 @@ export function generateHero(rng: Rng, id: string, potentialBonus = 0, femaleCha
   const traitIds = [rng.pick(traits).id]
   const gift = rollGift(id, giftRules.chance + giftBonus)
   // Older visitors come with experience; the young come low and grow (Docs/growth.md).
-  // The village's opening day draws only newcomers at Lv1.
+  // The village's opening day draws only newcomers at Lv1, and a small town
+  // draws no veterans it could not pay for (the town level's visitorMaxLevel).
   const rolled = arrivalLevel(potential, age, rng)
-  const level = fresh ? 1 : rolled
+  const level = fresh ? 1 : Math.max(1, Math.min(rolled, maxLevel))
   return createHero({
     level,
     training: level - 1,
@@ -410,9 +411,10 @@ export function generateVisitors(
   fresh = false,
   talentScale = 1,
   open: ClassId[] = BASE_CLASSES,
+  maxLevel = Number.POSITIVE_INFINITY,
 ): Hero[] {
   const rng = createRng(seed)
-  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh, talentScale, open))
+  return Array.from({ length: count }, (_, index) => generateHero(rng, `${seed}-${index}`, potentialBonus, femaleChance, forced[index], giftBonus, false, fresh, talentScale, open, maxLevel))
 }
 
 function clampAge(age: number): number {

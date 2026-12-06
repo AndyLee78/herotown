@@ -50,6 +50,8 @@ import { autoStatus,
   type Supplies,
   type TargetPriority,
   townLevelOf,
+  tierWins,
+  tierWinsNeeded,
   tripRoom,
   lowMorale,
   lifeRules,
@@ -78,6 +80,8 @@ export type BattleView = 'dungeons' | 'special' | 'raid'
 // Why a dungeon is shut: the town's promotion it waits for, or the tier before (2026-12-01).
 function lockedText(t: TFunction, save: GameState, dungeon: { tier: number; unlockTown?: number }): string {
   if (dungeon.unlockTown != null && townLevelOf(save).level < dungeon.unlockTown) return t('battle.lockedTown', { level: dungeon.unlockTown, tier: dungeon.tier - 1 })
+  const need = tierWinsNeeded(dungeon.tier)
+  if (need > 0) return t('battle.lockedWins', { tier: dungeon.tier - 1, wins: Math.min(need, tierWins(save, dungeon.tier - 1)), need })
   return t('battle.lockedHint', { tier: dungeon.tier - 1 })
 }
 

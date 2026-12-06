@@ -2477,6 +2477,7 @@
     },
     "backToHistory": "Chronicle",
     "lockedHint": "Clear a tier {{tier}} dungeon to unlock.",
+    "lockedWins": "Win {{need}} times in tier {{tier}} dungeons to unlock ({{wins}}/{{need}}).",
     "lockedTown": "Opens after the town reaches Lv{{level}} and a tier {{tier}} dungeon is cleared",
     "floors": "Floors: {{count}}",
     "boss": "Boss",

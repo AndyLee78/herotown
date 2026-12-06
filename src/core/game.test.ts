@@ -200,6 +200,7 @@ describe('game state', () => {
       {
         ...hired,
         cleared: ['hill_cave'],
+        clears: { hill_cave: 3 },
         dungeonId: 'abandoned_mine',
         roster: hired.roster.map((hero) => ({ ...hero, deaths: 1 })),
       },
@@ -706,6 +707,7 @@ describe('economy fixes', () => {
     const both = {
       ...worn,
       cleared: ['hill_cave'],
+      clears: { hill_cave: 3 },
       dungeonId: 'abandoned_mine',
       roster: [{ ...hero, condition: 'injured' as const, deaths: 1 }],
     }

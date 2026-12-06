@@ -153,8 +153,9 @@ describe('alchemy workshop and potion stock', () => {
 
   it('opens the marsh only after every tier 3 dungeon is cleared', () => {
     const base = freshState(5, now)
-    expect(dungeonUnlocked({ ...base, cleared: ['hill_cave', 'abandoned_mine', 'barrow'] }, 'venom_marsh')).toBe(false)
-    expect(dungeonUnlocked({ ...base, cleared: ['hill_cave', 'abandoned_mine', 'barrow', 'sunken_crypt'] }, 'venom_marsh')).toBe(true)
+    const won = (cleared: string[]) => ({ ...base, cleared, clears: Object.fromEntries(cleared.map((id) => [id, 3])) })
+    expect(dungeonUnlocked(won(['hill_cave', 'abandoned_mine', 'barrow']), 'venom_marsh')).toBe(false)
+    expect(dungeonUnlocked(won(['hill_cave', 'abandoned_mine', 'barrow', 'sunken_crypt']), 'venom_marsh')).toBe(true)
   })
 
   it('gives herbs from the moss path and the marsh', () => {

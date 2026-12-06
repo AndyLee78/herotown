@@ -106,12 +106,16 @@ describe('presets and unlocks', () => {
     expect(reduce(tuned, { type: 'preset', id: 'nope' }).presetId).toBe('p1')
   })
 
-  it('opens each tier after a dungeon of the tier below is cleared', () => {
+  it('opens each tier after three wins in the tier below', () => {
     const start = openFresh(1, now)
     expect(dungeonUnlocked(start, 'hill_cave')).toBe(true)
     expect(dungeonUnlocked(start, 'abandoned_mine')).toBe(false)
-    expect(dungeonUnlocked({ ...start, cleared: ['moss_path'] }, 'abandoned_mine')).toBe(true)
-    expect(dungeonUnlocked({ ...start, cleared: ['moss_path'] }, 'barrow')).toBe(false)
+    // One clear is not enough; wins across the tier's dungeons add up.
+    expect(dungeonUnlocked({ ...start, cleared: ['moss_path'], clears: { moss_path: 1 } }, 'abandoned_mine')).toBe(false)
+    expect(dungeonUnlocked({ ...start, cleared: ['moss_path', 'hill_cave'], clears: { moss_path: 1, hill_cave: 2 } }, 'abandoned_mine')).toBe(true)
+    expect(dungeonUnlocked({ ...start, cleared: ['moss_path'], clears: { moss_path: 3 } }, 'barrow')).toBe(false)
+    // A save from before win counts keeps what it opened.
+    expect(dungeonUnlocked(migrate(JSON.parse(JSON.stringify({ ...start, cleared: ['moss_path'], clears: undefined })), now), 'abandoned_mine')).toBe(true)
     expect(reduce({ ...hiredParty(), dungeonId: 'barrow' }, { type: 'depart', now }).notice).toBe('lockedDungeon')
   })
 

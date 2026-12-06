@@ -2477,6 +2477,7 @@
     },
     "backToHistory": "기록 목록",
     "lockedHint": "난이도 {{tier}}단계 던전을 클리어하면 열린다",
+    "lockedWins": "난이도 {{tier}}단계 던전에서 {{need}}번 이기면 열린다 ({{wins}}/{{need}})",
     "lockedTown": "마을 Lv{{level}} 승격 뒤, 난이도 {{tier}}단계 던전을 클리어하면 열린다",
     "floors": "{{count}}층",
     "boss": "보스",

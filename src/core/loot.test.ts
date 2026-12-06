@@ -97,7 +97,7 @@ describe('dungeon drops', () => {
 
   it('counts defeated elites and pays the bonus when a repeat expedition returns', () => {
     const roster = [hero('tank', 'warrior'), hero('blade', 'rogue'), hero('bow', 'archer'), hero('magic', 'mage'), hero('heal', 'cleric')]
-    const start = village({ dungeonId: 'venom_marsh', cleared: ['barrow', 'sunken_crypt', 'venom_marsh'], roster })
+    const start = village({ dungeonId: 'venom_marsh', cleared: ['barrow', 'sunken_crypt', 'venom_marsh'], clears: { barrow: 3 }, roster })
     const slots = roster.map(({ id }, index) => ({ id, row: index < 2 ? 'front' as const : 'back' as const }))
     const ready = { ...start, presets: start.presets.map((preset, i) => i === 0 ? { ...preset, slots } : preset) }
     let checked = false

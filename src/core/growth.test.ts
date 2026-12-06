@@ -60,6 +60,19 @@ describe('visitor potential and level', () => {
     expect(visitor.training).toBe(visitor.level - 1)
   })
 
+  it('a small town draws no veterans it could not pay for', () => {
+    let state = freshState(5, now)
+    for (let day = 0; day < 30; day += 1) {
+      state = reduce({ ...state, innDay: undefined }, { type: 'catchUp', now: state.lastTickAt + 1000 })
+      // Town Lv1: up to Lv3, so every visitor costs no more than the starting gold.
+      expect(state.visitors.every((visitor) => visitor.level <= 3)).toBe(true)
+      expect(state.visitors.every((visitor) => hireCost(visitor) <= progression.startGold)).toBe(true)
+    }
+    const veteran = generateHero(createRng(4), 'v', 0, 0.5, 'warrior', 0, false, false, 1, undefined, 5)
+    expect(veteran.level).toBeLessThanOrEqual(5)
+    expect(veteran.training).toBe(veteran.level - 1)
+  })
+
   it('sometimes brings a young prospect in the day\'s batch', () => {
     let prospects = 0
     let state = freshState(11, now)

@@ -344,6 +344,8 @@ export type GameState = {
   // Dungeon mastery stars and the war room (Docs/combat-depth.md 8-3, 8-5).
   mastery?: Mastery
   mock?: MockState
+  // Wins per ordinary dungeon; tiers 2–4 open after a few wins a tier below (2026-12-06).
+  clears?: Record<string, number>
   discoveredTitles: import('./types').TitleId[]
   titleLog: import('./types').TitleRecord[]
   incidentLog: IncidentLog[]
@@ -1046,6 +1048,7 @@ function apply(state: GameState, action: GameAction): GameState {
       false,
       1,
       openClasses(state),
+      townLevelOf(state).visitorMaxLevel,
     ).map((hero) => ({ ...hero, arrivedAt: now }))
     return {
       ...state,
@@ -1779,7 +1782,7 @@ function updateVisitors(state: GameState, now: number, arrived: string[]): GameS
   // A talent manager at the inn brings one more and doubles the gifted chance (Docs/growth.md).
   const scout = postHolder(state, 'talent')
   const count = visitorRoom(state) + (scout ? postRules.talent.extraVisitors : 0)
-  const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1, openClasses(state))
+  const drawn = generateVisitors(seed, count, bonus, femaleChance(state), neededClasses(state, []), giftBonus(state), false, scout ? postRules.talent.talentScale : 1, openClasses(state), townLevelOf(state).visitorMaxLevel)
   // A separate stream decides prodigies (Docs/scouting.md).
   const scouted = drawn.map((hero, index) => arrive(hero, createRng(seed + 31 + index), townLevelOf(state).level))
   // No two in the village share a name (2026-12-02).
@@ -2301,6 +2304,7 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
   }
   let fame = state.fame
   const cleared = state.cleared.includes(dungeonId) ? state.cleared : [...state.cleared, dungeonId]
+  const clears = { ...state.clears, [dungeonId]: (state.clears?.[dungeonId] ?? 0) + 1 }
   if (first) {
     fame += Math.round(drop.fame * (1 + rewardBonus(state)))
   }
@@ -2311,7 +2315,7 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
     roster = cheer(roster, party, moraleRules.joy.firstClear)
   }
   // Gear drops: a sure piece on a first clear, then a chance (Docs/identity.md 5c).
-  const looted = dungeonLoot({ ...state, roster, materials, fame, cleared }, dungeonId, first, scale != null, report.luck ?? 0, tag, report.elites ?? 0)
+  const looted = dungeonLoot({ ...state, roster, materials, fame, cleared, clears }, dungeonId, first, scale != null, report.luck ?? 0, tag, report.elites ?? 0)
   // The old one-off cave quest gave way to the contract board (Docs/guild.md).
   return progressClear(looted, dungeonId)
 }
@@ -2664,10 +2668,17 @@ export function dungeonUnlocked(state: GameState, id: string): boolean {
   // Side dungeons never hold the next tier back (Docs/dungeons.md, 2026-12-03).
   const previous = dungeons.filter((entry) => entry.tier === dungeon.tier - 1 && !entry.side)
   // From tier 4 on, every dungeon of the tier before must be cleared (Docs/depth.md).
-  if (dungeon.tier >= 4) {
-    return previous.every((entry) => state.cleared.includes(entry.id))
-  }
-  return previous.some((entry) => state.cleared.includes(entry.id))
+  const opened = dungeon.tier >= 4 ? previous.every((entry) => state.cleared.includes(entry.id)) : previous.some((entry) => state.cleared.includes(entry.id))
+  return opened && tierWins(state, dungeon.tier - 1) >= tierWinsNeeded(dungeon.tier)
+}
+
+// Early tiers ask for a few wins a tier below, not one lucky clear (2026-12-06).
+export function tierWinsNeeded(tier: number): number {
+  return tier >= 2 && tier <= progression.tierGate.upToTier ? progression.tierGate.wins : 0
+}
+
+export function tierWins(state: Pick<GameState, 'clears'>, tier: number): number {
+  return dungeons.filter((entry) => entry.tier === tier && !entry.side).reduce((sum, entry) => sum + (state.clears?.[entry.id] ?? 0), 0)
 }
 
 function editPreset(state: GameState, id: string | undefined, change: (preset: PartyPreset) => PartyPreset | null): GameState {
@@ -3429,6 +3440,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     calendar,
     lastTickAt: numberOr(record.lastTickAt, now),
     cleared: Array.isArray(record.cleared) ? [...new Set(record.cleared.filter((id) => codexDungeons.includes(id)))] : [],
+    clears: readClears(record),
     titleLog: readTitleLog(record.titleLog),
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
@@ -3630,6 +3642,17 @@ function isAbsence(value: unknown): value is AbsenceReport {
 
 function validHeroes(value: unknown): value is Hero[] {
   return Array.isArray(value) && value.every((hero) => Array.isArray((hero as Hero).traitIds) && typeof (hero as Hero).potential === 'number')
+}
+
+// Saves from before win counts keep what they opened: each dungeon already
+// cleared counts as enough wins.
+function readClears(record: Record<string, unknown>): Record<string, number> | undefined {
+  if (record.clears && typeof record.clears === 'object') {
+    const entries = Object.entries(record.clears as Record<string, unknown>).filter(([id, wins]) => dungeonExists(id) && typeof wins === 'number' && Number.isFinite(wins) && wins > 0)
+    return Object.fromEntries(entries.map(([id, wins]) => [id, Math.floor(wins as number)]))
+  }
+  const cleared = Array.isArray(record.cleared) ? record.cleared.filter((id): id is string => typeof id === 'string' && dungeonExists(id) && !dungeonById(id).special) : []
+  return cleared.length ? Object.fromEntries(cleared.map((id) => [id, progression.tierGate.wins])) : undefined
 }
 
 function numberOr(value: unknown, fallback: number): number {

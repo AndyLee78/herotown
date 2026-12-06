@@ -23,7 +23,7 @@ describe('side dungeons', () => {
   it('opens with its tier and is not needed for the next', () => {
     const base = freshState(3, now)
     const tier3 = dungeons.filter((entry) => entry.tier <= 3).map((entry) => entry.id)
-    const state = { ...base, cleared: tier3 }
+    const state = { ...base, cleared: tier3, clears: Object.fromEntries(tier3.map((id) => [id, 3])) }
     expect(dungeonUnlocked(state, 'venom_marsh')).toBe(true)
     expect(dungeonUnlocked(state, 'goblin_warren')).toBe(true)
     expect(dungeonUnlocked({ ...state, cleared: [...tier3, 'venom_marsh'] }, 'bandit_fort')).toBe(true)

@@ -23,6 +23,7 @@ function town(): GameState {
     roster,
     buildings: { ...base.buildings, guild: 3 },
     cleared: ['hill_cave', 'moss_path', 'abandoned_mine', 'deep_shaft'],
+    clears: { hill_cave: 3, abandoned_mine: 3 },
     presets: base.presets.map((preset, index) =>
       index === 0 ? { ...preset, slots: [{ id: 'w1', row: 'front' as const }, { id: 'c1', row: 'back' as const }] } : index === 1 ? { ...preset, slots: [{ id: 'w2', row: 'front' as const }, { id: 'c2', row: 'back' as const }] } : preset,
     ),

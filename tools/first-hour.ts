@@ -3,7 +3,7 @@
 import { buildingStepOpen } from '../src/core/unlocks'
 import { classById, dungeons, guildRules, moraleRules, potionById, progression, smithRules, timeRules, trinketById, villageRules } from '../src/core/data'
 import { fountainWishes } from '../src/core/fountain'
-import { busyHeroIds, dungeonUnlocked, festivalCost, freshState, presetById, reduce, townLevel, type BuildingId, type GameState } from '../src/core/game'
+import { busyHeroIds, dungeonUnlocked, festivalCost, freshState, presetById, reduce, townLevel, townLevelOf, type BuildingId, type GameState } from '../src/core/game'
 import { guideStatus } from '../src/core/guide'
 import { guildLevel, type Contract } from '../src/core/guild'
 import { canWield, fitType, gearMods, weaponTypes } from '../src/core/gear'
@@ -247,6 +247,7 @@ function prepareStudyGear(state: GameState, now: number, mode: StageFive) {
 
 function simulate(minutes: number, seed: number, fountain: FountainMode, keepFountainAtLevelOne = false, learnSkills = true, manageGuild = false, measureGuild = false, festivals?: boolean, study?: StageFive) {
   const firstClear: Record<string, number> = {}
+  const clearLevel: Record<string, string> = {}
   const start = 1_700_000_000_000
   let state = freshState(seed, start)
   let now = start
@@ -580,7 +581,11 @@ function simulate(minutes: number, seed: number, fountain: FountainMode, keepFou
           dungeonStreaks[dungeonId] = Math.max(dungeonStreaks[dungeonId] ?? 0, streak)
         }
       }
-      if (report.victory && state.cleared.includes(dungeonId)) firstClear[dungeonId] ??= ((report.finishedAt ?? now) - start) / 60_000
+      if (report.victory && state.cleared.includes(dungeonId) && firstClear[dungeonId] == null) {
+        firstClear[dungeonId] = ((report.finishedAt ?? now) - start) / 60_000
+        const levels = (report.party ?? []).map((member) => state.roster.find((hero) => hero.id === member.id)?.level ?? 0)
+        clearLevel[dungeonId] = `Lv${(levels.reduce((a: number, b: number) => a + b, 0) / Math.max(1, levels.length)).toFixed(1)} town${townLevelOf(state).level}`
+      }
       if (manageGuild && report.presetId !== state.presetId) continue
       if (report.victory) {
         recentWins.unshift(dungeonId)
@@ -638,7 +643,7 @@ function simulate(minutes: number, seed: number, fountain: FountainMode, keepFou
   }
   const wins = state.history.filter((report) => report.victory).length
   const party = selectedHeroes(state)
-  return { firstClear, studyRows, dungeonStreaks, incomeAt, guildAt, recordAt, morale, autoWindows, peakExpeditions, seed, state, log, wins, marshTrips, drillsStarted, skillsLearned, maxLosingStreak, maxLowGoldMs, partyLevel: averageLevel(party), ready: party.filter((hero) => !isHurt(hero)).length, partySize: party.length }
+  return { firstClear, clearLevel, studyRows, dungeonStreaks, incomeAt, guildAt, recordAt, morale, autoWindows, peakExpeditions, seed, state, log, wins, marshTrips, drillsStarted, skillsLearned, maxLosingStreak, maxLowGoldMs, partyLevel: averageLevel(party), ready: party.filter((hero) => !isHurt(hero)).length, partySize: party.length }
 }
 
 function median(sorted: number[]): number {
@@ -845,6 +850,7 @@ if (stageFive) {
   }
   console.log(`seeds below hire cost for over 30m: ${results.filter((result) => result.maxLowGoldMs > 30 * 60_000).length}/${results.length}`)
 
+  results.forEach((result) => console.log(`seed ${result.seed} clear levels: ${Object.entries(result.clearLevel).map(([id, value]) => `${id} ${value}`).join(' · ')}`))
   console.log('first clear (minutes): ' + Object.entries(firstClearSummary(results, minutes)).map(([id, value]) => `${id} ${value}`).join(' · '))
   console.log(`workshop built: ${results.filter(({ state }) => state.buildings.alchemy > 0).length}/${results.length} · marsh trips: ${results.reduce((sum, result) => sum + result.marshTrips, 0)}`)
   console.table([incomeSummary(fountain!, minutes, results, guildMode === 'on')])
