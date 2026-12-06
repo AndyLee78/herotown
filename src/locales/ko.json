@@ -2981,7 +2981,7 @@
     "achievements": "받을 업적 {{count}}개",
     "incident": "마을 사건 1개"
   },
-  "inn": {"next": "다음 손님 {{time}} 뒤 (새벽 6시)", "bedsShort": "침대 {{taken}}/{{beds}}", "tools": "손님 관리", "daily": "오늘의 방문자 · 다음 손님은 새벽 6시({{time}} 뒤)", "refreshFree": "새 손님 부르기 (무료)", "refreshLeft": "오늘 {{left}}/{{cap}}", "refreshAd": "광고 보고 새 손님 부르기 ({{left}}/{{cap}})", "refreshRule": "마을 영웅이 적을 때는 무료, 늘수록 비싸지고, 8명부터는 광고로 하루 한 번만 부를 수 있다. 지금 손님은 모두 떠난다.", "fullHint": "침대가 가득 찼다. 은퇴·해고할 때 경험치를 물려주고 새 인재로 바꿀 수 있다.", "beds": "집 침대 {{taken}}/{{beds}} · 더 고용할 수 있는 영웅 {{free}}명"},
+  "inn": {"next": "다음 손님 {{time}} 뒤 (새벽 6시)", "bedsShort": "침대 {{taken}}/{{beds}}", "tools": "손님 관리", "daily": "오늘의 방문자 · 다음 손님은 새벽 6시({{time}} 뒤)", "refreshFree": "새 손님 부르기 (무료)", "refreshLeft": "오늘 {{left}}/{{cap}}", "refreshAd": "광고 보고 새 손님 부르기 ({{left}}/{{cap}})", "refreshRule": "마을 영웅이 적을 때는 무료, 늘수록 비싸지고, 8명부터는 광고로 하루 세 번까지 부를 수 있다. 지금 손님은 모두 떠난다.", "fullHint": "침대가 가득 찼다. 은퇴·해고할 때 경험치를 물려주고 새 인재로 바꿀 수 있다.", "beds": "집 침대 {{taken}}/{{beds}} · 더 고용할 수 있는 영웅 {{free}}명"},
   "temple": {
     "intro": "부상·중상은 {{treat}} 치료, 한 번 죽은 영웅은 {{revive}}에 되살린다.",
     "none": "치료가 필요한 영웅이 없다.",
