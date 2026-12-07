@@ -1,6 +1,7 @@
 import { xpToNext } from '../../core/hero'
 import { layoutRules } from '../../core/layout'
 import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
+import { upgradePreview, type UpgradeLine } from '../../core/upgradePreview'
 import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
@@ -201,6 +202,29 @@ function buildOrder(save: GameState, building: (typeof villageRules.buildings)[n
   return affordable(cost, save) ? 0 : 1
 }
 
+// What the next level brings, shown before paying for it (Docs/village.md, 2026-12-08).
+function UpgradeInfo({ id, current }: { id: BuildingId; current: number }) {
+  const { t } = useTranslation()
+  const preview = upgradePreview(id, current)
+  const show = (line: UpgradeLine, value: number) => (line.key === 'appraisal' ? appraisalLabel(value / 100, t) : String(value))
+  const text = (line: UpgradeLine) => line.key === 'deepScout'
+    ? t('upgrade.line.deepScout')
+    : t(`upgrade.line.${line.key}`, { value: line.from == null ? show(line, line.to) : `${show(line, line.from)} → ${show(line, line.to)}` })
+  const unlock = (kind: string, unlockId: string) => kind === 'recipe' ? recipeLabel(t, unlockId) : kind === 'potion' ? t(`potion.${unlockId}`) : t(`item.trinket.${unlockId}`)
+  return (
+    <div className="upgrade-preview">
+      <span className="upgrade-title">{t(current === 0 ? 'upgrade.titleBuild' : 'upgrade.title', { level: preview.level })}</span>
+      <ul>
+        {preview.lines.map((line) => <li key={line.key}>{text(line)}</li>)}
+        {preview.unlocks.length > 0 ? (
+          <li>{t('upgrade.unlock', { names: preview.unlocks.map((entry) => unlock(entry.kind, entry.id)).join(', ') })}</li>
+        ) : null}
+        <li className="muted">{t('upgrade.fame', { value: preview.fame })}</li>
+      </ul>
+    </div>
+  )
+}
+
 export function Town({
   save,
   onAction,
@@ -348,6 +372,7 @@ export function Town({
               ) : capped ? (
                 <p className="muted">{t('town.maxed')}</p>
               ) : null}
+              {cost && (locked || !capped) ? <UpgradeInfo id={id} current={current} /> : null}
               {cost && (locked || !capped) ? <CostList cost={cost} save={save} /> : null}
               <button type="button" className="btn primary" disabled={disabled} onClick={() => onAction({ type: 'build', id, now: gameNow() })}>
                 {current === 0 ? t('action.construct') : t('action.upgrade')}
