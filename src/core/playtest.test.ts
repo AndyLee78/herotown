@@ -83,6 +83,17 @@ describe('auto runs per party', () => {
     expect(xp(later, 'w1')).toBe(xp(state, 'w1'))
   })
 
+  it('follows the newest clear when set to', () => {
+    let state = guildTown()
+    const first = state.presets[0]!.id
+    state = reduce(state, { type: 'autoTarget', presetId: first, dungeonId: 'latest' })
+    expect(state.notice).toBeNull()
+    expect(autoStatus(state).statuses[0]).toMatchObject({ dungeonId: 'moss_path' })
+    // A new first clear moves the party on by itself.
+    state = { ...state, cleared: [...state.cleared, 'abandoned_mine'] }
+    expect(autoStatus(state).statuses[0]).toMatchObject({ dungeonId: 'abandoned_mine' })
+  })
+
   it('refuses a dungeon not cleared, and says why a party waits', () => {
     let state = guildTown()
     const first = state.presets[0]!.id

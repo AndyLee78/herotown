@@ -2414,6 +2414,7 @@
     "brigand": "도적",
     "toad": "두꺼비",
     "cave_boss": "동굴 우두머리",
+    "moss_boss": "이끼등 큰곰",
     "mine_boss": "광산 폭군",
     "skeleton": "해골",
     "zombie": "좀비",
@@ -2951,6 +2952,7 @@
   },
   "autoStatus": {
     "byMaterial": "재료에 맞춰 고르기",
+    "latest": "최근 클리어 던전 따라가기 (지금: {{name}})",
     "off": "자동 출정이 꺼져 있다",
     "turnOn": "이 파티 자동 출정 켜기",
     "turnOff": "이 파티 자동 출정 끄기",

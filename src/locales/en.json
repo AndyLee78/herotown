@@ -2414,6 +2414,7 @@
     "brigand": "Brigand",
     "toad": "Toad",
     "cave_boss": "Cave chief",
+    "moss_boss": "Mossback bear",
     "mine_boss": "Mine tyrant",
     "skeleton": "Skeleton",
     "zombie": "Zombie",
@@ -2951,6 +2952,7 @@
   },
   "autoStatus": {
     "byMaterial": "Pick by material",
+    "latest": "Follow the newest clear (now: {{name}})",
     "off": "Auto runs are off",
     "turnOn": "Send this party on auto runs",
     "turnOff": "Stop auto runs for this party",

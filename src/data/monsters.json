@@ -121,6 +121,19 @@
       "kind": "beast"
     },
     {
+      "id": "moss_boss",
+      "tier": 1,
+      "boss": true,
+      "row": "front",
+      "reach": "melee",
+      "hp": 110,
+      "attack": 13,
+      "defense": 4,
+      "speed": 10,
+      "dot": 0,
+      "kind": "beast"
+    },
+    {
       "id": "mine_boss",
       "tier": 2,
       "boss": true,

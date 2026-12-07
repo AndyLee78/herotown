@@ -205,6 +205,8 @@ const WIDE_ASPECT = 2.4
 // a tall or zoomed-out view (an orthographic camera looks the same from any distance).
 const CAMERA_OFFSET = new THREE.Vector3(60, 60, 60)
 const PAN_LIMIT = 9
+// The couple stands this far south of the fountain's centre, past its rim.
+const WEDDING_FRONT = 1.9
 // Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
 const PAN_LIMIT_PLACING = 13
 const PICK_RADIUS = 28
@@ -754,14 +756,15 @@ export class VillageScene {
       second.state = 'vow'
       first.root.visible = true
       second.root.visible = true
-      first.root.position.set(PARK.x + PLAZA.min * 0.15, 0, PARK.z + 0.2)
-      second.root.position.set(PARK.x + PLAZA.max * 0.15, 0, PARK.z + 0.2)
+      // In front of the fountain, not in its basin (2026-12-08).
+      first.root.position.set(PARK.x - 0.45, 0, PARK.z + WEDDING_FRONT)
+      second.root.position.set(PARK.x + 0.45, 0, PARK.z + WEDDING_FRONT)
       first.root.rotation.y = Math.atan2(second.root.position.x - first.root.position.x, second.root.position.z - first.root.position.z)
       second.root.rotation.y = Math.atan2(first.root.position.x - second.root.position.x, first.root.position.z - second.root.position.z)
       first.timer = 2.6
       second.timer = 2.6
     }
-    this.burst(PARK.x, 1.3, PARK.z + 0.2, 'wedding')
+    this.burst(PARK.x, 1.3, PARK.z + WEDDING_FRONT, 'wedding')
   }
 
   private playBirth(id: string) {

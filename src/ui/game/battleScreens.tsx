@@ -51,6 +51,8 @@ import { autoStatus,
   type TargetPriority,
   townLevelOf,
   tierWins,
+  AUTO_LATEST,
+  latestCleared,
   tierWinsNeeded,
   tripRoom,
   lowMorale,
@@ -831,6 +833,7 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
               onChange={(event) => onAction({ type: 'autoTarget', presetId: save.presetId, dungeonId: event.target.value || null })}
             >
               {save.auto.policy === 'material' ? <option value="">{t('autoStatus.byMaterial')}</option> : null}
+              <option value={AUTO_LATEST}>{t('autoStatus.latest', { name: latestCleared(save) ? t(`dungeon.${latestCleared(save)}.name`) : '—' })}</option>
               {dungeons
                 .filter((entry) => save.cleared.includes(entry.id) && !entry.special)
                 .map((entry) => (

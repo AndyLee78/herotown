@@ -948,6 +948,8 @@ function apply(state: GameState, action: GameAction): GameState {
     const targets = { ...(state.auto.targets ?? {}) }
     if (action.dungeonId == null) {
       delete targets[action.presetId]
+    } else if (action.dungeonId === AUTO_LATEST) {
+      targets[action.presetId] = AUTO_LATEST
     } else {
       if (!state.cleared.includes(action.dungeonId) || specialDungeons.some((dungeon) => dungeon.id === action.dungeonId)) {
         return { ...state, notice: 'autoLocked' }
@@ -2174,8 +2176,16 @@ function autoPresetOrder(state: GameState): string[] {
 // Where a party's auto runs go: its own dungeon, else the plan's.
 function autoDungeonFor(state: GameState, presetId: string): string | null {
   const own = state.auto.targets?.[presetId]
-  const dungeonId = own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
+  const dungeonId = own === AUTO_LATEST ? latestCleared(state) : own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
   return dungeonId && state.cleared.includes(dungeonId) ? dungeonId : null
+}
+
+// A party set to follow the newest clear moves on by itself (2026-12-08).
+export const AUTO_LATEST = 'latest'
+
+// The ordinary dungeon cleared most recently for the first time.
+export function latestCleared(state: Pick<GameState, 'cleared'>): string | null {
+  return [...state.cleared].reverse().find((id) => dungeonExists(id) && !dungeonById(id).special) ?? null
 }
 
 export type AutoPartyStatus = {

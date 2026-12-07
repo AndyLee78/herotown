@@ -808,13 +808,6 @@ export function App() {
           {t('reward.badge', { count: (save.rewardChoices ?? []).length, cap: rewardRules.maxPending })}
         </button>
       ) : null}
-      {picking && (save.rewardChoices ?? []).length > 0 ? (
-        <RewardPicker
-          save={save}
-          onPick={(id, index) => { play('coin'); apply({ type: 'claimReward', id, index }) }}
-          onClose={() => { play('close'); setPicking(false) }}
-        />
-      ) : null}
       {save.incident && !covered ? (
         <button type="button" className="btn incident-badge" onClick={() => open('incident')}>
           <MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}
@@ -932,6 +925,14 @@ export function App() {
         </Window>
       ) : null}
 
+      {/* After the screens, so a reward opened from a return report is not hidden behind the open window (2026-12-08). */}
+      {picking && (save.rewardChoices ?? []).length > 0 ? (
+        <RewardPicker
+          save={save}
+          onPick={(id, index) => { play('coin'); apply({ type: 'claimReward', id, index }) }}
+          onClose={() => { play('close'); setPicking(false) }}
+        />
+      ) : null}
       <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} onGo={(next, heroId) => { apply({ type: 'dismissAbsence' }); goTo(next, heroId) }} /> : null}
       {(save.casualties ?? []).length > 0 && save.absence == null && confirm == null && !save.firstHero ? (

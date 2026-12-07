@@ -494,6 +494,8 @@ export function buildEnemy(refId: string): Actor {
       return beast({ fur: '#7a5640', belly: '#9c7458', eye: '#2a1d16', legHeight: 0.22, size: 1.1, ears: 'small', tusks: true })
     case 'cave_boss':
       return beast({ fur: '#6b4a35', belly: '#a07a5a', eye: '#ffb04a', legHeight: 0.3, size: 1.7, ears: 'round' })
+    case 'moss_boss':
+      return beast({ fur: '#56683a', belly: '#8f9c62', eye: '#e8f06a', legHeight: 0.32, size: 1.8, ears: 'round' })
     case 'bat':
       return bat()
     case 'slime':
