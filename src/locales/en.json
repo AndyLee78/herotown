@@ -345,7 +345,7 @@
     "battle": "Battle",
     "training": "Training Ground",
     "guild": "Guild",
-    "houses": "Houses"
+    "houses": "Houses", "spring": "Hot spring"
   },
   "action": {
     "hire": "Hire ({{cost}})",
@@ -455,7 +455,7 @@
     "school": "School",
     "market": "Market",
     "tavern": "Tavern",
-    "legends": "Hall of Fame"
+    "legends": "Hall of Fame", "spring": "Hot spring"
   },
   "buildingHint": {
     "hall": "See your village level and next goal.",
@@ -471,7 +471,7 @@
     "school": "Teaches children: grows a stat and their potential, and lets them pick the class they take when they come of age.",
     "market": "Buy and sell materials, and sell spare gear and potions. A wandering merchant drops by now and then.",
     "tavern": "Where heroes get together. Rounds of drinks build bonds, and festivals grow bigger.",
-    "legends": "Honours heroes who became legends: stronger family bonuses, a blessing on their descendants, and heirlooms on display."
+    "legends": "Honours heroes who became legends: stronger family bonuses, a blessing on their descendants, and heirlooms on display.", "spring": "Heroes in the village shed fatigue faster. A few times a day, herbs and gold take a big bite out of one hero's fatigue at once."
   },
   "resource": {
     "wood": "Wood {{amount}}",
@@ -482,7 +482,8 @@
     "herb": "Herb {{amount}}",
     "crystal": "Mana Crystal {{amount}}"
   },
-  "upgrade": {"title": "At Lv {{level}}", "titleBuild": "Once built (Lv {{level}})", "fame": "Fame +{{value}}", "unlock": "New to make: {{names}}", "line": {"visitors": "Visitors staying: {{value}}", "stay": "Visitor stay: {{value}} min", "scouts": "Free interviews per season: {{value}}", "deepScout": "Second interview opens (see stats at their prime)", "beds": "Beds: {{value}}", "recover": "Fatigue recovery per hour: {{value}}", "affinity": "Affinity per season: +{{value}}", "parties": "Parties out at once: {{value}}", "autoParties": "Auto parties: {{value}}", "contracts": "Season contracts: {{value}}", "appraisal": "Gear appraisal: {{value}}", "enhance": "Enhance success: {{value}}%", "wishEvery": "One wish every {{value}} min", "wishCap": "Wishes stored: {{value}}", "wishGold": "Gold per wish: {{value}}", "jackpot": "Jackpot chance: {{value}}%", "jackpotTimes": "Jackpot: ×{{value}}", "brewTime": "Brewing time: {{value}}%", "craftTime": "Crafting time: {{value}}%", "drills": "Training at once: {{value}}", "drillTime": "One session: {{value}} min", "seats": "School seats: {{value}}", "lesson": "Potential per season: +{{value}}", "sell": "Sell price: {{value}}%", "gatherings": "Gatherings per season: {{value}}", "shrines": "Shrine slots: {{value}}", "legendGift": "Descendant potential per legend: +{{value}}"}},
+  "spring": {"open": "Visit the spring", "unbuilt": "No hot spring yet. Build one in town management.", "left": "Soaks left today {{left}}/{{total}}", "amount": "One soak: fatigue −{{value}}", "rest": "Rest in the village +{{value}}%", "hint": "Only heroes not out on a trip can soak. Soaks refill when the day changes.", "fatigue": "Fatigue {{value}}", "away": "Away", "soak": "Soak"},
+  "upgrade": {"title": "At Lv {{level}}", "titleBuild": "Once built (Lv {{level}})", "fame": "Fame +{{value}}", "unlock": "New to make: {{names}}", "line": {"springRest": "Rest in the village +{{value}}%", "soaks": "Soaks per day: {{value}}", "soakAmount": "One soak: fatigue −{{value}}", "visitors": "Visitors staying: {{value}}", "stay": "Visitor stay: {{value}} min", "scouts": "Free interviews per season: {{value}}", "deepScout": "Second interview opens (see stats at their prime)", "beds": "Beds: {{value}}", "recover": "Fatigue recovery per hour: {{value}}", "affinity": "Affinity per season: +{{value}}", "parties": "Parties out at once: {{value}}", "autoParties": "Auto parties: {{value}}", "contracts": "Season contracts: {{value}}", "appraisal": "Gear appraisal: {{value}}", "enhance": "Enhance success: {{value}}%", "wishEvery": "One wish every {{value}} min", "wishCap": "Wishes stored: {{value}}", "wishGold": "Gold per wish: {{value}}", "jackpot": "Jackpot chance: {{value}}%", "jackpotTimes": "Jackpot: ×{{value}}", "brewTime": "Brewing time: {{value}}%", "craftTime": "Crafting time: {{value}}%", "drills": "Training at once: {{value}}", "drillTime": "One session: {{value}} min", "seats": "School seats: {{value}}", "lesson": "Potential per season: +{{value}}", "sell": "Sell price: {{value}}%", "gatherings": "Gatherings per season: {{value}}", "shrines": "Shrine slots: {{value}}", "legendGift": "Descendant potential per legend: +{{value}}"}},
   "town": {
     "level": "Village Lv {{level}}",
     "fame": "Fame {{fame}} · Next level at {{next}}",
@@ -547,7 +548,7 @@
     "resources": "Not enough materials.",
     "wages": "You ran short on wages.",
     "seenDeath": "This hero has died once. Another death in this dungeon is permanent.",
-    "noTemple": "Build a temple to treat or revive heroes.",
+    "noTemple": "Build a temple to treat or revive heroes.", "noSpring": "You need a hot spring for a soak.", "noSoaks": "No soaks left today. More tomorrow.",
     "skill": "That skill cannot be learned.",
     "treat": "This hero can’t receive treatment right now.",
     "noSmith": "Build a smithy to craft gear.",
@@ -2814,7 +2815,7 @@
       "school": "Tuition −{{value}}%",
       "market": "Selling prices +{{value}}%",
       "tavern": "Bonds from drinks +{{value}}%",
-      "legends": "Ancestral blessing +{{value}}%"
+      "legends": "Ancestral blessing +{{value}}%", "spring": "Soaks +{{value}}%"
     }
   },
   "trinket": {
@@ -3693,7 +3694,7 @@
       "incidents": "Village incidents",
       "achievements": "Achievements and codex",
       "morale": "Morale and personality",
-      "tavern": "Tavern",
+      "tavern": "Tavern", "spring": "Hot spring",
       "festival": "Festivals",
       "magic": "Magic workshop",
       "school": "School",
@@ -3721,7 +3722,7 @@
       "incidents": "Now and then something happens in the village. Your answer changes morale and rewards.",
       "achievements": "Goals reached pay achievement rewards. The codex gathers the monsters and gear you meet.",
       "morale": "Each hero has a personality; joy and grief move their morale. Low morale makes them weaker.",
-      "tavern": "Heroes gather to unwind and grow closer.",
+      "tavern": "Heroes gather to unwind and grow closer.", "spring": "The village has a hot spring. Herbs and gold rest a tired hero at once.",
       "festival": "Once a season, a festival lifts everyone's morale.",
       "magic": "Trinkets guard against ambushes, traps and poison.",
       "school": "Teach children to raise their potential and stats and choose a path.",
@@ -3749,7 +3750,7 @@
       "incidents": "First goal: answer one incident",
       "achievements": "First goal: claim one achievement",
       "morale": "First goal: look at morale in a hero's window",
-      "tavern": "First goal: gather at the tavern once",
+      "tavern": "First goal: gather at the tavern once", "spring": "First goal: give one tired hero a soak",
       "festival": "First goal: hold a festival",
       "magic": "First goal: make one trinket",
       "school": "First goal: enrol a child",

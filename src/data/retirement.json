@@ -15,6 +15,7 @@
     "school": 0.3,
     "market": 0.1,
     "tavern": 0.3,
-    "legends": 0.01
+    "legends": 0.01,
+    "spring": 0.3
   }
 }

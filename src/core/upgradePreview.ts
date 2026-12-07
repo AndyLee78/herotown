@@ -1,7 +1,7 @@
 // What one more building level changes, for the town screen (Docs/village.md
 // "업그레이드 미리보기", 2026-12-08). Every number comes from the same rule
 // tables the game uses, so the preview cannot drift from what happens.
-import { alchemyRules, familyRules, fountainRules, legendsRules, lifeRules, magicRules, marketRules, schoolRules, scoutingRules, smithRules, tavernRules, trainingRules, villageRules } from './data'
+import { alchemyRules, familyRules, fountainRules, legendsRules, lifeRules, magicRules, marketRules, schoolRules, scoutingRules, smithRules, springRules, tavernRules, trainingRules, villageRules } from './data'
 import { bedCount, expeditionSlots, visitorCap, visitorStay, type BuildingId } from './game'
 import { guildLevel } from './guild'
 
@@ -54,6 +54,8 @@ function facts(id: BuildingId, level: number): Record<string, number> {
       return { gatherings: at(tavernRules.sessionsPerSeason, level) }
     case 'legends':
       return { shrines: at(legendsRules.shrineSlots, level), legendGift: at(legendsRules.legendPotential, level) }
+    case 'spring':
+      return { springRest: pct(at(springRules.restBonus, level)), soaks: at(springRules.soaksPerDay, level), soakAmount: at(springRules.soakAmount, level) }
     default:
       return {}
   }

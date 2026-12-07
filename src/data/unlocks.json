@@ -25,6 +25,7 @@
 
     { "id": "morale", "act": 4, "after": ["achievements"], "needs": {}, "try": { "view": true }, "screen": "roster", "gold": 10 },
     { "id": "tavern", "act": 4, "after": ["morale"], "needs": { "building": "tavern" }, "try": { "actions": ["gather"] }, "screen": "tavern", "gold": 30 },
+    { "id": "spring", "act": 4, "after": ["morale"], "needs": { "building": "spring" }, "try": { "actions": ["soak"] }, "screen": "spring", "gold": 30 },
     { "id": "festival", "act": 4, "after": ["tavern"], "needs": {}, "try": { "actions": ["festival"] }, "screen": "festival", "gold": 30 },
     { "id": "decor", "act": 4, "after": ["arrange"], "needs": {}, "try": { "actions": ["placeDecor"] }, "screen": "place", "gold": 30 },
     { "id": "magic", "act": 4, "after": ["morale"], "needs": { "building": "magic" }, "try": { "actions": ["enchant"] }, "screen": "magic", "gold": 60 },

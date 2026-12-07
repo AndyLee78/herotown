@@ -348,6 +348,10 @@ export function readLayout(raw: unknown): Layout {
   const lodges = (Array.isArray(record.lodges) ? record.lodges : []).map(readLodge).filter((lodge): lodge is Lodge => lodge != null && !seen.has(lodge.id) && (seen.add(lodge.id), true))
   const land = readLand(record.land)
   let layout: Layout = { buildings, lodges, decor: [], land, estates: [], roads: [] }
+  // A building added after the town was laid out (the hot spring, 2026-12-08)
+  // finds free ground near its usual spot instead of upsetting the town.
+  const added = Object.keys(saved).length > 0 ? LAYOUT_BUILDINGS.filter((id) => readPlacement(saved[id]) == null) : []
+  for (const id of added) layout = fitAdded(layout, id, record)
   if (!layoutValid(layout)) {
     // Keep the lodges that still fit beside the starting town.
     const start: Layout = { buildings: fallback.buildings, lodges: [], decor: [], land, estates: [], roads: [] }
@@ -361,6 +365,7 @@ export function readLayout(raw: unknown): Layout {
     layout = { ...layout, estates: [...layout.estates, estate] }
   }
   layout = { ...layout, roads: Array.isArray(record.roads) ? readRoads(layout, record.roads) : defaultRoads(layout) }
+  for (const id of added) layout = joinToRoad(layout, buildingDoors(layout, id))
   // Decor that no longer has room is dropped (a save from before L5 has none).
   const decorSeen = new Set<string>()
   for (const entry of Array.isArray(record.decor) ? record.decor : []) {
@@ -368,6 +373,35 @@ export function readLayout(raw: unknown): Layout {
     if (!item || decorSeen.has(item.id) || decorProblem(layout, item.x, item.z) != null) continue
     decorSeen.add(item.id)
     layout = { ...layout, decor: [...layout.decor, item] }
+  }
+  return layout
+}
+
+// The nearest free spot to the building's usual one that keeps clear of the
+// saved roads, decor and estates, so nothing the player laid is lost.
+function fitAdded(layout: Layout, id: BuildingId, record: Record<string, unknown>): Layout {
+  const cells = new Set<string>()
+  for (const cell of Array.isArray(record.roads) ? record.roads : []) {
+    if (Array.isArray(cell)) cells.add(key(cell[0] as number, cell[1] as number))
+  }
+  for (const entry of Array.isArray(record.decor) ? record.decor : []) {
+    const item = readDecor(entry)
+    if (item) cells.add(key(item.x, item.z))
+  }
+  const estates = (Array.isArray(record.estates) ? record.estates : []).map(readEstate).filter((estate): estate is Estate => estate != null)
+  const home = layout.buildings[id]
+  const land = landRect(layout.land)
+  const spots: Placement[] = [home]
+  for (let x = land.minX; x < land.maxX; x += 1) for (let z = land.minZ; z < land.maxZ; z += 1) for (const rot of [0, 1, 2, 3] as const) spots.push({ x, z, rot })
+  const far = (spot: Placement) => Math.hypot(spot.x - home.x, spot.z - home.z)
+  spots.sort((a, b) => far(a) - far(b))
+  for (const spot of spots) {
+    const rect = rectOf(id, spot)
+    if (spotProblem(layout, id, spot) != null) continue
+    if (estates.some((estate) => overlaps(rect, estateRect(estate)))) continue
+    let clear = true
+    for (let x = rect.x; x < rect.x + rect.w && clear; x += 1) for (let z = rect.z; z < rect.z + rect.d; z += 1) if (cells.has(key(x, z))) clear = false
+    if (clear) return { ...layout, buildings: { ...layout.buildings, [id]: spot } }
   }
   return layout
 }

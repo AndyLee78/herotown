@@ -1,0 +1,7 @@
+{
+  "_comment": "The hot spring (Docs/spring.md). By level 1-4 (index 0 = level 1): restBonus raises how fast heroes in the village shed fatigue; soaksPerDay is how many soaks the village gets each local day; soakAmount is the fatigue one soak takes away at once, for soakCost.",
+  "restBonus": [0.15, 0.3, 0.45, 0.6],
+  "soaksPerDay": [2, 3, 4, 5],
+  "soakAmount": [40, 50, 60, 70],
+  "soakCost": { "gold": 40, "herb": 3 }
+}

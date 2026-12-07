@@ -16,7 +16,8 @@
     "training": { "w": 4, "d": 3 },
     "guild": { "w": 3, "d": 3 },
     "smith": { "w": 3, "d": 3 },
-    "fountain": { "w": 8, "d": 8 }
+    "fountain": { "w": 8, "d": 8 },
+    "spring": { "w": 4, "d": 3 }
   },
   "_porch": "Rows of open ground on the door side of every building and lodge but the park (Docs/layout.md L4b). The footprints above are the house alone; the spot is one row deeper.",
   "porch": 1,
@@ -92,6 +93,7 @@
     "training": { "x": -12, "z": 4, "rot": 0 },
     "guild": { "x": 8, "z": 2, "rot": 0 },
     "smith": { "x": 4, "z": 8, "rot": 0 },
-    "fountain": { "x": -4, "z": -4, "rot": 0 }
+    "fountain": { "x": -4, "z": -4, "rot": 0 },
+    "spring": { "x": -5, "z": 4, "rot": 3 }
   }
 }

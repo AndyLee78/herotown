@@ -49,6 +49,8 @@ export const LOTS: Record<BuildingId, Lot> = {
   smith: { x: 5.5, z: 9.5, w: 3, d: 2.6 },
   // The lucky fountain stands in the middle of the square (Docs/fountain.md).
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
+  // South-west of the square, its pool facing the south avenue (Docs/spring.md).
+  spring: { x: -3.5, z: 6, w: 3.6, d: 2.6 },
 }
 
 // The house part of each building's grid spot.
@@ -1063,6 +1065,9 @@ function drawBuilding(b: Builder, id: BuildingId, lot: Lot, level: number): numb
   }
   if (id === 'legends') {
     return drawLegends(b, w, d, level)
+  }
+  if (id === 'spring') {
+    return drawSpring(b, w, d, level)
   }
   if (id === 'smith') {
     const top = house(b, { w, d, h: 1.4 + grow * 0.25, wall: '#9a7a5c', roof: '#6d6d6d', steps: 3 })
@@ -2186,6 +2191,61 @@ function drawSchool(b: Builder, w: number, d: number, level: number): number {
 
 // Hall of fame: white-stone shrine with pillars (Docs/legends.md).
 // Lv2 adds steps and banners; Lv3 adds a gold roof crest and braziers.
+// The hot spring (Docs/spring.md): a bathhouse at the back, a steaming stone
+// pool in front. Lanterns, a fence and a second pool come with the levels.
+function drawSpring(b: Builder, w: number, d: number, level: number): number {
+  const grow = level - 1
+  const back = -d / 2 + d * 0.22
+  const hutW = w * 0.82
+  const hutD = d * 0.42
+  const hutH = 1.15 + grow * 0.15
+  // Ground stones.
+  b.box(w + 0.2, 0.12, d + 0.2, '#a9a59c', 0, 0.06, 0)
+  // Bathhouse: wooden walls, dark roof with an eave.
+  b.box(hutW, hutH, hutD, '#c49a6c', 0, 0.12 + hutH / 2, back)
+  b.box(hutW + 0.3, 0.14, hutD + 0.4, '#4b5560', 0, 0.12 + hutH + 0.07, back + 0.05)
+  b.box(hutW * 0.7, 0.16, hutD * 0.6, '#4b5560', 0, 0.12 + hutH + 0.22, back)
+  b.box(0.5, 0.7, 0.05, '#7c4a3a', 0, 0.47, back + hutD / 2 + 0.02)
+  b.box(0.5, 0.14, 0.06, '#e9d6a8', 0, 0.9, back + hutD / 2 + 0.03)
+  // Stone pool with warm water.
+  const poolZ = d * 0.2
+  const poolW = w * 0.78
+  const poolD = d * 0.48
+  b.box(poolW, 0.3, poolD, '#8f8b83', 0, 0.2, poolZ)
+  b.box(poolW - 0.24, 0.06, poolD - 0.24, '#6ec6d8', 0, 0.33, poolZ)
+  for (const [x, z] of [[-poolW / 2, poolZ - poolD / 2], [poolW / 2, poolZ + poolD / 2], [-poolW / 2 + 0.2, poolZ + poolD / 2]] as const) {
+    b.box(0.32, 0.3, 0.3, '#7d7a74', x, 0.27, z)
+  }
+  // Steam.
+  const puffs = level >= 4 ? 5 : 3
+  for (let i = 0; i < puffs; i += 1) {
+    const x = (i - (puffs - 1) / 2) * (poolW / (puffs + 1))
+    b.box(0.26, 0.22, 0.26, '#f4f8fa', x, 0.62 + (i % 2) * 0.28, poolZ + ((i % 3) - 1) * 0.12)
+  }
+  let peak = 0.12 + hutH + 0.3
+  if (level >= 2) {
+    // Lanterns at the pool's front corners.
+    for (const x of [-poolW / 2 - 0.1, poolW / 2 + 0.1]) {
+      b.box(0.08, 0.75, 0.08, WOOD, x, 0.5, d / 2 - 0.05)
+      b.box(0.2, 0.2, 0.2, '#ffd36b', x, 0.95, d / 2 - 0.05, { glow: true })
+    }
+  }
+  if (level >= 3) {
+    // Bamboo fence down one side and a small second pool.
+    for (let i = 0; i < 5; i += 1) b.box(0.08, 0.8, 0.08, '#8fae5a', -w / 2 + 0.05, 0.5, -d / 2 + 0.3 + i * (d - 0.6) / 4)
+    b.box(0.06, 0.06, d - 0.5, '#6f8f42', -w / 2 + 0.05, 0.75, 0)
+    b.box(0.7, 0.24, 0.6, '#8f8b83', w / 2 - 0.45, 0.24, back + 0.05)
+    b.box(0.5, 0.05, 0.4, '#8fd3e0', w / 2 - 0.45, 0.37, back + 0.05)
+  }
+  if (level >= 4) {
+    // A taller roof with a gold crest.
+    b.box(hutW * 0.45, 0.35, hutD * 0.4, '#4b5560', 0, 0.12 + hutH + 0.47, back)
+    b.box(0.2, 0.2, 0.2, '#e2b340', 0, 0.12 + hutH + 0.75, back, { glow: true })
+    peak += 0.55
+  }
+  return peak
+}
+
 function drawLegends(b: Builder, w: number, d: number, level: number): number {
   const grow = level - 1
   const top = house(b, { w, d, h: 1.55 + grow * 0.2, wall: '#f2efe6', roof: '#8a9098', steps: 3, stone: '#c9c5bb' })

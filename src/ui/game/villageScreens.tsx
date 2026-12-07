@@ -238,6 +238,7 @@ export function Town({
   onMarket,
   onTavern,
   onLegends,
+  onSpring,
   onFestival,
   onSelectHero,
 }: {
@@ -253,6 +254,7 @@ export function Town({
   onMarket: () => void
   onTavern: () => void
   onLegends: () => void
+  onSpring: () => void
   onFestival: () => void
   onSelectHero: (id: string) => void
 }) {
@@ -405,6 +407,9 @@ export function Town({
               ) : null}
               {id === 'tavern' && current > 0 ? (
                 <button type="button" className="btn" onClick={onTavern}>{t('tavern.open')}</button>
+              ) : null}
+              {id === 'spring' && current > 0 ? (
+                <button type="button" className="btn" onClick={onSpring}>{t('spring.open')}</button>
               ) : null}
               {id === 'temple' && current > 0 ? (
                 <label className="toggle">

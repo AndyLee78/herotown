@@ -89,7 +89,7 @@ function special(state: GameState, kind: Needs['special']): boolean {
 // Buildings whose first construction waits for their step (U2).
 const BUILDING_STEP: Partial<Record<BuildingId, UnlockId>> = {
   guild: 'guild', smith: 'smith', training: 'training', market: 'market', alchemy: 'alchemy',
-  tavern: 'tavern', magic: 'magic', school: 'school', legends: 'legends',
+  tavern: 'tavern', magic: 'magic', school: 'school', legends: 'legends', spring: 'spring',
 }
 // A building already standing stays usable and may be raised further.
 export function buildingStepOpen(state: GameState, id: BuildingId): boolean {

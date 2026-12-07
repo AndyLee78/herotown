@@ -345,7 +345,7 @@
     "battle": "전투",
     "training": "훈련소",
     "guild": "길드",
-    "houses": "가문"
+    "houses": "가문", "spring": "온천"
   },
   "action": {
     "hire": "고용 ({{cost}})",
@@ -455,7 +455,7 @@
     "school": "학교",
     "market": "시장",
     "tavern": "선술집",
-    "legends": "명예의 전당"
+    "legends": "명예의 전당", "spring": "온천"
   },
   "buildingHint": {
     "hall": "마을 레벨과 다음 목표를 보여 준다.",
@@ -471,7 +471,7 @@
     "school": "아이를 가르친다. 능력치와 잠재력을 키우고, 성인식 때 될 직업을 고를 수 있다.",
     "market": "재료를 사고팔고, 남는 장비와 물약을 판다. 떠돌이 상인이 가끔 들른다.",
     "tavern": "영웅들이 어울리는 곳. 술자리로 호감도를 키우고, 축제가 더 커진다.",
-    "legends": "전설이 된 영웅을 기린다. 가문 보너스가 커지고, 자손에게 가호를 내리며, 유품을 전시한다."
+    "legends": "전설이 된 영웅을 기린다. 가문 보너스가 커지고, 자손에게 가호를 내리며, 유품을 전시한다.", "spring": "마을에 있는 영웅이 피로를 더 빨리 푼다. 하루 몇 번, 약초와 골드를 내고 한 영웅의 피로를 바로 크게 줄인다."
   },
   "resource": {
     "wood": "목재 {{amount}}",
@@ -482,7 +482,8 @@
     "herb": "약초 {{amount}}",
     "crystal": "마력 수정 {{amount}}"
   },
-  "upgrade": {"title": "올리면 (Lv {{level}})", "titleBuild": "지으면 (Lv {{level}})", "fame": "명성 +{{value}}", "unlock": "새로 만들 수 있음: {{names}}", "line": {"visitors": "머무는 방문자 {{value}}명", "stay": "방문자 머무는 시간 {{value}}분", "scouts": "계절마다 무료 면담 {{value}}회", "deepScout": "두 번째 면담 가능 (전성기 능력치까지 보기)", "beds": "침대 {{value}}개", "recover": "피로 회복 시간당 {{value}}", "affinity": "계절마다 호감도 +{{value}}", "parties": "동시 출정 파티 {{value}}개", "autoParties": "자동 출정 파티 {{value}}개", "contracts": "계절 의뢰 {{value}}개", "appraisal": "장비 감정 {{value}}", "enhance": "강화 성공률 {{value}}%", "wishEvery": "소원 하나 충전 {{value}}분", "wishCap": "소원 최대 {{value}}개", "wishGold": "소원 하나에 골드 {{value}}", "jackpot": "대박 확률 {{value}}%", "jackpotTimes": "대박 배수 ×{{value}}", "brewTime": "제조 시간 {{value}}%", "craftTime": "제작 시간 {{value}}%", "drills": "동시 훈련 {{value}}명", "drillTime": "훈련 한 번 {{value}}분", "seats": "학교 자리 {{value}}명", "lesson": "계절마다 잠재력 +{{value}}", "sell": "판매가 {{value}}%", "gatherings": "계절마다 술자리 {{value}}번", "shrines": "사당 자리 {{value}}개", "legendGift": "전설 하나당 자손 잠재력 +{{value}}"}},
+  "spring": {"open": "온천 가기", "unbuilt": "아직 온천이 없다. 마을 운영에서 지을 수 있다.", "left": "오늘 남은 온천욕 {{left}}/{{total}}", "amount": "한 번에 피로 −{{value}}", "rest": "마을에서 쉴 때 회복 +{{value}}%", "hint": "원정 중이 아닌 영웅만 들어갈 수 있다. 온천욕 횟수는 날짜가 바뀌면 다시 찬다.", "fatigue": "피로 {{value}}", "away": "원정 중", "soak": "온천욕"},
+  "upgrade": {"title": "올리면 (Lv {{level}})", "titleBuild": "지으면 (Lv {{level}})", "fame": "명성 +{{value}}", "unlock": "새로 만들 수 있음: {{names}}", "line": {"springRest": "마을에서 쉴 때 회복 +{{value}}%", "soaks": "하루 온천욕 {{value}}번", "soakAmount": "온천욕 한 번에 피로 −{{value}}", "visitors": "머무는 방문자 {{value}}명", "stay": "방문자 머무는 시간 {{value}}분", "scouts": "계절마다 무료 면담 {{value}}회", "deepScout": "두 번째 면담 가능 (전성기 능력치까지 보기)", "beds": "침대 {{value}}개", "recover": "피로 회복 시간당 {{value}}", "affinity": "계절마다 호감도 +{{value}}", "parties": "동시 출정 파티 {{value}}개", "autoParties": "자동 출정 파티 {{value}}개", "contracts": "계절 의뢰 {{value}}개", "appraisal": "장비 감정 {{value}}", "enhance": "강화 성공률 {{value}}%", "wishEvery": "소원 하나 충전 {{value}}분", "wishCap": "소원 최대 {{value}}개", "wishGold": "소원 하나에 골드 {{value}}", "jackpot": "대박 확률 {{value}}%", "jackpotTimes": "대박 배수 ×{{value}}", "brewTime": "제조 시간 {{value}}%", "craftTime": "제작 시간 {{value}}%", "drills": "동시 훈련 {{value}}명", "drillTime": "훈련 한 번 {{value}}분", "seats": "학교 자리 {{value}}명", "lesson": "계절마다 잠재력 +{{value}}", "sell": "판매가 {{value}}%", "gatherings": "계절마다 술자리 {{value}}번", "shrines": "사당 자리 {{value}}개", "legendGift": "전설 하나당 자손 잠재력 +{{value}}"}},
   "town": {
     "level": "마을 레벨 {{level}}",
     "fame": "명성 {{fame}}. 다음은 {{next}}.",
@@ -547,7 +548,7 @@
     "resources": "재료가 부족합니다.",
     "wages": "주급을 낼 골드가 부족합니다.",
     "seenDeath": "죽음을 본 영웅입니다. 이 던전에서 다시 죽으면 돌아오지 않습니다.",
-    "noTemple": "신전이 있어야 치료하거나 되살릴 수 있습니다.",
+    "noTemple": "신전이 있어야 치료하거나 되살릴 수 있습니다.", "noSpring": "온천이 있어야 온천욕을 할 수 있습니다.", "noSoaks": "오늘 온천욕을 다 썼습니다. 내일 다시 할 수 있습니다.",
     "skill": "배울 수 있는 기술이 아닙니다.",
     "treat": "지금 신전에서 돌볼 상태가 아닙니다.",
     "noSmith": "대장간이 있어야 만들 수 있습니다.",
@@ -2814,7 +2815,7 @@
       "school": "수업료 −{{value}}%",
       "market": "파는 값 +{{value}}%",
       "tavern": "술자리 호감도 +{{value}}%",
-      "legends": "조상의 가호 +{{value}}%"
+      "legends": "조상의 가호 +{{value}}%", "spring": "온천욕 효과 +{{value}}%"
     }
   },
   "trinket": {
@@ -3693,7 +3694,7 @@
       "incidents": "마을 사건",
       "achievements": "업적과 도감",
       "morale": "사기와 성격",
-      "tavern": "선술집",
+      "tavern": "선술집", "spring": "온천",
       "festival": "축제",
       "magic": "마법 공방",
       "school": "학교",
@@ -3721,7 +3722,7 @@
       "incidents": "가끔 마을에 작은 일이 생긴다. 고른 답에 따라 사기와 보상이 달라진다.",
       "achievements": "목표를 이루면 업적 보상을 받는다. 도감에는 만난 몬스터와 장비가 모인다.",
       "morale": "영웅마다 성격이 있고, 기쁨과 슬픔에 따라 사기가 오르내린다. 사기가 낮으면 약해진다.",
-      "tavern": "영웅들이 모여 기분을 풀고 서로 가까워진다.",
+      "tavern": "영웅들이 모여 기분을 풀고 서로 가까워진다.", "spring": "마을에 온천이 생겼다. 지친 영웅을 약초와 골드로 바로 쉬게 한다.",
       "festival": "계절마다 한 번 축제를 열어 마을 모두의 사기를 올린다.",
       "magic": "장신구를 만들어 기습·함정·독 같은 위험에 대비한다.",
       "school": "아이를 가르쳐 잠재력과 능력치를 키우고 진로를 정한다.",
@@ -3749,7 +3750,7 @@
       "incidents": "첫 목표: 사건 하나에 답하기",
       "achievements": "첫 목표: 업적 보상 하나 받기",
       "morale": "첫 목표: 영웅 창에서 사기 보기",
-      "tavern": "첫 목표: 선술집에서 한 번 모이기",
+      "tavern": "첫 목표: 선술집에서 한 번 모이기", "spring": "첫 목표: 지친 영웅 한 명 온천욕 시키기",
       "festival": "첫 목표: 축제 한 번 열기",
       "magic": "첫 목표: 장신구 하나 만들기",
       "school": "첫 목표: 아이 한 명 입학시키기",

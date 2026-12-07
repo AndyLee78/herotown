@@ -51,6 +51,7 @@ import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
+import { readSoaks, soak, springRest, type Soaks } from './spring'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -131,7 +132,7 @@ export type SmithJob = {
   finishAt: number
 }
 
-export type BuildingId = 'hall' | 'inn' | 'house' | 'guild' | 'smith' | 'temple' | 'fountain' | 'alchemy' | 'magic' | 'training' | 'school' | 'market' | 'tavern' | 'legends'
+export type BuildingId = 'hall' | 'inn' | 'house' | 'guild' | 'smith' | 'temple' | 'fountain' | 'alchemy' | 'magic' | 'training' | 'school' | 'market' | 'tavern' | 'legends' | 'spring'
 export type MaterialName = 'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal'
 
 export type AutoPolicy = 'material' | 'safe' | 'fixed'
@@ -242,6 +243,8 @@ export type Grave = import('./types').TitleHistory & {
 
 export type GameNotice =
   | 'poor'
+  | 'noSpring'
+  | 'noSoaks'
   | 'missing'
   | 'beds'
   | 'building'
@@ -437,6 +440,8 @@ export type GameState = {
   automation: Automation
   // Interviews used this season (Docs/scouting.md).
   interviews: Interviews | null
+  // Hot spring soaks used today (Docs/spring.md).
+  soaks?: Soaks | null
   // The market's prices and the wandering merchant (Docs/market.md).
   market: Market
   // Rounds at the tavern this season (Docs/tavern.md).
@@ -488,6 +493,7 @@ export type GameAction =
   | { type: 'depart'; presetId?: string; confirm?: boolean; now?: number }
   | { type: 'learn'; id: string; skillId: string }
   | { type: 'treat'; id: string; now: number }
+  | { type: 'soak'; id: string; now: number }
   | { type: 'revive'; id: string; now: number }
   | { type: 'dismiss'; id: string; heirId?: string }
   | { type: 'craft'; recipeId: string; gearType?: GearType; forHeroId?: string; now: number }
@@ -839,6 +845,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'treat') {
     return startTreat(state, action.id, action.now)
+  }
+  if (action.type === 'soak') {
+    return soak(state, action.id, action.now)
   }
   if (action.type === 'revive') {
     return startRevive(state, action.id, action.now)
@@ -2389,7 +2398,9 @@ function fatigueRecoveryRate(state: GameState): number {
     (lifeRules.fatigue.recoverPerHour + lifeRules.fatigue.recoverPerHouseLevel * Math.max(0, state.buildings.house - 1)) *
     (1 + retireeBonus(state, 'house')) *
     // A charming place to sleep rests heroes faster (Docs/layout.md L5).
-    (1 + charmRest(state))
+    (1 + charmRest(state)) *
+    // So does the hot spring (Docs/spring.md).
+    (1 + springRest(state))
   )
 }
 
@@ -3517,6 +3528,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     festival: readFestival(record.festival),
     automation: readAutomation(record.automation),
     interviews: readInterviews(record.interviews),
+    soaks: readSoaks(record.soaks),
     market: readMarket(record.market, numberOr(record.lastTickAt, now)),
     tavern: readTavern(record.tavern),
     shrine: readShrine(record.shrine),
