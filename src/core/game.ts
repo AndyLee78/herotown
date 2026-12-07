@@ -532,7 +532,8 @@ export type GameAction =
   | { type: 'dismissAbsence' }
   | { type: 'dismissCasualties' }
   | { type: 'dismissReturn'; tripId?: string }
-  | { type: 'catchUp'; now: number }
+  // live: the game is open and in view, so the guild's auto runs wait (2026-12-08).
+  | { type: 'catchUp'; now: number; live?: boolean }
   | { type: 'debugGold' }
   | { type: 'refreshVisitors' }
   | { type: 'innRefresh' }
@@ -1024,7 +1025,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, casualties: [] }
   }
   if (action.type === 'catchUp') {
-    return advance(state, action.now)
+    return advance(state, action.now, action.live === true)
   }
   if (action.type === 'debugGold') {
     return { ...state, notice: null, gold: state.gold + progression.debugGold }
@@ -1302,11 +1303,14 @@ function apply(state: GameState, action: GameAction): GameState {
   return freshState(state.seed, action.now)
 }
 
-function advance(state: GameState, now: number): GameState {
+function advance(state: GameState, now: number, live = false): GameState {
   const rawElapsed = Math.max(0, now - state.lastTickAt)
   if (rawElapsed === 0) {
     return state
   }
+  // Auto runs are for time away: while the player is at the game they wait.
+  // A long gap between live ticks (a sleeping computer) still counts as away.
+  const autoPaused = live && rawElapsed < timeRules.reportAfterMs
   const capped = rawElapsed > timeRules.maxOfflineMs
   const elapsed = Math.min(rawElapsed, timeRules.maxOfflineMs)
   const effectiveNow = state.lastTickAt + elapsed
@@ -1371,7 +1375,7 @@ function advance(state: GameState, now: number): GameState {
     next = invade(next, until)
     // Auto runs settle within their season, against that season's board (review 1208be3).
     next = ensureBoard(next)
-    next = runAuto(next, piece, autoTally)
+    next = autoPaused ? next : runAuto(next, piece, autoTally)
     // Then the season (and maybe the year) turns at the end of the piece.
     next = moveCalendar(next, piece, wages, aged)
     next = deliverBirths(next, until, family)

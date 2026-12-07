@@ -83,6 +83,18 @@ describe('auto runs per party', () => {
     expect(xp(later, 'w1')).toBe(xp(state, 'w1'))
   })
 
+  it('rests the auto runs while the player is at the game', () => {
+    const state = guildTown()
+    const xp = (target: GameState) => target.roster.reduce((sum, entry) => sum + entry.level * 1000 + entry.xp, 0)
+    let live = state
+    for (let step = 1; step <= 12; step += 1) live = reduce(live, { type: 'catchUp', now: now + step * 300_000, live: true })
+    expect(xp(live)).toBe(xp(state))
+    // The same hour away sends them out.
+    expect(xp(reduce(state, { type: 'catchUp', now: now + 3_600_000 }))).toBeGreaterThan(xp(state))
+    // A long gap between live ticks (a sleeping computer) counts as away.
+    expect(xp(reduce(state, { type: 'catchUp', now: now + 2 * 3_600_000, live: true }))).toBeGreaterThan(xp(state))
+  })
+
   it('follows the newest clear when set to', () => {
     let state = guildTown()
     const first = state.presets[0]!.id

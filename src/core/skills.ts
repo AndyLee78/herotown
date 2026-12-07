@@ -57,9 +57,11 @@ export function normalizeLearned(classId: ClassId, learned: string[] | undefined
   const skills = classById(classId).skills.map((skill) => skill.id)
   const starter = starterSkill(classId)
   const extras: string[] = []
-  // No more picks than the level has earned; old saves (picks at Lv3 and 7)
-  // never had more than that (review 318455b).
-  const cap = Math.min(maxExtraSkills(), skillPicks(level))
+  // No more picks than the level has earned (review 318455b). Picks earned
+  // under the old levels (Lv3, 7, 11, 15, 20, 25) are kept; new points follow
+  // the new ones (2026-12-08).
+  const legacy = trainingRules.legacyPickLevels.filter((at) => level >= at).length
+  const cap = Math.min(maxExtraSkills(), Math.max(skillPicks(level), legacy))
   for (const id of learned ?? []) {
     if (id === starter || !skills.includes(id) || extras.includes(id) || extras.length >= cap) {
       continue

@@ -135,6 +135,12 @@ function finishedContractGold(before: GameState, after: GameState): number {
   return gold
 }
 
+// The game is open and in view: the guild's auto runs wait, and idle mode
+// sends the parties out as trips to watch instead (2026-12-08).
+function playing(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'visible'
+}
+
 export function App() {
   const { t, i18n } = useTranslation()
   const [save, setSave] = useState<GameState | null>(null)
@@ -290,7 +296,7 @@ export function App() {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
     }, timeRules.tickMs)
     return () => window.clearInterval(timer)
   }, [])
@@ -310,7 +316,7 @@ export function App() {
     }
     const due = Math.max(Math.min(...dueTimes), save.lastTickAt + 1)
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
     }, Math.max(250, due - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save])
@@ -322,7 +328,7 @@ export function App() {
       return
     }
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
     }, Math.max(250, next - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save?.expeditions])

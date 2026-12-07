@@ -2957,6 +2957,7 @@
     "turnOn": "Send this party on auto runs",
     "turnOff": "Stop auto runs for this party",
     "mine": "{{state}} · next {{time}}",
+    "paused": "Auto runs rest while you are playing. They go out in idle mode and while you are away.",
     "others": "{{count}} other parties are on auto runs too. Pick a party to see its settings.",
     "stateShort": {"ready": "Ready", "away": "Away", "tired": "Tired", "injured": "Injured", "low": "Low spirits", "empty": "Empty", "locked": "Locked", "shared": "Giving way", "slots": "Waiting for a slot"},
     "title": "Auto runs by party",

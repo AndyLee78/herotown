@@ -790,7 +790,7 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
         {t('label.auto')} {mine ? <Chip tone="good">ON</Chip> : <Chip>OFF</Chip>}
         {!guildBuilt ? <Chip tone="warn"><Lock size={12} /></Chip> : null}
         {mine && entry ? (
-          <Chip tone={entry.state === 'ready' ? 'info' : 'warn'}>{t('autoStatus.mine', { state: t(`autoStatus.stateShort.${entry.state}`), time: waitLabel(entry.nextRunMs ?? status.nextRunMs) })}</Chip>
+          <Chip tone={entry.state === 'ready' ? 'info' : 'warn'}>{t(`autoStatus.stateShort.${entry.state}`)}</Chip>
         ) : null}
       </summary>
       {!guildBuilt ? (
@@ -864,6 +864,7 @@ function AutoParties({ save }: { save: GameState }) {
   return (
     <div className="auto-parties column">
       <strong>{t('autoStatus.title')}</strong>
+      <p className="banner">{t('autoStatus.paused')}</p>
       <p className="muted">{t('autoStatus.rule', { parties: status.parties, time: waitLabel(villageRules.auto.runMs), longest: waitLabel(villageRules.auto.runMs * Math.max(...((villageRules.auto as { runScaleByTier?: number[] }).runScaleByTier ?? [1]))) })}</p>
       {save.presets.map((preset, index) => ({ preset, index })).filter(({ preset }) => preset.id === save.presetId).map(({ preset, index }) => {
         const entry = status.statuses.find((item) => item.presetId === preset.id)

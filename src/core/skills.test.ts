@@ -20,11 +20,11 @@ function hero(id: string, classId: ClassId, level = 8, learned?: string[]): Hero
 }
 
 describe('learning skills', () => {
-  it('opens picks at Lv3, 7, 11, 15, 20 and 25, and keeps branch steps in order', () => {
-    expect([1, 3, 6, 7, 11, 20, 25, 40].map(skillPicks)).toEqual([0, 1, 1, 2, 3, 5, 6, 6])
+  it('opens picks at Lv4, 8, 13, 18, 24 and 30, and keeps branch steps in order', () => {
+    expect([1, 3, 4, 7, 8, 13, 24, 29, 30, 40].map(skillPicks)).toEqual([0, 0, 1, 1, 2, 3, 5, 5, 6, 6])
     const starter = ids('warrior')[0]!
-    expect(hero('w', 'warrior', 2).skillPoints).toBe(0)
-    expect(hero('w', 'warrior', 3).skillPoints).toBe(1)
+    expect(hero('w', 'warrior', 3).skillPoints).toBe(0)
+    expect(hero('w', 'warrior', 4).skillPoints).toBe(1)
     // A step whose earlier step is missing is dropped (Docs/identity.md 5a).
     const old = normalizeLearned('warrior', [starter, 'warrior.counter', 'warrior.guard', 'warrior.slam'], 10)
     expect(old).toEqual({ learned: [starter, 'warrior.guard', 'warrior.slam'], skillPoints: 0 })
@@ -33,11 +33,20 @@ describe('learning skills', () => {
   it('learns with a point and refuses a third pick', () => {
     const [, a, b, c] = ids('rogue')
     const base = freshState(5, now)
-    let state: GameState = { ...base, roster: [hero('r', 'rogue', 7)] }
+    let state: GameState = { ...base, roster: [hero('r', 'rogue', 8)] }
     state = reduce(state, { type: 'learn', id: 'r', skillId: a! })
     state = reduce(state, { type: 'learn', id: 'r', skillId: b! })
     expect(state.roster[0]?.learned).toEqual([ids('rogue')[0], a, b])
     expect(reduce(state, { type: 'learn', id: 'r', skillId: c! }).notice).toBe('skill')
+  })
+
+  it('keeps picks a hero earned under the old levels, with no new point until the new levels pass them', () => {
+    const [, a, b] = ids('rogue')
+    // Lv7 had two picks before (Lv3, 7); now it has earned one (Lv4).
+    const kept = hero('r', 'rogue', 7, [ids('rogue')[0]!, a!, b!])
+    expect(kept.learned).toEqual([ids('rogue')[0], a, b])
+    expect(kept.skillPoints).toBe(0)
+    expect(hero('n', 'rogue', 7).skillPoints).toBe(1)
   })
 })
 

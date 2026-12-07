@@ -1,12 +1,13 @@
 {
   "pickLevels": [
-    3,
-    7,
-    11,
-    15,
-    20,
-    25
+    4,
+    8,
+    13,
+    18,
+    24,
+    30
   ],
+  "legacyPickLevels": [3, 7, 11, 15, 20, 25],
   "forgetGold": 40,
   "sessionMs": [
     600000,
