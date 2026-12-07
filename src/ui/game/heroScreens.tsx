@@ -568,6 +568,9 @@ export function Roster({
   )
 }
 
+type HeroTab = 'gear' | 'growth' | 'records'
+const HERO_TABS: HeroTab[] = ['gear', 'growth', 'records']
+
 function HeroDetail({
   hero,
   save,
@@ -593,6 +596,7 @@ function HeroDetail({
   const [confirmDismiss, setConfirmDismiss] = useState(false)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [heir, setHeir] = useState('')
+  const [tab, setTab] = useState<HeroTab>('gear')
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null
@@ -646,169 +650,181 @@ function HeroDetail({
         </div>
       </div>
       <GiftBadge hero={hero} />
-      <TitleBadges hero={hero} />
-      <TrialsLine hero={hero} />
-      <DeedProgress hero={hero} />
-      <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
-      {!isChild(hero) ? <QuestPanel save={save} hero={hero} editable={inRoster} onAction={onAction} /> : null}
-      <Chronicle hero={hero} />
-      {showMorale ? <div className="personality-detail">
-        <span>{t(`personality.descriptions.${personality}`)}</span>
-        {strongEmotions ? <span className="muted">{t('personality.strong', { emotions: strongEmotions })}</span> : null}
-        {mildEmotions ? <span className="muted">{t('personality.mild', { emotions: mildEmotions })}</span> : null}
-        {(hero.losses ?? 0) > 0 ? <span className="muted">{t('personality.losses', { count: hero.losses })}</span> : null}
-        {(hero.benched ?? 0) > 0 ? <span className="muted">{t('personality.benched', { count: hero.benched })}</span> : null}
-      </div> : null}
-      <span className="fatigue">
-        <Bar value={hero.fatigue} max={100} tone={fatigueTone(hero)} />
-        <span className="muted">{fatigueText(t, hero)}</span>
-      </span>
-      {showMorale ? <MoraleBar hero={hero} /> : null}
-      {showMorale ? <p className="muted">{t('morale.recovery', { base: moraleRules.base })}</p> : null}
-      {recovery ? <p className="muted">{recovery}</p> : null}
       {careAt != null ? <p className="banner">{t(hero.resurrectAt != null ? 'hero.reviving' : 'hero.treating', { time: waitLabel(careAt - now) })}</p> : null}
-
-      {isChild(hero) ? <p><SchoolInfo hero={hero} /></p> : null}
-      {showFamily ? <FamilyPanel hero={hero} save={save} now={now} showBlood={showBlood} onSelect={onSelect} onOpenTree={onOpenTree} /> : null}
-
-      <h3 className="section-title">{t('ui.stats')}</h3>
-      <dl className="stat-bars">
-        {STAT_KEYS.map((key) => (
-          <div key={key}>
-            <dt>{t(`stat.${key}`)}</dt>
-            <dd>
-              <Bar value={hero.stats[key]} max={STAT_SCALE} tone="info" />
-              <span>{hero.stats[key]}</span>
-            </dd>
-          </div>
+      {/* Stats, skills and gear are what players look at most; the rest is a tab away (2026-12-08). */}
+      <div className="tabs hero-tabs" role="tablist">
+        {HERO_TABS.map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)}>
+            {t(`hero.tab.${item}`)}
+          </button>
         ))}
-      </dl>
+      </div>
+      {tab === 'gear' ? <>
+        <h3 className="section-title">{t('ui.stats')}</h3>
+        <dl className="stat-bars">
+          {STAT_KEYS.map((key) => (
+            <div key={key}>
+              <dt>{t(`stat.${key}`)}</dt>
+              <dd>
+                <Bar value={hero.stats[key]} max={STAT_SCALE} tone="info" />
+                <span>{hero.stats[key]}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-      <SkillTree hero={hero} save={save} editable={inRoster} onAction={onAction} />
+        <SkillTree hero={hero} save={save} editable={inRoster} onAction={onAction} />
 
-      <h3 className="section-title">{t('ui.gear')}</h3>
-      <GearSummary hero={hero} />
-      <SetProgress hero={hero} />
-      {save.retirees.some(({ hero: retiree }) => retiree.id === hero.id) ? <Inheritance save={save} hero={hero} onAction={onAction} /> : null}
-      {(['weapon', 'armor'] as const).map((slot) => {
-        const worn = hero.gear.find((item) => item.slot === slot)
-        const spares = inRoster ? save.stash.filter((item) => item.slot === slot) : []
-        const open = inRoster && picking?.heroId === hero.id && picking.slot === slot
-        return (
-          <div key={slot} className="gear-slot">
-            <h4 className="gear-slot-title">{t(`label.slot.${slot}`)}</h4>
-            <ul className="plain">
-              <li className="line">
-                {worn ? (
-                  <div className="column gear-entry">
-                    <span className={gearNameClass(worn)}>{itemLabel(t, worn, hero.classId, heirloomBonus(save, hero, worn))}</span>
-                    <GearOptions item={worn} />
-                    {worn.options?.length ? <span className="muted">{t('gearDetail.takeOff')}</span> : null}
-                  </div>
-                ) : (
-                  <span className="muted">{t(`hero.slotEmpty.${slot}`)}</span>
-                )}
-                {inRoster && (worn || spares.length > 0) ? (
-                  <button type="button" className="btn small" aria-expanded={open} onClick={() => setPicking(open ? null : { heroId: hero.id, slot })}>
-                    {open ? t('action.close') : t(worn ? 'ui.swap' : 'ui.equip')}
+        <h3 className="section-title">{t('ui.gear')}</h3>
+        <GearSummary hero={hero} />
+        <SetProgress hero={hero} />
+        {(['weapon', 'armor'] as const).map((slot) => {
+          const worn = hero.gear.find((item) => item.slot === slot)
+          const spares = inRoster ? save.stash.filter((item) => item.slot === slot) : []
+          const open = inRoster && picking?.heroId === hero.id && picking.slot === slot
+          return (
+            <div key={slot} className="gear-slot">
+              <h4 className="gear-slot-title">{t(`label.slot.${slot}`)}</h4>
+              <ul className="plain">
+                <li className="line">
+                  {worn ? (
+                    <div className="column gear-entry">
+                      <span className={gearNameClass(worn)}>{itemLabel(t, worn, hero.classId, heirloomBonus(save, hero, worn))}</span>
+                      <GearOptions item={worn} />
+                      {worn.options?.length ? <span className="muted">{t('gearDetail.takeOff')}</span> : null}
+                    </div>
+                  ) : (
+                    <span className="muted">{t(`hero.slotEmpty.${slot}`)}</span>
+                  )}
+                  {inRoster && (worn || spares.length > 0) ? (
+                    <button type="button" className="btn small" aria-expanded={open} onClick={() => setPicking(open ? null : { heroId: hero.id, slot })}>
+                      {open ? t('action.close') : t(worn ? 'ui.swap' : 'ui.equip')}
+                    </button>
+                  ) : null}
+                </li>
+              </ul>
+              {open ? (
+                <div className="gear-spares">
+                  <span className="gear-spares-title">{spares.length > 0 ? t('hero.spares', { count: spares.length }) : t('hero.noSpares')}</span>
+                  <ul className="plain">
+                    {spares.map((item) => {
+                      const allowed = canWield(hero.classId, item)
+                      return <li key={item.id} className={allowed ? 'line spare-line' : 'line spare-line gear-incompatible'}>
+                        <div className="column gear-entry">
+                          <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
+                          {!allowed ? <Wielders item={item} /> : null}
+                          <GearOptions item={item} />
+                        </div>
+                        <button
+                          type="button"
+                          className="btn small"
+                          disabled={!allowed}
+                          onClick={() => {
+                            onAction({ type: 'equip', heroId: hero.id, gearId: item.id })
+                            setPicking(null)
+                          }}
+                        >
+                          {t('ui.equip')}
+                        </button>
+                      </li>
+                    })}
+                    {worn ? (
+                      <li className="line spare-line">
+                        <span className="muted">{t('hero.takeOff')}</span>
+                        <button
+                          type="button"
+                          className="btn small"
+                          onClick={() => {
+                            onAction({ type: 'unequip', heroId: hero.id, slot, gearId: worn.id })
+                            setPicking(null)
+                          }}
+                        >
+                          {t('ui.unequip')}
+                        </button>
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          )
+        })}
+
+        <h3 className="section-title">{t('label.trinkets')}</h3>
+        <ul className="plain">
+          {Array.from({ length: magicRules.trinketSlots }, (_, slot) => {
+            const item = hero.gear.filter((gear) => gear.slot === 'trinket')[slot]
+            if (!item) {
+              return (
+                <li key={`empty-${slot}`} className="line">
+                  <span className="muted">{t('hero.trinketEmpty')}</span>
+                </li>
+              )
+            }
+            const id = trinketOf(item)
+            return (
+              <li key={item.id} className="line trinket-line">
+                <span>
+                  <strong className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</strong>
+                        <GearOptions item={item} />
+                  {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
+                </span>
+                {inRoster ? (
+                  <button type="button" className="btn small" onClick={() => onAction({ type: 'unequip', heroId: hero.id, slot: 'trinket', gearId: item.id })}>
+                    {t('ui.unequip')}
                   </button>
                 ) : null}
               </li>
-            </ul>
-            {open ? (
-              <div className="gear-spares">
-                <span className="gear-spares-title">{spares.length > 0 ? t('hero.spares', { count: spares.length }) : t('hero.noSpares')}</span>
-                <ul className="plain">
-                  {spares.map((item) => {
-                    const allowed = canWield(hero.classId, item)
-                    return <li key={item.id} className={allowed ? 'line spare-line' : 'line spare-line gear-incompatible'}>
-                      <div className="column gear-entry">
+            )
+          })}
+          {inRoster
+            ? save.stash
+                .filter((item) => item.slot === 'trinket')
+                .map((item) => {
+                  const id = trinketOf(item)
+                  return (
+                    <li key={item.id} className="line trinket-line">
+                      <span>
                         <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
-                        {!allowed ? <Wielders item={item} /> : null}
                         <GearOptions item={item} />
-                      </div>
-                      <button
-                        type="button"
-                        className="btn small"
-                        disabled={!allowed}
-                        onClick={() => {
-                          onAction({ type: 'equip', heroId: hero.id, gearId: item.id })
-                          setPicking(null)
-                        }}
-                      >
+                        {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
+                      </span>
+                      <button type="button" className="btn small" onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: item.id })}>
                         {t('ui.equip')}
                       </button>
                     </li>
-                  })}
-                  {worn ? (
-                    <li className="line spare-line">
-                      <span className="muted">{t('hero.takeOff')}</span>
-                      <button
-                        type="button"
-                        className="btn small"
-                        onClick={() => {
-                          onAction({ type: 'unequip', heroId: hero.id, slot, gearId: worn.id })
-                          setPicking(null)
-                        }}
-                      >
-                        {t('ui.unequip')}
-                      </button>
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        )
-      })}
-
-      <h3 className="section-title">{t('label.trinkets')}</h3>
-      <ul className="plain">
-        {Array.from({ length: magicRules.trinketSlots }, (_, slot) => {
-          const item = hero.gear.filter((gear) => gear.slot === 'trinket')[slot]
-          if (!item) {
-            return (
-              <li key={`empty-${slot}`} className="line">
-                <span className="muted">{t('hero.trinketEmpty')}</span>
-              </li>
-            )
-          }
-          const id = trinketOf(item)
-          return (
-            <li key={item.id} className="line trinket-line">
-              <span>
-                <strong className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</strong>
-                      <GearOptions item={item} />
-                {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
-              </span>
-              {inRoster ? (
-                <button type="button" className="btn small" onClick={() => onAction({ type: 'unequip', heroId: hero.id, slot: 'trinket', gearId: item.id })}>
-                  {t('ui.unequip')}
-                </button>
-              ) : null}
-            </li>
-          )
-        })}
-        {inRoster
-          ? save.stash
-              .filter((item) => item.slot === 'trinket')
-              .map((item) => {
-                const id = trinketOf(item)
-                return (
-                  <li key={item.id} className="line trinket-line">
-                    <span>
-                      <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
-                      <GearOptions item={item} />
-                      {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
-                    </span>
-                    <button type="button" className="btn small" onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: item.id })}>
-                      {t('ui.equip')}
-                    </button>
-                  </li>
-                )
-              })
-          : null}
-      </ul>
+                  )
+                })
+            : null}
+        </ul>
+      </> : null}
+      {tab === 'growth' ? <>
+        {isChild(hero) ? <p><SchoolInfo hero={hero} /></p> : null}
+        <TitleBadges hero={hero} />
+        <TrialsLine hero={hero} />
+        <DeedProgress hero={hero} />
+        <GrowthPanel save={save} hero={hero} editable={inRoster} onAction={onAction} />
+        {!isChild(hero) ? <QuestPanel save={save} hero={hero} editable={inRoster} onAction={onAction} /> : null}
+        {showMorale ? <div className="personality-detail">
+          <span>{t(`personality.descriptions.${personality}`)}</span>
+          {strongEmotions ? <span className="muted">{t('personality.strong', { emotions: strongEmotions })}</span> : null}
+          {mildEmotions ? <span className="muted">{t('personality.mild', { emotions: mildEmotions })}</span> : null}
+          {(hero.losses ?? 0) > 0 ? <span className="muted">{t('personality.losses', { count: hero.losses })}</span> : null}
+          {(hero.benched ?? 0) > 0 ? <span className="muted">{t('personality.benched', { count: hero.benched })}</span> : null}
+        </div> : null}
+        <span className="fatigue">
+          <Bar value={hero.fatigue} max={100} tone={fatigueTone(hero)} />
+          <span className="muted">{fatigueText(t, hero)}</span>
+        </span>
+        {showMorale ? <MoraleBar hero={hero} /> : null}
+        {showMorale ? <p className="muted">{t('morale.recovery', { base: moraleRules.base })}</p> : null}
+        {recovery ? <p className="muted">{recovery}</p> : null}
+      </> : null}
+      {tab === 'records' ? <>
+        {showFamily ? <FamilyPanel hero={hero} save={save} now={now} showBlood={showBlood} onSelect={onSelect} onOpenTree={onOpenTree} /> : null}
+        {save.retirees.some(({ hero: retiree }) => retiree.id === hero.id) ? <Inheritance save={save} hero={hero} onAction={onAction} /> : null}
+        <Chronicle hero={hero} />
+      </> : null}
 
       {inRoster ? <div className="actions">
         {hero.condition === 'injured' || hero.condition === 'critical' ? (

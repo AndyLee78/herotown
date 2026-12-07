@@ -2032,6 +2032,17 @@ button.chip {
   border-color: var(--wood-dark);
 }
 
+/* Hero window: stats & gear, growth & state, family & story (2026-12-08). */
+.hero-tabs {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-tabs button {
+  flex: 1 1 0;
+  padding: 0 8px;
+}
+
 /* Battle window foot tabs: dungeons, special dungeons, raid. */
 .window-foot {
   flex: none;

@@ -943,6 +943,7 @@
     "noble": "Bloodline potential"
   },
   "hero": {
+    "tab": {"gear": "Stats & gear", "growth": "Growth & state", "records": "Family & story"},
     "levelMax": "Lv {{level}} max",
     "xpMax": "Max level · half of trip experience goes to growing party members (or valor if none)",
     "age": "Age {{age}}",
