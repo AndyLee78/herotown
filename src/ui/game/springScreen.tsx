@@ -1,9 +1,9 @@
-// The hot spring screen (Docs/spring.md): who is tired, and a soak for one of
-// them at a time.
+// The hot spring screen (Docs/spring.md): who is in the water now, who is
+// tired, and a soak for one of them at a time.
 import { useTranslation } from 'react-i18next'
-import { canSoak, isChild, lifeRules, soakAmount, soakCost, soaksLeft, soaksPerDay, springRest, type GameAction, type GameState } from '../../core'
+import { busyHeroIds, canSoak, isChild, lifeRules, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springRest, type GameAction, type GameState, type Hero } from '../../core'
 import { gameNow } from '../clock'
-import { Bar, Chip, Portrait, Res, useNow } from './kit'
+import { Bar, Chip, Portrait, Res, useNow, waitLabel } from './kit'
 
 export function Spring({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
@@ -15,12 +15,23 @@ export function Spring({ save, onAction }: { save: GameState; onAction: (action:
   const amount = soakAmount(save)
   const away = new Set(save.expeditions.flatMap((trip) => trip.heroIds))
   if (save.scout) away.add(save.scout.heroId)
-  const heroes = save.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead').sort((a, b) => b.fatigue - a.fatigue)
+  const busy = busyHeroIds(save)
+  const baths = save.baths ?? []
+  const heroes = save.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead' && !baths.some((bath) => bath.heroId === hero.id)).sort((a, b) => b.fatigue - a.fatigue)
+  const meter = (hero: Hero) => {
+    const tone = hero.fatigue >= lifeRules.fatigue.exhaustedAt ? 'bad' : hero.fatigue >= lifeRules.fatigue.tiredAt ? 'warn' : 'good'
+    return (
+      <span className="spring-meter">
+        <span className="muted">{t('spring.fatigue', { value: Math.round(hero.fatigue) })}</span>
+        <Bar value={hero.fatigue} max={100} tone={tone} />
+      </span>
+    )
+  }
   return (
     <div className="column">
       <div className="banner spring-facts">
         <Chip tone={left > 0 ? 'good' : 'warn'}>{t('spring.left', { left, total: soaksPerDay(save) })}</Chip>
-        <Chip>{t('spring.amount', { value: amount })}</Chip>
+        <Chip>{t('spring.amount', { value: amount, time: waitLabel(soakTime(save)) })}</Chip>
         <Chip>{t('spring.rest', { value: Math.round(springRest(save) * 100) })}</Chip>
         <span className="spring-cost">
           <Res kind="gold" amount={cost.gold} light />
@@ -28,23 +39,40 @@ export function Spring({ save, onAction }: { save: GameState; onAction: (action:
         </span>
       </div>
       <p className="muted">{t('spring.hint')}</p>
+      {baths.length ? (
+        <section className="column">
+          <h3>{t('spring.soakingTitle', { count: baths.length })}</h3>
+          <div className="hero-list">
+            {baths.map((bath) => {
+              const hero = save.roster.find((entry) => entry.id === bath.heroId)
+              if (!hero) return null
+              return (
+                <div key={bath.heroId} className="hero-row spring-row soaking">
+                  <Portrait hero={hero} />
+                  <span className="hero-row-body">
+                    <strong>{hero.name}</strong>
+                    {meter(hero)}
+                    <span className="muted small">{t('spring.soakingEffect', { value: Math.round(Math.min(hero.fatigue, bath.amount)) })}</span>
+                  </span>
+                  <Chip tone="info">{t('spring.soaking', { time: waitLabel(Math.min(soakTime(save), Math.max(0, bath.finishAt - now))) })}</Chip>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
       <div className="hero-list">
         {heroes.map((hero) => {
-          const fatigue = Math.round(hero.fatigue)
-          const tone = hero.fatigue >= lifeRules.fatigue.exhaustedAt ? 'bad' : hero.fatigue >= lifeRules.fatigue.tiredAt ? 'warn' : 'good'
           const out = away.has(hero.id)
           return (
             <div key={hero.id} className="hero-row spring-row">
               <Portrait hero={hero} />
               <span className="hero-row-body">
                 <strong>{hero.name}</strong>
-                <span className="spring-meter">
-                  <span className="muted">{t('spring.fatigue', { value: fatigue })}</span>
-                  <Bar value={hero.fatigue} max={100} tone={tone} />
-                </span>
-                {out ? <Chip tone="info">{t('spring.away')}</Chip> : null}
+                {meter(hero)}
+                {out ? <Chip tone="info">{t('spring.away')}</Chip> : busy.has(hero.id) ? <Chip tone="info">{t('spring.busy')}</Chip> : null}
               </span>
-              <button type="button" className="btn primary small" disabled={!canSoak(save, hero.id) || left < 1 || poor}
+              <button type="button" className="btn primary small" disabled={!canSoak(save, hero.id, busy) || left < 1 || poor}
                 onClick={() => onAction({ type: 'soak', id: hero.id, now: gameNow() })}>
                 {t('spring.soak')}
               </button>

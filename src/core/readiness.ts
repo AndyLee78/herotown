@@ -11,6 +11,7 @@ export type HeroBusy =
   | { kind: 'expedition'; until: number; dungeonId: string; presetId: string }
   | { kind: 'scout'; until: number }
   | { kind: 'drill'; until: number }
+  | { kind: 'soak'; until: number }
 
 export type HeroReadiness = {
   busy: HeroBusy | null
@@ -36,7 +37,9 @@ export function heroBusy(state: GameState, heroId: string): HeroBusy | null {
     return { kind: 'scout', until: state.scout.finishAt }
   }
   const drill = (state.drills ?? []).find((entry) => entry.heroId === heroId)
-  return drill ? { kind: 'drill', until: drill.finishAt } : null
+  if (drill) return { kind: 'drill', until: drill.finishAt }
+  const bath = (state.baths ?? []).find((entry) => entry.heroId === heroId)
+  return bath ? { kind: 'soak', until: bath.finishAt } : null
 }
 
 export function partiesOf(state: GameState, heroId: string): string[] {

@@ -249,6 +249,20 @@ export function trainingPad(): { x: number; z: number; faceX: number; faceZ: num
   return { x: stand.x, z: stand.z, faceX: face.x, faceZ: face.z }
 }
 
+// Seats in the hot spring's pool for heroes soaking (Docs/spring.md), and a
+// point in front of the pool they look toward.
+export function springSeats(count: number): { seats: { x: number; z: number }[]; faceX: number; faceZ: number } {
+  const lot = LOTS.spring
+  const poolZ = lot.d * 0.2
+  const span = lot.w * 0.55
+  const seats = Array.from({ length: count }, (_, index) => {
+    const along = count < 2 ? 0 : -span / 2 + (span * index) / (count - 1)
+    return lotPoint(lot, along, poolZ - 0.12 + (index % 2) * 0.24)
+  })
+  const face = lotPoint(lot, 0, lot.d)
+  return { seats, faceX: face.x, faceZ: face.z }
+}
+
 // Patch of dirt in front of the market where townsfolk sometimes browse.
 export function marketFront(): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const lot = LOTS.market

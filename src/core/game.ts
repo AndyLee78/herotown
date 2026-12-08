@@ -51,7 +51,7 @@ import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
-import { readSoaks, soak, springRest, type Soaks } from './spring'
+import { finishBaths, readBaths, readSoaks, soak, springRest, type Bath, type Soaks } from './spring'
 import { forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
@@ -443,6 +443,8 @@ export type GameState = {
   interviews: Interviews | null
   // Hot spring soaks used today (Docs/spring.md).
   soaks?: Soaks | null
+  // Heroes in the hot spring's water right now (2026-12-08).
+  baths?: Bath[]
   // The market's prices and the wandering merchant (Docs/market.md).
   market: Market
   // Rounds at the tavern this season (Docs/tavern.md).
@@ -850,7 +852,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return startTreat(state, action.id, action.now)
   }
   if (action.type === 'soak') {
-    return soak(state, action.id, action.now)
+    return soak(state, action.id, action.now, busyHeroIds(state))
   }
   if (action.type === 'revive') {
     return startRevive(state, action.id, action.now)
@@ -1368,6 +1370,7 @@ function advance(state: GameState, now: number, live = false): GameState {
     // parties still out come back below (review a6be730).
     next = runDrills(next, from, until, busyHeroIds, drillReserved)
     next = finishScout(next, until, until === turnAt)
+    next = finishBaths(next, until)
     // The wounded at home start treatment when the piece starts (review a6be730).
     next = autoCare(next, from)
     next = finishCare(next, until)
@@ -2662,6 +2665,10 @@ export function busyHeroIds(state: GameState): Set<string> {
   for (const drill of state.drills ?? []) {
     away.add(drill.heroId)
   }
+  // So are heroes soaking in the hot spring (2026-12-08).
+  for (const bath of state.baths ?? []) {
+    away.add(bath.heroId)
+  }
   return away
 }
 
@@ -3564,6 +3571,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     automation: readAutomation(record.automation),
     interviews: readInterviews(record.interviews),
     soaks: readSoaks(record.soaks),
+    baths: readBaths(record.baths),
     market: readMarket(record.market, numberOr(record.lastTickAt, now)),
     tavern: readTavern(record.tavern),
     shrine: readShrine(record.shrine),

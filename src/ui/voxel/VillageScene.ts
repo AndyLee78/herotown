@@ -66,7 +66,7 @@ import {
   shrinePedestals,
   tavernTableSpot,
   tavernYard,
-  trainingPad,
+  springSeats, trainingPad,
   type FestivalKind,
   type EstateView,
   type MonumentStages,
@@ -85,6 +85,8 @@ export type VillageSceneProps = {
   awayIds: string[]
   // Heroes at the training ground (Docs/skills.md).
   drillIds: string[]
+  // Heroes soaking in the hot spring (Docs/spring.md).
+  bathIds?: string[]
   // Retired heroes stroll slowly around the plaza.
   retirees: Hero[]
   partyIds: string[]
@@ -138,11 +140,13 @@ type Walker = {
   rig: Rig
   key: string
   // gather → pack → leave → gone when a party sets out; arrive when it comes home.
-  // drill: hitting the scarecrow at the training ground.
+  // drill: hitting the scarecrow at the training ground, or (soaking) sitting
+  // in the hot spring's pool.
   // toastWalk → toast: a tavern round (Docs/tavern.md).
   // promote: gather in the plaza for a town promotion (Docs/endgame.md 4b).
   state: 'idle' | 'walk' | 'gather' | 'pack' | 'leave' | 'gone' | 'arrive' | 'vow' | 'drill' | 'toastWalk' | 'toast' | 'promote'
   away: boolean
+  soaking?: boolean
   fresh: boolean
   timer: number
   // Seconds left to be out of the gate once a party sets out (2026-11-30).
@@ -500,9 +504,9 @@ export class VillageScene {
     ])
     this.paces = new Map(living.map((hero) => [hero.id, PACE[hero.condition]]))
     this.syncAway(new Set(props.awayIds))
-    this.syncDrills(new Set(props.drillIds))
+    this.syncDrills(new Set(props.drillIds), new Set(props.bathIds ?? []))
     this.syncGate(props.expeditions)
-    this.syncFamily(living, new Set([...props.awayIds, ...props.drillIds]))
+    this.syncFamily(living, new Set([...props.awayIds, ...props.drillIds, ...(props.bathIds ?? [])]))
     for (const [first, second] of props.weddings) {
       this.playWedding(first, second)
     }
@@ -1982,33 +1986,45 @@ export class VillageScene {
   }
 
   // Heroes in training stand by the scarecrow and keep swinging.
-  private syncDrills(drills: Set<string>) {
+  private syncDrills(drills: Set<string>, baths: Set<string>) {
     const pad = trainingPad()
+    const pool = springSeats([...this.walkers.values()].filter((walker) => walker.kind === 'roster' && baths.has(walker.id) && !drills.has(walker.id)).length)
+    // Busy elsewhere in a scene of its own: left alone until it is over.
+    const held = new Set<Walker['state']>(['gone', 'leave', 'gather', 'pack', 'toast', 'toastWalk', 'promote'])
     let slot = 0
+    let seat = 0
     for (const walker of this.walkers.values()) {
       if (walker.kind !== 'roster') {
         continue
       }
-      const training = drills.has(walker.id)
-      if (
-        training &&
-        walker.state !== 'drill' &&
-        walker.state !== 'gone' &&
-        walker.state !== 'leave' &&
-        walker.state !== 'gather' &&
-        walker.state !== 'pack' &&
-        walker.state !== 'toast' &&
-        walker.state !== 'toastWalk' &&
-        walker.state !== 'promote'
-      ) {
+      // Heroes soaking in the hot spring sit in its pool (Docs/spring.md).
+      const soaking = baths.has(walker.id) && !drills.has(walker.id)
+      const busy = drills.has(walker.id) || soaking
+      if (busy && walker.state === 'drill' && Boolean(walker.soaking) === soaking) {
+        if (soaking) seat += 1
+        else slot += 1
+        continue
+      }
+      if (busy && !held.has(walker.state)) {
         walker.state = 'drill'
+        walker.soaking = soaking
         walker.root.visible = true
-        walker.target.set(pad.x + (slot % 2) * 0.55, 0, pad.z + Math.floor(slot / 2) * 0.55)
-        walker.root.position.copy(walker.target)
-        walker.root.rotation.y = Math.atan2(pad.faceX - pad.x, pad.faceZ - pad.z)
-        slot += 1
-      } else if (!training && walker.state === 'drill') {
+        if (soaking) {
+          const spot = pool.seats[seat] ?? pool.seats[0]!
+          walker.target.set(spot.x, 0, spot.z)
+          walker.root.position.copy(walker.target)
+          walker.root.rotation.y = Math.atan2(pool.faceX - spot.x, pool.faceZ - spot.z)
+          seat += 1
+        } else {
+          walker.target.set(pad.x + (slot % 2) * 0.55, 0, pad.z + Math.floor(slot / 2) * 0.55)
+          walker.root.position.copy(walker.target)
+          walker.root.rotation.y = Math.atan2(pad.faceX - pad.x, pad.faceZ - pad.z)
+          slot += 1
+        }
+      } else if (!busy && walker.state === 'drill') {
         walker.state = 'idle'
+        walker.soaking = false
+        walker.rig.group.position.y = 0
         walker.timer = 0.8
         walker.target.set(PARK.x + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min), 0, PARK.z + walker.random() * PLAZA.max)
         this.ensureWalkTarget(walker)
@@ -2339,6 +2355,12 @@ export class VillageScene {
         walker.timer = 1 + walker.random() * 0.8
         this.endToastIfDone()
       }
+      return
+    }
+    if (walker.state === 'drill' && walker.soaking) {
+      // Sitting low in the warm water, bobbing a little.
+      idlePose(walker.rig, time, walker.phase)
+      walker.rig.group.position.y = -0.32 + Math.sin(time * 1.6 + walker.phase) * 0.02
       return
     }
     if (walker.state === 'drill') {

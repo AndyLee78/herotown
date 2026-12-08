@@ -3,7 +3,8 @@ import { springRules } from './data'
 import { exportSave, freshState, importSave, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { LAYOUT_BUILDINGS, buildingOnRoad, layoutValid, readLayout, rectOf } from './layout'
-import { soakAmount, soaksLeft } from './spring'
+import { finishBaths, soakAmount, soakTime, soaksLeft } from './spring'
+import { heroBusy } from './readiness'
 import type { Hero } from './types'
 import { upgradePreview } from './upgradePreview'
 
@@ -26,7 +27,13 @@ describe('hot spring', () => {
     const state = town(1, [hero('a', { fatigue: 70 })])
     const next = reduce(state, { type: 'soak', id: 'a', now })
     expect(next.notice).toBeNull()
-    expect(next.roster[0]!.fatigue).toBe(70 - springRules.soakAmount[0]!)
+    // The hero stays in the water a while; the fatigue goes when the soak ends.
+    expect(next.roster[0]!.fatigue).toBe(70)
+    expect(heroBusy(next, 'a')).toEqual({ kind: 'soak', until: now + soakTime(next) })
+    expect(finishBaths(next, now + soakTime(next) - 1).roster[0]!.fatigue).toBe(70)
+    const done = finishBaths(next, now + soakTime(next))
+    expect(done.roster[0]!.fatigue).toBe(70 - springRules.soakAmount[0]!)
+    expect(done.baths).toEqual([])
     expect(next.gold).toBe(500 - springRules.soakCost.gold)
     expect(next.materials.herb).toBe(50 - springRules.soakCost.herb)
     expect(soaksLeft(next, now)).toBe(springRules.soaksPerDay[0]! - 1)
@@ -51,7 +58,15 @@ describe('hot spring', () => {
 
   it('makes a hero kept tired after a wound well once rested out', () => {
     const state = town(4, [hero('a', { fatigue: 30, condition: 'fatigued' })])
-    expect(reduce(state, { type: 'soak', id: 'a', now }).roster[0]!.condition).toBe('healthy')
+    const soaking = reduce(state, { type: 'soak', id: 'a', now })
+    expect(finishBaths(soaking, now + soakTime(soaking)).roster[0]!.condition).toBe('healthy')
+  })
+
+  it('keeps a soaking hero from another soak, training or a trip, and saves the bath', () => {
+    const soaking = reduce(town(1, [hero('a', { fatigue: 90 })]), { type: 'soak', id: 'a', now })
+    expect(reduce(soaking, { type: 'soak', id: 'a', now }).notice).toBe('missing')
+    expect(reduce({ ...soaking, buildings: { ...soaking.buildings, training: 1 } }, { type: 'drill', heroId: 'a', now }).drills).toEqual([])
+    expect(importSave(exportSave(soaking), now).baths).toEqual(soaking.baths)
   })
 
   it('soaks harder with a retired keeper', () => {

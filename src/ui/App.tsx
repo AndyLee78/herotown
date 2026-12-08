@@ -695,6 +695,7 @@ export function App() {
         roster={save.roster}
         awayIds={[...away]}
         drillIds={save.drills.map((drill) => drill.heroId)}
+        bathIds={(save.baths ?? []).map((bath) => bath.heroId)}
         retirees={save.retirees.map((retiree) => retiree.hero)}
         visitors={save.visitors}
         partyIds={(save.presets.find((preset) => preset.id === save.presetId)?.slots ?? []).map((slot) => slot.id)}
