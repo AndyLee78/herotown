@@ -18,11 +18,10 @@ export const DEFAULT_TACTICS: Tactics = {
 // `raid` carries a raid boss's health pool in and out of the fight (Docs/endgame.md 4c).
 export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool; stopAt?: number }
 
-// Docs/balance.md "긴장감": ordinary dungeons of tiers 4-10 bring more elites,
+// Docs/balance.md "긴장감": ordinary dungeons from tier 4 on bring more elites,
 // heal less between floors and grow tougher floor by floor.
 export function tenseDungeon(dungeon: { tier: number; special?: unknown }): boolean {
-  const { fromTier, toTier } = combatRules.attrition
-  return dungeon.special == null && dungeon.tier >= fromTier && dungeon.tier <= toTier
+  return dungeon.special == null && dungeon.tier >= combatRules.attrition.fromTier
 }
 
 export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tactics, seed: number, supplies: Supplies = {}, variant: DungeonVariant = {}): DungeonResult {

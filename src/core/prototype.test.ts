@@ -124,10 +124,7 @@ describe('dungeon battles', () => {
       const tense = tenseDungeon(dungeon)
       if (dungeon.floors.some((floor) => floor.monsters.some(tested))) {
         const prepared = preparedLoadout(dungeon.id, level)
-        // In gear a player may also skip the answer picks: curve.ts's prepared
-        // loadout can cost more than it gives there, so the better plan counts.
-        const best = tense ? Math.max(starterWinRates(parties, dungeon.id, level, kitted(level, prepared), 3).median, median(dungeon.id, level)) : starterWinRates(parties, dungeon.id, level, prepared, 3).median
-        expect(best, dungeon.id).toBeGreaterThanOrEqual(0.5)
+        expect(starterWinRates(parties, dungeon.id, level, tense ? kitted(level, prepared) : prepared, 3).median, dungeon.id).toBeGreaterThanOrEqual(0.5)
       } else if (tense) {
         expect(median(dungeon.id, level), dungeon.id).toBeGreaterThanOrEqual(0.5)
       } else {

@@ -174,17 +174,25 @@ export function partyAtLevel(party: PartyMember[], level: number): PartyMember[]
   }))
 }
 
-// What a player has forged by a level: iron, then fine, then rare blades, then epic.
+// What a player has forged by a level: iron, then fine, then rare blades, then
+// epic. Trinkets the party already wears stay on.
 export function forgedGear(members: PartyMember[], level: number): PartyMember[] {
   const [blade, mail] = level < 12 ? ['iron.blade', 'iron.mail'] : level < 20 ? ['fine.blade', 'fine.mail'] : level < 28 ? ['flame.blade', 'fine.mail'] : ['epic.blade', 'epic.mail']
-  return members.map(({ hero, row }) => ({ row, hero: createHero({ ...hero, gear: [forgeGear(recipeById(blade!)!, `${hero.id}-b`), forgeGear(recipeById(mail!)!, `${hero.id}-m`)] }) }))
+  return members.map(({ hero, row }) => ({ row, hero: createHero({ ...hero, gear: [...hero.gear.filter((item) => item.slot === 'trinket'), forgeGear(recipeById(blade!)!, `${hero.id}-b`), forgeGear(recipeById(mail!)!, `${hero.id}-m`)] }) }))
 }
 
 // A loadout (skills only by default) that also levels the party and puts it in
 // forged gear. Gear goes on after levelling: a level-1 hero re-made with gear
 // would lose skills it cannot have learned yet.
 export function kitted(level: number, base: Loadout = skillLoadout(level, 'recommended')): Loadout {
-  return { ...base, prepare: (party) => forgedGear(partyAtLevel(base.prepare ? base.prepare(party) : party, level), level) }
+  const loadout: Loadout = { ...base, prepare(party) {
+    const prepared = base.prepare ? base.prepare(party) : party
+    // preparedLoadout picks its potions and blast tactic while it prepares.
+    loadout.supplies = base.supplies
+    loadout.blast = base.blast
+    return forgedGear(partyAtLevel(prepared, level), level)
+  } }
+  return loadout
 }
 
 export function winRate(dungeonId: string, level: number, samples: number, gear = false): number {
