@@ -175,10 +175,11 @@ describe('review 1208be3 fixes', () => {
     const guildAt = GUIDE_BEFORE_40.indexOf('guild')
     const old = { ...town(0), version: 14, guideStep: guildAt + 1 } as Record<string, unknown>
     const loaded = migrate(JSON.parse(JSON.stringify(old)), now)
-    expect(guideSteps[loaded.guideStep]?.id).toBe('mine')
+    // The house comes before the mine since 2026-12-09: beds for a second party.
+    expect(guideSteps[loaded.guideStep]?.id).toBe('house')
     expect(loaded.materials.iron).toBe((old.materials as { iron: number }).iron + 5)
     const early = migrate(JSON.parse(JSON.stringify({ ...old, guideStep: guildAt })), now)
-    expect(guideSteps[early.guideStep]?.id).toBe('mine')
+    expect(guideSteps[early.guideStep]?.id).toBe('house')
     expect(early.materials.iron).toBe((old.materials as { iron: number }).iron)
   })
 })

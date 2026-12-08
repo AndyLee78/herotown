@@ -164,7 +164,7 @@ describe('early resources and the longer guide', () => {
   // Gear, skills and contracts are the unlock chain's cards now; the guide
   // keeps the main road of dungeons and levels (Docs/unlock.md U5).
   it('walks the main road: the team, the cave, the wish, then dungeons and a hero level', () => {
-    expect(guideSteps.map((step) => step.id)).toEqual(['hire', 'team', 'cave', 'wish', 'build', 'mine', 'house', 'barrow', 'level10', 'crypt', 'marsh'])
+    expect(guideSteps.map((step) => step.id)).toEqual(['hire', 'team', 'cave', 'wish', 'build', 'house', 'mine', 'barrow', 'level10', 'crypt', 'marsh'])
     const level10 = guideSteps.findIndex((step) => step.id === 'level10')
     expect(guideStatus({ ...village(), guideStep: level10 }).current).toBe(9)
   })

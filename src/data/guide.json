@@ -52,17 +52,6 @@
       }
     },
     {
-      "id": "mine",
-      "goal": {
-        "type": "cleared",
-        "dungeon": "abandoned_mine"
-      },
-      "screen": "battle",
-      "reward": {
-        "gold": 50
-      }
-    },
-    {
       "id": "house",
       "goal": {
         "type": "building",
@@ -72,6 +61,17 @@
       "screen": "town",
       "reward": {
         "wood": 20
+      }
+    },
+    {
+      "id": "mine",
+      "goal": {
+        "type": "cleared",
+        "dungeon": "abandoned_mine"
+      },
+      "screen": "battle",
+      "reward": {
+        "gold": 50
       }
     },
     {
