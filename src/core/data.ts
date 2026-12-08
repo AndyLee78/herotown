@@ -15,6 +15,7 @@ import marketFile from '../data/market.json'
 import personalityFile from '../data/personality.json'
 import tavernFile from '../data/tavern.json'
 import springFile from '../data/spring.json'
+import ultimatesFile from '../data/ultimates.json'
 import legendsFile from '../data/legends.json'
 import endgameFile from '../data/endgame.json'
 import smithFile from '../data/smith.json'
@@ -254,6 +255,20 @@ export const marketRules = marketFile
 export const tavernRules = tavernFile
 export const legendsRules = legendsFile
 export const springRules = springFile
+export const ultimateRules = ultimatesFile as Omit<typeof ultimatesFile, 'ultimates'> & { ultimates: import('./types').UltimateDef[] }
+
+// Three ultimates a class, one for each branch, with known acts (Docs/ultimates.md).
+for (const klass of classesFile.classes) {
+  const own = ultimateRules.ultimates.filter((entry) => entry.classId === klass.id)
+  if (own.length !== klass.branches.length || klass.branches.some((_, index) => own.filter((entry) => entry.branch === index).length !== 1)) {
+    throw new Error(`${klass.id} needs one ultimate for each branch`)
+  }
+}
+for (const entry of ultimateRules.ultimates) {
+  if (!['strike', 'sweep', 'heal', 'shield', 'rally', 'hex'].includes(entry.act)) throw new Error(`${entry.id} has an unknown act`)
+  if ((entry.act === 'strike' || entry.act === 'sweep') && !(entry.power! > 0)) throw new Error(`${entry.id} needs power`)
+  if ((entry.act === 'heal' || entry.act === 'shield') && !(entry.share! > 0)) throw new Error(`${entry.id} needs a share`)
+}
 export const endgameRules = endgameFile
 export const personalityRules = personalityFile as {
   ids: string[]

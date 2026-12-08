@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { canForget, canLearn, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
+import { canForget, canLearn, canLearnUltimate, forgetUltimateCost, ultimateLevel, ultimateRules, ultimatesOf, type UltimateDef, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
 import { Chip, Res } from './kit'
 
 export function GiftBadge({ hero, compact = false }: { hero: Hero; compact?: boolean }) {
@@ -30,6 +30,26 @@ function giftStageText(t: TFunction, gift: NonNullable<Hero['gift']>, stage: num
     gift === 'heroBlood' ? t('gift.bloodLift', { value: giftRules.heroBloodByStage[index] }) :
     gift === 'guardian' ? t('gift.angelLift', { percent: Math.round(giftRules.guardianHpByStage[index]! * 100) }) : ''
   return [extra, describe(giftEffect(gift, stage), t)].filter(Boolean).join(' · ')
+}
+
+// An ultimate in words: what it does, then its extras.
+export function describeUltimate(ult: UltimateDef, t: TFunction): string {
+  const pct = (value: number | undefined) => Math.round((value ?? 0) * 100)
+  const parts = [t(`ultimate.act.${ult.act}`, { power: ult.power, percent: pct(ult.share) })]
+  if (ult.stun) parts.push(t('ultimate.extra.stun'))
+  if (ult.slow) parts.push(t('ultimate.extra.slow'))
+  if (ult.weaken) parts.push(t('ultimate.extra.weaken'))
+  if (ult.burn) parts.push(t('ultimate.extra.burn', { value: ult.burn }))
+  if (ult.dot) parts.push(t('ultimate.extra.dot', { value: ult.dot }))
+  if (ult.execute) parts.push(t('ultimate.extra.execute', { percent: pct(ult.execute) }))
+  if (ult.raise) parts.push(t('ultimate.extra.raise', { percent: pct(ult.raise) }))
+  if (ult.cleanse) parts.push(t('ultimate.extra.cleanse'))
+  if (ult.attack) parts.push(t('ultimate.extra.attack', { percent: pct(ult.attack) }))
+  if (ult.crit) parts.push(t('ultimate.extra.crit', { percent: pct(ult.crit) }))
+  if (ult.speed) parts.push(t('ultimate.extra.speed', { percent: pct(ult.speed) }))
+  if (ult.guard) parts.push(t('ultimate.extra.guard', { percent: pct(ult.guard) }))
+  if (ult.taunt) parts.push(t('ultimate.extra.taunt'))
+  return parts.join(' · ')
 }
 
 function describe(effect: SkillEffect | undefined, t: TFunction) {
@@ -76,6 +96,30 @@ export function SkillTree({ hero, save, editable, onAction }: { hero: Hero; save
       </span>
     </li>
   }
+  const ultimates = ultimatesOf(hero.classId)
+  // A branch's ultimate (Docs/ultimates.md): one a hero, at Lv30 with the branch finished.
+  function ultimateRow(ult: UltimateDef) {
+    const held = hero.ultimate === ult.id
+    const other = hero.ultimate != null && !held
+    const status = held ? <Chip tone="good">{t('hero.learned')}</Chip>
+      : other ? <Chip>{t('ultimate.other')}</Chip>
+      : canLearnUltimate(hero, ult.id) ? <button type="button" className="btn small gold" disabled={!editable} onClick={() => onAction({ type: 'learnUltimate', heroId: hero.id, ultimateId: ult.id })}>{t('action.learn')}</button>
+      : <Chip>{t('ultimate.needs', { level: ultimateLevel() })}</Chip>
+    return <div className={held ? 'ultimate-row held' : 'ultimate-row'}>
+      <div className="skill-row-body">
+        <span className="ultimate-tag">{t('ultimate.tag')}</span>
+        <strong>{t(`ultimate.name.${ult.id}`)}</strong>
+        <span className="muted">{describeUltimate(ult, t)}</span>
+        <span className="muted small">{t(`ultimate.when.${ult.act === 'heal' || ult.act === 'shield' ? ult.act : 'turn'}`, { at: ultimateRules.at, heal: Math.round(ultimateRules.healBelow * 100), shield: Math.round(ultimateRules.shieldBelow * 100) })}</span>
+      </div>
+      <span className="skill-row-actions">
+        {status}
+        {held && editable && save.buildings.training >= 1 ? <button type="button" className="btn small" disabled={save.gold < forgetUltimateCost()} onClick={() => onAction({ type: 'forgetUltimate', heroId: hero.id })}>
+          {t('action.forget')} <Res kind="gold" amount={forgetUltimateCost()} light />
+        </button> : null}
+      </span>
+    </div>
+  }
   return <section className="column">
     <h3 className="section-title">{t('label.skills')} <Chip>{t('hero.points', { count: hero.skillPoints })}</Chip></h3>
     <p className="muted">{t('identity.picks', { levels: trainingRules.pickLevels.map((level) => `Lv${level}`).join(' · '), picks: trainingRules.pickLevels.length, total: klass.skills.length - 1 })}</p>
@@ -87,6 +131,7 @@ export function SkillTree({ hero, save, editable, onAction }: { hero: Hero; save
       <strong>{t(`identity.mastery.${branch.id}`)}</strong>
       <span>{describe(branch.mastery, t)}</span>
       <Chip tone={mastered.includes(branch.id) ? 'good' : undefined}>{t(mastered.includes(branch.id) ? 'identity.active' : 'identity.completeBranch')}</Chip>
+      {ultimates[index] ? ultimateRow(ultimates[index]!) : null}
     </article>)}</div>
   </section>
 }

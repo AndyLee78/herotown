@@ -3386,3 +3386,31 @@ button.chip {
   margin: 0;
   padding-left: 16px;
 }
+
+/* A branch's ultimate under its mastery (Docs/ultimates.md, 2026-12-08). */
+.ultimate-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px dashed rgba(201, 150, 46, 0.7);
+  border-radius: 8px;
+  background: rgba(226, 179, 64, 0.08);
+}
+
+.ultimate-row.held {
+  border-style: solid;
+  background: rgba(226, 179, 64, 0.18);
+}
+
+.ultimate-tag {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #fff;
+  background: #c9962e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}

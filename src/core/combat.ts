@@ -5,6 +5,9 @@ import { heroTrinkets } from './magic'
 import { giftStageOf, heroSkillEffects } from './skills'
 import { moraleScale } from './morale'
 import type { Rng } from './rng'
+import { ultimateRules } from './data'
+import { heroUltimate } from './ultimates'
+import type { UltimateDef } from './types'
 import type { AffixId, BossPhase, BossTests, LogEntry, MonsterDef, MonsterKind, MonsterTrait, PartyMember, PotionId, ReplayUnit, Row, Supplies, Tactics, TestId, UnitReport } from './types'
 import { seasonedOf } from './veteran'
 import houseData from '../data/houses.json'
@@ -134,6 +137,14 @@ export type BattleUnit = {
   undyingUsed: boolean
   vanguard: boolean
   vanguardUsed: boolean
+  // The hero's ultimate and this floor's use of it (Docs/ultimates.md).
+  ultimate?: UltimateDef
+  ultUsed?: boolean
+  ultFrom?: number
+  // What a rally or shield left on the party for the rest of the floor.
+  ultAttack?: number
+  ultCrit?: number
+  ultGuard?: number
   guardian: boolean
   // How much hp the angel gives back; higher for a stronger gift (Docs/bloodline.md 6.3).
   guardianHp: number
@@ -474,6 +485,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     shieldShare: learned.shield,
     partyHoly: learned.partyHoly,
     partyFirstStrike: learned.partyFirstStrike,
+    ...(heroUltimate(hero) ? { ultimate: heroUltimate(hero) } : {}),
   }
   applyHouse(unit, member, klass.attackStat === 'int')
   applyAwakening(unit, member)
@@ -675,6 +687,13 @@ export function simulateFloor(
     hero.vanguardUsed = false
     hero.reviveUsed = false
     hero.undyingUsed = false
+    if (hero.ultimate) {
+      hero.ultUsed = false
+      hero.ultFrom = hero.actions
+      hero.ultAttack = 0
+      hero.ultCrit = 0
+      hero.ultGuard = 0
+    }
     hero.barrier = hero.hp > 0 && hero.shieldShare > 0 ? Math.round(hero.maxHp * hero.shieldShare) : 0
     hero.might = 0
     hero.marked = false
@@ -951,6 +970,9 @@ function heroAct(
     attack(actor, enemies, tactics, rng, tick, log)
     return
   }
+  if (actor.ultimate && !actor.ultUsed && unleash(actor, actor.ultimate, heroes, enemies, tactics, rng, tick, log)) {
+    return
+  }
   if (actor.role === 'tank' && !actor.opened) {
     actor.opened = true
     actor.threat += combatRules.tauntThreat
@@ -988,6 +1010,103 @@ function heroAct(
     return
   }
   attack(actor, enemies, tactics, rng, tick, log)
+}
+
+// An ultimate, once a floor (Docs/ultimates.md). Blows and spells wait for
+// the hero's 'at'-th action of the floor; healing waits for an ally in
+// danger, a shield for a hurt party or a gathering blast. True when used.
+function unleash(actor: BattleUnit, ult: UltimateDef, heroes: BattleUnit[], enemies: BattleUnit[], tactics: Tactics, rng: Rng, tick: number, log: LogEntry[]): boolean {
+  const allies = living(heroes)
+  const foes = living(enemies)
+  if (!foes.length) return false
+  if (ult.act === 'heal') {
+    const weakest = lowestRatio(allies)
+    const down = ult.raise ? heroes.some((hero) => hero.hp <= 0) : false
+    if (!down && !(weakest && weakest.hp / weakest.maxHp < ultimateRules.healBelow)) return false
+  } else if (ult.act === 'shield') {
+    const charging = foes.some((enemy) => enemy.charging)
+    if (!charging && averageHpRatio(heroes) >= ultimateRules.shieldBelow) return false
+  } else if (actor.actions - (actor.ultFrom ?? 0) + 1 < ultimateRules.at) {
+    return false
+  }
+  actor.ultUsed = true
+  push(log, tick, 'log.ultimate', { ...actorParams(actor), ultimate: ult.id })
+  if (ult.taunt) {
+    actor.threat += combatRules.tauntThreat
+  }
+  if (ult.act === 'strike') {
+    // The blow follows the party's targeting, as any other would.
+    const target = chooseTarget(foes, tactics)
+    strike(actor, target, rng, tick, log, ult.power!, true)
+    afflict(ult, target, tick, log)
+    if (ult.execute && target.hp > 0 && !target.boss && target.hp / target.maxHp < ult.execute) {
+      hurt(target, target.hp, tick, log, 'log.attack', actor)
+    }
+  } else if (ult.act === 'sweep') {
+    for (const target of foes) {
+      strike(actor, target, rng, tick, log, ult.power!, true)
+      afflict(ult, target, tick, log)
+    }
+  } else if (ult.act === 'hex') {
+    for (const target of foes) afflict(ult, target, tick, log)
+  } else if (ult.act === 'heal') {
+    for (const ally of heroes) {
+      if (ally.hp <= 0) {
+        if (!ult.raise) continue
+        ally.hp = Math.max(1, Math.round(ally.maxHp * ult.raise))
+        ally.dot = 0
+        ally.burn = 0
+        push(log, tick, 'log.revive', { ...actorParams(actor), ...targetParams(ally) })
+        continue
+      }
+      const healed = ally.blighted ? 0 : Math.min(ally.maxHp - ally.hp, Math.round(ally.maxHp * ult.share! * healFactor(ally)))
+      if (healed > 0) {
+        ally.hp += healed
+        actor.healed += healed
+        push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(ally), amount: healed })
+      }
+    }
+  } else if (ult.act === 'shield') {
+    for (const ally of allies) ally.barrier += Math.round(ally.maxHp * ult.share!)
+  }
+  if (ult.cleanse) {
+    for (const ally of living(heroes)) {
+      ally.dot = 0
+      ally.burn = 0
+      ally.cursed = 0
+    }
+  }
+  // Lifts that last the floor: a rally's, and the guard a shield leaves.
+  if (ult.attack || ult.crit || ult.guard || ult.speed) {
+    for (const ally of living(heroes)) {
+      ally.ultAttack = (ally.ultAttack ?? 0) + (ult.attack ?? 0)
+      ally.ultCrit = (ally.ultCrit ?? 0) + (ult.crit ?? 0)
+      ally.ultGuard = (ally.ultGuard ?? 0) + (ult.guard ?? 0)
+      if (ult.speed && ally !== actor) ally.gauge += combatRules.gaugeThreshold * ult.speed
+    }
+  }
+  actor.struck = true
+  return true
+}
+
+// What a strike, sweep or hex leaves on a foe still standing. Steady foes
+// (bosses) shrug off stuns as they do any other.
+function afflict(ult: UltimateDef, target: BattleUnit, tick: number, log: LogEntry[]) {
+  if (target.hp <= 0) return
+  if (ult.stun && target.steady > 0 && !target.paralyzed && !target.paralyzeGuard && target.immuneStun <= 0 && !target.boss) {
+    target.paralyzed = true
+    push(log, tick, 'log.paralyze', targetParams(target))
+  }
+  if (ult.slow && target.steady > 0 && target.immuneStun <= 0) {
+    if (target.slowed <= 0) target.stunned += 1
+    target.slowed = combatRules.slowActions
+  }
+  if (ult.weaken && !target.debuffed) {
+    target.debuffed = true
+    push(log, tick, 'log.weaken', targetParams(target))
+  }
+  if (ult.burn && !target.fireproof) target.burn = Math.min(combatRules.dotCap, target.burn + ult.burn)
+  if (ult.dot && !target.nodot && target.immunePoison <= 0) target.dot = Math.min(combatRules.dotCap, target.dot + ult.dot)
 }
 
 function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng: Rng, tick: number, log: LogEntry[]) {
@@ -1326,6 +1445,10 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   if (actor.might > 0) {
     multiplier *= 1 + actor.might
   }
+  // A rally's lift for the rest of the floor (Docs/ultimates.md).
+  if (actor.ultAttack) {
+    multiplier *= 1 + actor.ultAttack
+  }
   // Branch and gift bonuses (Docs/identity.md 5a).
   const low = combatRules.lowHp
   if (target.boss) {
@@ -1343,7 +1466,8 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   if (actor.execute > 0 && target.hp / target.maxHp < low) {
     multiplier *= 1 + actor.execute
   }
-  const crit = actor.crit > 0 && rng.next() < actor.crit
+  const critChance = actor.crit + (actor.ultCrit ?? 0)
+  const crit = critChance > 0 && rng.next() < critChance
   if (crit) {
     multiplier *= combatRules.critMultiplier + actor.critDamage
   } else if (target.armor) {
@@ -1358,6 +1482,9 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   let guard = target.guard
   if (target.lastStand > 0 && target.hp / target.maxHp < low) {
     guard = 1 - (1 - guard) * (1 - target.lastStand)
+  }
+  if (target.ultGuard) {
+    guard = 1 - (1 - guard) * (1 - target.ultGuard)
   }
   const amount = Math.max(combatRules.minDamage, Math.round(guard !== 0 ? rolled * (1 - guard) : rolled))
   actor.dealt += amount

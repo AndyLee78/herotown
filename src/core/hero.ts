@@ -1,3 +1,4 @@
+import { ultimateFits } from './ultimates'
 import { readBlood } from './blood'
 import { readTrials } from './veteran'
 import { cleanNickname, readChronicle } from './chronicle'
@@ -39,6 +40,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   condition?: Condition
   skillPoints?: number
   learned?: string[]
+  ultimate?: string
   morale?: number
   interviewed?: number
   prodigy?: boolean
@@ -159,6 +161,7 @@ export function createHero(draft: HeroDraft): Hero {
     // Points follow the level: two picks, at the levels in training.json (Docs/skills.md).
     skillPoints: skills.skillPoints,
     learned: skills.learned,
+    ...(draft.ultimate && ultimateFits({ classId: draft.classId, learned: skills.learned, level: draft.level ?? 1 }, draft.ultimate) ? { ultimate: draft.ultimate } : {}),
     ...(draft.morale != null ? { morale: Math.max(0, Math.min(100, draft.morale)) } : {}),
     ...(draft.interviewed ? { interviewed: draft.interviewed } : {}),
     ...(draft.prodigy ? { prodigy: true } : {}),

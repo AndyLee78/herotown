@@ -52,6 +52,7 @@ import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import { readSoaks, soak, springRest, type Soaks } from './spring'
+import { canLearnUltimate, forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -572,6 +573,8 @@ export type GameAction =
   | { type: 'buyIntel' }
   | { type: 'drill'; heroId: string; now: number }
   | { type: 'forget'; heroId: string; skillId: string }
+  | { type: 'learnUltimate'; heroId: string; ultimateId: string }
+  | { type: 'forgetUltimate'; heroId: string }
   | { type: 'deliver'; contractId: string }
   | { type: 'festival' }
   | { type: 'dequeue'; building: QueueBuilding; index: number }
@@ -1197,6 +1200,12 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'forget') {
     return forgetSkill(state, action.heroId, action.skillId)
+  }
+  if (action.type === 'learnUltimate') {
+    return learnUltimate(state, action.heroId, action.ultimateId)
+  }
+  if (action.type === 'forgetUltimate') {
+    return forgetUltimate(state, action.heroId)
   }
   if (action.type === 'foundHouse') {
     if (!isOpen(state, 'houses')) return { ...state, notice: 'locked' }
@@ -3019,6 +3028,39 @@ function learnSkill(state: GameState, id: string, skillId: string): GameState {
     roster: state.roster.map((entry) =>
       entry.id === id ? { ...entry, skillPoints: entry.skillPoints - 1, learned: [...entry.learned, skillId] } : entry,
     ),
+  }
+}
+
+// One ultimate a hero, from a finished branch (Docs/ultimates.md).
+function learnUltimate(state: GameState, heroId: string, ultimateId: string): GameState {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero || !canLearnUltimate(hero, ultimateId)) {
+    return { ...state, notice: 'skill' }
+  }
+  return { ...state, notice: null, roster: state.roster.map((entry) => (entry.id === heroId ? { ...entry, ultimate: ultimateId } : entry)) }
+}
+
+// Letting go of an ultimate costs what forgetting a skill does, at the training ground.
+function forgetUltimate(state: GameState, heroId: string): GameState {
+  if (state.buildings.training < 1) {
+    return { ...state, notice: 'noTraining' }
+  }
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero?.ultimate) {
+    return { ...state, notice: 'skill' }
+  }
+  if (state.gold < forgetUltimateCost()) {
+    return { ...state, notice: 'resources' }
+  }
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - forgetUltimateCost(),
+    roster: state.roster.map((entry) => {
+      if (entry.id !== heroId) return entry
+      const { ultimate: _dropped, ...rest } = entry
+      return rest
+    }),
   }
 }
 

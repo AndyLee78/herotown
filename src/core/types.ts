@@ -126,6 +126,39 @@ export type SkillDef = {
   when?: SkillWhen
 }
 
+// A branch's once-a-fight move (Docs/ultimates.md, 2026-12-08). 'act' says
+// what it does; the rest are its numbers and extras.
+export type UltimateAct = 'strike' | 'sweep' | 'heal' | 'shield' | 'rally' | 'hex'
+export type UltimateDef = {
+  id: string
+  classId: ClassId
+  branch: number
+  act: UltimateAct
+  // strike/sweep: damage as a multiple of a normal blow.
+  power?: number
+  // heal/shield: share of each ally's health healed or held off.
+  share?: number
+  // heal: fallen allies stand up with this share of their health.
+  raise?: number
+  // heal/shield: clears poison, burning and curses.
+  cleanse?: boolean
+  // strike/sweep/hex: what the targets suffer.
+  stun?: boolean
+  slow?: boolean
+  weaken?: boolean
+  burn?: number
+  dot?: number
+  // strike: an ordinary foe left under this share of health falls.
+  execute?: number
+  // rally (and shield's guard): the party's lift for the rest of the floor.
+  attack?: number
+  crit?: number
+  speed?: number
+  guard?: number
+  // The user draws the enemies' eyes.
+  taunt?: boolean
+}
+
 export type BranchDef = {
   id: string
   // Added when all three skills of the branch are learned.
@@ -324,6 +357,8 @@ export type Hero = TitleHistory & {
   xp: number
   skillPoints: number
   learned: string[]
+  // The one ultimate learned, from a finished branch (Docs/ultimates.md).
+  ultimate?: string
   // 0-100; missing means the base (Docs/morale.md).
   morale?: number
   // Scouting (Docs/scouting.md): how much an interview revealed, and a hidden prodigy.

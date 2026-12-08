@@ -1,0 +1,433 @@
+{
+  "_comment": "Ultimates (Docs/ultimates.md, 2026-12-08): one per branch, three per class. A hero of at least 'level' who has learned all three steps of a branch may learn that branch's ultimate; one ultimate per hero. It fires once a floor: strike, sweep, rally and hex on the hero's 'at'-th action of the floor, heal when an ally is under 'healBelow' of health or down, shield when the party is under 'shieldBelow' on average or a boss gathers a blast.",
+  "level": 30,
+  "at": 3,
+  "healBelow": 0.45,
+  "shieldBelow": 0.8,
+  "ultimates": [
+    {
+      "id": "warrior.ult.bastion",
+      "classId": "warrior",
+      "branch": 0,
+      "act": "shield",
+      "share": 0.26,
+      "guard": 0.2,
+      "taunt": true
+    },
+    {
+      "id": "warrior.ult.warcry",
+      "classId": "warrior",
+      "branch": 1,
+      "act": "sweep",
+      "weaken": true,
+      "slow": true,
+      "taunt": true,
+      "power": 0.9
+    },
+    {
+      "id": "warrior.ult.cleave",
+      "classId": "warrior",
+      "branch": 2,
+      "act": "sweep",
+      "power": 2.9
+    },
+    {
+      "id": "rogue.ult.miasma",
+      "classId": "rogue",
+      "branch": 0,
+      "act": "sweep",
+      "power": 1.3,
+      "dot": 15,
+      "weaken": true
+    },
+    {
+      "id": "rogue.ult.shadowstrike",
+      "classId": "rogue",
+      "branch": 1,
+      "act": "strike",
+      "power": 5.2,
+      "stun": true
+    },
+    {
+      "id": "rogue.ult.deathblow",
+      "classId": "rogue",
+      "branch": 2,
+      "act": "strike",
+      "power": 6.4,
+      "execute": 0.3
+    },
+    {
+      "id": "archer.ult.deadeye",
+      "classId": "archer",
+      "branch": 0,
+      "act": "strike",
+      "power": 6.8
+    },
+    {
+      "id": "archer.ult.arrowstorm",
+      "classId": "archer",
+      "branch": 1,
+      "act": "sweep",
+      "power": 2.2
+    },
+    {
+      "id": "archer.ult.trapline",
+      "classId": "archer",
+      "branch": 2,
+      "act": "sweep",
+      "slow": true,
+      "weaken": true,
+      "dot": 9,
+      "power": 0.9
+    },
+    {
+      "id": "mage.ult.meteor",
+      "classId": "mage",
+      "branch": 0,
+      "act": "sweep",
+      "power": 2.6,
+      "burn": 9
+    },
+    {
+      "id": "mage.ult.glacier",
+      "classId": "mage",
+      "branch": 1,
+      "act": "sweep",
+      "power": 1.3,
+      "stun": true,
+      "slow": true
+    },
+    {
+      "id": "mage.ult.surge",
+      "classId": "mage",
+      "branch": 2,
+      "act": "rally",
+      "attack": 0.12,
+      "crit": 0.03
+    },
+    {
+      "id": "cleric.ult.miracle",
+      "classId": "cleric",
+      "branch": 0,
+      "act": "heal",
+      "share": 0.4,
+      "raise": 0.3
+    },
+    {
+      "id": "cleric.ult.sanctuary",
+      "classId": "cleric",
+      "branch": 1,
+      "act": "shield",
+      "share": 0.33,
+      "cleanse": true
+    },
+    {
+      "id": "cleric.ult.judgment",
+      "classId": "cleric",
+      "branch": 2,
+      "act": "sweep",
+      "power": 2.1,
+      "weaken": true
+    },
+    {
+      "id": "bard.ult.ballad",
+      "classId": "bard",
+      "branch": 0,
+      "act": "rally",
+      "attack": 0.06,
+      "speed": 0.25
+    },
+    {
+      "id": "bard.ult.requiem",
+      "classId": "bard",
+      "branch": 1,
+      "act": "heal",
+      "share": 0.3,
+      "cleanse": true
+    },
+    {
+      "id": "bard.ult.cacophony",
+      "classId": "bard",
+      "branch": 2,
+      "act": "sweep",
+      "weaken": true,
+      "slow": true,
+      "stun": true,
+      "power": 0.9
+    },
+    {
+      "id": "dancer.ult.enthrall",
+      "classId": "dancer",
+      "branch": 0,
+      "act": "sweep",
+      "stun": true,
+      "weaken": true,
+      "power": 0.9
+    },
+    {
+      "id": "dancer.ult.bladestorm",
+      "classId": "dancer",
+      "branch": 1,
+      "act": "sweep",
+      "power": 2.4,
+      "dot": 9
+    },
+    {
+      "id": "dancer.ult.tempest",
+      "classId": "dancer",
+      "branch": 2,
+      "act": "rally",
+      "speed": 0.25,
+      "crit": 0.03
+    },
+    {
+      "id": "paladin.ult.holyshield",
+      "classId": "paladin",
+      "branch": 0,
+      "act": "shield",
+      "share": 0.29,
+      "guard": 0.13,
+      "taunt": true
+    },
+    {
+      "id": "paladin.ult.layhands",
+      "classId": "paladin",
+      "branch": 1,
+      "act": "heal",
+      "share": 0.3,
+      "cleanse": true
+    },
+    {
+      "id": "paladin.ult.retribution",
+      "classId": "paladin",
+      "branch": 2,
+      "act": "strike",
+      "power": 5.2,
+      "stun": true
+    },
+    {
+      "id": "alchemist.ult.panacea",
+      "classId": "alchemist",
+      "branch": 0,
+      "act": "heal",
+      "share": 0.25,
+      "cleanse": true,
+      "attack": 0.09
+    },
+    {
+      "id": "alchemist.ult.detonate",
+      "classId": "alchemist",
+      "branch": 1,
+      "act": "sweep",
+      "power": 2.2,
+      "burn": 12
+    },
+    {
+      "id": "alchemist.ult.overdrive",
+      "classId": "alchemist",
+      "branch": 2,
+      "act": "rally",
+      "attack": 0.05,
+      "crit": 0.03,
+      "speed": 0.1
+    },
+    {
+      "id": "guardian.ult.rampart",
+      "classId": "guardian",
+      "branch": 0,
+      "act": "shield",
+      "share": 0.36,
+      "taunt": true
+    },
+    {
+      "id": "guardian.ult.holdfast",
+      "classId": "guardian",
+      "branch": 1,
+      "act": "shield",
+      "share": 0.13,
+      "guard": 0.26
+    },
+    {
+      "id": "guardian.ult.shatter",
+      "classId": "guardian",
+      "branch": 2,
+      "act": "strike",
+      "power": 4.8,
+      "stun": true,
+      "weaken": true
+    },
+    {
+      "id": "dragoon.ult.dragonscale",
+      "classId": "dragoon",
+      "branch": 0,
+      "act": "shield",
+      "share": 0.2,
+      "guard": 0.16,
+      "taunt": true
+    },
+    {
+      "id": "dragoon.ult.skyfall",
+      "classId": "dragoon",
+      "branch": 1,
+      "act": "strike",
+      "power": 6.0
+    },
+    {
+      "id": "dragoon.ult.dragonbreath",
+      "classId": "dragoon",
+      "branch": 2,
+      "act": "sweep",
+      "power": 2.1,
+      "burn": 12
+    },
+    {
+      "id": "spellblade.ult.runebreak",
+      "classId": "spellblade",
+      "branch": 0,
+      "act": "strike",
+      "power": 6.0,
+      "weaken": true
+    },
+    {
+      "id": "spellblade.ult.thunderstorm",
+      "classId": "spellblade",
+      "branch": 1,
+      "act": "sweep",
+      "power": 1.9,
+      "stun": true
+    },
+    {
+      "id": "spellblade.ult.manaward",
+      "classId": "spellblade",
+      "branch": 2,
+      "act": "shield",
+      "share": 0.26,
+      "guard": 0.07
+    },
+    {
+      "id": "tracker.ult.quarry",
+      "classId": "tracker",
+      "branch": 0,
+      "act": "strike",
+      "power": 6.4,
+      "execute": 0.3
+    },
+    {
+      "id": "tracker.ult.thornsnare",
+      "classId": "tracker",
+      "branch": 1,
+      "act": "sweep",
+      "power": 1.4,
+      "dot": 15,
+      "slow": true
+    },
+    {
+      "id": "tracker.ult.pack",
+      "classId": "tracker",
+      "branch": 2,
+      "act": "rally",
+      "crit": 0.04,
+      "attack": 0.03
+    },
+    {
+      "id": "nightshade.ult.deepmist",
+      "classId": "nightshade",
+      "branch": 0,
+      "act": "sweep",
+      "slow": true,
+      "weaken": true,
+      "power": 0.9
+    },
+    {
+      "id": "nightshade.ult.execution",
+      "classId": "nightshade",
+      "branch": 1,
+      "act": "strike",
+      "power": 7.2,
+      "execute": 0.35
+    },
+    {
+      "id": "nightshade.ult.pitchdark",
+      "classId": "nightshade",
+      "branch": 2,
+      "act": "sweep",
+      "stun": true,
+      "slow": true,
+      "power": 0.9
+    },
+    {
+      "id": "apostle.ult.dawn",
+      "classId": "apostle",
+      "branch": 0,
+      "act": "heal",
+      "share": 0.45,
+      "raise": 0.35
+    },
+    {
+      "id": "apostle.ult.veil",
+      "classId": "apostle",
+      "branch": 1,
+      "act": "shield",
+      "share": 0.39,
+      "cleanse": true
+    },
+    {
+      "id": "apostle.ult.sunspear",
+      "classId": "apostle",
+      "branch": 2,
+      "act": "sweep",
+      "power": 2.2,
+      "stun": true
+    },
+    {
+      "id": "druid.ult.rebirth",
+      "classId": "druid",
+      "branch": 0,
+      "act": "heal",
+      "share": 0.35,
+      "raise": 0.4
+    },
+    {
+      "id": "druid.ult.barkskin",
+      "classId": "druid",
+      "branch": 1,
+      "act": "shield",
+      "share": 0.26,
+      "guard": 0.13
+    },
+    {
+      "id": "druid.ult.strangle",
+      "classId": "druid",
+      "branch": 2,
+      "act": "sweep",
+      "slow": true,
+      "dot": 12,
+      "weaken": true,
+      "power": 0.9
+    },
+    {
+      "id": "bladesinger.ult.warsong",
+      "classId": "bladesinger",
+      "branch": 0,
+      "act": "rally",
+      "attack": 0.08,
+      "speed": 0.2
+    },
+    {
+      "id": "bladesinger.ult.swordwaltz",
+      "classId": "bladesinger",
+      "branch": 1,
+      "act": "sweep",
+      "power": 2.6
+    },
+    {
+      "id": "bladesinger.ult.reverb",
+      "classId": "bladesinger",
+      "branch": 2,
+      "act": "sweep",
+      "weaken": true,
+      "stun": true,
+      "power": 0.9
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { promotionEffect } from './growth'
 import { titleRules } from './titles'
 import { classById, giftRules, personalityRules, trainingRules } from './data'
 import { gearEffect, setBonuses } from './gear'
+import { holdsBranch } from './ultimates'
 import type { ClassId, GiftId, Hero, PersonalityId, SkillDef, SkillEffect } from './types'
 
 // Learned skills (Docs/skills.md, Docs/identity.md 5a): the first skill of a
@@ -45,7 +46,7 @@ export function canLearn(hero: Hero, id: string): boolean {
 
 // Only the last learned step of a branch can be forgotten.
 export function canForget(hero: Hero, id: string): boolean {
-  if (id === starterSkill(hero.classId) || !hero.learned.includes(id)) {
+  if (id === starterSkill(hero.classId) || !hero.learned.includes(id) || holdsBranch(hero, id)) {
     return false
   }
   return !hero.learned.some((other) => skillPrerequisite(hero.classId, other) === id)

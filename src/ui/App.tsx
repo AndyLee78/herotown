@@ -31,6 +31,8 @@ import {
   type GameAction,
   type GameNotice,
   type GameState,
+  canLearnUltimate,
+  ultimatesOf,
 } from '../core'
 import { rewardedAds } from './ads'
 import { addGameOffset, gameNow, offsetSteps, resetGameOffset } from './clock'
@@ -77,7 +79,7 @@ const IDLE_MS = 3 * 60_000
 
 type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'spring' | 'houses' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
-type NewsItem = { key: string; kind: 'town'; level: number; unlocks: BuildingId[]; maxLevel: number } | { key: string; kind: 'skill'; heroId: string }
+type NewsItem = { key: string; kind: 'town'; level: number; unlocks: BuildingId[]; maxLevel: number } | { key: string; kind: 'skill'; heroId: string; ultimate?: boolean }
 
 const DOCK: { screen: Screen; icon: ReactNode }[] = [
   { screen: 'town', icon: <UiIcon name="town" size={26} /> },
@@ -155,7 +157,7 @@ export function App() {
   useEffect(() => {
     if (picking && rewardsLeft === 0) setPicking(false)
   }, [picking, rewardsLeft])
-  const seen = useRef<{ level: number; points: Record<string, number> } | null>(null)
+  const seen = useRef<{ level: number; points: Record<string, number>; ready: Record<string, boolean> } | null>(null)
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -200,8 +202,9 @@ export function App() {
     }
     const level = townLevelOf(save).level
     const points = Object.fromEntries(save.roster.map((hero) => [hero.id, hero.skillPoints]))
+    const ready = Object.fromEntries(save.roster.map((hero) => [hero.id, ultimatesOf(hero.classId).some((entry) => canLearnUltimate(hero, entry.id))]))
     const before = seen.current
-    seen.current = { level, points }
+    seen.current = { level, points, ready }
     if (!before) {
       return
     }
@@ -214,6 +217,9 @@ export function App() {
     for (const hero of save.roster) {
       if (hero.skillPoints > (before.points[hero.id] ?? hero.skillPoints)) {
         fresh.push({ key: `skill-${hero.id}-${hero.level}`, kind: 'skill', heroId: hero.id })
+      }
+      if (ready[hero.id] && before.ready[hero.id] === false) {
+        fresh.push({ key: `ultimate-${hero.id}`, kind: 'skill', heroId: hero.id, ultimate: true })
       }
     }
     if (fresh.length) {
@@ -784,13 +790,13 @@ export function App() {
               <strong>
                 {item.kind === 'town'
                   ? t('news.town', { level: item.level })
-                  : t('news.skill', { name: save.roster.find((hero) => hero.id === item.heroId)?.name ?? '' })}
+                  : t(item.ultimate ? 'ultimate.unlocked' : 'news.skill', { name: save.roster.find((hero) => hero.id === item.heroId)?.name ?? '' })}
               </strong>
               {item.kind === 'town' && item.unlocks.length ? (
                 <span className="muted">{t('news.unlocks', { names: item.unlocks.map((id) => t(`building.${id}`)).join(', ') })}</span>
               ) : null}
               {item.kind === 'town' && item.maxLevel ? <span className="muted">{t('news.maxLevel', { level: item.maxLevel })}</span> : null}
-              {item.kind === 'skill' ? <span className="muted">{t('news.skillHint')}</span> : null}
+              {item.kind === 'skill' && !item.ultimate ? <span className="muted">{t('news.skillHint')}</span> : null}
             </button>
             <button type="button" className="btn tiny" aria-label={t('action.close')} onClick={() => setNews((list) => list.filter((entry) => entry.key !== item.key))}>×</button>
           </aside>
