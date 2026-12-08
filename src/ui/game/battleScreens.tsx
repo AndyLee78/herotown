@@ -223,11 +223,17 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
               <span className="dungeon-body">
                 <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
                 <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
+                {/* The marks go under the name: in the narrow list column four of
+                    them beside it squeezed the name to a letter a line (2026-12-09). */}
+                {unlocked ? (
+                  <span className="dungeon-tags">
+                    {entry.side ? <Chip>{t('dungeon.side')}</Chip> : null}
+                    <PrepChip save={save} dungeonId={entry.id} heroes={boardHeroes} preset={boardPreset} />
+                    {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
+                    {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
+                  </span>
+                ) : null}
               </span>
-              {entry.side && unlocked ? <Chip>{t('dungeon.side')}</Chip> : null}
-              {unlocked ? <PrepChip save={save} dungeonId={entry.id} heroes={boardHeroes} preset={boardPreset} /> : null}
-              {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
-              {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
               {!unlocked ? <Lock size={16} /> : null}
             </button>
           )

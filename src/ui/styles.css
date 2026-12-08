@@ -1491,6 +1491,15 @@ button,
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
+}
+
+.dungeon-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
 }
 
 .tier {
