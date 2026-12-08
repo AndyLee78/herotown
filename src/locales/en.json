@@ -2627,7 +2627,7 @@
     "presets": "Party presets",
     "preset": "Party {{number}}",
     "away": "Away · {{time}}",
-    "emptyPreset": "Empty party",
+    "tapToEdit": "Tap to change members", "emptyPreset": "Empty party",
     "editParty": "Edit party {{number}}",
     "autoFill": "Auto-fill party",
     "supplies": "Supplies",

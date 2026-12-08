@@ -672,7 +672,13 @@ export function Prep({
               key={entry.id}
               type="button"
               className={entry.id === preset.id ? 'preset selected' : 'preset'}
-              onClick={() => onAction({ type: 'preset', id: entry.id })}
+              // The chosen party, or an empty one, opens the editor; another
+              // party is only chosen, to depart with (2026-12-09).
+              onClick={() => {
+                if (entry.id !== preset.id) onAction({ type: 'preset', id: entry.id })
+                if (entry.id === preset.id || members.length === 0) onEdit()
+              }}
+              title={entry.id === preset.id || members.length === 0 ? t('battle.editParty', { number: index + 1 }) : undefined}
             >
               <span className="preset-top">
                 <strong>{t('battle.preset', { number: index + 1 })}</strong>
@@ -690,6 +696,7 @@ export function Prep({
                 {members.some((hero) => hero.deaths > 0) ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
                 {staying > 0 ? <Chip tone="warn">{t('battle.staysHome', { count: staying })}</Chip> : null}
                 {members.length === 0 ? <Chip>{t('battle.emptyPreset')}</Chip> : null}
+                {entry.id === preset.id && members.length > 0 ? <Chip tone="info">{t('battle.tapToEdit')}</Chip> : null}
                 {partyNotes(members, t, korean).map((note) => (
                   <Chip key={note.key} tone={note.tone}>
                     {note.text}
