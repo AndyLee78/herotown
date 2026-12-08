@@ -46,6 +46,14 @@ describe('bonds', () => {
     expect(bondOf(after, 'a', 'c')).toBe(0)
   })
 
+  it('stops trips at friendship: past it the tavern and the seasons take over', () => {
+    let state = town([hero('a', 'male'), hero('b', 'female')])
+    for (let trip = 0; trip < 30; trip += 1) state = bondParty(state, ['a', 'b'], true)
+    expect(bondOf(state, 'a', 'b')).toBe(familyRules.tripAffinityCap)
+    const above = town([hero('a', 'male'), hero('b', 'female')], { bonds: [{ a: 'a', b: 'b', affinity: 60 }] })
+    expect(bondOf(bondParty(above, ['a', 'b'], true), 'a', 'b')).toBe(60)
+  })
+
   it('grows affinity between adults living together each season', () => {
     const state = passSeasons(town([hero('a', 'male'), hero('b', 'female'), hero('kid', 'male', { age: 5 })]), 1)
     expect(bondOf(state, 'a', 'b')).toBeGreaterThan(0)

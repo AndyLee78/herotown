@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { affinityScale, bondOf, gatherLeft, gatherPreview, heroBusy, isChild, personalityOf, tavernRules, type GameAction, type GameState } from '../../core'
+import { affinityScale, bondOf, familyRules, gatherLeft, gatherPreview, heroBusy, isChild, personalityOf, tavernRules, type GameAction, type GameState } from '../../core'
 import { Chip, Portrait, Res, useNow, waitLabel } from './kit'
 
 export function Tavern({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
@@ -30,6 +30,7 @@ export function Tavern({ save, onAction }: { save: GameState; onAction: (action:
           </tr>
         ))}</tbody>
       </table>
+      <p className="muted">{t('tavern.beyondTrips', { cap: familyRules.tripAffinityCap })}</p>
       <p className="muted">{t('tavern.choose', { min: tavernRules.minPeople, max: tavernRules.maxPeople })}</p>
       <div className="hero-list">
         {adults.map(({ hero, busy }) => {

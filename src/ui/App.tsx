@@ -678,11 +678,14 @@ export function App() {
   // Numbers only for what waits to be taken; new gear and notable visitors
   // get a dot (2026-12-02: '37' on the town meant nothing to act on).
   const claimable = (isOpen(save, 'achievements') ? readyAchievements : 0) + Number(!!save.incident)
+  // Special dungeons opened but never entered (2026-12-08: one opened unnoticed).
+  const freshViews = ([['special', 'trials'], ['special', 'abyss'], ['raid', 'raid']] as const)
+    .filter(([, step]) => isOpen(save, step) && !isTried(save, step)).map(([view]) => view as BattleView)
   const badges: Partial<Record<Screen, number | boolean>> = {
     town: claimable > 0 ? claimable : save.loot.length > 0,
     inn: save.visitors.some((hero) => hero.gift != null || hero.prospect || hero.story != null),
     roster: save.roster.some((hero) => needsWarning(hero) || hero.skillPoints > 0 || (isOpen(save, 'morale') && !isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
-    battle: reportUnseen || save.expeditions.length > 0,
+    battle: reportUnseen || save.expeditions.length > 0 || freshViews.length > 0,
   }
 
   const village = (
@@ -860,7 +863,7 @@ export function App() {
             screen === 'alchemy' ? <UiIcon name="alchemy" size={24} /> : screen === 'magic' ? <UiIcon name="magic" size={24} /> : screen === 'training' || screen === 'school' || screen === 'temple' ? <UiIcon name="roster" size={24} /> : screen === 'guild' ? <UiIcon name="party" size={24} /> : screen === 'house' ? <UiIcon name="town" size={24} /> : DOCK.find((item) => item.screen === screen)?.icon ?? <UiIcon name="settings" size={24} />
           }
           onClose={() => { play('close'); setScreen(null) }}
-          footer={screen === 'battle' && (isOpen(save, 'trials') || isOpen(save, 'raid')) ? <BattleViewTabs view={battleView} onView={setBattleView} views={(['dungeons', 'special', 'raid'] as const).filter((view) => view === 'dungeons' || isOpen(save, view === 'special' ? 'trials' : 'raid'))} /> : undefined}
+          footer={screen === 'battle' && (isOpen(save, 'trials') || isOpen(save, 'raid')) ? <BattleViewTabs view={battleView} onView={setBattleView} views={(['dungeons', 'special', 'raid'] as const).filter((view) => view === 'dungeons' || isOpen(save, view === 'special' ? 'trials' : 'raid'))} fresh={freshViews} /> : undefined}
         >
           {screen === 'town' ? (
             <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">

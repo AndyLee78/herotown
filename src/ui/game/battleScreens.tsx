@@ -87,13 +87,16 @@ function lockedText(t: TFunction, save: GameState, dungeon: { tier: number; unlo
   return t('battle.lockedHint', { tier: dungeon.tier - 1 })
 }
 
-export function BattleViewTabs({ view, onView, views = ['dungeons', 'special', 'raid'] }: { view: BattleView; onView: (view: BattleView) => void; views?: readonly BattleView[] }) {
+// `fresh` views hold a dungeon that opened and was never entered: they wear a
+// dot so a new special dungeon doesn't open unnoticed (2026-12-08).
+export function BattleViewTabs({ view, onView, views = ['dungeons', 'special', 'raid'], fresh = [] }: { view: BattleView; onView: (view: BattleView) => void; views?: readonly BattleView[]; fresh?: readonly BattleView[] }) {
   const { t } = useTranslation()
   return (
     <div className="foot-tabs" role="tablist">
       {views.map((item) => (
         <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => onView(item)}>
           {t(`battle.view.${item}`)}
+          {fresh.includes(item) ? <span className="badge dot" title={t('battle.view.fresh')} aria-label={t('battle.view.fresh')} /> : null}
         </button>
       ))}
     </div>

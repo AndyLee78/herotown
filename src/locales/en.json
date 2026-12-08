@@ -111,6 +111,7 @@
     "sessions": "Rounds",
     "mingle": "Seasonal affinity",
     "festival": "Festival multiplier",
+    "beyondTrips": "Trips bring heroes only up to affinity {{cap}} (friends). Past that, drinks here and the seasons do it.",
     "choose": "Choose {{min}}–{{max}} adult heroes.",
     "preview": "{{a}} and {{b}} · affinity {{before}} → {{after}}",
     "gather": "Host a round",
@@ -2505,7 +2506,8 @@
     "view": {
       "dungeons": "Dungeons",
       "special": "Special",
-      "raid": "Raid"
+      "raid": "Raid",
+      "fresh": "Newly opened"
     },
     "tab": {
       "dungeons": "Dungeons",

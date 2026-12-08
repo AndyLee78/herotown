@@ -111,6 +111,7 @@
     "sessions": "술자리",
     "mingle": "평소 교류",
     "festival": "축제 배수",
+    "beyondTrips": "원정으로는 호감도 {{cap}}(친구)까지만 가까워져요. 그 이상은 술자리와 계절 교류로 쌓여요.",
     "choose": "함께할 어른 영웅을 {{min}}~{{max}}명 고르세요.",
     "preview": "{{a}} · {{b}} 호감도 {{before}} → {{after}}",
     "gather": "술자리 열기",
@@ -2505,7 +2506,8 @@
     "view": {
       "dungeons": "일반 던전",
       "special": "특수 던전",
-      "raid": "레이드"
+      "raid": "레이드",
+      "fresh": "새로 열렸어요"
     },
     "tab": {
       "dungeons": "던전",

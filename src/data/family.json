@@ -1,6 +1,8 @@
 {
   "affinityPerTrip": 8,
   "affinityWinBonus": 4,
+  "_tripCapComment": "Trips make comrades, not lovers (Docs/tavern.md 2026-12-08): a trip raises affinity only up to tripAffinityCap; past it the tavern, the seasons and a spring festival do the rest.",
+  "tripAffinityCap": 40,
   "affinityPerSeason": 1,
   "affinityPerHouseLevel": 0.5,
   "friendAt": 40,

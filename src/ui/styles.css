@@ -2057,6 +2057,7 @@ button.chip {
 }
 
 .foot-tabs button {
+  position: relative;
   flex: 1;
   min-height: 44px;
   font-weight: 900;

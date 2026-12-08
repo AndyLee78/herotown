@@ -248,10 +248,16 @@ export function bondParty(state: GameState, ids: string[], victory: boolean): Ga
   // A spring festival this season doubles what a trip brings (Docs/morale.md).
   const festive = state.festival?.kind === 'spring' && state.festival.season === `${state.calendar.year}-${state.calendar.season}`
   const amount = (familyRules.affinityPerTrip + (victory ? familyRules.affinityWinBonus : 0)) * (festive ? moraleRules.festival.bondBoost * festivalScale(state) : 1)
+  // Trips make comrades: past friendship only the tavern, the seasons and a
+  // spring festival bring heroes closer (Docs/tavern.md, 2026-12-08).
+  const cap = festive ? 100 : familyRules.tripAffinityCap
   let bonds = state.bonds ?? []
   for (let i = 0; i < present.length; i += 1) {
     for (let j = i + 1; j < present.length; j += 1) {
-      bonds = addAffinity(bonds, present[i] as string, present[j] as string, amount * matchOf(state, present[i] as string, present[j] as string))
+      const a = present[i] as string
+      const b = present[j] as string
+      const room = Math.max(0, cap - (bondFor(bonds, a, b)?.affinity ?? 0))
+      bonds = addAffinity(bonds, a, b, Math.min(room, amount * matchOf(state, a, b)))
     }
   }
   return { ...state, bonds }
