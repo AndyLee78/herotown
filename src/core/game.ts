@@ -1787,8 +1787,12 @@ function finishConstruction(state: GameState, now: number, completed: string[]):
   }
   // The fountain fills at its old level until the upgrade is done (Docs/fountain.md 2).
   const fountain = id === 'fountain' ? upgradeFountain(state.fountain, state.buildings.fountain, state.buildings.fountain + 1, state.construction.finishAt) : state.fountain
+  // A new guild draws adventurers: the inn gets a fresh batch now, not at the
+  // next dawn, so a second party can be gathered the same day (2026-12-09).
+  const newGuild = id === 'guild' && state.buildings.guild === 0
   return {
     ...state,
+    ...(newGuild ? { innDay: undefined } : {}),
     fountain,
     construction: null,
     fame: state.fame + villageRules.buildingFame,

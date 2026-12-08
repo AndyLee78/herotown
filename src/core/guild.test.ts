@@ -183,3 +183,19 @@ describe('review 1208be3 fixes', () => {
   })
 })
 
+
+describe('a new guild', () => {
+  it('brings a fresh batch of visitors the same day', () => {
+    const base = freshState(5, 1_700_000_000_000)
+    const now = base.lastTickAt
+    const settled = reduce(base, { type: 'catchUp', now: now + 1000 })
+    const building = { ...settled, construction: { id: 'guild' as const, finishAt: now + 2000 } }
+    const built = reduce(reduce(building, { type: 'catchUp', now: now + 3000 }), { type: 'catchUp', now: now + 4000 })
+    expect(built.buildings.guild).toBe(1)
+    expect(built.visitorNonce).toBe(settled.visitorNonce + 1)
+    expect(built.visitors.map((hero) => hero.id)).not.toEqual(settled.visitors.map((hero) => hero.id))
+    // A higher guild level does not call them again.
+    const again = { ...built, construction: { id: 'guild' as const, finishAt: now + 5000 } }
+    expect(reduce(reduce(again, { type: 'catchUp', now: now + 6000 }), { type: 'catchUp', now: now + 7000 }).visitorNonce).toBe(built.visitorNonce)
+  })
+})
