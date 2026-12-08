@@ -510,6 +510,8 @@ export type GameAction =
   | { type: 'autoFill'; presetId: string }
   | { type: 'row'; id: string; row: Row; presetId?: string }
   | { type: 'remove'; id: string; presetId?: string }
+  // The party editor's cancel: members and captains as they were when it opened.
+  | { type: 'restoreParties'; parties: Array<Pick<PartyPreset, 'id' | 'slots' | 'captainId'>> }
   | { type: 'preset'; id: string }
   | { type: 'dungeon'; id: string }
   | { type: 'tactics'; tactics: Tactics; presetId?: string }
@@ -1021,6 +1023,21 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'preset') {
     return presetById(state, action.id) ? { ...state, notice: null, presetId: action.id } : state
+  }
+  if (action.type === 'restoreParties') {
+    // Heroes gone since the editor opened are not put back.
+    const here = new Set(state.roster.map((hero) => hero.id))
+    return {
+      ...state,
+      notice: null,
+      presets: state.presets.map((preset) => {
+        const saved = action.parties.find((entry) => entry.id === preset.id)
+        if (!saved) return preset
+        const slots = saved.slots.filter((slot) => here.has(slot.id))
+        const captainId = saved.captainId && slots.some((slot) => slot.id === saved.captainId) ? saved.captainId : undefined
+        return { ...preset, slots, captainId }
+      }),
+    }
   }
   if (action.type === 'dungeon') {
     return { ...state, notice: null, dungeonId: action.id }

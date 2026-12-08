@@ -963,6 +963,9 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
   const { t } = useTranslation()
   const [role, setRole] = useState<Role>('all')
   const [sort, setSort] = useState<Sort>('power')
+  // The parties as they were on opening, for cancel (2026-12-09). Adding a
+  // hero can take them from another party, so all of them are kept.
+  const [opening] = useState(() => save.presets.map(({ id, slots, captainId }) => ({ id, slots, captainId })))
   const now = useNow(true)
   const preset = save.presets.find((entry) => entry.id === save.presetId) ?? save.presets[0]
   if (!preset) {
@@ -1083,9 +1086,17 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
             ➜
           </span>
         </div>
-        <button type="button" className="btn primary" onClick={onBack}>
-          {t('battle.done')}
-        </button>
+        <div className="row editor-actions">
+          <button type="button" className="btn" onClick={() => {
+            onAction({ type: 'restoreParties', parties: opening })
+            onBack()
+          }}>
+            {t('battle.cancelEdit')}
+          </button>
+          <button type="button" className="btn primary" onClick={onBack}>
+            {t('battle.done')}
+          </button>
+        </div>
       </div>
       </div>
     </div>

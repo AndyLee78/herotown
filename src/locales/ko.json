@@ -2670,6 +2670,7 @@
     },
     "onTrip": "원정 중",
     "done": "저장하고 돌아가기",
+    "cancelEdit": "취소",
     "historyEmpty": "아직 다녀온 원정이 없다.",
     "ago": "{{minutes}}분 전",
     "watch": "다시 보기",

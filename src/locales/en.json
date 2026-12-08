@@ -2670,6 +2670,7 @@
     },
     "onTrip": "Away",
     "done": "Save & return",
+    "cancelEdit": "Cancel",
     "historyEmpty": "No expeditions yet.",
     "ago": "{{minutes}} min ago",
     "watch": "Watch",

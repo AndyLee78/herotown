@@ -141,3 +141,18 @@ describe('presets and unlocks', () => {
     expect(heroPower({ ...hero, fatigue: 90 })).toBeLessThan(heroPower(hero))
   })
 })
+
+describe('cancelling the party editor', () => {
+  it('puts every party back as it was, without heroes gone since', () => {
+    const ready = hiredParty()
+    const opening = ready.presets.map(({ id, slots, captainId }) => ({ id, slots, captainId }))
+    const [a, b] = ready.roster
+    if (!a || !b) throw new Error('expected heroes')
+    let edited = reduce(ready, { type: 'remove', id: a.id })
+    edited = reduce(edited, { type: 'add', id: b.id, presetId: 'p2' })
+    const back = reduce(edited, { type: 'restoreParties', parties: opening })
+    expect(back.presets.map((preset) => preset.slots)).toEqual(ready.presets.map((preset) => preset.slots))
+    const gone = { ...edited, roster: edited.roster.filter((hero) => hero.id !== a.id) }
+    expect(reduce(gone, { type: 'restoreParties', parties: opening }).presets[0]!.slots.some((slot) => slot.id === a.id)).toBe(false)
+  })
+})

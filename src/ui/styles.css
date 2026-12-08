@@ -2170,6 +2170,14 @@ button.chip {
   justify-content: center;
 }
 
+.editor-actions {
+  gap: 8px;
+}
+
+.editor-actions .btn {
+  flex: 1;
+}
+
 .stamp-stage .btn.depart {
   min-width: min(320px, 100%);
 }
