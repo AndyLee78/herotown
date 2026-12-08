@@ -85,7 +85,8 @@
     "checkpoint": "체크포인트 {{floor}}층",
     "floor": "{{floor}}층",
     "newBest": "새 최고 기록 · {{floor}}층",
-    "vault": "금고"
+    "vault": "금고",
+    "kind": {"weekday": {"name": "요일 던전", "aim": "매일 바뀌는 속성 · 정수를 모아 건물과 장비 재료로"}, "abyss": {"name": "심연", "aim": "끝없이 내려가는 층 · 심연석을 모아 건설과 마을 승격에"}, "event": {"name": "계절 이벤트", "aim": "계절마다 바뀌는 던전 · 증표로 이벤트 상점 구매"}, "squad": {"name": "이번 주 작전", "aim": "여러 파티 합동 원정과 조건 도전 · 용맹 훈장"}, "todo": "남은 작전 {{count}}개", "locked": "아직 없음"}
   },
   "legends": {
     "level": "전당 레벨",

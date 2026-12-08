@@ -85,7 +85,8 @@
     "checkpoint": "Checkpoint {{floor}}",
     "floor": "Floor {{floor}}",
     "newBest": "New record · Floor {{floor}}",
-    "vault": "Vault"
+    "vault": "Vault",
+    "kind": {"weekday": {"name": "Weekday trials", "aim": "A new element each day · essences for buildings and gear"}, "abyss": {"name": "Abyss", "aim": "Floors without end · abyss stones for building and promotion"}, "event": {"name": "Seasonal event", "aim": "A dungeon each season · tokens for the event shop"}, "squad": {"name": "This week's operations", "aim": "Joint trips and challenges · valor medals"}, "todo": "{{count}} left", "locked": "Not yet"}
   },
   "legends": {
     "level": "Hall level",

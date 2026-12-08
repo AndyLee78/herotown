@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
@@ -67,9 +68,32 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   const weekdayLocked = specialBlock(save, first.id, now) === 'lockedDungeon'
   const abyssLocked = specialBlock(save, 'abyss', now) === 'lockedDungeon'
   const abyss = dungeonById('abyss')
+  // Four kinds with different aims share this tab: a picker says what each is
+  // for and what is left, and only the chosen one is shown (2026-12-08).
+  const eventId = eventDungeonId(save)
+  const eventLocked = !dungeonUnlocked(save, eventId)
+  const squad = save.squad
+  const squadOpen = Boolean(squad && (squad.joint || squad.challenges.length))
+  const squadLeft = squad ? Number(Boolean(squad.joint && !squad.joint.done)) + squad.challenges.filter((entry) => !entry.done).length : 0
+  const kinds: { id: SpecialKind; status: string; ready: boolean }[] = [
+    { id: 'weekday', status: weekdayLocked ? t('special.unlock', { level: endgameRules.weekday.unlockTown }) : t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay }), ready: !weekdayLocked && trialsLeft(save, now) > 0 },
+    { id: 'abyss', status: abyssLocked ? t('special.unlock', { level: endgameRules.abyss.unlockTown }) : t('special.best', { floor: save.abyss.best }), ready: !abyssLocked },
+    { id: 'event', status: eventLocked ? t('special.unlock', { level: endgameRules.event.unlockTown }) : t('special.attempts', { left: eventRunsLeft(save), total: endgameRules.event.attemptsPerSeason }), ready: !eventLocked && eventRunsLeft(save) > 0 },
+    { id: 'squad', status: squadOpen ? t('special.kind.todo', { count: squadLeft }) : t('special.kind.locked'), ready: squadLeft > 0 },
+  ]
+  const [kind, setKind] = useState<SpecialKind>(() => kinds.find((entry) => entry.ready)?.id ?? 'weekday')
   return <section className="column">
-    <SquadBoard save={save} onAction={onAction} />
-    <div className="card column">
+    <div className="special-kinds" role="tablist">
+      {kinds.map((entry) => (
+        <button key={entry.id} type="button" role="tab" aria-selected={kind === entry.id} className={kind === entry.id ? 'special-kind selected' : 'special-kind'} onClick={() => setKind(entry.id)}>
+          <strong>{t(`special.kind.${entry.id}.name`)}</strong>
+          <span className="muted small">{t(`special.kind.${entry.id}.aim`)}</span>
+          <Chip tone={entry.ready ? 'good' : undefined}>{entry.status}</Chip>
+        </button>
+      ))}
+    </div>
+    {kind === 'squad' ? <SquadBoard save={save} onAction={onAction} /> : null}
+    {kind === 'weekday' ? <div className="card column">
       <strong>{t('special.weekday')}</strong>
       <span>{t('special.today', { element: element === 'choice' ? t('special.choice') : t(`vault.${element}`) })}</span>
       <Chip>{t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay })}</Chip>
@@ -84,8 +108,8 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
           <VaultAmount kind={entry.element!} amount={`+${endgameRules.weekday.essence[(entry.difficulty ?? 1) - 1]}`} />
         </button>
       ))}
-    </div>
-    <div className="card column">
+    </div> : null}
+    {kind === 'abyss' ? <div className="card column">
       <strong>{t('dungeon.abyss.name')}</strong>
       <p className="muted">{t('dungeon.abyss.hint')}</p>
       {abyssLocked ? <p className="muted">{t('special.unlock', { level: endgameRules.abyss.unlockTown })}</p> : <>
@@ -102,10 +126,12 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
         })}</ul>
         <button type="button" className="btn primary" onClick={() => onSelect(abyss.id)}>{t('battle.prepare')}</button>
       </>}
-    </div>
-    <EventCard save={save} onSelect={onSelect} onAction={onAction} />
+    </div> : null}
+    {kind === 'event' ? <EventCard save={save} onSelect={onSelect} onAction={onAction} /> : null}
   </section>
 }
+
+type SpecialKind = 'weekday' | 'abyss' | 'event' | 'squad'
 
 export function RaidCard({ save, now, onSelect }: { save: GameState; now: number; onSelect?: (id: string) => void }) {
   const { t } = useTranslation()
