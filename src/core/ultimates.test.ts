@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createHeroUnit, simulateFloor } from './combat'
 import { classById, classList, ultimateRules } from './data'
 import { DEFAULT_TACTICS } from './dungeon'
+import { finishDrills, lessonGold, lessonTime } from './drill'
 import { freshState, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { createRng } from './rng'
@@ -18,8 +19,11 @@ function hero(classId: ClassId, level: number, branch = 0, extra: Partial<Hero> 
   return createHero({ id: `h-${classId}`, name: classId, gender: 'female', classId, age: 25, potentials: stats, level, training: Math.min(level - 1, 20), learned: branchSkills(classId, branch), ...extra })
 }
 
-function town(roster: Hero[]): GameState {
-  return { ...freshState(4, 1_700_000_000_000), roster, gold: 500 }
+const now = 1_700_000_000_000
+
+function town(roster: Hero[], training = 1): GameState {
+  const base = freshState(4, now)
+  return { ...base, roster, gold: 500, buildings: { ...base.buildings, training } }
 }
 
 describe('ultimates', () => {
@@ -33,11 +37,29 @@ describe('ultimates', () => {
     expect(canLearnUltimate(hero('warrior', ultimateRules.level), first!.id)).toBe(true)
     expect(canLearnUltimate(hero('warrior', ultimateRules.level), second!.id)).toBe(false)
     const state = town([hero('warrior', ultimateRules.level)])
-    const learned = reduce(state, { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: first!.id })
+    const learned = finishDrills(reduce(state, { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: first!.id, now }), now + lessonTime(state))
     expect(learned.roster[0]!.ultimate).toBe(first!.id)
     // A second one is refused.
     const both = { ...learned, roster: [{ ...learned.roster[0]!, learned: [...learned.roster[0]!.learned, ...branchSkills('warrior', 1)] }] }
-    expect(reduce(both, { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: second!.id }).notice).toBe('skill')
+    expect(reduce(both, { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: second!.id, now }).notice).toBe('skill')
+  })
+
+  it('is learned over a lesson at the training ground', () => {
+    const [first] = ultimatesOf('warrior')
+    expect(reduce(town([hero('warrior', ultimateRules.level)], 0), { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: first!.id, now }).notice).toBe('noTraining')
+    const state = town([hero('warrior', ultimateRules.level)])
+    const started = reduce(state, { type: 'learnUltimate', heroId: 'h-warrior', ultimateId: first!.id, now })
+    expect(started.notice).toBeNull()
+    expect(started.gold).toBe(state.gold - lessonGold())
+    expect(started.drills).toEqual([{ heroId: 'h-warrior', finishAt: now + lessonTime(state), xp: 0, ultimate: first!.id, gold: lessonGold() }])
+    // Not yet: the hero is still training and cannot set out.
+    expect(finishDrills(started, now + lessonTime(state) - 1).roster[0]!.ultimate).toBeUndefined()
+    // The lesson takes the slot: a second lesson or a drill must wait.
+    expect(reduce(started, { type: 'drill', heroId: 'h-warrior', now }).notice).toBe('busyHero')
+    // Calling it off gives the gold back.
+    const cancelled = reduce(started, { type: 'cancelDrill', heroId: 'h-warrior' })
+    expect(cancelled.gold).toBe(state.gold)
+    expect(cancelled.roster[0]!.ultimate).toBeUndefined()
   })
 
   it('keeps the branch\'s last step while the ultimate is held, and can be let go', () => {

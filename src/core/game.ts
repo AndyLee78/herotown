@@ -28,7 +28,7 @@ import { lighthousePotential, monumentStage, raiseMonument, statueXp, type Monum
 import { prosper } from './prosperity'
 import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder, trade, updateMerchant, type Market, type MerchantOffer, type OrderItem } from './market'
 import { autoFormation } from './formation'
-import { forgetSkill, readDrills, runDrills, startDrill, type Drill, cancelDrill, finishDrills } from './drill'
+import { forgetSkill, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
@@ -52,7 +52,7 @@ import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import { readSoaks, soak, springRest, type Soaks } from './spring'
-import { canLearnUltimate, forgetUltimateCost } from './ultimates'
+import { forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
@@ -573,7 +573,7 @@ export type GameAction =
   | { type: 'buyIntel' }
   | { type: 'drill'; heroId: string; now: number }
   | { type: 'forget'; heroId: string; skillId: string }
-  | { type: 'learnUltimate'; heroId: string; ultimateId: string }
+  | { type: 'learnUltimate'; heroId: string; ultimateId: string; now: number }
   | { type: 'forgetUltimate'; heroId: string }
   | { type: 'deliver'; contractId: string }
   | { type: 'festival' }
@@ -1202,7 +1202,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return forgetSkill(state, action.heroId, action.skillId)
   }
   if (action.type === 'learnUltimate') {
-    return learnUltimate(state, action.heroId, action.ultimateId)
+    return startLesson(state, action.heroId, action.ultimateId, action.now, busyHeroIds(state))
   }
   if (action.type === 'forgetUltimate') {
     return forgetUltimate(state, action.heroId)
@@ -3032,13 +3032,6 @@ function learnSkill(state: GameState, id: string, skillId: string): GameState {
 }
 
 // One ultimate a hero, from a finished branch (Docs/ultimates.md).
-function learnUltimate(state: GameState, heroId: string, ultimateId: string): GameState {
-  const hero = state.roster.find((entry) => entry.id === heroId)
-  if (!hero || !canLearnUltimate(hero, ultimateId)) {
-    return { ...state, notice: 'skill' }
-  }
-  return { ...state, notice: null, roster: state.roster.map((entry) => (entry.id === heroId ? { ...entry, ultimate: ultimateId } : entry)) }
-}
 
 // Letting go of an ultimate costs what forgetting a skill does, at the training ground.
 function forgetUltimate(state: GameState, heroId: string): GameState {

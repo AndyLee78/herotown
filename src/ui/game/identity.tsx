@@ -1,8 +1,9 @@
 import { Sparkles } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { canForget, canLearn, canLearnUltimate, forgetUltimateCost, ultimateLevel, ultimateRules, ultimatesOf, type UltimateDef, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
-import { Chip, Res } from './kit'
+import { busyHeroIds, canForget, canLearn, canLearnUltimate, forgetUltimateCost, lessonGold, lessonTime, ultimateLevel, ultimateRules, ultimatesOf, type UltimateDef, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
+import { gameNow } from '../clock'
+import { Chip, Res, useNow, waitLabel } from './kit'
 
 export function GiftBadge({ hero, compact = false }: { hero: Hero; compact?: boolean }) {
   const { t } = useTranslation()
@@ -97,13 +98,23 @@ export function SkillTree({ hero, save, editable, onAction }: { hero: Hero; save
     </li>
   }
   const ultimates = ultimatesOf(hero.classId)
+  const now = useNow(save.drills.some((drill) => drill.heroId === hero.id && drill.ultimate))
   // A branch's ultimate (Docs/ultimates.md): one a hero, at Lv30 with the branch finished.
   function ultimateRow(ult: UltimateDef) {
     const held = hero.ultimate === ult.id
     const other = hero.ultimate != null && !held
+    // Learning one is a lesson at the training ground (2026-12-08).
+    const lesson = save.drills.find((drill) => drill.heroId === hero.id && drill.ultimate)
+    const slotFree = save.buildings.training >= 1 && save.drills.length < save.buildings.training && !busyHeroIds(save).has(hero.id)
     const status = held ? <Chip tone="good">{t('hero.learned')}</Chip>
       : other ? <Chip>{t('ultimate.other')}</Chip>
-      : canLearnUltimate(hero, ult.id) ? <button type="button" className="btn small gold" disabled={!editable} onClick={() => onAction({ type: 'learnUltimate', heroId: hero.id, ultimateId: ult.id })}>{t('action.learn')}</button>
+      : lesson?.ultimate === ult.id ? <Chip tone="info">{t('ultimate.studying', { time: waitLabel(Math.max(0, lesson.finishAt - now)) })}</Chip>
+      : lesson ? <Chip>{t('ultimate.other')}</Chip>
+      : canLearnUltimate(hero, ult.id) ? (save.buildings.training < 1 ? <Chip>{t('ultimate.needsTraining')}</Chip>
+        : <button type="button" className="btn small gold" disabled={!editable || !slotFree || save.gold < lessonGold()} title={slotFree ? undefined : t('ultimate.noSlot')}
+          onClick={() => onAction({ type: 'learnUltimate', heroId: hero.id, ultimateId: ult.id, now: gameNow() })}>
+          {t('ultimate.study', { time: waitLabel(lessonTime(save)) })} <Res kind="gold" amount={lessonGold()} light />
+        </button>)
       : <Chip>{t('ultimate.needs', { level: ultimateLevel() })}</Chip>
     return <div className={held ? 'ultimate-row held' : 'ultimate-row'}>
       <div className="skill-row-body">

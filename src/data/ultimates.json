@@ -4,6 +4,9 @@
   "at": 3,
   "healBelow": 0.45,
   "shieldBelow": 0.8,
+  "_lesson": "Learning one is a lesson at the training ground (2026-12-08): it takes a training slot for 'lessonSessions' drill sessions and costs 'lessonGold'.",
+  "lessonGold": 300,
+  "lessonSessions": 3,
   "ultimates": [
     {
       "id": "warrior.ult.bastion",

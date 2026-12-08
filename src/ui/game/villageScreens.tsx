@@ -34,6 +34,7 @@ import {
   nextAge,
   drillGold,
   drillTime,
+  lessonTime,
   drillXp,
   dungeons,
   enchantTime,
@@ -1035,9 +1036,9 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
                   <strong>{hero?.name ?? drill.heroId}</strong>
                   <span className="muted">{t('training.working', { name: hero?.name ?? drill.heroId, time: waitLabel(left) })}</span>
                 </div>
-                <Chip>+{drill.xp} XP</Chip>
+                {drill.ultimate ? <Chip tone="warn">{t('ultimate.lesson', { name: t(`ultimate.name.${drill.ultimate}`) })}</Chip> : <Chip>+{drill.xp} XP</Chip>}
               </div>
-              <Bar value={total - left} max={total} tone="info" />
+              <Bar value={(drill.ultimate ? lessonTime(save) : total) - left} max={drill.ultimate ? lessonTime(save) : total} tone="info" />
               <div className="row">
                 {onWatch ? (
                   <button type="button" className="btn ad small" disabled={adBusy || adsRemaining(save, 'training', gameNow()) <= 0} onClick={() => onWatch(drill.heroId)}>
@@ -1045,7 +1046,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
                   </button>
                 ) : null}
                 <button type="button" className="btn small" onClick={() => onAction({ type: 'cancelDrill', heroId: drill.heroId })}>
-                  {t('action.cancelDrill')} <Res kind="gold" amount={hero ? drillGold(hero) : 0} light />
+                  {t('action.cancelDrill')} <Res kind="gold" amount={drill.ultimate ? (drill.gold ?? 0) : hero ? drillGold(hero) : 0} light />
                 </button>
               </div>
             </div>

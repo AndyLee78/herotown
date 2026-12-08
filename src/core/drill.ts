@@ -1,18 +1,21 @@
 import { atLevelCap, canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
-import { automationRules, retirementRules, trainingRules } from './data'
+import { automationRules, retirementRules, trainingRules, ultimateRules } from './data'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
 import { neighbourBonus } from './charm'
 import { canDeploy, isChild, xpToNext } from './hero'
 import { canForget, normalizeLearned } from './skills'
+import { canLearnUltimate } from './ultimates'
 import { annexOf, houseRules } from './houses'
 import type { Hero } from './types'
 
 // The training ground (Docs/skills.md): heroes behind the party catch up,
 // and learned skills can be swapped.
 
-export type Drill = { heroId: string; finishAt: number; xp: number }
+// A drill trains experience; a lesson (`ultimate` set) teaches an ultimate
+// instead, and `gold` is what it cost, given back if it is called off.
+export type Drill = { heroId: string; finishAt: number; xp: number; ultimate?: string; gold?: number }
 
 // The level the village fights at: the average of its five best heroes.
 export function partyLevel(state: GameState): number {
@@ -54,22 +57,49 @@ export function cancelDrill(state: GameState, heroId: string): GameState {
   if (!drill) {
     return { ...state, notice: 'missing' }
   }
-  return { ...state, notice: null, gold: state.gold + (hero ? drillGold(hero) : 0), drills: state.drills.filter((entry) => entry !== drill) }
+  const refund = drill.ultimate ? (drill.gold ?? 0) : hero ? drillGold(hero) : 0
+  return { ...state, notice: null, gold: state.gold + refund, drills: state.drills.filter((entry) => entry !== drill) }
+}
+
+// Why a hero cannot take a training slot now, or null.
+function slotRefusal(state: GameState, hero: Hero | undefined, busy: Set<string>): GameState['notice'] {
+  if (state.buildings.training < 1) return 'noTraining'
+  if (!hero || isChild(hero) || !canDeploy(hero) || hero.condition === 'injured' || hero.condition === 'critical') return 'drillHero'
+  if (busy.has(hero.id)) return 'busyHero'
+  if (state.drills.length >= state.buildings.training) return 'trainingFull'
+  return null
+}
+
+export function lessonGold(): number {
+  return ultimateRules.lessonGold
+}
+
+export function lessonTime(state: GameState): number {
+  return drillTime(state) * ultimateRules.lessonSessions
+}
+
+// An ultimate is learned at the training ground over a few sessions (2026-12-08).
+export function startLesson(state: GameState, heroId: string, ultimateId: string, now: number, busy: Set<string>): GameState {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  const refused = slotRefusal(state, hero, busy)
+  if (refused) {
+    return { ...state, notice: refused }
+  }
+  if (!canLearnUltimate(hero!, ultimateId)) {
+    return { ...state, notice: 'skill' }
+  }
+  const gold = lessonGold()
+  if (state.gold < gold) {
+    return { ...state, notice: 'resources' }
+  }
+  return { ...state, notice: null, gold: state.gold - gold, drills: [...state.drills, { heroId, finishAt: now + lessonTime(state), xp: 0, ultimate: ultimateId, gold }] }
 }
 
 export function startDrill(state: GameState, heroId: string, now: number, busy: Set<string>): GameState {
-  if (state.buildings.training < 1) {
-    return { ...state, notice: 'noTraining' }
-  }
   const hero = state.roster.find((entry) => entry.id === heroId)
-  if (!hero || isChild(hero) || !canDeploy(hero) || hero.condition === 'injured' || hero.condition === 'critical') {
-    return { ...state, notice: 'drillHero' }
-  }
-  if (busy.has(heroId)) {
-    return { ...state, notice: 'busyHero' }
-  }
-  if (state.drills.length >= state.buildings.training) {
-    return { ...state, notice: 'trainingFull' }
+  const refused = slotRefusal(state, hero, busy)
+  if (refused || !hero) {
+    return { ...state, notice: refused ?? 'drillHero' }
   }
   const gold = drillGold(hero)
   if (state.gold < gold) {
@@ -131,12 +161,20 @@ export function finishDrills(state: GameState, until: number): GameState {
   if (!done.length) {
     return state
   }
-  const gains = new Map(done.map((drill) => [drill.heroId, drill.xp]))
-  return {
-    ...state,
-    drills: state.drills.filter((drill) => drill.finishAt > until),
-    roster: state.roster.map((hero) => (gains.has(hero.id) && hero.condition !== 'dead' ? gainXp(hero, Math.round(gains.get(hero.id)! * (1 + statueXp(state)))) : hero)),
-  }
+  const gains = new Map(done.filter((drill) => !drill.ultimate).map((drill) => [drill.heroId, drill.xp]))
+  const lessons = new Map(done.filter((drill) => drill.ultimate).map((drill) => [drill.heroId, drill]))
+  // A lesson that no longer fits (a step forgotten meanwhile) gives its gold back.
+  let refund = 0
+  const roster = state.roster.map((hero) => {
+    const lesson = lessons.get(hero.id)
+    if (lesson && hero.condition !== 'dead') {
+      if (canLearnUltimate(hero, lesson.ultimate!)) return { ...hero, ultimate: lesson.ultimate }
+      refund += lesson.gold ?? 0
+      return hero
+    }
+    return gains.has(hero.id) && hero.condition !== 'dead' ? gainXp(hero, Math.round(gains.get(hero.id)! * (1 + statueXp(state)))) : hero
+  })
+  return { ...state, gold: state.gold + refund, drills: state.drills.filter((drill) => drill.finishAt > until), roster }
 }
 
 // Forgetting a learned skill gives its point back (Docs/skills.md).
@@ -170,6 +208,8 @@ export function readDrills(value: unknown): Drill[] {
   }
   return value.flatMap((entry) => {
     const drill = entry as Drill
-    return entry != null && typeof drill.heroId === 'string' && typeof drill.finishAt === 'number' && typeof drill.xp === 'number' ? [{ heroId: drill.heroId, finishAt: drill.finishAt, xp: drill.xp }] : []
+    if (entry == null || typeof drill.heroId !== 'string' || typeof drill.finishAt !== 'number' || typeof drill.xp !== 'number') return []
+    const lesson = typeof drill.ultimate === 'string' ? { ultimate: drill.ultimate, gold: typeof drill.gold === 'number' ? drill.gold : 0 } : {}
+    return [{ heroId: drill.heroId, finishAt: drill.finishAt, xp: drill.xp, ...lesson }]
   })
 }
