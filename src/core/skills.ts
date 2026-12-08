@@ -92,12 +92,15 @@ const NUMBER_KEYS = [
   'shield', 'firstStrike', 'lastStand', 'revive', 'partySpeed', 'partyCrit', 'enemyMiss', 'holy', 'partyHoly', 'aoePower',
   'weakenPower', 'burnPower', 'partyFirstStrike', 'fatigueCut', 'selfFatigueCut', 'healTaken', 'dotGuard', 'twinStrike', 'lucky', 'trapGuard', 'blastGuard', 'xpGain',
   'wound', 'curseGuard', 'charmGuard', 'potionPower',
+  'cleave', 'rage', 'poisonFeast', 'pinpoint', 'spellEcho', 'shatter', 'calmMind', 'atonement', 'expose', 'requiem', 'flowStep', 'duet',
+  'dazzle', 'hpStrike', 'rescue', 'remedy', 'headStart', 'corrode', 'skyReach', 'highGround', 'emberSkin', 'runeStrike', 'arcSplash',
+  'wardSteal', 'hunterMark', 'rhythm', 'stagger', 'lastFoe', 'bramble', 'overgrowth', 'deepRoots', 'radiant',
 ] as const
 const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian', 'intercept'] as const
 
 type NumberKey = (typeof NUMBER_KEYS)[number]
 type FlagKey = (typeof FLAG_KEYS)[number]
-const EVERY_KEYS = ['volleyEvery', 'mendEvery', 'brewEvery'] as const
+const EVERY_KEYS = ['volleyEvery', 'mendEvery', 'brewEvery', 'spiritEvery'] as const
 type EveryKey = (typeof EVERY_KEYS)[number]
 export type SkillTotals = Record<NumberKey, number> & Record<FlagKey, boolean> & Record<EveryKey, number>
 
@@ -105,7 +108,7 @@ export type SkillTotals = Record<NumberKey, number> & Record<FlagKey, boolean> &
 export type SkillContext = { allies?: ClassId[]; bonded?: boolean }
 
 function emptyTotals(): SkillTotals {
-  const totals = { volleyEvery: 0, mendEvery: 0, brewEvery: 0 } as SkillTotals
+  const totals = { volleyEvery: 0, mendEvery: 0, brewEvery: 0, spiritEvery: 0 } as SkillTotals
   for (const key of NUMBER_KEYS) {
     totals[key] = 0
   }
@@ -123,7 +126,7 @@ function addEffect(totals: SkillTotals, effect: SkillEffect | undefined, scale =
     const value = effect[key]
     if (value) {
       // Threat and flat damage keep whole numbers.
-      totals[key] += key === 'threat' || key === 'bleed' || key === 'burn' ? Math.round(value * scale) : value * scale
+      totals[key] += key === 'threat' || key === 'bleed' || key === 'burn' || key === 'emberSkin' ? Math.round(value * scale) : value * scale
     }
   }
   // The shortest volley, mend or throw wins.

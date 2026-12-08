@@ -1104,7 +1104,7 @@
       "warrior": {
         "wall": "철벽",
         "counter": "반격",
-        "cow": "위압",
+        "cow": "투지",
         "laststand": "결사",
         "fury": "분노",
         "thirst": "피의 갈증"
@@ -1114,7 +1114,7 @@
         "numb": "마비독",
         "evade": "회피",
         "ambush": "기습",
-        "vital": "급소",
+        "vital": "독 파고들기",
         "execute": "처형"
       },
       "archer": {
@@ -1127,10 +1127,10 @@
       },
       "mage": {
         "flame": "불꽃",
-        "storm": "화염 폭풍",
+        "storm": "주문 메아리",
         "frost": "서리",
         "freeze": "빙결",
-        "flow": "마나 흐름",
+        "flow": "고요한 정신",
         "amplify": "증폭"
       },
       "cleric": {
@@ -1138,49 +1138,49 @@
         "miracle": "기적",
         "consecrate": "축성",
         "aegis": "보호의 빛",
-        "wrath": "성스러운 일격",
+        "wrath": "속죄의 일격",
         "exorcise": "퇴마"
       },
       "bard": {
         "drum": "전투 북",
         "saga": "영웅담",
-        "lullaby": "자장가",
+        "lullaby": "진혼가",
         "solace": "위로",
-        "scream": "비명",
+        "scream": "폭로의 노래",
         "confuse": "혼란"
       },
       "dancer": {
         "charm": "매혹",
         "tempt": "유혹의 춤",
         "bladedance": "칼춤",
-        "climax": "절정",
+        "climax": "흐르는 걸음",
         "gale": "질풍",
-        "whirl": "회오리"
+        "whirl": "이인무"
       },
       "paladin": {
         "shelter": "방패 막기",
         "sanctity": "신성한 가호",
         "purge": "정화의 손길",
-        "grace": "은총",
+        "grace": "구원의 손",
         "radiance": "광휘",
-        "verdict": "심판의 일격"
+        "verdict": "강철 심판"
       },
       "alchemist": {
-        "salve": "방호 연고",
+        "salve": "나눔 물약",
         "philter": "비약",
         "bomb": "폭탄 제조",
         "volatile": "휘발성 배합",
-        "quicksilver": "수은 촉진제",
+        "quicksilver": "부식액",
         "elixir": "영약"
       },
       "guardian": {"bulwark": "대신 받기", "aegis": "강철 방패", "ironskin": "무쇠 피부", "unbroken": "꺾이지 않는 자", "crush": "짓누르기", "rebuke": "응징"},
-      "dragoon": {"scales": "용비늘", "wrath": "역린", "dive": "급강하", "skyfall": "하늘 가르기", "blaze": "불길 반격", "heart": "용의 심장"},
-      "spellblade": {"edge": "비전 칼날", "sever": "절단", "chain": "연쇄 칼날", "surge": "마력 폭주", "parry": "흘려 베기", "focus": "집중"},
+      "dragoon": {"scales": "용비늘", "wrath": "역린", "dive": "급강하", "skyfall": "창공의 기세", "blaze": "불꽃 비늘", "heart": "용의 심장"},
+      "spellblade": {"edge": "비전 칼날", "sever": "절단", "chain": "연쇄 칼날", "surge": "룬 일격", "parry": "흘려 베기", "focus": "집중"},
       "tracker": {"trail": "흔적 쫓기", "kill": "마무리 사격", "pin": "발 묶기", "finish": "숨통 끊기", "eye": "사냥꾼의 눈", "pack": "무리 사냥"},
       "nightshade": {"phantom": "분신", "unseen": "보이지 않는 자", "throat": "목 베기", "reap": "거두기", "blind": "눈 멀게 하기", "dusk": "황혼"},
-      "apostle": {"cleanse": "정화의 빛", "dawn": "새벽", "sanctum": "성역", "grace": "은총", "judge": "심판", "sun": "태양"},
-      "druid": {"root": "뿌리 해독", "rebirth": "다시 싹틈", "bark": "나무껍질", "grove": "숲의 숨", "spore": "포자", "wild": "야생"},
-      "bladesinger": {"chorus": "합창", "finale": "피날레", "swirl": "회오리 칼날", "crescendo": "크레셴도", "discord": "불협화음", "echo": "메아리"}
+      "apostle": {"cleanse": "정화의 빛", "dawn": "새벽", "sanctum": "성역", "grace": "은총", "judge": "심판", "sun": "햇살 치유"},
+      "druid": {"root": "뿌리 해독", "rebirth": "다시 싹틈", "bark": "나무껍질", "grove": "깊은 뿌리", "spore": "포자", "wild": "야수 정령"},
+      "bladesinger": {"chorus": "합창", "finale": "피날레", "swirl": "회오리 칼날", "crescendo": "크레셴도", "discord": "엇박자", "echo": "메아리"}
     },
     "effect": {
       "guardDrop": "받는 피해 +{{percent}}%",
@@ -1233,6 +1233,39 @@
       "curseGuard": "파티 저주 효과 −{{percent}}%",
       "charmGuard": "파티 매혹 확률 −{{percent}}%",
       "intercept": "표식 일격을 대신 받음(−50%)",
+      "cleave": "단일 공격이 다른 적 하나에게도 {{percent}}% 위력으로 이어짐",
+      "rage": "맞을 때마다 피해 +{{percent}}% (층마다 최대 5번)",
+      "poisonFeast": "독·출혈·화상에 걸린 적에게 피해 +{{percent}}%",
+      "pinpoint": "같은 적을 연달아 맞히면 피해 +{{percent}}%씩 (최대 4번)",
+      "spellEcho": "{{percent}}% 확률로 주문이 한 번 더 울림(절반 위력)",
+      "shatter": "감속·마비된 적에게 피해 +{{percent}}%",
+      "calmMind": "맞지 않고 행동할 때마다 피해 +{{percent}}% (최대 5번, 맞으면 사라짐)",
+      "atonement": "준 피해의 {{percent}}%만큼 가장 약한 동료 회복",
+      "expose": "때린 적이 파티에게 받는 피해 +{{percent}}%씩 (최대 3번)",
+      "requiem": "적이 쓰러질 때마다 파티 최대 체력 {{percent}}% 회복",
+      "flowStep": "공격을 피한 뒤 다음 공격 피해 +{{percent}}%",
+      "duet": "{{percent}}% 확률로 가장 강한 동료가 함께 공격(60% 위력)",
+      "dazzle": "{{percent}}% 확률로 맞은 적의 다음 공격이 빗나감",
+      "hpStrike": "최대 체력의 {{percent}}%를 공격력에 더함",
+      "rescue": "층마다 한 번, 체력 25% 미만인 동료를 최대 체력 {{percent}}%만큼 바로 회복",
+      "remedy": "회복 물약을 마시면 다른 동료도 그 {{percent}}%만큼 회복",
+      "headStart": "층 시작 때 파티 행동 게이지 +{{percent}}%",
+      "corrode": "때린 적의 방어 −{{percent}}%씩 (최대 3번)",
+      "skyReach": "3번째 행동마다 뒷줄 적까지 뛰어들고, 뒷줄 적에게 피해 +{{percent}}%",
+      "highGround": "체력 70% 초과일 때 피해 +{{percent}}%",
+      "emberSkin": "자신을 때린 적에게 화상 +{{value}}",
+      "runeStrike": "두 번에 한 번 피해 +{{percent}}%, 갑옷 무시",
+      "arcSplash": "단일 공격 피해의 {{percent}}%가 다른 적 모두에게 번짐",
+      "wardSteal": "준 피해의 {{percent}}%만큼 보호막(최대 체력 30%까지)",
+      "hunterMark": "처음 맞힌 적에게 표식: 파티 피해 +{{percent}}%",
+      "rhythm": "공격할 때마다 피해 +{{percent}}% (층마다 최대 6번)",
+      "stagger": "때린 적의 행동 게이지 −{{percent}}%",
+      "lastFoe": "적이 하나만 남으면 파티 피해 +{{percent}}%",
+      "bramble": "파티를 근접 공격한 적에게 받은 피해의 {{percent}}% 반사",
+      "overgrowth": "치유량의 {{percent}}%만큼 보호막(최대 체력 30%까지)",
+      "deepRoots": "체력 절반 미만 동료에게 재생 +{{percent}}%",
+      "radiant": "치유량의 {{percent}}%만큼 적 모두에게 피해",
+      "spiritEvery": "{{value}}번째 행동마다 야수 정령이 적을 공격",
       "mendEvery": "{{value}}번째 행동마다 가장 약한 동료 치유",
       "brewEvery": "{{value}}번째 행동마다 폭탄 투척(물약 소모 없음)",
       "potionPower": "파티 물약 효과 +{{percent}}%",
@@ -1374,7 +1407,7 @@
       "strike": "강타",
       "taunt": "도발",
       "guard": "수비",
-      "slam": "내려치기"
+      "slam": "휩쓸기"
     },
     "rogue": {
       "stab": "찌르기",
@@ -1385,14 +1418,14 @@
     "archer": {
       "shot": "사격",
       "aim": "조준",
-      "mark": "표식",
+      "mark": "집중 사격",
       "volley": "난사"
     },
     "mage": {
       "bolt": "마탄",
       "burst": "폭발",
       "ward": "결계",
-      "arc": "전격"
+      "arc": "산산조각"
     },
     "cleric": {
       "smite": "징벌",
@@ -1408,7 +1441,7 @@
     },
     "dancer": {
       "step": "스텝",
-      "veil": "장막",
+      "veil": "현혹",
       "flourish": "피날레",
       "encore": "앵콜"
     },
@@ -1422,16 +1455,16 @@
       "toss": "병 던지기",
       "tincture": "팅크",
       "flask": "화염 병",
-      "draught": "활력 물약"
+      "draught": "각성제"
     },
     "guardian": {"bash": "방패 강타", "vow": "수호의 서약", "brace": "버티기", "breaker": "껍질 깨기"},
     "dragoon": {"lance": "용창", "roar": "용의 포효", "leap": "도약", "ember": "불씨 창"},
-    "spellblade": {"cut": "주문검", "rune": "룬 새기기", "spark": "번개 불꽃", "barrier": "마력 장벽"},
+    "spellblade": {"cut": "주문검", "rune": "룬 새기기", "spark": "번개 불꽃", "barrier": "흡마 장벽"},
     "tracker": {"shot": "끊는 화살", "mark": "표식", "barb": "가시 화살", "stalk": "잠복"},
     "nightshade": {"veil": "그림자 걸음", "fade": "스며들기", "knife": "어둠 비수", "smoke": "연막"},
     "apostle": {"ray": "빛줄기", "light": "성광", "halo": "후광", "lance": "빛의 창"},
-    "druid": {"thorn": "가시", "bloom": "꽃 피우기", "sap": "수액", "vine": "덩굴"},
-    "bladesinger": {"verse": "맑은 선율", "refrain": "후렴", "twirl": "칼춤", "hush": "자장가"}
+    "druid": {"thorn": "가시", "bloom": "꽃 피우기", "sap": "수액", "vine": "가시덤불"},
+    "bladesinger": {"verse": "맑은 선율", "refrain": "후렴", "twirl": "칼의 박자", "hush": "자장가"}
   },
   "gear": {
     "warrior": {
@@ -2572,6 +2605,13 @@
     "burn": "{{actor}}가 화상 피해 {{amount}}를 받습니다.",
     "thorns": "{{actor}}의 가시가 {{target}}에게 피해 {{amount}}를 줍니다.",
     "counter": "{{actor}}가 반격합니다.",
+    "rescue": "{{actor}}이(가) {{target}}을(를) 구해 낸다!",
+    "echo": "{{actor}}의 주문이 메아리친다!",
+    "duet": "{{actor}}와(과) {{target}}의 이인무!",
+    "spirit": "{{actor}}의 야수 정령이 달려든다!",
+    "dazzle": "{{target}}, 현혹",
+    "prey": "{{actor}}이(가) {{target}}에게 표식을 남긴다",
+    "radiant": "{{actor}}의 빛이 적을 태운다",
     "twin": "{{actor}}가 연달아 공격합니다.",
     "enrage": "{{actor}}가 분노합니다.",
     "purge": "{{actor}}가 약화와 감속을 지웁니다.",

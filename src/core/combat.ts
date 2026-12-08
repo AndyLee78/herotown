@@ -145,6 +145,24 @@ export type BattleUnit = {
   ultAttack?: number
   ultCrit?: number
   ultGuard?: number
+  // Class-unique effects (Docs/skills.md "직업 고유 효과"); heroes only, and
+  // the stacks they build up within a floor.
+  sig?: Signature
+  rageStacks?: number
+  focusId?: string
+  focusStacks?: number
+  calmStacks?: number
+  rhythmStacks?: number
+  flowReady?: boolean
+  rescueUsed?: boolean
+  markedPrey?: BattleUnit
+  allies?: BattleUnit[]
+  foes?: BattleUnit[]
+  // Enemy side: what those effects leave on a foe.
+  dazzled?: boolean
+  exposed?: number
+  preyMark?: number
+  etched?: number
   guardian: boolean
   // How much hp the angel gives back; higher for a stronger gift (Docs/bloodline.md 6.3).
   guardianHp: number
@@ -222,6 +240,29 @@ export type BattleUnit = {
   bossCharmActions: number
   enragePower: number
 }
+
+// The class-unique effects a hero fights with; party-wide ones (requiem,
+// last foe, bramble, remedy, head start) hold the party's best after applyAuras.
+export type Signature = {
+  cleave: number; rage: number; poisonFeast: number; pinpoint: number; spellEcho: number; shatter: number; calmMind: number
+  atonement: number; expose: number; requiem: number; flowStep: number; duet: number; dazzle: number; hpStrike: number
+  rescue: number; remedy: number; headStart: number; corrode: number; skyReach: number; highGround: number; emberSkin: number
+  runeStrike: number; arcSplash: number; wardSteal: number; hunterMark: number; rhythm: number; stagger: number; lastFoe: number
+  bramble: number; overgrowth: number; deepRoots: number; radiant: number; spiritEvery: number
+}
+const SIGNATURE_KEYS = [
+  'cleave', 'rage', 'poisonFeast', 'pinpoint', 'spellEcho', 'shatter', 'calmMind', 'atonement', 'expose', 'requiem', 'flowStep', 'duet',
+  'dazzle', 'hpStrike', 'rescue', 'remedy', 'headStart', 'corrode', 'skyReach', 'highGround', 'emberSkin', 'runeStrike', 'arcSplash',
+  'wardSteal', 'hunterMark', 'rhythm', 'stagger', 'lastFoe', 'bramble', 'overgrowth', 'deepRoots', 'radiant', 'spiritEvery',
+] as const
+const sigRules = combatRules.signature
+// A hero's signature effects, or none when every one is zero, so fights
+// without them roll and replay as before.
+function signatureOf(learned: Record<string, unknown>): Signature | undefined {
+  const sig = Object.fromEntries(SIGNATURE_KEYS.map((key) => [key, Number(learned[key] ?? 0)])) as Signature
+  return SIGNATURE_KEYS.some((key) => sig[key] > 0) ? sig : undefined
+}
+const PARTY_SIGNATURES = ['requiem', 'lastFoe', 'bramble', 'remedy', 'headStart'] as const
 
 // Potions a party carries into a fight and what it has drunk.
 export type Kit = { stock: Supplies; used: Supplies }
@@ -486,6 +527,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     partyHoly: learned.partyHoly,
     partyFirstStrike: learned.partyFirstStrike,
     ...(heroUltimate(hero) ? { ultimate: heroUltimate(hero) } : {}),
+    ...(signatureOf(learned) ? { sig: signatureOf(learned) } : {}),
   }
   applyHouse(unit, member, klass.attackStat === 'int')
   applyAwakening(unit, member)
@@ -591,6 +633,9 @@ export function applyAuras(heroes: BattleUnit[]) {
   const holy = total('partyHoly', cap.holy)
   const first = total('partyFirstStrike', cap.firstStrike)
   // One singer or dancer is enough to steady the whole party against curses and charms.
+  // Party-wide class effects: the party's best one counts for everyone.
+  const partySig = Object.fromEntries(PARTY_SIGNATURES.map((key) => [key, Math.max(0, ...heroes.map((hero) => hero.sig?.[key] ?? 0))])) as Pick<Signature, (typeof PARTY_SIGNATURES)[number]>
+  const anyPartySig = PARTY_SIGNATURES.some((key) => partySig[key] > 0)
   const curseGuard = Math.max(0, ...heroes.map((hero) => hero.curseGuard))
   const charmGuard = Math.max(0, ...heroes.map((hero) => hero.charmGuard))
   for (const hero of heroes) {
@@ -608,6 +653,9 @@ export function applyAuras(heroes: BattleUnit[]) {
     hero.firstStrike += first
     hero.curseGuard = curseGuard
     hero.charmGuard = charmGuard
+    if (anyPartySig) {
+      hero.sig = { ...(hero.sig ?? (Object.fromEntries(SIGNATURE_KEYS.map((key) => [key, 0])) as Signature)), ...partySig }
+    }
   }
 }
 
@@ -693,6 +741,20 @@ export function simulateFloor(
       hero.ultAttack = 0
       hero.ultCrit = 0
       hero.ultGuard = 0
+    }
+    if (hero.sig) {
+      hero.rageStacks = 0
+      hero.focusId = ''
+      hero.focusStacks = 0
+      hero.calmStacks = 0
+      hero.rhythmStacks = 0
+      hero.flowReady = false
+      hero.rescueUsed = false
+      hero.markedPrey = undefined
+      hero.allies = heroes
+      hero.foes = enemies
+      // A stimulant at the start of each floor (alchemist).
+      if (hero.sig.headStart > 0 && hero.hp > 0) hero.gauge += combatRules.gaugeThreshold * hero.sig.headStart
     }
     hero.barrier = hero.hp > 0 && hero.shieldShare > 0 ? Math.round(hero.maxHp * hero.shieldShare) : 0
     hero.might = 0
@@ -840,6 +902,7 @@ export function simulateFloor(
         if (!(kit && !actor.braced && drinkPotion(actor, kit, tactics, tick, log, heroes, enemies))) {
           heroAct(actor, heroes, enemies, tactics, rng, tick, log)
         }
+        if (actor.sig) signatureAfterTurn(actor, enemies, rng, tick, log)
         // The vanguard's first turn of a floor comes round again at once.
         if (actor.vanguard && !actor.vanguardUsed) {
           actor.vanguardUsed = true
@@ -857,7 +920,8 @@ export function simulateFloor(
         // Hymn: a little healing for everyone on each of the singer's turns.
         if (actor.regen > 0) {
           for (const ally of living(heroes)) {
-            const healed = ally.blighted ? 0 : Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen * healFactor(ally))))
+            const roots = actor.sig && actor.sig.deepRoots > 0 && ally.hp / ally.maxHp < sigRules.deepRootsBelow ? 1 + actor.sig.deepRoots : 1
+            const healed = ally.blighted ? 0 : Math.min(ally.maxHp - ally.hp, Math.max(1, Math.round(ally.maxHp * actor.regen * roots * healFactor(ally))))
             if (healed > 0) {
               ally.hp += healed
               actor.healed += healed
@@ -978,6 +1042,19 @@ function heroAct(
     actor.threat += combatRules.tauntThreat
     push(log, tick, 'log.taunt', actorParams(actor))
     return
+  }
+  // A paladin's rescue: once a floor, an ally near death is pulled back at once.
+  if (actor.sig && actor.sig.rescue > 0 && !actor.rescueUsed) {
+    const patient = lowestRatio(living(heroes))
+    if (patient && patient.hp / patient.maxHp < sigRules.rescueBelow) {
+      actor.rescueUsed = true
+      const healed = Math.min(patient.maxHp - patient.hp, Math.round(patient.maxHp * actor.sig.rescue * healFactor(patient)))
+      patient.hp += healed
+      actor.healed += healed
+      push(log, tick, 'log.rescue', { ...actorParams(actor), ...targetParams(patient) })
+      push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(patient), amount: healed })
+      return
+    }
   }
   if (actor.role === 'healer') {
     const patient = lowestRatio(living(heroes))
@@ -1110,7 +1187,9 @@ function afflict(ult: UltimateDef, target: BattleUnit, tick: number, log: LogEnt
 }
 
 function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng: Rng, tick: number, log: LogEntry[]) {
-  const pool = actor.reach === 'melee' ? frontOrAll(enemies) : living(enemies)
+  // A dragoon leaps over the front row every few actions.
+  const leap = actor.sig != null && actor.sig.skyReach > 0 && (actor.actions + 1) % sigRules.skyReachEvery === 0
+  const pool = actor.reach === 'melee' && !leap ? frontOrAll(enemies) : living(enemies)
   if (!pool.length) {
     return
   }
@@ -1127,6 +1206,17 @@ function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng:
     for (const target of pool) {
       strike(actor, target, rng, tick, log, combatRules.aoeMultiplier + actor.aoePower, true)
     }
+    // Spell echo: sometimes the whole spell rings out again, softer.
+    if (actor.sig && actor.sig.spellEcho > 0 && rng.next() < actor.sig.spellEcho) {
+      const again = living(enemies).filter((enemy) => pool.includes(enemy))
+      if (again.length) {
+        push(log, tick, 'log.echo', actorParams(actor))
+        for (const target of again) {
+          strike(actor, target, rng, tick, log, (combatRules.aoeMultiplier + actor.aoePower) * sigRules.echoPower, true)
+        }
+      }
+    }
+    afterAttack(actor)
     actor.struck = true
     return
   }
@@ -1137,7 +1227,38 @@ function attack(actor: BattleUnit, enemies: BattleUnit[], tactics: Tactics, rng:
     push(log, tick, 'log.twin', actorParams(actor))
     strike(actor, target, rng, tick, log, 1)
   }
+  // A dancer's duet: the strongest ally follows the step.
+  if (actor.sig && actor.sig.duet > 0 && target.hp > 0 && rng.next() < actor.sig.duet) {
+    const partner = [...living(actor.allies ?? [])].filter((ally) => ally !== actor && ally.charmed <= 0).sort((a, b) => b.attack - a.attack || a.index - b.index)[0]
+    if (partner) {
+      push(log, tick, 'log.duet', { ...actorParams(actor), ...targetParams(partner) })
+      strike(partner, target, rng, tick, log, sigRules.duetPower, true)
+    }
+  }
+  afterAttack(actor)
   actor.struck = true
+}
+
+// A bladesinger's rhythm builds with every blow of the floor.
+function afterAttack(actor: BattleUnit) {
+  if (actor.sig && actor.sig.rhythm > 0) actor.rhythmStacks = Math.min(sigRules.rhythmCap, (actor.rhythmStacks ?? 0) + 1)
+}
+
+// After a hero's turn: a calm mind settles further, and a druid's spirit beast strikes.
+function signatureAfterTurn(actor: BattleUnit, enemies: BattleUnit[], rng: Rng, tick: number, log: LogEntry[]) {
+  const sig = actor.sig!
+  if (sig.calmMind > 0) actor.calmStacks = Math.min(sigRules.calmCap, (actor.calmStacks ?? 0) + 1)
+  if (sig.spiritEvery > 0 && actor.hp > 0 && (actor.actions + 1) % sig.spiritEvery === 0) {
+    const foes = living(enemies)
+    const foe = foes[Math.floor(rng.next() * foes.length)]
+    if (foe) {
+      // The beast's own claws: no poisons or curses of the druid's ride on them.
+      const amount = Math.max(combatRules.minDamage, Math.round(actor.attack * sigRules.spiritPower - foe.defense))
+      actor.dealt += amount
+      push(log, tick, 'log.spirit', actorParams(actor))
+      hurt(foe, amount, tick, log, 'log.attack', actor)
+    }
+  }
 }
 
 // What an alchemist throws without spending the party's stock: acid on a
@@ -1242,6 +1363,18 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
     const healed = Math.min(actor.maxHp - actor.hp, amount)
     actor.hp += healed
     push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(actor), amount: healed })
+    // An alchemist's remedy: the rest of the party shares in the draught.
+    const remedy = actor.sig?.remedy ?? 0
+    if (remedy > 0) {
+      for (const ally of living(heroes)) {
+        if (ally === actor) continue
+        const shared = Math.min(ally.maxHp - ally.hp, Math.round(ally.maxHp * (potionById('heal')?.heal ?? 0) * power * remedy * healFactor(ally)))
+        if (shared > 0) {
+          ally.hp += shared
+          push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(ally), amount: shared })
+        }
+      }
+    }
     return true
   }
   return false
@@ -1401,14 +1534,22 @@ function chooseTarget(pool: BattleUnit[], tactics: Tactics): BattleUnit {
 }
 
 function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, log: LogEntry[], power: number, spread = false) {
+  // A dazzled foe's next blow goes wide (dancer).
+  if (actor.dazzled) {
+    actor.dazzled = false
+    push(log, tick, 'log.miss', { ...actorParams(actor), ...targetParams(target) })
+    return
+  }
   // Evasive monsters and nimble heroes slip single blows; sweeps still land.
   // Rolls only where someone can dodge, so older fights replay the same.
   const dodge = target.side === 'enemy' ? target.evasion : target.dodge
   if (!spread && dodge > 0 && rng.next() < dodge) {
     push(log, tick, 'log.miss', { ...actorParams(actor), ...targetParams(target) })
+    if (target.sig && target.sig.flowStep > 0) target.flowReady = true
     return
   }
-  let attack = actor.attack * power * (actor.buffed ? combatRules.buffMultiplier : 1)
+  // A paladin's blows carry the weight of their own health.
+  let attack = (actor.attack + (actor.sig && actor.sig.hpStrike > 0 ? actor.maxHp * actor.sig.hpStrike : 0)) * power * (actor.buffed ? combatRules.buffMultiplier : 1)
   if (actor.debuffed) {
     attack *= combatRules.debuffMultiplier
   }
@@ -1466,11 +1607,18 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   if (actor.execute > 0 && target.hp / target.maxHp < low) {
     multiplier *= 1 + actor.execute
   }
+  if (actor.sig) multiplier *= signatureMultiplier(actor, target, spread)
+  // Foes the party has exposed or marked take more from every hero.
+  if (actor.side === 'hero' && target.side === 'enemy') {
+    if (target.exposed) multiplier *= 1 + target.exposed
+    if (target.preyMark) multiplier *= 1 + target.preyMark
+  }
+  const runed = actor.sig != null && actor.sig.runeStrike > 0 && actor.actions % 2 === 1
   const critChance = actor.crit + (actor.ultCrit ?? 0)
   const crit = critChance > 0 && rng.next() < critChance
   if (crit) {
     multiplier *= combatRules.critMultiplier + actor.critDamage
-  } else if (target.armor) {
+  } else if (target.armor && !runed) {
     // Armour turns plain blows; a critical hit gets through, and piercing
     // wears the cut down in step with the defence it ignores (review 318455b).
     multiplier *= 1 - combatRules.armorCut * (1 - Math.min(1, actor.pierce))
@@ -1494,6 +1642,7 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
     if (actor.cutsRegen && target.regenShare > 0) target.wounded = tests.woundActions
   }
   hurt(target, amount, tick, log, 'log.attack', actor)
+  if (actor.sig || target.sig) signatureOnHit(actor, target, amount, rng, tick, log, spread)
   if (actor.lifesteal > 0 && actor.hp > 0 && !actor.blighted) {
     const healed = Math.min(actor.maxHp - actor.hp, Math.round(amount * actor.lifesteal))
     if (healed > 0) {
@@ -1545,6 +1694,97 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   }
 }
 
+// What a hero's class effects add to one blow, and the stacks they build.
+function signatureMultiplier(actor: BattleUnit, target: BattleUnit, spread: boolean): number {
+  const sig = actor.sig!
+  let multiplier = 1
+  if (sig.rage > 0) multiplier *= 1 + sig.rage * (actor.rageStacks ?? 0)
+  if (sig.poisonFeast > 0 && (target.dot > 0 || target.burn > 0)) multiplier *= 1 + sig.poisonFeast
+  if (sig.pinpoint > 0 && !spread) {
+    const streak = actor.focusId === target.id ? (actor.focusStacks ?? 0) : 0
+    multiplier *= 1 + sig.pinpoint * streak
+    actor.focusId = target.id
+    actor.focusStacks = Math.min(sigRules.pinpointCap, streak + 1)
+  }
+  if (sig.shatter > 0 && (target.slowed > 0 || target.paralyzed)) multiplier *= 1 + sig.shatter
+  if (sig.calmMind > 0) multiplier *= 1 + sig.calmMind * (actor.calmStacks ?? 0)
+  if (sig.flowStep > 0 && actor.flowReady) {
+    actor.flowReady = false
+    multiplier *= 1 + sig.flowStep
+  }
+  if (sig.skyReach > 0 && target.row === 'back') multiplier *= 1 + sig.skyReach
+  if (sig.highGround > 0 && actor.hp / actor.maxHp > sigRules.highGroundAbove) multiplier *= 1 + sig.highGround
+  if (sig.runeStrike > 0 && actor.actions % 2 === 1) multiplier *= 1 + sig.runeStrike
+  if (sig.rhythm > 0) multiplier *= 1 + sig.rhythm * (actor.rhythmStacks ?? 0)
+  if (sig.lastFoe > 0 && living(actor.foes ?? []).length === 1) multiplier *= 1 + sig.lastFoe
+  return multiplier
+}
+
+// What a landed blow sets off: on the foe the hero struck, and on a hero who was struck.
+function signatureOnHit(actor: BattleUnit, target: BattleUnit, amount: number, rng: Rng, tick: number, log: LogEntry[], spread: boolean) {
+  const sig = actor.sig
+  if (sig && actor.side === 'hero' && target.side === 'enemy') {
+    if (sig.atonement > 0) {
+      const patient = lowestRatio(living(actor.allies ?? []))
+      const healed = patient ? Math.min(patient.maxHp - patient.hp, Math.round(amount * sig.atonement * healFactor(patient))) : 0
+      if (patient && healed > 0) {
+        patient.hp += healed
+        actor.healed += healed
+        push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(patient), amount: healed })
+      }
+    }
+    if (sig.wardSteal > 0 && actor.hp > 0) actor.barrier = Math.min(Math.round(actor.maxHp * sigRules.wardCap), actor.barrier + Math.round(amount * sig.wardSteal))
+    if (target.hp > 0) {
+      if (sig.expose > 0) target.exposed = Math.min(sig.expose * sigRules.exposeCap, (target.exposed ?? 0) + sig.expose)
+      if (sig.corrode > 0 && (target.etched ?? 0) < sigRules.corrodeCap) {
+        target.etched = (target.etched ?? 0) + 1
+        target.defense *= 1 - sig.corrode
+      }
+      if (sig.stagger > 0) target.gauge = Math.max(0, target.gauge - combatRules.gaugeThreshold * sig.stagger)
+      if (sig.dazzle > 0 && !target.dazzled && rng.next() < sig.dazzle) {
+        target.dazzled = true
+        push(log, tick, 'log.dazzle', targetParams(target))
+      }
+      if (sig.hunterMark > 0 && !(actor.markedPrey && actor.markedPrey.hp > 0)) {
+        actor.markedPrey = target
+        target.preyMark = sig.hunterMark
+        push(log, tick, 'log.prey', { ...actorParams(actor), ...targetParams(target) })
+      }
+    }
+    if (!spread) {
+      // Arc splash: a share of the blow crackles through every other foe.
+      if (sig.arcSplash > 0) {
+        for (const other of living(actor.foes ?? [])) {
+          if (other !== target) hurt(other, Math.max(1, Math.round(amount * sig.arcSplash)), tick, log, 'log.attack', actor)
+        }
+      }
+      // Cleave: the swing carries on into a second foe in reach.
+      if (sig.cleave > 0) {
+        const reach = actor.reach === 'melee' ? frontOrAll(actor.foes ?? []) : living(actor.foes ?? [])
+        const next = reach.filter((other) => other !== target).sort((a, b) => a.hp - b.hp || a.index - b.index)[0]
+        if (next) strike(actor, next, rng, tick, log, sig.cleave, true)
+      }
+    }
+    // Requiem: a fallen foe lifts the whole party a little.
+    if (target.hp === 0 && sig.requiem > 0) {
+      for (const ally of living(actor.allies ?? [])) {
+        const healed = Math.min(ally.maxHp - ally.hp, Math.round(ally.maxHp * sig.requiem * healFactor(ally)))
+        if (healed > 0) {
+          ally.hp += healed
+          push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(ally), amount: healed })
+        }
+      }
+    }
+  }
+  const guard = target.sig
+  if (guard && target.side === 'hero' && actor.side === 'enemy') {
+    if (guard.rage > 0) target.rageStacks = Math.min(sigRules.rageCap, (target.rageStacks ?? 0) + 1)
+    if (guard.calmMind > 0) target.calmStacks = 0
+    if (actor.hp > 0 && guard.emberSkin > 0 && !actor.fireproof) actor.burn = Math.min(combatRules.dotCap, actor.burn + guard.emberSkin)
+    if (actor.hp > 0 && guard.bramble > 0 && actor.reach === 'melee') hurt(actor, Math.max(1, Math.round(amount * guard.bramble)), tick, log, 'log.thorns', target)
+  }
+}
+
 function hurt(
   target: BattleUnit,
   amount: number,
@@ -1591,6 +1831,19 @@ function heal(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, log
   target.hp += healed
   actor.healed += healed
   push(log, tick, 'log.heal', { ...actorParams(actor), ...targetParams(target), amount: healed })
+  if (actor.sig && amount > 0) {
+    // A druid's overgrowth: bark grows over the mended wound.
+    if (actor.sig.overgrowth > 0) target.barrier = Math.min(Math.round(target.maxHp * sigRules.overgrowthCap), target.barrier + Math.round(amount * actor.sig.overgrowth))
+    // An apostle's radiant heal: the light that mends burns every foe.
+    if (actor.sig.radiant > 0 && living(actor.foes ?? []).length) {
+      push(log, tick, 'log.radiant', actorParams(actor))
+      for (const foe of living(actor.foes ?? [])) {
+        const burn = Math.max(1, Math.round(amount * actor.sig.radiant))
+        actor.dealt += burn
+        hurt(foe, burn, tick, log, 'log.attack', actor)
+      }
+    }
+  }
   // Purify eases poison by half; antidotes still clear it (Docs/skills.md).
   if (actor.cleanse && (target.dot > 0 || target.cursed > 0)) {
     target.dot = Math.floor(target.dot / 2)

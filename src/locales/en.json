@@ -1104,7 +1104,7 @@
       "warrior": {
         "wall": "Iron Wall",
         "counter": "Counter",
-        "cow": "Intimidate",
+        "cow": "Grit",
         "laststand": "Last Stand",
         "fury": "Fury",
         "thirst": "Bloodthirst"
@@ -1114,7 +1114,7 @@
         "numb": "Numbing Poison",
         "evade": "Evade",
         "ambush": "Ambush",
-        "vital": "Vital Strike",
+        "vital": "Venom Feast",
         "execute": "Execute"
       },
       "archer": {
@@ -1127,10 +1127,10 @@
       },
       "mage": {
         "flame": "Flame",
-        "storm": "Firestorm",
+        "storm": "Spell Echo",
         "frost": "Frost",
         "freeze": "Freeze",
-        "flow": "Mana Flow",
+        "flow": "Calm Mind",
         "amplify": "Amplify"
       },
       "cleric": {
@@ -1138,49 +1138,49 @@
         "miracle": "Miracle",
         "consecrate": "Consecration",
         "aegis": "Aegis",
-        "wrath": "Holy Strike",
+        "wrath": "Atonement",
         "exorcise": "Exorcism"
       },
       "bard": {
         "drum": "War Drums",
         "saga": "Heroic Tale",
-        "lullaby": "Lullaby",
+        "lullaby": "Requiem",
         "solace": "Solace",
-        "scream": "Scream",
+        "scream": "Exposing Verse",
         "confuse": "Confusion"
       },
       "dancer": {
         "charm": "Charm",
         "tempt": "Dance of Temptation",
         "bladedance": "Blade Dance",
-        "climax": "Climax",
+        "climax": "Flowing Step",
         "gale": "Gale",
-        "whirl": "Whirlwind"
+        "whirl": "Duet"
       },
       "paladin": {
         "shelter": "Shield Cover",
         "sanctity": "Sanctity",
         "purge": "Purging Touch",
-        "grace": "Grace",
+        "grace": "Rescue",
         "radiance": "Radiance",
-        "verdict": "Verdict"
+        "verdict": "Iron Verdict"
       },
       "alchemist": {
-        "salve": "Warding Salve",
+        "salve": "Shared Remedy",
         "philter": "Philter",
         "bomb": "Bombcraft",
         "volatile": "Volatile Mix",
-        "quicksilver": "Quicksilver",
+        "quicksilver": "Corrosive",
         "elixir": "Elixir"
       },
       "guardian": {"bulwark": "Take the Blow", "aegis": "Steel Aegis", "ironskin": "Ironskin", "unbroken": "Unbroken", "crush": "Crush", "rebuke": "Rebuke"},
-      "dragoon": {"scales": "Dragon Scales", "wrath": "Wyrm's Wrath", "dive": "Dive", "skyfall": "Skyfall", "blaze": "Blazing Riposte", "heart": "Dragon Heart"},
-      "spellblade": {"edge": "Arcane Edge", "sever": "Sever", "chain": "Chain Blade", "surge": "Surge", "parry": "Parry", "focus": "Focus"},
+      "dragoon": {"scales": "Dragon Scales", "wrath": "Wyrm's Wrath", "dive": "Dive", "skyfall": "Sky Edge", "blaze": "Ember Scales", "heart": "Dragon Heart"},
+      "spellblade": {"edge": "Arcane Edge", "sever": "Sever", "chain": "Chain Blade", "surge": "Rune Strike", "parry": "Parry", "focus": "Focus"},
       "tracker": {"trail": "Follow the Trail", "kill": "Kill Shot", "pin": "Pin Down", "finish": "Finish", "eye": "Hunter's Eye", "pack": "Pack Hunt"},
       "nightshade": {"phantom": "Phantom", "unseen": "Unseen", "throat": "Cut Throat", "reap": "Reap", "blind": "Blind", "dusk": "Dusk"},
-      "apostle": {"cleanse": "Purifying Light", "dawn": "Dawn", "sanctum": "Sanctum", "grace": "Grace", "judge": "Judgment", "sun": "Sun"},
-      "druid": {"root": "Root Cure", "rebirth": "Rebirth", "bark": "Barkskin", "grove": "Grove Breath", "spore": "Spores", "wild": "Wild"},
-      "bladesinger": {"chorus": "Chorus", "finale": "Finale", "swirl": "Swirling Edge", "crescendo": "Crescendo", "discord": "Discord", "echo": "Echo"}
+      "apostle": {"cleanse": "Purifying Light", "dawn": "Dawn", "sanctum": "Sanctum", "grace": "Grace", "judge": "Judgment", "sun": "Sunlit Mending"},
+      "druid": {"root": "Root Cure", "rebirth": "Rebirth", "bark": "Barkskin", "grove": "Deep Roots", "spore": "Spores", "wild": "Spirit Beast"},
+      "bladesinger": {"chorus": "Chorus", "finale": "Finale", "swirl": "Swirling Edge", "crescendo": "Crescendo", "discord": "Offbeat", "echo": "Echo"}
     },
     "effect": {
       "guardDrop": "Damage taken +{{percent}}%",
@@ -1233,6 +1233,39 @@
       "curseGuard": "Party curse effect −{{percent}}%",
       "charmGuard": "Party charm chance −{{percent}}%",
       "intercept": "Takes the marked blow instead (−50%)",
+      "cleave": "Single blows carry on into another foe at {{percent}}%",
+      "rage": "Damage +{{percent}}% each time hit (up to 5 a floor)",
+      "poisonFeast": "Damage +{{percent}}% to poisoned, bleeding or burning foes",
+      "pinpoint": "Damage +{{percent}}% per hit in a row on one foe (up to 4)",
+      "spellEcho": "{{percent}}% chance a spell rings out again at half power",
+      "shatter": "Damage +{{percent}}% to slowed or stunned foes",
+      "calmMind": "Damage +{{percent}}% per turn unhurt (up to 5, lost when hit)",
+      "atonement": "Heals the weakest ally for {{percent}}% of damage dealt",
+      "expose": "Struck foes take +{{percent}}% from the party (stacks 3)",
+      "requiem": "Party heals {{percent}}% of max health when a foe falls",
+      "flowStep": "After a dodge, the next blow deals +{{percent}}%",
+      "duet": "{{percent}}% chance the strongest ally joins in (60% power)",
+      "dazzle": "{{percent}}% chance a struck foe misses its next blow",
+      "hpStrike": "Adds {{percent}}% of max health to attack",
+      "rescue": "Once a floor, heals an ally under 25% for {{percent}}% of max health",
+      "remedy": "Healing potions also heal the rest of the party by {{percent}}%",
+      "headStart": "Party starts each floor with +{{percent}}% action gauge",
+      "corrode": "Struck foes lose {{percent}}% defence (up to 3 times)",
+      "skyReach": "Leaps to the back row every 3rd action; +{{percent}}% damage to it",
+      "highGround": "Damage +{{percent}}% above 70% health",
+      "emberSkin": "Foes that strike you burn for +{{value}}",
+      "runeStrike": "Every other blow deals +{{percent}}% and ignores armour",
+      "arcSplash": "{{percent}}% of each single blow arcs to every other foe",
+      "wardSteal": "Gains a shield of {{percent}}% of damage dealt (up to 30% health)",
+      "hunterMark": "Marks the first foe struck: party deals +{{percent}}% to it",
+      "rhythm": "Damage +{{percent}}% per attack (up to 6 a floor)",
+      "stagger": "Struck foes lose {{percent}}% action gauge",
+      "lastFoe": "Party deals +{{percent}}% when one foe is left",
+      "bramble": "Melee foes take {{percent}}% of the damage they deal the party",
+      "overgrowth": "Heals also shield for {{percent}}% (up to 30% health)",
+      "deepRoots": "Regeneration +{{percent}}% on allies below half health",
+      "radiant": "Heals also hurt every foe for {{percent}}%",
+      "spiritEvery": "A spirit beast strikes a foe every {{value}} actions",
       "mendEvery": "Heals the weakest ally every {{value}} actions",
       "brewEvery": "Throws a bomb every {{value}} actions (no potion used)",
       "potionPower": "Party potion effect +{{percent}}%",
@@ -1374,7 +1407,7 @@
       "strike": "Strike",
       "taunt": "Taunt",
       "guard": "Guard",
-      "slam": "Slam"
+      "slam": "Cleave"
     },
     "rogue": {
       "stab": "Stab",
@@ -1385,14 +1418,14 @@
     "archer": {
       "shot": "Shot",
       "aim": "Aim",
-      "mark": "Mark",
+      "mark": "Pinpoint",
       "volley": "Volley"
     },
     "mage": {
       "bolt": "Bolt",
       "burst": "Burst",
       "ward": "Ward",
-      "arc": "Arc"
+      "arc": "Shatter"
     },
     "cleric": {
       "smite": "Smite",
@@ -1408,7 +1441,7 @@
     },
     "dancer": {
       "step": "Step",
-      "veil": "Veil",
+      "veil": "Dazzle",
       "flourish": "Flourish",
       "encore": "Encore"
     },
@@ -1422,16 +1455,16 @@
       "toss": "Toss",
       "tincture": "Tincture",
       "flask": "Fire Flask",
-      "draught": "Vigor Draught"
+      "draught": "Stimulant"
     },
     "guardian": {"bash": "Shield Bash", "vow": "Guardian's Vow", "brace": "Brace", "breaker": "Shellbreaker"},
     "dragoon": {"lance": "Dragon Lance", "roar": "Dragon Roar", "leap": "Leap", "ember": "Ember Lance"},
-    "spellblade": {"cut": "Spell Cut", "rune": "Runecarve", "spark": "Spark", "barrier": "Mana Barrier"},
+    "spellblade": {"cut": "Spell Cut", "rune": "Runecarve", "spark": "Spark", "barrier": "Siphon Ward"},
     "tracker": {"shot": "Severing Shot", "mark": "Mark Prey", "barb": "Barbed Arrow", "stalk": "Stalk"},
     "nightshade": {"veil": "Shadow Step", "fade": "Fade", "knife": "Dark Knife", "smoke": "Smoke"},
     "apostle": {"ray": "Ray", "light": "Holy Light", "halo": "Halo", "lance": "Light Lance"},
-    "druid": {"thorn": "Thorn", "bloom": "Bloom", "sap": "Sap", "vine": "Vines"},
-    "bladesinger": {"verse": "Clear Verse", "refrain": "Refrain", "twirl": "Blade Twirl", "hush": "Hush"}
+    "druid": {"thorn": "Thorn", "bloom": "Bloom", "sap": "Sap", "vine": "Bramble"},
+    "bladesinger": {"verse": "Clear Verse", "refrain": "Refrain", "twirl": "Blade Rhythm", "hush": "Hush"}
   },
   "gear": {
     "warrior": {
@@ -2572,6 +2605,13 @@
     "burn": "{{actor}} takes {{amount}} burn damage.",
     "thorns": "{{actor}}’s thorns deal {{amount}} damage to {{target}}.",
     "counter": "{{actor}} counters.",
+    "rescue": "{{actor}} pulls {{target}} back from the brink!",
+    "echo": "{{actor}}'s spell echoes!",
+    "duet": "{{actor}} and {{target}} strike together!",
+    "spirit": "{{actor}}'s spirit beast pounces!",
+    "dazzle": "{{target}} is dazzled",
+    "prey": "{{actor}} marks {{target}} as prey",
+    "radiant": "{{actor}}'s light sears the foes",
     "twin": "{{actor}} strikes again.",
     "enrage": "{{actor}} enrages.",
     "purge": "{{actor}} clears weaken and slow.",

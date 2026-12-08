@@ -1,5 +1,23 @@
 {
   "maxParty": 5,
+  "signature": {
+    "_comment": "Class-unique skill effects (Docs/skills.md 직업 고유 효과): stack caps and fixed powers.",
+    "rageCap": 5,
+    "pinpointCap": 4,
+    "calmCap": 5,
+    "exposeCap": 3,
+    "rhythmCap": 6,
+    "corrodeCap": 3,
+    "duetPower": 0.6,
+    "echoPower": 0.5,
+    "rescueBelow": 0.25,
+    "highGroundAbove": 0.7,
+    "wardCap": 0.3,
+    "overgrowthCap": 0.3,
+    "spiritPower": 2,
+    "deepRootsBelow": 0.5,
+    "skyReachEvery": 3
+  },
   "frontRowSize": 2,
   "backRowSize": 3,
   "gaugeThreshold": 100,

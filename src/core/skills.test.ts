@@ -59,11 +59,12 @@ describe('skill effects in battle', () => {
   })
 
   it('guards, sweeps and weakens when learned', () => {
-    const warrior = createHeroUnit({ hero: hero('w', 'warrior', 8, [ids('warrior')[0]!, 'warrior.guard', 'warrior.slam']), row: 'front' }, 0)
+    const warrior = createHeroUnit({ hero: hero('w', 'warrior', 8, [ids('warrior')[0]!, 'warrior.guard']), row: 'front' }, 0)
     expect(warrior.guard).toBeGreaterThan(0)
-    expect(warrior.volleyEvery).toBeGreaterThan(0)
+    const archer = createHeroUnit({ hero: hero('a', 'archer', 8, [ids('archer')[0]!, 'archer.volley']), row: 'front' }, 1)
+    expect(archer.volleyEvery).toBeGreaterThan(0)
     const log: LogEntry[] = []
-    simulateFloor([warrior], ['wolf', 'wolf', 'boar'], DEFAULT_TACTICS, createRng(2), log, 1)
+    simulateFloor([archer], ['wolf', 'wolf', 'boar'], DEFAULT_TACTICS, createRng(2), log, 1)
     expect(log.some((entry) => entry.key === 'log.volley')).toBe(true)
     const rogue = createHeroUnit({ hero: hero('r', 'rogue', 8, [ids('rogue')[0]!, 'rogue.poison']), row: 'front' }, 0)
     expect(rogue.weaken).toBeGreaterThan(0)

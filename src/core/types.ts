@@ -103,6 +103,41 @@ export type SkillEffect = {
   mendEvery?: number
   brewEvery?: number
   potionPower?: number
+  // Class-unique effects that replace skills several classes shared
+  // (Docs/skills.md "직업 고유 효과", 2026-12-08).
+  cleave?: number
+  rage?: number
+  poisonFeast?: number
+  pinpoint?: number
+  spellEcho?: number
+  shatter?: number
+  calmMind?: number
+  atonement?: number
+  expose?: number
+  requiem?: number
+  flowStep?: number
+  duet?: number
+  dazzle?: number
+  hpStrike?: number
+  rescue?: number
+  remedy?: number
+  headStart?: number
+  corrode?: number
+  skyReach?: number
+  highGround?: number
+  emberSkin?: number
+  runeStrike?: number
+  arcSplash?: number
+  wardSteal?: number
+  hunterMark?: number
+  rhythm?: number
+  stagger?: number
+  lastFoe?: number
+  bramble?: number
+  overgrowth?: number
+  deepRoots?: number
+  radiant?: number
+  spiritEvery?: number
 }
 
 // A condition on a skill: when it holds as the party sets out, `bonus` adds on (Docs/identity.md 5a).
