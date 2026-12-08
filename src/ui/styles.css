@@ -3390,14 +3390,20 @@ button.chip {
 /* A branch's ultimate under its mastery (Docs/ultimates.md, 2026-12-08). */
 .ultimate-row {
   display: flex;
+  flex-direction: column;
   gap: 8px;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   margin-top: 6px;
   padding: 8px;
   border: 1px dashed rgba(201, 150, 46, 0.7);
   border-radius: 8px;
   background: rgba(226, 179, 64, 0.08);
+}
+
+/* The status or lesson button sits under the text so a long chip
+   doesn't squeeze the description into a narrow column. */
+.ultimate-row .skill-row-actions {
+  justify-content: flex-start;
 }
 
 .ultimate-row.held {
