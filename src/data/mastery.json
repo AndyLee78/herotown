@@ -30,6 +30,18 @@
     "starfall_forest": "underLevel",
     "mirror_maze": "small",
     "world_root": "noHealer",
-    "time_tomb": "underLevel"
+    "time_tomb": "underLevel",
+    "oath_hall": "small",
+    "blood_marsh": "noHealer",
+    "glass_desert": "underLevel",
+    "spore_hollow": "young",
+    "ancestor_crypt": "small",
+    "storm_sea": "noHealer",
+    "dragon_grave": "underLevel",
+    "moon_temple": "young",
+    "hollow_gate": "small",
+    "nightmare_garden": "noHealer",
+    "hollow_throne": "underLevel",
+    "first_village": "young"
   }
 }

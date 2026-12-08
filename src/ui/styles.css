@@ -1536,6 +1536,12 @@ button,
 .tier-12 { color: #9fe8d8; background: #0e2a30; }
 .tier-13 { color: #c8c8ff; background: #16163a; }
 .tier-14 { color: #ffe27a; background: #3a1418; }
+.tier-15 { color: #f4e4c0; background: #4a3a20; }
+.tier-16 { color: #fff2c8; background: #8a5a1a; }
+.tier-17 { color: #d8e8ff; background: #2a3448; }
+.tier-18 { color: #ffb4a0; background: #3a1a2a; }
+.tier-19 { color: #e6d4ff; background: #1e1030; }
+.tier-20 { color: #ffffff; background: linear-gradient(135deg, #1a0e2e, #5a1e4a); }
 
 .summary {
   flex-direction: row;

@@ -3,7 +3,8 @@ import { createHeroUnit, simulateFloor } from './combat'
 import { dungeonById, dungeons, monsterById, progression } from './data'
 import { DEFAULT_TACTICS, defeatReason, runDungeon, tenseDungeon } from './dungeon'
 import { createHero } from './hero'
-import { kitted, preparedLoadout, starterParties, starterWinRates, winRate } from '../../tools/curve'
+import { levelLimit, VISITOR_POTENTIAL_MAX } from './growth'
+import { familyKitted, kitted, preparedLoadout, starterParties, starterWinRates, winRate } from '../../tools/curve'
 import { createRng } from './rng'
 import type { ClassId, Hero, PartyMember, Row, Stats, Tactics } from './types'
 
@@ -122,6 +123,13 @@ describe('dungeon battles', () => {
     for (const dungeon of dungeons) {
       const level = dungeon.recommendedLevel
       const tense = tenseDungeon(dungeon)
+      // Past what inn visitors reach (tiers 15–20, Docs/tiers-20.md) the party
+      // is a family one, born with the potential and awakened. Its gate is the
+      // ordeals and the potential, so no lower bound three levels down.
+      if (level > levelLimit(VISITOR_POTENTIAL_MAX)) {
+        expect(starterWinRates(parties, dungeon.id, level, familyKitted(level, preparedLoadout(dungeon.id, level)), 3).median, dungeon.id).toBeGreaterThanOrEqual(0.5)
+        continue
+      }
       if (dungeon.floors.some((floor) => floor.monsters.some(tested))) {
         const prepared = preparedLoadout(dungeon.id, level)
         expect(starterWinRates(parties, dungeon.id, level, tense ? kitted(level, prepared) : prepared, 3).median, dungeon.id).toBeGreaterThanOrEqual(0.5)

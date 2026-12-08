@@ -53,7 +53,7 @@ describe('bloodline trials', () => {
     // At grade 2 one line answers every trial it fits.
     expect(solvedOrdeals([answerer('mage', { main: strand('arcane', 2) })], { ...pair, grade: 2 })).toEqual(['ironwall', 'mindControl'])
     // The deepest dungeons ask five lines.
-    const root = dungeonById('world_root').floors.at(-1)!.ordeals!
+    const root = dungeonById('hollow_throne').floors.at(-1)!.ordeals!
     expect(root).toMatchObject({ grade: 3 })
     expect(root.ids).toHaveLength(5)
     const five: Answerer[] = (['steel', 'melody', 'hawk', 'radiance', 'shadow'] as BloodlineId[]).map((line) => answerer('warrior', { main: strand(line, 3) }))

@@ -461,6 +461,107 @@ const HUMANOIDS: Record<string, Omit<BodySpec, 'head' | 'stoop' | 'style' | 'bea
     stoop: 0.08,
     scale: 1.05,
   },
+  // Tiers 15-20 (Docs/tiers-20.md).
+  oath_knight: {
+    outfit: { body: '#6a7078', trim: '#d9b54a', pants: '#4a5058', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+    skin: '#9aa0a8',
+    eye: '#9fd8ff',
+    eyeGlow: true,
+    hair: null,
+    scale: 1.2,
+  },
+  oathbreaker: {
+    outfit: { body: '#2a2e36', trim: '#c0392b', pants: '#1a1e24', weapon: 'sword', pads: true, robe: true, hat: 'helmet' },
+    skin: '#6a7078',
+    eye: '#ff4b4b',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    scale: 1.75,
+  },
+  marsh_hag: {
+    outfit: { body: '#3a4a2a', trim: '#c0392b', pants: '#2a3a1e', weapon: 'staff', robe: true, hat: 'hood' },
+    skin: '#8a9a6a',
+    eye: '#ff6a5a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.06,
+    scale: 1.0,
+  },
+  blood_queen: {
+    outfit: { body: '#5a1418', trim: '#ff6a5a', pants: '#3a0c10', weapon: 'scepter', robe: true, hat: 'crown' },
+    skin: '#c88a8a',
+    eye: '#ff4b4b',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: '#f0e8ff',
+    style: 'long',
+    scale: 1.7,
+  },
+  ancestor_shade: {
+    outfit: { body: '#2a3a5a', trim: '#bfe4ff', pants: '#1e2a42', weapon: 'tome', robe: true, hat: 'hood' },
+    skin: '#8aa0c0',
+    eye: '#bfe4ff',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.06,
+    scale: 1.05,
+  },
+  first_king: {
+    outfit: { body: '#1e2434', trim: '#ffe27a', pants: '#141a26', weapon: 'sword', pads: true, robe: true, hat: 'crown' },
+    skin: '#6a7a9a',
+    eye: '#bfe4ff',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    scale: 1.8,
+  },
+  dragon_cultist: {
+    outfit: { body: '#4a1a14', trim: '#ffb04a', pants: '#2e100c', weapon: 'staff', robe: true, hat: 'hood' },
+    skin: '#c89a7a',
+    eye: '#ffb04a',
+    eyeGlow: true,
+    hair: null,
+    style: 'bald',
+    stoop: 0.06,
+    scale: 1.05,
+  },
+  moon_priestess: {
+    outfit: { body: '#c8d0e8', trim: '#9fb4ff', pants: '#8a94b0', weapon: 'fan', robe: true, hat: 'hood' },
+    skin: '#e6eaf6',
+    eye: '#c8d8ff',
+    eyeGlow: true,
+    hair: '#f0e8ff',
+    style: 'long',
+    scale: 1.05,
+  },
+  null_knight: {
+    outfit: { body: '#1a1424', trim: '#9b6bff', pants: '#120e1a', weapon: 'shieldsword', pads: true, hat: 'helmet' },
+    skin: '#3a304a',
+    eye: '#c79bff',
+    eyeGlow: true,
+    hair: null,
+    scale: 1.25,
+  },
+  echo_hero: {
+    outfit: { body: '#c8c0b0', trim: '#ffffff', pants: '#9a9284', weapon: 'sword', scarf: true, hat: 'hood' },
+    skin: '#e6e0d4',
+    eye: '#ffffff',
+    eyeGlow: true,
+    hair: null,
+    scale: 1.0,
+  },
+  fallen_founder: {
+    outfit: { body: '#3a2a1a', trim: '#9b6bff', pants: '#2a1e12', weapon: 'mace', pads: true, robe: true, hat: 'crown' },
+    skin: '#7a6a5a',
+    eye: '#c79bff',
+    eyeGlow: true,
+    eyeSize: 1.5,
+    hair: null,
+    scale: 1.8,
+  },
 }
 
 export function buildEnemy(refId: string): Actor {
@@ -606,6 +707,57 @@ export function buildEnemy(refId: string): Actor {
       return wispOf({ core: '#4a3e2a', inner: '#ffe27a', a: '#d9b54a', b: '#8a7a5a', c: '#e8d48a' })
     case 'time_keeper':
       return grown(golemOf({ body: '#6a5022', crack: '#9fd8ff', head: '#8a6a2e', limb: '#5a421a', foot: '#4a3614', moss: '#ffe27a', eye: '#9fd8ff' }), 1.85)
+    // Tiers 15-20 (Docs/tiers-20.md).
+    case 'seal_spirit':
+      return wispOf({ core: '#d9b54a', inner: '#ffffff', a: '#ffe27a', b: '#c8b070', c: '#fff4c8' })
+    case 'blood_leech':
+      return beast({ fur: '#5a1418', belly: '#c0392b', eye: '#ffb04a', legHeight: 0.1, size: 1.2, ears: 'small' })
+    case 'glass_scorpion':
+      return grown(spiderOf({ body: '#9fd8e8', back: '#e6f8ff', mark: '#ffe27a', eye: '#ff6a3a', leg: '#7ab8c8' }), 1.25)
+    case 'mirage_djinn':
+      return wispOf({ core: '#e8a84a', inner: '#fff4c8', a: '#ffd27a', b: '#ff8a3d', c: '#fff8e0' })
+    case 'sun_colossus':
+      return grown(golemOf({ body: '#c8a060', crack: '#fff2a0', head: '#d8b070', limb: '#a88040', foot: '#8a6a30', moss: '#9fd8e8', eye: '#ffffff' }), 1.9)
+    case 'spore_beast':
+      return beast({ fur: '#5a4a6a', belly: '#b6e86a', eye: '#e8ff6a', legHeight: 0.22, size: 1.1, ears: 'round' })
+    case 'mycelium_walker':
+      return golemOf({ body: '#a89a8a', crack: '#d8c8ff', head: '#c8b8a8', limb: '#8a7a6a', foot: '#6a5a4a', moss: '#b6e86a', eye: '#ffffff' })
+    case 'spore_mother':
+      return grown(spiderOf({ body: '#6a4a7a', back: '#c8a0e8', mark: '#b6e86a', eye: '#e8ff6a', leg: '#4a3a5a' }), 1.7)
+    case 'grave_hound':
+      return beast({ fur: '#5a6070', belly: '#bfe4ff', eye: '#bfe4ff', legHeight: 0.3, size: 1.05, ears: 'pointed' })
+    case 'storm_serpent':
+      return beast({ fur: '#1e4a5a', belly: '#9fe8e8', eye: '#ffe27a', legHeight: 0.08, size: 1.35, ears: 'small' })
+    case 'storm_gull':
+      return flyerOf({ body: '#c8d0d8', belly: '#ffffff', tail: '#8a96a2', head: '#e6eaee', snout: '#ffb04a', horn: '#8a96a2', wing: '#a8b4c0', wing2: '#ffffff', glow: '#9fd8ff', eye: '#1a1a1a' })
+    case 'deep_lord':
+      return grown(beast({ fur: '#0e2a42', belly: '#4ab8c8', eye: '#bff4e8', legHeight: 0.12, size: 1.4, ears: 'small', tusks: true }), 1.7)
+    case 'bone_drake':
+      return flyerOf({ body: '#d8d0c0', belly: '#a89a88', tail: '#c8c0b0', head: '#e8e0d0', snout: '#8a7a6a', horn: '#6a5a4a', wing: '#b8b0a0', wing2: '#5a4a6a', glow: '#9b6bff', eye: '#9b6bff' })
+    case 'dracolich':
+      return grown(flyerOf({ body: '#c8c0b0', belly: '#5a4a6a', tail: '#a89a88', head: '#d8d0c0', snout: '#3a2e4a', horn: '#2a1e3a', wing: '#4a3a5a', wing2: '#9b6bff', glow: '#c79bff', eye: '#c79bff' }), 2)
+    case 'lunar_wolf':
+      return beast({ fur: '#c8d0e8', belly: '#ffffff', eye: '#9fb4ff', legHeight: 0.32, size: 1.1, ears: 'pointed' })
+    case 'eclipse_avatar':
+      return grown(wispOf({ core: '#14101e', inner: '#ffe27a', a: '#3a2e4a', b: '#ffb04a', c: '#1e1a2a' }), 1.8)
+    case 'hollow_wraith':
+      return wispOf({ core: '#1a1024', inner: '#c79bff', a: '#4a2a6a', b: '#2a1a3a', c: '#9b6bff' })
+    case 'gatekeeper':
+      return grown(golemOf({ body: '#1e1a24', crack: '#9b6bff', head: '#2a2434', limb: '#16121c', foot: '#100c14', moss: '#c79bff', eye: '#ffffff' }), 1.9)
+    case 'thorn_doll':
+      return golemOf({ body: '#8a6a5a', crack: '#ff9ab4', head: '#e8d0c0', limb: '#6a4a3a', foot: '#4a3a2a', moss: '#6a8a3a', eye: '#1a1a1a' })
+    case 'dream_eater':
+      return flyerOf({ body: '#6a5a8a', belly: '#e0c8ff', tail: '#4a3a6a', head: '#7a6a9a', snout: '#e0c8ff', horn: '#3a2a5a', wing: '#8a7aaa', wing2: '#ffc8f0', glow: '#ffc8f0', eye: '#ffffff' })
+    case 'nightmare_queen':
+      return grown(spiderOf({ body: '#1a0e1e', back: '#5a1e4a', mark: '#ff6ab4', eye: '#ff6ab4', leg: '#120a14' }), 1.75)
+    case 'hollow_spawn':
+      return beast({ fur: '#16121e', belly: '#6a4a9a', eye: '#ffffff', legHeight: 0.24, size: 1.15, ears: 'pointed', tusks: true })
+    case 'star_devourer':
+      return wispOf({ core: '#0a0814', inner: '#ffffff', a: '#ffe27a', b: '#4a3a7a', c: '#c8c8ff' })
+    case 'hollow_king':
+      return grown(golemOf({ body: '#0e0a14', crack: '#ffffff', head: '#1a1424', limb: '#0a0810', foot: '#06040a', moss: '#9b6bff', eye: '#ffffff' }), 2)
+    case 'ruin_sentinel':
+      return golemOf({ body: '#7a7468', crack: '#d9b54a', head: '#8a8478', limb: '#6a6458', foot: '#5a5448', moss: '#7ab84a', eye: '#ffe27a' })
     default:
       return blob('#c96b6b', '#d98f8f', 1)
   }

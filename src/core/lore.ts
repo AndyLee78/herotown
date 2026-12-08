@@ -15,6 +15,8 @@ export const STORY_DUNGEONS = [
   'frost_pass', 'ember_forge', 'sky_ruins', 'demon_throne',
   // The late dungeons go on past the throne (Docs/combat-depth.md 4).
   'sunken_capital', 'starfall_forest', 'world_root',
+  // Tiers 15-20, chapters 13-18 (Docs/tiers-20.md).
+  'oath_hall', 'glass_desert', 'ancestor_crypt', 'dragon_grave', 'hollow_gate', 'hollow_throne',
 ] as const
 export type StoryDungeon = (typeof STORY_DUNGEONS)[number]
 

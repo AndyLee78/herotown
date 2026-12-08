@@ -20,8 +20,8 @@ const row = (goal: string) => {
 }
 console.log(`Seeds 1–${seeds}; ${days} days; parties ${process.env.SIM_PARTIES ?? 1}; spendEarly ${process.env.SIM_SPEND_EARLY ? 'yes' : 'no'}`)
 console.table(Array.from({ length: 9 }, (_, index) => row(`town ${index + 2}`)))
-console.table(Array.from({ length: 14 }, (_, index) => row(`tier ${index + 1}`)))
-console.table(Array.from({ length: 12 }, (_, index) => row(`chapter ${index + 1}`)))
+console.table(Array.from({ length: 20 }, (_, index) => row(`tier ${index + 1}`)))
+console.table(Array.from({ length: 18 }, (_, index) => row(`chapter ${index + 1}`)))
 console.table(['marriage', 'birth', 'coming of age', 'retirement', 'hall legend'].map(row))
 console.table(['house 1', '5 houses', 'estate 3', 'estate 5', 'line 2', 'blood class', 'blood class adult', '3 lines at 2', 'line 3', 'adult line 3', '5 lines at 3'].map(row))
 console.table(runs.map(({ state }, index) => ({ seed: index + 1, houses: (state.houses ?? []).map((house) => `${house.bloodline}${house.estate}`).join(' '), lines: Object.entries(state.roster.filter((hero) => hero.condition !== 'dead').flatMap((hero) => [hero.blood?.main, hero.blood?.side]).reduce((acc, strand) => strand ? { ...acc, [strand.id]: Math.max(acc[strand.id] ?? 0, strand.level) } : acc, {} as Record<string, number>)).map(([id, level]) => `${id}${level}`).join(' '), roster: state.roster.length })))

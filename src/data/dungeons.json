@@ -802,7 +802,7 @@
       "id": "starfall_forest",
       "tier": 13,
       "unlockTown": 10,
-      "recommendedLevel": 48,
+      "recommendedLevel": 47,
       "monsterScale": 5.12,
       "betweenHeal": 0.25,
       "gold": 560,
@@ -846,7 +846,7 @@
       "tier": 13,
       "side": true,
       "unlockTown": 10,
-      "recommendedLevel": 48,
+      "recommendedLevel": 47,
       "monsterScale": 6.51,
       "betweenHeal": 0.25,
       "gold": 560,
@@ -889,7 +889,7 @@
       "id": "world_root",
       "tier": 14,
       "unlockTown": 10,
-      "recommendedLevel": 52,
+      "recommendedLevel": 50,
       "monsterScale": 6.32,
       "betweenHeal": 0.25,
       "gold": 650,
@@ -919,13 +919,11 @@
           ],
           "ordeals": {
             "ids": [
-              "ironwall",
-              "mindControl",
               "undying",
               "deepCurse",
-              "shadowVeil"
+              "mindControl"
             ],
-            "grade": 3
+            "grade": 2
           }
         }
       ]
@@ -935,7 +933,7 @@
       "tier": 14,
       "side": true,
       "unlockTown": 10,
-      "recommendedLevel": 52,
+      "recommendedLevel": 50,
       "monsterScale": 4.15,
       "betweenHeal": 0.25,
       "gold": 650,
@@ -962,6 +960,578 @@
           "monsters": [
             "time_keeper",
             "sand_wraith"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "shadowVeil",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "oath_hall",
+      "tier": 15,
+      "unlockTown": 10,
+      "recommendedLevel": 53,
+      "monsterScale": 11,
+      "betweenHeal": 0.25,
+      "gold": 730,
+      "xp": 770,
+      "floors": [
+        {
+          "monsters": [
+            "oath_knight",
+            "oath_knight",
+            "seal_spirit"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "oath_knight",
+            "oath_knight",
+            "seal_spirit",
+            "seal_spirit"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "oathbreaker",
+            "seal_spirit"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "undying",
+              "deepCurse",
+              "mindControl"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "blood_marsh",
+      "tier": 15,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 53,
+      "monsterScale": 13.5,
+      "betweenHeal": 0.25,
+      "gold": 730,
+      "xp": 770,
+      "floors": [
+        {
+          "monsters": [
+            "blood_leech",
+            "blood_leech",
+            "marsh_hag"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "blood_leech",
+            "blood_leech",
+            "marsh_hag",
+            "marsh_hag"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "blood_queen",
+            "marsh_hag"
+          ],
+          "ordeals": {
+            "ids": [
+              "undying",
+              "deepCurse",
+              "shadowVeil",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "glass_desert",
+      "tier": 16,
+      "unlockTown": 10,
+      "recommendedLevel": 55,
+      "monsterScale": 7.5,
+      "betweenHeal": 0.25,
+      "gold": 810,
+      "xp": 850,
+      "floors": [
+        {
+          "monsters": [
+            "glass_scorpion",
+            "glass_scorpion",
+            "mirage_djinn"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "glass_scorpion",
+            "glass_scorpion",
+            "mirage_djinn",
+            "mirage_djinn"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "sun_colossus",
+            "mirage_djinn"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "mindControl",
+              "undying",
+              "deepCurse",
+              "shadowVeil"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "spore_hollow",
+      "tier": 16,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 55,
+      "monsterScale": 10.2,
+      "betweenHeal": 0.25,
+      "gold": 810,
+      "xp": 850,
+      "floors": [
+        {
+          "monsters": [
+            "spore_beast",
+            "spore_beast",
+            "mycelium_walker"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "spore_beast",
+            "spore_beast",
+            "mycelium_walker",
+            "mycelium_walker"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "spore_mother",
+            "mycelium_walker"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "undying",
+              "deepCurse",
+              "shadowVeil",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ancestor_crypt",
+      "tier": 17,
+      "unlockTown": 10,
+      "recommendedLevel": 57,
+      "monsterScale": 11,
+      "betweenHeal": 0.25,
+      "gold": 890,
+      "xp": 930,
+      "floors": [
+        {
+          "monsters": [
+            "grave_hound",
+            "grave_hound",
+            "ancestor_shade"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "grave_hound",
+            "grave_hound",
+            "ancestor_shade",
+            "ancestor_shade"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "undying"
+            ],
+            "grade": 3
+          }
+        },
+        {
+          "monsters": [
+            "first_king",
+            "ancestor_shade"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "mindControl",
+              "deepCurse",
+              "shadowVeil"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "storm_sea",
+      "tier": 17,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 57,
+      "monsterScale": 13,
+      "betweenHeal": 0.25,
+      "gold": 890,
+      "xp": 930,
+      "floors": [
+        {
+          "monsters": [
+            "storm_serpent",
+            "storm_serpent",
+            "storm_gull"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "storm_serpent",
+            "storm_serpent",
+            "storm_gull",
+            "storm_gull"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "mindControl"
+            ],
+            "grade": 3
+          }
+        },
+        {
+          "monsters": [
+            "deep_lord",
+            "storm_gull"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "undying",
+              "deepCurse",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "dragon_grave",
+      "tier": 18,
+      "unlockTown": 10,
+      "recommendedLevel": 59,
+      "monsterScale": 10.5,
+      "betweenHeal": 0.25,
+      "gold": 970,
+      "xp": 1010,
+      "floors": [
+        {
+          "monsters": [
+            "bone_drake",
+            "bone_drake",
+            "dragon_cultist"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "bone_drake",
+            "bone_drake",
+            "dragon_cultist",
+            "dragon_cultist"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "deepCurse"
+            ],
+            "grade": 3
+          }
+        },
+        {
+          "monsters": [
+            "dracolich",
+            "dragon_cultist"
+          ],
+          "ordeals": {
+            "ids": [
+              "undying",
+              "mindControl",
+              "shadowVeil"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "moon_temple",
+      "tier": 18,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 59,
+      "monsterScale": 10.3,
+      "betweenHeal": 0.25,
+      "gold": 970,
+      "xp": 1010,
+      "floors": [
+        {
+          "monsters": [
+            "lunar_wolf",
+            "lunar_wolf",
+            "moon_priestess"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "lunar_wolf",
+            "lunar_wolf",
+            "moon_priestess",
+            "moon_priestess"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "mindControl",
+              "shadowVeil"
+            ],
+            "grade": 3
+          }
+        },
+        {
+          "monsters": [
+            "eclipse_avatar",
+            "moon_priestess"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "undying",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollow_gate",
+      "tier": 19,
+      "unlockTown": 10,
+      "recommendedLevel": 62,
+      "monsterScale": 7.5,
+      "betweenHeal": 0.25,
+      "gold": 1050,
+      "xp": 1090,
+      "floors": [
+        {
+          "monsters": [
+            "null_knight",
+            "null_knight",
+            "hollow_wraith"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "null_knight",
+            "null_knight",
+            "hollow_wraith",
+            "hollow_wraith"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "deepCurse"
+            ],
+            "grade": 2
+          }
+        },
+        {
+          "monsters": [
+            "gatekeeper",
+            "hollow_wraith"
+          ],
+          "ordeals": {
+            "ids": [
+              "undying",
+              "mindControl",
+              "shadowVeil"
+            ],
+            "grade": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "nightmare_garden",
+      "tier": 19,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 62,
+      "monsterScale": 14,
+      "betweenHeal": 0.25,
+      "gold": 1050,
+      "xp": 1090,
+      "floors": [
+        {
+          "monsters": [
+            "thorn_doll",
+            "thorn_doll",
+            "dream_eater"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "thorn_doll",
+            "thorn_doll",
+            "dream_eater",
+            "dream_eater"
+          ],
+          "trapChance": 0.25,
+          "ordeals": {
+            "ids": [
+              "undying",
+              "dragonFire"
+            ],
+            "grade": 2
+          }
+        },
+        {
+          "monsters": [
+            "nightmare_queen",
+            "dream_eater"
+          ],
+          "ordeals": {
+            "ids": [
+              "mindControl",
+              "deepCurse",
+              "shadowVeil"
+            ],
+            "grade": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollow_throne",
+      "tier": 20,
+      "unlockTown": 10,
+      "recommendedLevel": 65,
+      "monsterScale": 7.2,
+      "betweenHeal": 0.25,
+      "gold": 1130,
+      "xp": 1170,
+      "floors": [
+        {
+          "monsters": [
+            "hollow_spawn",
+            "hollow_spawn",
+            "star_devourer"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "hollow_spawn",
+            "hollow_spawn",
+            "star_devourer",
+            "star_devourer"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "hollow_king",
+            "star_devourer"
+          ],
+          "ordeals": {
+            "ids": [
+              "ironwall",
+              "mindControl",
+              "undying",
+              "deepCurse",
+              "shadowVeil"
+            ],
+            "grade": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "first_village",
+      "tier": 20,
+      "side": true,
+      "unlockTown": 10,
+      "recommendedLevel": 65,
+      "monsterScale": 11.5,
+      "betweenHeal": 0.25,
+      "gold": 1130,
+      "xp": 1170,
+      "floors": [
+        {
+          "monsters": [
+            "ruin_sentinel",
+            "ruin_sentinel",
+            "echo_hero"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "ruin_sentinel",
+            "ruin_sentinel",
+            "echo_hero",
+            "echo_hero"
+          ],
+          "trapChance": 0.25
+        },
+        {
+          "monsters": [
+            "fallen_founder",
+            "echo_hero"
           ],
           "ordeals": {
             "ids": [

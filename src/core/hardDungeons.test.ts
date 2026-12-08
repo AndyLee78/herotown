@@ -22,9 +22,10 @@ const member = (id: string, classId: ClassId, row: 'front' | 'back', level: numb
   ({ row, hero: createHero({ id, name: id, gender: 'male', classId, age: 25, potentials: stats, level, training: level - 1 }) })
 
 describe('late dungeons', () => {
-  it('adds a main and a side dungeon on each of tiers 12 to 14', () => {
-    expect(late.map((entry) => [entry.tier, Boolean(entry.side)])).toEqual([[12, false], [12, true], [13, false], [13, true], [14, false], [14, true]])
-    expect(late.map((entry) => entry.recommendedLevel)).toEqual([44, 44, 48, 48, 52, 52])
+  it('adds a main and a side dungeon on each of tiers 12 to 20', () => {
+    // Tiers 15-20 came with the generations (Docs/tiers-20.md).
+    expect(late.map((entry) => [entry.tier, Boolean(entry.side)])).toEqual([12, 13, 14, 15, 16, 17, 18, 19, 20].flatMap((tier) => [[tier, false], [tier, true]]))
+    expect(late.map((entry) => entry.recommendedLevel)).toEqual([44, 47, 50, 53, 55, 57, 59, 62, 65].flatMap((level) => [level, level]))
     for (const dungeon of late) {
       expect(dungeon.unlockTown).toBe(10)
       expect(villageRules.drops[dungeon.id as keyof typeof villageRules.drops], dungeon.id).toBeDefined()
@@ -65,8 +66,9 @@ describe('late dungeons', () => {
   })
 
   it('carries the story on through the main dungeons', () => {
-    expect(STORY_DUNGEONS.slice(-3)).toEqual(['sunken_capital', 'starfall_forest', 'world_root'])
-    for (const id of ['sunken_capital', 'starfall_forest', 'world_root']) {
+    const late = ['sunken_capital', 'starfall_forest', 'world_root', 'oath_hall', 'glass_desert', 'ancestor_crypt', 'dragon_grave', 'hollow_gate', 'hollow_throne']
+    expect(STORY_DUNGEONS.slice(-late.length)).toEqual(late)
+    for (const id of late) {
       for (const locale of [ko, en]) expect((locale.lore.clear as Record<string, { title?: string }>)[id]?.title, id).toBeTruthy()
     }
   })

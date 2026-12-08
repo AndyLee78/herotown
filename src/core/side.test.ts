@@ -11,8 +11,8 @@ const now = 1_800_000_000_000
 const sides = dungeons.filter((entry) => entry.side)
 
 describe('side dungeons', () => {
-  it('adds one to every tier from 4 to 14', () => {
-    expect(sides.map((entry) => entry.tier)).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+  it('adds one to every tier from 4 to 20', () => {
+    expect(sides.map((entry) => entry.tier)).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
     for (const side of sides) {
       const main = dungeons.find((entry) => entry.tier === side.tier && !entry.side)!
       expect(side.recommendedLevel).toBe(main.recommendedLevel)

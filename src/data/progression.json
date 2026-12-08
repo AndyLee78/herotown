@@ -1,7 +1,7 @@
 {
   "trainingBonus": 1,
-  "maxTraining": 40,
-  "statCap": 100,
+  "maxTraining": 67,
+  "statCap": 140,
   "visitorCount": 5,
   "visitorAgeMin": 16,
   "visitorAgeMax": 36,

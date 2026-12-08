@@ -1,6 +1,7 @@
 import { classById, dungeonById } from './data'
 import type { GameState, PartyPreset } from './game'
 import { gearNeed } from './gearAdvice'
+import { VISITOR_POTENTIAL_MAX, levelLimit } from './growth'
 import { ordealChecks, scoutReport } from './intel'
 import { isNest } from './nest'
 import type { GearGrade, Hero } from './types'
@@ -12,7 +13,7 @@ import type { GearGrade, Hero } from './types'
 
 export type PrepScreen = 'training' | 'editor' | 'smith' | 'scout' | 'houses' | 'alchemy'
 export type PrepItem = {
-  id: 'ordeals' | 'level' | 'roles' | 'gear' | 'threats' | 'potion'
+  id: 'ordeals' | 'potential' | 'level' | 'roles' | 'gear' | 'threats' | 'potion'
   done: boolean
   have: number
   need: number
@@ -30,6 +31,11 @@ export function dungeonPrep(state: GameState, dungeonId: string, heroes: readonl
   if (ordeals.length) {
     const solved = ordeals.filter((entry) => entry.solved).length
     items.push({ id: 'ordeals', done: solved === ordeals.length, have: solved, need: ordeals.length, screen: 'houses' })
+  }
+  // Past what an inn hero can reach, the level asks for a family's potential (Docs/tiers-20.md).
+  if (dungeon.recommendedLevel > levelLimit(VISITOR_POTENTIAL_MAX)) {
+    const able = heroes.filter((hero) => levelLimit(hero.potential) >= dungeon.recommendedLevel).length
+    items.push({ id: 'potential', done: able === heroes.length, have: able, need: heroes.length, screen: 'houses' })
   }
   const average = Math.floor(heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length)
   items.push({ id: 'level', done: average >= dungeon.recommendedLevel, have: average, need: dungeon.recommendedLevel, screen: 'training' })

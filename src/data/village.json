@@ -138,7 +138,19 @@
     "starfall_forest": {"material": "crystal", "amount": 24, "fame": 140, "wood": 26, "herb": 16, "iron": 12},
     "mirror_maze": {"material": "crystal", "amount": 26, "fame": 140, "stone": 24, "iron": 14, "bone": 10},
     "world_root": {"material": "herb", "amount": 26, "fame": 160, "wood": 32, "crystal": 16, "bone": 14},
-    "time_tomb": {"material": "bone", "amount": 26, "fame": 160, "stone": 28, "iron": 16, "crystal": 14}
+    "time_tomb": {"material": "bone", "amount": 26, "fame": 160, "stone": 28, "iron": 16, "crystal": 14},
+    "oath_hall": {"material": "herb", "amount": 28, "fame": 180, "bone": 32, "stone": 18, "crystal": 16},
+    "blood_marsh": {"material": "bone", "amount": 28, "fame": 180, "stone": 32, "crystal": 18, "iron": 16},
+    "glass_desert": {"material": "stone", "amount": 30, "fame": 200, "crystal": 34, "iron": 20, "wood": 18},
+    "spore_hollow": {"material": "crystal", "amount": 30, "fame": 200, "herb": 34, "bone": 20, "stone": 18},
+    "ancestor_crypt": {"material": "iron", "amount": 32, "fame": 220, "bone": 36, "stone": 22, "crystal": 20},
+    "storm_sea": {"material": "wood", "amount": 32, "fame": 220, "stone": 36, "crystal": 22, "iron": 20},
+    "dragon_grave": {"material": "herb", "amount": 34, "fame": 240, "bone": 38, "stone": 24, "crystal": 22},
+    "moon_temple": {"material": "bone", "amount": 34, "fame": 240, "stone": 38, "crystal": 24, "iron": 22},
+    "hollow_gate": {"material": "stone", "amount": 36, "fame": 260, "crystal": 40, "iron": 26, "wood": 24},
+    "nightmare_garden": {"material": "crystal", "amount": 36, "fame": 260, "herb": 40, "bone": 26, "stone": 24},
+    "hollow_throne": {"material": "iron", "amount": 38, "fame": 280, "bone": 42, "stone": 28, "crystal": 26},
+    "first_village": {"material": "wood", "amount": 38, "fame": 280, "stone": 42, "crystal": 28, "iron": 26}
   },
   "buildings": [
     {

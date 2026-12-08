@@ -56,6 +56,13 @@ describe('dungeon readiness', () => {
     expect(items.length).toBeLessThanOrEqual(5)
   })
 
+  it('asks for family potential past what inn heroes reach', () => {
+    const party = [hero('w', 'warrior', 48), hero('c', 'cleric', 48), hero('m', 'mage', 48)].map((entry, index) => ({ ...entry, potential: index === 0 ? 120 : 75 }))
+    const state = village(party)
+    expect(dungeonPrep(state, 'sunken_capital', party).some((item) => item.id === 'potential')).toBe(false)
+    expect(dungeonPrep(state, 'oath_hall', party).find((item) => item.id === 'potential')).toMatchObject({ done: false, have: 1, need: 3, screen: 'houses' })
+  })
+
   it('says nothing for special dungeons or an empty party', () => {
     const party = [hero('w', 'warrior')]
     expect(dungeonPrep(village(party), 'trial_flame_1', party)).toEqual([])

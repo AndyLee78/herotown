@@ -6,6 +6,7 @@ import { DEFAULT_TACTICS, runDungeon } from '../src/core/dungeon'
 import { freshState, presetById, reduce } from '../src/core/game'
 import { createHero, generateHero } from '../src/core/hero'
 import { createRng } from '../src/core/rng'
+import { awaken, levelLimit, VISITOR_POTENTIAL_MAX } from '../src/core/growth'
 import { forgeGear, recipeById } from '../src/core/gear'
 import { AFFIX_IDS } from '../src/core/nest'
 import { skillPicks } from '../src/core/skills'
@@ -172,6 +173,28 @@ export function partyAtLevel(party: PartyMember[], level: number): PartyMember[]
     row,
     hero: createHero({ ...hero, level, training: (level - 1) * progression.trainingPerLevel }),
   }))
+}
+
+// A family party (Docs/tiers-20.md): heroes born with the potential a level
+// needs, past what inn visitors reach, and awakened level by level like the game.
+export function familyAtLevel(party: PartyMember[], level: number): PartyMember[] {
+  let potential = VISITOR_POTENTIAL_MAX
+  while (levelLimit(potential) < level) potential += 1
+  return party.map(({ hero, row }) => {
+    const woke = awaken({ ...hero, potential, level: 1 }, 1, level)
+    return { row, hero: createHero({ ...woke, level, training: (level - 1) * progression.trainingPerLevel }) }
+  })
+}
+
+// kitted() for a family party: the prepared loadout, born and awakened.
+export function familyKitted(level: number, base: Loadout): Loadout {
+  const loadout: Loadout = { ...base, prepare(party) {
+    const prepared = base.prepare ? base.prepare(party) : party
+    loadout.supplies = base.supplies
+    loadout.blast = base.blast
+    return forgedGear(familyAtLevel(prepared, level), level)
+  } }
+  return loadout
 }
 
 // What a player has forged by a level: iron, then fine, then rare blades, then

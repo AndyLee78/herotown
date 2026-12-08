@@ -224,6 +224,19 @@ export function battleTheme(tier: number, dungeonId?: string, backdrop?: BattleB
   if (dungeonId === 'mirror_maze') return { ...THEMES.frost, intensity: 3 }
   if (dungeonId === 'world_root') return { ...THEMES.spring, intensity: 3 }
   if (dungeonId === 'time_tomb') return { ...THEMES.light, intensity: 3 }
+  // Tiers 15-20 (Docs/tiers-20.md).
+  if (dungeonId === 'oath_hall') return { ...THEMES.titan, intensity: 3 }
+  if (dungeonId === 'blood_marsh') return { ...THEMES.wyrm, intensity: 3 }
+  if (dungeonId === 'glass_desert') return { ...THEMES.light, intensity: 3 }
+  if (dungeonId === 'spore_hollow') return { ...THEMES.spring, intensity: 3 }
+  if (dungeonId === 'ancestor_crypt') return { ...THEMES.lich, intensity: 3 }
+  if (dungeonId === 'storm_sea') return { ...THEMES.winter, intensity: 3 }
+  if (dungeonId === 'dragon_grave') return { ...THEMES.wyrm, intensity: 3 }
+  if (dungeonId === 'moon_temple') return { ...THEMES.frost, intensity: 3 }
+  if (dungeonId === 'hollow_gate') return { ...THEMES.abyss, intensity: 3 }
+  if (dungeonId === 'nightmare_garden') return { ...THEMES.autumn, intensity: 3 }
+  if (dungeonId === 'hollow_throne') return { ...THEMES.abyss, intensity: 3 }
+  if (dungeonId === 'first_village') return { ...THEMES[2], intensity: 3 }
   if (backdrop?.special === 'weekday' && backdrop.element) {
     const base = THEMES[backdrop.element]
     return { ...base, intensity: backdrop.difficulty ?? 1 }

@@ -57,7 +57,7 @@ import { housing,
 import { GiftBadge, SkillTree } from './identity'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
-import { classById} from '../../core/data'
+import { classById, progression } from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
 import { innRefreshInfo } from '../../core/game'
@@ -89,10 +89,11 @@ import {
 
 type Act = (action: GameAction) => void
 
-// Stats stop at 100 (progression.statCap; the excess goes to the other
-// stats), so the bars are drawn against it. Was 30, from stage 1, which left
-// every late hero's bars full (2026-12-01).
-const STAT_SCALE = 100
+// Stats stop at progression.statCap (the excess goes to the other stats), so
+// the bars are drawn against it. Was 30, from stage 1, which left every late
+// hero's bars full (2026-12-01). The cap went 100 → 140 for tiers 15–20
+// (Docs/tiers-20.md).
+const STAT_SCALE = progression.statCap
 
 // The level, marked once it reaches how far the hero's potential goes. The
 // limit itself stays hidden until then (2026-12-01).

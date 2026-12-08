@@ -3,6 +3,7 @@
     "title": "Readiness",
     "score": "Ready {{done}}/{{total}}",
     "item": {
+      "potential": "Level limit (potential)",
       "ordeals": "Bloodline trial answers",
       "level": "Party level",
       "roles": "A tank and a healer",
@@ -11,6 +12,7 @@
       "potion": "Healing potions"
     },
     "progress": {
+      "potential": "{{have}}/{{need}} heroes can reach the suggested level",
       "ordeals": "{{have}}/{{need}}",
       "level": "average Lv {{have}} / suggested {{need}}",
       "roles": "{{have}}/{{need}}",
@@ -703,6 +705,18 @@
     "mirror_maze": {"name": "Mirror Maze", "hint": "The mirror queen's shell turns blows aside and she marks the frailest hero. Bring spells or acid, and a guard."},
     "world_root": {"name": "World Tree Roots", "hint": "The rotten heart changes its tests each phase: mending and curses, shell and marks, then charm. Spread your answers."},
     "time_tomb": {"name": "Tomb of Time", "hint": "Poison, paralysis, slows and silence all at once, and the timekeeper rages in a long fight. Ward against every ailment."},
+    "oath_hall": {"name": "Hall of the Oath", "hint": "The Oathbreaker mends its wounds, marks the weak and gathers power for a crushing blow. Guard the marked and cut its mending."},
+    "blood_marsh": {"name": "Blood Marsh", "hint": "The Blood Queen mends her wounds, lays a curse that stops healing, and her poison runs thick. Bring antidotes and holy water."},
+    "glass_desert": {"name": "Glass Desert", "hint": "The Sun Colossus's glass shell turns aside plain blows, and it breathes heat often. Break the shell with spells or acid."},
+    "spore_hollow": {"name": "Spore Hollow", "hint": "The Spore Mother mends herself and showers the whole party with spores. She fears fire: press her with flame and carry antidotes."},
+    "ancestor_crypt": {"name": "Crypt of the Ancestors", "hint": "The First King's shadow marks and curses by turns, and rages if the fight runs long. The crypt lets only awakened blood through."},
+    "storm_sea": {"name": "Storm Sea", "hint": "The Lord of the Deep mends, charms heroes and strikes with waves. Bring a steady mind and fast damage."},
+    "dragon_grave": {"name": "Dragon Grave", "hint": "The Dracolich curses, sweeps the party and breathes a great blast. It is weak to holy power."},
+    "moon_temple": {"name": "Moon Temple", "hint": "The Eclipse Avatar hides behind a moonlit shell, charms heroes and marks them."},
+    "hollow_gate": {"name": "Hollow Gate", "hint": "The Gatekeeper's shell is hard, and it rages if the fight runs long. Break the shell and finish fast."},
+    "nightmare_garden": {"name": "Nightmare Garden", "hint": "The Nightmare Queen charms heroes for long, curses away healing and claws the whole party."},
+    "hollow_throne": {"name": "Hollow Throne", "hint": "The Hollow King mends, curses and bursts the void often. Every answer of the five bloodlines is needed."},
+    "first_village": {"name": "Ruins of the First Village", "hint": "The Fallen Founder spreads paralysis and silence, marks the weak and rages if the fight runs long. Prepare for every ailment."},
     "event_spring": {
       "name": "Spirits of spring",
       "hint": "Spirits of spring"
@@ -2487,6 +2501,42 @@
     "hour_specter": "Hour specter",
     "sand_wraith": "Sand wraith",
     "time_keeper": "Timekeeper",
+    "oath_knight": "Oath knight",
+    "seal_spirit": "Seal spirit",
+    "oathbreaker": "Oathbreaker",
+    "blood_leech": "Blood leech",
+    "marsh_hag": "Marsh hag",
+    "blood_queen": "Blood Queen",
+    "glass_scorpion": "Glass scorpion",
+    "mirage_djinn": "Mirage djinn",
+    "sun_colossus": "Sun Colossus",
+    "spore_beast": "Spore beast",
+    "mycelium_walker": "Mycelium walker",
+    "spore_mother": "Spore Mother",
+    "grave_hound": "Grave hound",
+    "ancestor_shade": "Ancestor shade",
+    "first_king": "Shadow of the First King",
+    "storm_serpent": "Storm serpent",
+    "storm_gull": "Storm gull",
+    "deep_lord": "Lord of the Deep",
+    "bone_drake": "Bone drake",
+    "dragon_cultist": "Dragon cultist",
+    "dracolich": "Dracolich",
+    "lunar_wolf": "Lunar wolf",
+    "moon_priestess": "Moon priestess",
+    "eclipse_avatar": "Eclipse Avatar",
+    "null_knight": "Null knight",
+    "hollow_wraith": "Hollow wraith",
+    "gatekeeper": "Gatekeeper",
+    "thorn_doll": "Thorn doll",
+    "dream_eater": "Dream eater",
+    "nightmare_queen": "Nightmare Queen",
+    "hollow_spawn": "Hollow spawn",
+    "star_devourer": "Star devourer",
+    "hollow_king": "Hollow King",
+    "ruin_sentinel": "Ruin sentinel",
+    "echo_hero": "Echo hero",
+    "fallen_founder": "Fallen Founder",
     "necromancer": "Necromancer",
     "wolf": "Wolf",
     "bat": "Bat",
@@ -3614,7 +3664,55 @@
         "rumor": "Trees across the land have begun to wither. Something is rotting in the world tree's roots below.",
         "lines": {
           "0": "{{names}}, the world tree's heart beats clear again. Every withered tree is putting out shoots.",
-          "1": "The road from the hill cave ran all the way to the roots of the world. This is the village of the heroes who saved it."
+          "1": "But inside the heart lay a stone carved with the crests of five houses. We must find the hall sleeping under the World Tree."
+        }
+      },
+      "oath_hall": {
+        "title": "The Broken Oath",
+        "rumor": "Under the living World Tree a fallen hall has come to light. Armour rings behind a door carved with five crests.",
+        "lines": {
+          "0": "{{names}}, the Oathbreaker sleeps at last. The hall's murals tell an old tale: five houses sealed the void beneath the world.",
+          "1": "The five houses each held a key to the seal, and one lies buried in the southern desert, a land melted to glass by dragon fire."
+        }
+      },
+      "glass_desert": {
+        "title": "The First Key",
+        "rumor": "The southern sands have set into glass that throws back the sun. In the middle, they say, a great statue walks.",
+        "lines": {
+          "0": "{{names}}, the Sun Colossus fell and the first key lay in its chest. Its pattern looks like our houses' crests.",
+          "1": "The key points to the northern crypt, where the first ancestors of the five houses rest. Only those whose blood has woken may enter…"
+        }
+      },
+      "ancestor_crypt": {
+        "title": "The Ancestors' Blessing",
+        "rumor": "On the northern hill an old king's shadow walks the crypt each night. Its doors, they say, know the blood of those who come.",
+        "lines": {
+          "0": "{{names}}, the First King's shadow bowed its head. The ancestors have named our children their heirs.",
+          "1": "One house's tomb stood empty: the dragon-blooded house that broke the oath. Their last trace is in the dragon grave."
+        }
+      },
+      "dragon_grave": {
+        "title": "The Dragon House's Grudge",
+        "rumor": "In the western valley dragon bones lie piled like hills. Lately, they say, the bones rise on their own.",
+        "lines": {
+          "0": "{{names}}, the Dracolich has fallen again. The dragon house heard the void's whisper and broke the oath.",
+          "1": "As it fell the sky split. At the world's edge a black gate is opening: the Hollow Gate."
+        }
+      },
+      "hollow_gate": {
+        "title": "The Gate Holds",
+        "rumor": "A black gate has appeared at the world's edge. Through it blows a wind of nothing at all.",
+        "lines": {
+          "0": "{{names}}, the Gatekeeper is down. The way through the gate is open.",
+          "1": "Deep beyond it sits the Hollow King. Only the heirs of all five houses together can face him. This is the last road."
+        }
+      },
+      "hollow_throne": {
+        "title": "A Village of Heroes, Generation on Generation",
+        "rumor": "Beyond the Hollow Gate, where no starlight reaches, stands a throne. What sits on it is darker than shadow.",
+        "lines": {
+          "0": "{{names}}, the Hollow King is gone. The oath of the five houses is whole again.",
+          "1": "The road that began in the cave on the hill has crossed generations to reach this place. This is the village whose heroes, generation after generation, kept the world."
         }
       }
     },
@@ -4185,7 +4283,37 @@
       "ch12": {
         "title": "World Tree Roots",
         "summary": "Bring the rotting heart of the world tree back to life.",
-        "ending": "The world tree breathes again. The village of heroes is the name that saved the roots of the world."
+        "ending": "The World Tree breathes again. From its heart came a stone carved with five houses' crests."
+      },
+      "ch13": {
+        "title": "Hall of the Oath",
+        "summary": "Face the Oathbreaker in the hall sleeping under the World Tree.",
+        "ending": "Five houses once sealed the void. One key lies in the southern desert."
+      },
+      "ch14": {
+        "title": "Glass Desert",
+        "summary": "Find the seal's first key in the desert melted by dragon fire.",
+        "ending": "The first key points to the crypt where the ancestors rest."
+      },
+      "ch15": {
+        "title": "Crypt of the Ancestors",
+        "summary": "Pass the ancestors' trial with awakened blood.",
+        "ending": "The ancestors named their heirs. One empty tomb points to the dragon grave."
+      },
+      "ch16": {
+        "title": "Dragon Grave",
+        "summary": "Lay the dragon house's grudge to rest.",
+        "ending": "The sky split, and the Hollow Gate opened at the world's edge."
+      },
+      "ch17": {
+        "title": "Hollow Gate",
+        "summary": "Defeat the Gatekeeper guarding the open gate.",
+        "ending": "The Hollow King waits beyond. The five houses must stand together."
+      },
+      "ch18": {
+        "title": "Hollow Throne",
+        "summary": "The heirs of five houses face the Hollow King together.",
+        "ending": "The oath is whole again. The village of heroes kept the world, generation after generation."
       }
     }
   },
