@@ -1,4 +1,32 @@
 {
+  "prepList": {
+    "title": "Readiness",
+    "score": "Ready {{done}}/{{total}}",
+    "item": {
+      "ordeals": "Bloodline trial answers",
+      "level": "Party level",
+      "roles": "A tank and a healer",
+      "gear": "{{grade}} gear",
+      "threats": "Known threats covered",
+      "potion": "Healing potions"
+    },
+    "progress": {
+      "ordeals": "{{have}}/{{need}}",
+      "level": "average Lv {{have}} / suggested {{need}}",
+      "roles": "{{have}}/{{need}}",
+      "gear": "{{have}}/{{need}} heroes",
+      "threats": "{{have}}/{{need}}",
+      "potion": "{{have}} packed"
+    },
+    "go": {
+      "houses": "Houses",
+      "training": "Training",
+      "editor": "Edit party",
+      "smith": "Smith",
+      "scout": "Scouting",
+      "alchemy": "Alchemy"
+    }
+  },
   "vaultSource": {
     "weekday": "{{name}}: weekday trials ({{days}})",
     "abyss": "{{name}}: the Abyss",
@@ -209,7 +237,6 @@
     "buy": "Buy"
   },
   "prep": {
-    "gear": "Suggested gear: {{grade}} grade · {{ready}}/{{total}} heroes ready",
     "gearMake": "made at smith Lv{{level}}",
     "autoSkip": "Skips auto runs · {{reason}}",
     "autoSkipWhy": {"fatigue": "tired", "morale": "low morale", "wound": "wounded"},

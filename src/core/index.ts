@@ -96,3 +96,4 @@ export { upgradePreview, type UpgradeLine, type UpgradePreview, type UpgradeUnlo
 export { canSoak, soak, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springRest, type Bath } from './spring'
 export { canLearnUltimate, forgetUltimateCost, heroUltimate, ultimateLevel, ultimatesOf } from './ultimates'
 export * from './gearAdvice'
+export { PREP_MAX, dungeonPrep, prepScore, type PrepItem, type PrepScreen } from './prep'

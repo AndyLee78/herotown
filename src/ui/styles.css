@@ -3449,9 +3449,14 @@ button.chip {
   box-shadow: 0 2px 0 var(--wood-dark);
 }
 
-/* Suggested gear on the departure screen (2026-12-08). */
-.prep-head .gear-need { display: block; font-size: 0.82rem; color: var(--muted, #6b6150); }
-.prep-head .gear-need.short { color: #a8670b; font-weight: 700; }
+/* Readiness on the departure screen (2026-12-08). */
+.prep-list { display: flex; flex-direction: column; gap: 6px; }
+.prep-list > .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prep-list ul { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.prep-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.prep-item .grow { display: block; flex: 1; min-width: 0; }
+.prep-mark { width: 1.3rem; height: 1.3rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; background: #f3d9a8; color: #8a5208; flex: none; }
+.prep-item.done .prep-mark { background: #dff2d8; color: #2f7a24; }
 /* Where a short special resource comes from; what an essence makes (2026-12-08). */
 .vault-sources { display: flex; flex-direction: column; gap: 4px; }
 .vault-sources .advice-row { font-size: 0.82rem; }

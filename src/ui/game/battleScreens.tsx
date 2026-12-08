@@ -56,8 +56,11 @@ import { autoStatus,
   tierWinsNeeded,
   tripRoom,
   lowMorale,
-  gearNeed,
   smithLevelFor,
+  dungeonPrep,
+  prepScore,
+  type PrepItem,
+  type PrepScreen,
   lifeRules,
   perkOf,
 } from '../../core'
@@ -105,7 +108,7 @@ export function BattleViewTabs({ view, onView, views = ['dungeons', 'special', '
   )
 }
 
-export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { save: GameState; view?: BattleView; onAction: Act; onDepart: (presetId: string) => void }) {
+export function BattleHub({ save, view = 'dungeons', onAction, onDepart, onOpen }: { save: GameState; view?: BattleView; onAction: Act; onDepart: (presetId: string) => void; onOpen?: (screen: Exclude<PrepScreen, 'editor' | 'scout'>) => void }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('dungeons')
   const now = useNow(true)
@@ -160,7 +163,7 @@ export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { sav
       {tab === 'dungeons' && view === 'dungeons' ? <DungeonBoard save={save} onAction={onAction} onPrepare={() => setTab('prep')} /> : null}
       {tab === 'dungeons' && view === 'special' ? <SpecialDungeons save={save} now={now} onAction={onAction} onSelect={choose} /> : null}
       {tab === 'dungeons' && view === 'raid' ? <RaidCard save={save} now={now} onSelect={choose} /> : null}
-      {tab === 'prep' ? <Prep save={save} onAction={onAction} onEdit={() => setTab('editor')} onDepart={onDepart} onDungeons={() => setTab('dungeons')} /> : null}
+      {tab === 'prep' ? <Prep save={save} onAction={onAction} onEdit={() => setTab('editor')} onDepart={onDepart} onDungeons={() => setTab('dungeons')} onOpen={onOpen} /> : null}
       {tab === 'editor' ? <PartyEditor save={save} onAction={onAction} onBack={() => setTab('prep')} /> : null}
       {tab === 'history' ? (
         opened ? (
@@ -178,6 +181,15 @@ export function BattleHub({ save, view = 'dungeons', onAction, onDepart }: { sav
   )
 }
 
+// How ready the chosen party is, on each dungeon of the board (2026-12-08).
+function PrepChip({ save, dungeonId, heroes, preset }: { save: GameState; dungeonId: string; heroes: Hero[]; preset?: PartyPreset }) {
+  const { t } = useTranslation()
+  const items = useMemo(() => dungeonPrep(save, dungeonId, heroes, preset), [save, dungeonId, heroes, preset])
+  if (items.length === 0) return null
+  const score = prepScore(items)
+  return <Chip tone={score.done === score.total ? 'good' : 'warn'}>{t('prepList.score', score)}</Chip>
+}
+
 function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction: Act; onPrepare: () => void }) {
   const { t } = useTranslation()
   const selected = dungeonById(save.dungeonId)
@@ -189,6 +201,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
   const monsterIds = [...new Set((revealed && season ? season.floors : dungeon.floors).flatMap((floor) => floor.monsters))]
   const bosses = monsterIds.filter((id) => monsterById(id).boss)
   const boardPreset = save.presets.find((entry) => entry.id === save.presetId) ?? save.presets[0]
+  const boardHeroes = boardPreset ? presetHeroes(save, boardPreset) : []
   const regulars = monsterIds.filter((id) => !monsterById(id).boss)
   const repeat = villageRules.repeatReward
   const auto = repeat * villageRules.auto.rewardScale
@@ -212,6 +225,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
                 <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
               </span>
               {entry.side && unlocked ? <Chip>{t('dungeon.side')}</Chip> : null}
+              {unlocked ? <PrepChip save={save} dungeonId={entry.id} heroes={boardHeroes} preset={boardPreset} /> : null}
               {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
               {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
               {!unlocked ? <Lock size={16} /> : null}
@@ -442,6 +456,34 @@ function presetHeroes(save: GameState, preset: PartyPreset): Hero[] {
   })
 }
 
+// The readiness list on the departure screen (2026-12-08).
+function PrepList({ items, onGo }: { items: PrepItem[]; onGo: (screen: PrepScreen) => void }) {
+  const { t } = useTranslation()
+  if (items.length === 0) return null
+  const score = prepScore(items)
+  return (
+    <section className="card prep-list">
+      <div className="row">
+        <strong>{t('prepList.title')}</strong>
+        <Chip tone={score.done === score.total ? 'good' : 'warn'}>{t('prepList.score', score)}</Chip>
+      </div>
+      <ul className="plain">
+        {items.map((item) => (
+          <li key={item.id} className={item.done ? 'prep-item done' : 'prep-item'}>
+            <span className="prep-mark" aria-hidden="true">{item.done ? '✓' : '!'}</span>
+            <span className="grow">
+              <span>{t(`prepList.item.${item.id}`, { grade: item.grade ? t(`grade.${item.grade}`) : '' })}</span>
+              <span className="muted"> · {t(`prepList.progress.${item.id}`, { have: item.have, need: item.need })}</span>
+              {!item.done && item.id === 'gear' && item.grade ? <span className="muted"> · {t('prep.gearMake', { level: smithLevelFor(item.grade) })}</span> : null}
+            </span>
+            {!item.done ? <button type="button" className="btn small" onClick={() => onGo(item.screen)}>{t(`prepList.go.${item.screen}`)}</button> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 type PartyNote = { key: string; tone: 'bad' | 'warn'; text: string }
 
 function partyNotes(heroes: Hero[], t: TFunction, korean: boolean): PartyNote[] {
@@ -548,12 +590,14 @@ export function Prep({
   onEdit,
   onDepart,
   onDungeons,
+  onOpen,
 }: {
   save: GameState
   onAction: Act
   onEdit: () => void
   onDepart: (presetId: string) => void
   onDungeons: () => void
+  onOpen?: (screen: Exclude<PrepScreen, 'editor' | 'scout'>) => void
 }) {
   const { t, i18n } = useTranslation()
   const korean = i18n.language.startsWith('ko')
@@ -568,8 +612,8 @@ export function Prep({
   const heroes = presetHeroes(save, preset)
   const busy = heroes.some((hero) => away.has(hero.id))
   const full = save.expeditions.length >= slots
-  // The gear a regular dungeon wants, and how many of the party wear it (2026-12-08).
-  const need = gearNeed(dungeon, heroes)
+  // What this party has ready for the dungeon, each with where to fix it (2026-12-08).
+  const prep = dungeonPrep(save, dungeon.id, heroes, preset)
   const [stamping, setStamping] = useState(false)
   const eventNotice = dungeon.special === 'event'
     ? dungeon.id !== eventDungeonId(save) ? 'eventSeason' : eventRunsLeft(save) === 0 ? 'eventUsed' : null
@@ -594,18 +638,18 @@ export function Prep({
           <strong className="name">{t(`dungeon.${dungeon.id}.name`)}</strong>
           <span className="muted">{t('dungeon.recommended', { level: dungeon.recommendedLevel })}</span>
           {heroes.length > 0 ? <span className="muted">{t('storage.partyAverage', { level: Number((heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length).toFixed(1)) })}</span> : null}
-          {need ? (
-            <span className={need.ready < need.total ? 'gear-need short' : 'gear-need'}>
-              {t('prep.gear', { grade: t(`grade.${need.grade}`), ready: need.ready, total: need.total })}
-              {need.ready < need.total ? <> · {t('prep.gearMake', { level: smithLevelFor(need.grade) })}</> : null}
-            </span>
-          ) : null}
         </div>
         <Chip tone={full ? 'bad' : 'info'}>{t('battle.slots', { used: save.expeditions.length, count: slots })}</Chip>
         <button type="button" className="btn small" onClick={onDungeons}>
           {t('battle.changeDungeon')}
         </button>
       </div>
+
+      <PrepList items={prep} onGo={(screen) => {
+        if (screen === 'editor') onEdit()
+        else if (screen === 'scout') document.querySelector('.prep-scout .scout-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        else onOpen?.(screen)
+      }} />
 
       <h3 className="section-title">{t('battle.presets')}</h3>
       <div className="preset-list">
@@ -747,7 +791,7 @@ export function Prep({
       <SuppliesPicker save={save} preset={preset} onAction={onAction} />
       {dungeon.id === 'raid' ? <RaidCard save={save} now={now} /> : null}
 
-      {!isNest(dungeon.id) ? <ScoutReport save={save} dungeonId={dungeon.id} heroes={heroes} preset={preset} now={now} onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} /> : null}
+      {!isNest(dungeon.id) ? <div className="prep-scout"><ScoutReport save={save} dungeonId={dungeon.id} heroes={heroes} preset={preset} now={now} onBuy={() => onAction({ type: 'dungeonIntel', dungeonId: dungeon.id })} /></div> : null}
       <FortReady dungeonId={dungeon.id} heroes={heroes} />
       <CitadelReady dungeonId={dungeon.id} heroes={heroes} blast={preset.tactics.blast ?? 'interrupt'} />
       <NestReady

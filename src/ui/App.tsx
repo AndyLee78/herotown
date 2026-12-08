@@ -894,7 +894,7 @@ export function App() {
           {screen === 'roster' ? (
             <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} />
           ) : null}
-          {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} /> : null}
+          {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} onOpen={open} /> : null}
           {screen === 'smith' ? <Smith save={save} onAction={apply} onSpecial={goSpecial} /> : null}
           {screen === 'alchemy' ? <Alchemy save={save} onAction={apply} /> : null}
           {screen === 'magic' ? <Magic save={save} onAction={apply} /> : null}

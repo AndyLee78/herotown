@@ -1,4 +1,32 @@
 {
+  "prepList": {
+    "title": "준비도",
+    "score": "준비 {{done}}/{{total}}",
+    "item": {
+      "ordeals": "혈통 시험 해답",
+      "level": "파티 레벨",
+      "roles": "탱커와 힐러",
+      "gear": "{{grade}} 등급 장비",
+      "threats": "알려진 위협 대비",
+      "potion": "회복 물약"
+    },
+    "progress": {
+      "ordeals": "{{have}}/{{need}}",
+      "level": "평균 Lv {{have}} / 권장 {{need}}",
+      "roles": "{{have}}/{{need}}",
+      "gear": "갖춘 영웅 {{have}}/{{need}}",
+      "threats": "{{have}}/{{need}}",
+      "potion": "{{have}}개 챙김"
+    },
+    "go": {
+      "houses": "가문",
+      "training": "훈련소",
+      "editor": "파티 편성",
+      "smith": "대장간",
+      "scout": "정찰 보고",
+      "alchemy": "연금술"
+    }
+  },
   "vaultSource": {
     "weekday": "{{name}}: 요일 던전 ({{days}})",
     "abyss": "{{name}}: 심연",
@@ -209,7 +237,6 @@
     "buy": "사기"
   },
   "prep": {
-    "gear": "권장 장비: {{grade}} 등급 · 갖춘 영웅 {{ready}}/{{total}}",
     "gearMake": "대장간 Lv{{level}}에서 만들어요",
     "autoSkip": "자동 출정 쉼 · {{reason}}",
     "autoSkipWhy": {"fatigue": "피로", "morale": "사기 낮음", "wound": "부상"},
