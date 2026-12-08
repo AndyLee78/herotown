@@ -2152,6 +2152,17 @@ button.chip {
   background: #2a2622;
 }
 
+.depart-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 4px;
+  background: linear-gradient(to bottom, transparent, var(--paper, #fff8ea) 14px);
+}
+
 .stamp-stage {
   position: relative;
   /* The depart button sits in the middle, easy to reach (2026-11-30). */

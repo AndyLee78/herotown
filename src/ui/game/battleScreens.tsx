@@ -808,12 +808,16 @@ export function Prep({
         blast={preset.tactics.blast ?? 'interrupt'}
       />
 
-      {blocked ? <p className="banner bad">{blocked}</p> : null}
-      <div className={stamping ? 'stamp-stage stamping' : 'stamp-stage'}>
-        <button type="button" className="btn primary big depart" disabled={blocked != null || stamping} onClick={depart}>
-          {t('action.fight')}
-        </button>
-        {stamping ? <span className="depart-stamp">{t('action.fight')}</span> : null}
+      {/* Stays at the bottom of the window while the long screen scrolls, so
+          departing never needs a scroll to the end (2026-12-09). */}
+      <div className="depart-bar">
+        {blocked ? <p className="banner bad">{blocked}</p> : null}
+        <div className={stamping ? 'stamp-stage stamping' : 'stamp-stage'}>
+          <button type="button" className="btn primary big depart" disabled={blocked != null || stamping} onClick={depart}>
+            {t('action.fight')}
+          </button>
+          {stamping ? <span className="depart-stamp">{t('action.fight')}</span> : null}
+        </div>
       </div>
     </div>
   )
