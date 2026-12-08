@@ -5,7 +5,7 @@ import { DEFAULT_TACTICS, defeatReason, runDungeon } from './dungeon'
 import { dungeonUnlocked, freshState } from './game'
 import { createHero } from './hero'
 import { createRng } from './rng'
-import { starterParties, starterWinRates } from '../../tools/curve'
+import { kitted, starterParties, starterWinRates } from '../../tools/curve'
 import type { ClassId, LogEntry, PartyMember, Tactics } from './types'
 
 // Docs/depth.md 3c: charged blasts, breaking or bracing, and boss phases.
@@ -105,8 +105,9 @@ describe('the haunted citadel', () => {
     // Real visitor lineups (tools/curve.ts): only the tank warrior can break.
     const plain = starterParties(40).filter((party) => !party.some(({ hero }) => hero.classId === 'rogue' || hero.classId === 'archer')).slice(0, 8)
     const recommended = dungeonById('haunted_citadel').recommendedLevel
-    expect(starterWinRates(plain, 'haunted_citadel', recommended - 3, undefined, 4).median).toBeLessThan(0.5)
-    expect(starterWinRates(plain, 'haunted_citadel', recommended + 1, undefined, 4).median).toBeGreaterThanOrEqual(0.5)
+    // A tier-6 dungeon is tuned for forged gear (Docs/balance.md "긴장감").
+    expect(starterWinRates(plain, 'haunted_citadel', recommended - 3, kitted(recommended - 3, { supplies: {} }), 4).median).toBeLessThan(0.5)
+    expect(starterWinRates(plain, 'haunted_citadel', recommended + 1, kitted(recommended + 1, { supplies: {} }), 4).median).toBeGreaterThanOrEqual(0.5)
   })
 
   it('leaves older dungeons without blasts or phases', () => {

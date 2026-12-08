@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit, simulateFloor } from './combat'
 import { dungeonById, dungeons, monsterById, progression } from './data'
-import { DEFAULT_TACTICS, defeatReason, runDungeon } from './dungeon'
+import { DEFAULT_TACTICS, defeatReason, runDungeon, tenseDungeon } from './dungeon'
 import { createHero } from './hero'
-import { preparedLoadout, starterParties, starterWinRates, winRate } from '../../tools/curve'
+import { kitted, preparedLoadout, starterParties, starterWinRates, winRate } from '../../tools/curve'
 import { createRng } from './rng'
 import type { ClassId, Hero, PartyMember, Row, Stats, Tactics } from './types'
 
@@ -116,10 +116,20 @@ describe('dungeon battles', () => {
       const monster = monsterById(id)
       return Boolean(monster.markEvery || monster.curseEvery || monster.charmEvery || monster.regen || monster.shell || monster.enrage)
     }
+    // From tier 4 the regular dungeons are tuned for what a player brings by
+    // then: learned skills and forged gear (Docs/balance.md "긴장감").
+    const median = (id: string, level: number) => starterWinRates(parties, id, level, kitted(level), 3).median
     for (const dungeon of dungeons) {
       const level = dungeon.recommendedLevel
+      const tense = tenseDungeon(dungeon)
       if (dungeon.floors.some((floor) => floor.monsters.some(tested))) {
-        expect(starterWinRates(parties, dungeon.id, level, preparedLoadout(dungeon.id, level), 3).median, dungeon.id).toBeGreaterThanOrEqual(0.5)
+        const prepared = preparedLoadout(dungeon.id, level)
+        // In gear a player may also skip the answer picks: curve.ts's prepared
+        // loadout can cost more than it gives there, so the better plan counts.
+        const best = tense ? Math.max(starterWinRates(parties, dungeon.id, level, kitted(level, prepared), 3).median, median(dungeon.id, level)) : starterWinRates(parties, dungeon.id, level, prepared, 3).median
+        expect(best, dungeon.id).toBeGreaterThanOrEqual(0.5)
+      } else if (tense) {
+        expect(median(dungeon.id, level), dungeon.id).toBeGreaterThanOrEqual(0.5)
       } else {
         expect(winRate(dungeon.id, level, 12), dungeon.id).toBeGreaterThanOrEqual(0.5)
       }
@@ -128,7 +138,8 @@ describe('dungeon battles', () => {
       // bound is checked in citadel.test.ts with a party that has none.
       const patterned = dungeon.floors.some((floor) => floor.monsters.some((id) => (monsterById(id).blastEvery ?? 0) > 0))
       if (dungeon.recommendedLevel >= 4 && !patterned) {
-        expect(winRate(dungeon.id, dungeon.recommendedLevel - 3, 12), dungeon.id).toBeLessThan(0.5)
+        const low = dungeon.recommendedLevel - 3
+        expect(tense ? median(dungeon.id, low) : winRate(dungeon.id, low, 12), dungeon.id).toBeLessThan(0.5)
       }
     }
   }, 30_000)

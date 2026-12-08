@@ -63,6 +63,17 @@
   "purgeEvery": 4,
   "eliteChance": 0.1,
   "eliteTier": 4,
+  "attrition": {
+    "_comment": "Tension in the regular dungeons of tiers 4-10 (Docs/balance.md 긴장감, 2026-12-08): more elites that hit harder, less rest between floors, and floors that grow stronger the deeper the party goes.",
+    "fromTier": 4,
+    "toTier": 10,
+    "betweenHeal": 0.15,
+    "eliteChance": 0.25,
+    "elitePerTier": 0.01,
+    "eliteCap": 0.35,
+    "eliteAttack": 1.2,
+    "depthRamp": 0.04
+  },
   "eliteHp": 1.6,
   "eliteTraits": [
     "armor",

@@ -18,6 +18,13 @@ export const DEFAULT_TACTICS: Tactics = {
 // `raid` carries a raid boss's health pool in and out of the fight (Docs/endgame.md 4c).
 export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool; stopAt?: number }
 
+// Docs/balance.md "긴장감": ordinary dungeons of tiers 4-10 bring more elites,
+// heal less between floors and grow tougher floor by floor.
+export function tenseDungeon(dungeon: { tier: number; special?: unknown }): boolean {
+  const { fromTier, toTier } = combatRules.attrition
+  return dungeon.special == null && dungeon.tier >= fromTier && dungeon.tier <= toTier
+}
+
 export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tactics, seed: number, supplies: Supplies = {}, variant: DungeonVariant = {}): DungeonResult {
   if (party.length === 0) {
     return { ok: false, error: 'emptyParty' }
@@ -36,12 +43,15 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
 
   const base = dungeonById(dungeonId)
   const affixes = variant.affixes ?? []
+  // From tier 4 the regular dungeons wear a party down (Docs/balance.md 긴장감).
+  const attrition = combatRules.attrition
+  const tense = tenseDungeon(base)
   const dungeon = {
     ...base,
     floors: (variant.floors ?? base.floors).map((floor, index, all) =>
       affixes.includes('traps') && index < all.length - 1 ? { ...floor, trapChance: Math.max(floor.trapChance ?? 0, nestRules.trapChance) } : floor,
     ),
-    betweenHeal: affixes.includes('noRest') ? 0 : base.betweenHeal,
+    betweenHeal: affixes.includes('noRest') ? 0 : tense ? Math.min(base.betweenHeal, attrition.betweenHeal) : base.betweenHeal,
   }
   const rng = createRng(seed)
   // Skills that answer to who comes along see the party's classes (Docs/identity.md 5a).
@@ -50,7 +60,10 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
   const effects = new Map(party.map((member) => [member.hero.id, heroSkillEffects(member.hero, { allies: member.allies ?? allies, bonded: (member.healBonus ?? member.bonus ?? 0) > 0 })]))
   const heroes = party.map((member, index) => createHeroUnit({ ...member, allies: member.allies ?? allies }, index))
   applyAuras(heroes)
-  const elite = dungeon.tier >= combatRules.eliteTier ? combatRules.eliteChance : 0
+  const elite = tense
+    ? Math.min(attrition.eliteCap, attrition.eliteChance + attrition.elitePerTier * (dungeon.tier - attrition.fromTier))
+    : dungeon.tier >= combatRules.eliteTier ? combatRules.eliteChance : 0
+  const eliteAttack = tense ? attrition.eliteAttack : 1
   const kit: Kit = { stock: { ...supplies }, used: {} }
   const carried = Object.values(supplies).some((count) => (count ?? 0) > 0)
   const log: DungeonReport['log'] = []
@@ -70,7 +83,7 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
     const logStart = log.length
     // Trials are answered by whoever still stands when the floor begins (Docs/bloodline.md 9).
     const ordeal = floorDef.ordeals ? { ids: floorDef.ordeals.ids, unsolved: unsolvedOrdeals(party.filter((_, index) => (heroes[index]?.hp ?? 0) > 0), floorDef.ordeals) } : undefined
-    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, floorDef.scale ?? dungeon.monsterScale ?? 1, carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests, ordeal)
+    const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, (floorDef.scale ?? dungeon.monsterScale ?? 1) * (tense ? 1 + attrition.depthRamp * floor : 1), carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests, ordeal, eliteAttack)
     if (elite > 0) {
       // Enemy IDs may recur on later floors. Count defeats in this floor's log only.
       const remainingElites = new Set(floors[floor]?.filter((unit) => unit.side === 'enemy' && unit.elite).map(({ id }) => id))

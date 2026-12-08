@@ -7,6 +7,7 @@ import { createHero } from './hero'
 import { enchantTime, heroTrinkets } from './magic'
 import { createRng, type Rng } from './rng'
 import type { ClassId, Gear, LogEntry, PartyMember, TrinketId } from './types'
+import { forgedGear } from '../../tools/curve'
 
 // Docs/depth.md 3b: traps, ambushes, trinkets and the magic workshop.
 
@@ -52,7 +53,8 @@ describe('traps', () => {
   })
 
   it('pays a little gold for each disarmed trap and counts traps in the report', () => {
-    const withRogue = [member('w', 'warrior'), member('r', 'rogue'), member('a', 'archer', 'back'), member('m', 'mage', 'back'), member('c', 'cleric', 'back')]
+    // In forged gear, as the fort is tuned for (Docs/balance.md "긴장감").
+    const withRogue = forgedGear([member('w', 'warrior'), member('r', 'rogue'), member('a', 'archer', 'back'), member('m', 'mage', 'back'), member('c', 'cleric', 'back')], 14)
     let seen = false
     for (let seed = 1; seed <= 10 && !seen; seed += 1) {
       const result = runDungeon(withRogue, 'bandit_fort', DEFAULT_TACTICS, seed)

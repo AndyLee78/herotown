@@ -6,6 +6,7 @@ import { DEFAULT_TACTICS, runDungeon } from '../src/core/dungeon'
 import { freshState, presetById, reduce } from '../src/core/game'
 import { createHero, generateHero } from '../src/core/hero'
 import { createRng } from '../src/core/rng'
+import { forgeGear, recipeById } from '../src/core/gear'
 import { AFFIX_IDS } from '../src/core/nest'
 import { skillPicks } from '../src/core/skills'
 import type { AffixId, ClassId, DungeonFloor, Hero, PartyMember, PotionId, Row, Supplies, Tactics, TrinketId } from '../src/core/types'
@@ -173,11 +174,25 @@ export function partyAtLevel(party: PartyMember[], level: number): PartyMember[]
   }))
 }
 
-export function winRate(dungeonId: string, level: number, samples: number): number {
+// What a player has forged by a level: iron, then fine, then rare blades, then epic.
+export function forgedGear(members: PartyMember[], level: number): PartyMember[] {
+  const [blade, mail] = level < 12 ? ['iron.blade', 'iron.mail'] : level < 20 ? ['fine.blade', 'fine.mail'] : level < 28 ? ['flame.blade', 'fine.mail'] : ['epic.blade', 'epic.mail']
+  return members.map(({ hero, row }) => ({ row, hero: createHero({ ...hero, gear: [forgeGear(recipeById(blade!)!, `${hero.id}-b`), forgeGear(recipeById(mail!)!, `${hero.id}-m`)] }) }))
+}
+
+// A loadout (skills only by default) that also levels the party and puts it in
+// forged gear. Gear goes on after levelling: a level-1 hero re-made with gear
+// would lose skills it cannot have learned yet.
+export function kitted(level: number, base: Loadout = skillLoadout(level, 'recommended')): Loadout {
+  return { ...base, prepare: (party) => forgedGear(partyAtLevel(base.prepare ? base.prepare(party) : party, level), level) }
+}
+
+export function winRate(dungeonId: string, level: number, samples: number, gear = false): number {
   let wins = 0
   for (let sample = 0; sample < samples; sample += 1) {
     const party = typicalParty(sample).map((hero, index) => ({ hero, row: LINEUP[index]![1] }))
-    const result = runDungeon(partyAtLevel(party, level), dungeonId, DEFAULT_TACTICS, sample + 1)
+    const leveled = partyAtLevel(party, level)
+    const result = runDungeon(gear ? forgedGear(leveled, level) : leveled, dungeonId, DEFAULT_TACTICS, sample + 1)
     if (result.ok && result.report.victory) {
       wins += 1
     }

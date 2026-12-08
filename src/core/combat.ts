@@ -683,6 +683,8 @@ export function simulateFloor(
   bossTests?: BossTests,
   // Bloodline trials on this floor and which the party cannot answer (Docs/bloodline.md 9).
   ordeal?: { ids: OrdealId[]; unsolved: OrdealId[] },
+  // Elites in the tense tiers also hit harder (Docs/balance.md 긴장감).
+  eliteAttack = 1,
 ): { outcome: FloorOutcome; ticks: number; trap: TrapResult } {
   const enemies = monsterIds.map((id, index) => enemyUnit(withBossTests(monsterById(id), bossTests), index, monsterScale))
   // Elites in the deeper dungeons (Docs/identity.md 5a): only where the chance is set, so other fights roll the same.
@@ -690,6 +692,7 @@ export function simulateFloor(
     for (const enemy of enemies) {
       if (!enemy.boss && rng.next() < elite) {
         makeElite(enemy, rng)
+        enemy.attack *= eliteAttack
       }
     }
   }
