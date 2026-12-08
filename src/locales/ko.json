@@ -2627,7 +2627,7 @@
     "presets": "파티 프리셋",
     "preset": "파티 {{number}}",
     "away": "원정 중 · {{time}}",
-    "tapToEdit": "눌러서 구성 바꾸기", "emptyPreset": "비어 있는 파티",
+    "emptyPreset": "비어 있는 파티",
     "editParty": "파티 {{number}} 구성하기",
     "autoFill": "자동 편성",
     "supplies": "준비물",

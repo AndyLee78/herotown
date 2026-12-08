@@ -696,7 +696,6 @@ export function Prep({
                 {members.some((hero) => hero.deaths > 0) ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
                 {staying > 0 ? <Chip tone="warn">{t('battle.staysHome', { count: staying })}</Chip> : null}
                 {members.length === 0 ? <Chip>{t('battle.emptyPreset')}</Chip> : null}
-                {entry.id === preset.id && members.length > 0 ? <Chip tone="info">{t('battle.tapToEdit')}</Chip> : null}
                 {partyNotes(members, t, korean).map((note) => (
                   <Chip key={note.key} tone={note.tone}>
                     {note.text}
