@@ -1,9 +1,10 @@
 import { xpToNext } from '../../core/hero'
 import { useTranslation } from 'react-i18next'
-import { type DungeonReport, type GameState, type HeroGrowth, type VaultKey } from '../../core'
+import { dungeonById, dungeons, gearNeed, type DungeonReport, type GameState, type HeroGrowth, type VaultKey } from '../../core'
 import { atLevelCap } from '../../core/growth'
 import { Bar, Chip, Portrait, Res, VaultAmount, Window } from './kit'
 import { GrowthAdvice, MissedChance, type GoTo } from './advice'
+import { ChevronRight } from 'lucide-react'
 import { TrailResult } from './trailCard'
 import { QuestReport } from './questPanel'
 import { DefeatAnalysisCard } from './analysisViews'
@@ -50,6 +51,23 @@ function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; x
   )
 }
 
+// A lost trip whose party wore less than the dungeon wants: send them to the smith (2026-12-08).
+function GearShort({ save, record, onGo }: { save: GameState; record: DungeonReport; onGo: GoTo }) {
+  const { t } = useTranslation()
+  if (!record.dungeonId || !dungeons.some((entry) => entry.id === record.dungeonId)) return null
+  const ids = new Set((record.growth ?? []).map((entry) => entry.id))
+  const need = gearNeed(dungeonById(record.dungeonId), save.roster.filter((hero) => ids.has(hero.id)))
+  if (!need || need.short.length === 0) return null
+  return (
+    <section className="growth-advice">
+      <button type="button" className="advice-row" onClick={() => onGo('smith')}>
+        <span>{t('returnReport.gearShort', { grade: t(`grade.${need.grade}`), count: need.short.length })}</span>
+        <ChevronRight size={15} aria-hidden="true" />
+      </button>
+    </section>
+  )
+}
+
 export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: { save: GameState; record: DungeonReport; left: number; onRewards: (() => void) | null; onClose: () => void; onGo: GoTo }) {
   const { t } = useTranslation()
   const gained = record.gained
@@ -73,6 +91,7 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
       {record.stars?.length ? <p className="stars-earned">{record.stars.map((star) => <span key={star}><span className="stars">{'★'.repeat(star)}</span> {t(`mastery.short${star}`)}</span>)}</p> : null}
       {record.tests?.length ? <p className="muted small">{t('mastery.testsMet', { tests: record.tests.map((id) => t(`intel.threat.${id}.name`)).join(', ') })}</p> : null}
       {!record.victory ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
+      {!record.victory ? <GearShort save={save} record={record} onGo={onGo} /> : null}
       {record.trail ? <TrailResult outcome={record.trail} /> : null}
       {record.quests?.length ? <QuestReport events={record.quests} /> : null}
       {/* A hero lost or badly hurt: how to grow from it; otherwise what the haul is for (2026-12-02). */}

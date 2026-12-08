@@ -1,4 +1,19 @@
 {
+  "vaultSource": {
+    "weekday": "{{name}}: 요일 던전 ({{days}})",
+    "abyss": "{{name}}: 심연",
+    "raid": "{{name}}: 레이드",
+    "squad": "{{name}}: 이번 주 작전·침공 방어",
+    "event": "{{name}}: 계절 이벤트",
+    "opens": "마을 Lv{{level}}부터",
+    "makes": "이 정수로 만들 것",
+    "recipe": "{{item}} ({{stat}} {{value}}, 지금 최고 {{best}})",
+    "building": "{{building}} Lv{{level}}",
+    "attack": "공격",
+    "defense": "방어",
+    "needSmith": "대장간 Lv{{level}} 필요 (마을 Lv{{town}})",
+    "needTown": "마을 Lv{{level}}부터"
+  },
   "vault": {
     "token": "이벤트 증표",
     "scale": "용비늘",
@@ -194,6 +209,8 @@
     "buy": "사기"
   },
   "prep": {
+    "gear": "권장 장비: {{grade}} 등급 · 갖춘 영웅 {{ready}}/{{total}}",
+    "gearMake": "대장간 Lv{{level}}에서 만들어요",
     "autoSkip": "자동 출정 쉼 · {{reason}}",
     "autoSkipWhy": {"fatigue": "피로", "morale": "사기 낮음", "wound": "부상"},
     "fatigue": "피로 {{value}}",
@@ -3062,6 +3079,7 @@
     "ok": "함께 가자"
   },
   "news": {
+    "smithStep": "대장간 Lv{{level}}을 지으면 {{grade}} 등급 장비를 만들 수 있어요 (요일 던전 정수·심연석 필요)",
     "townTag": "마을 성장",
     "skillTag": "새 기술",
     "town": "마을 레벨 {{level}}!",
@@ -3680,6 +3698,7 @@
     "revive": "{{actor}}이(가) {{target}}을(를) 일으켰다!"
   },
   "returnReport": {
+    "gearShort": "장비가 권장({{grade}} 등급)보다 낮은 영웅 {{count}}명 → 대장간",
     "title": "{{dungeon}} 귀환 보고",
     "win": "승리",
     "lose": "패배",

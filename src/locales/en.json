@@ -1,4 +1,19 @@
 {
+  "vaultSource": {
+    "weekday": "{{name}}: weekday trials ({{days}})",
+    "abyss": "{{name}}: the Abyss",
+    "raid": "{{name}}: raids",
+    "squad": "{{name}}: weekly operations and invasions",
+    "event": "{{name}}: seasonal events",
+    "opens": "from town Lv{{level}}",
+    "makes": "What this essence makes",
+    "recipe": "{{item}} ({{stat}} {{value}}, best now {{best}})",
+    "building": "{{building}} Lv{{level}}",
+    "attack": "attack",
+    "defense": "defense",
+    "needSmith": "needs smith Lv{{level}} (town Lv{{town}})",
+    "needTown": "from town Lv{{level}}"
+  },
   "vault": {
     "token": "Event tokens",
     "scale": "Dragon scale",
@@ -194,6 +209,8 @@
     "buy": "Buy"
   },
   "prep": {
+    "gear": "Suggested gear: {{grade}} grade · {{ready}}/{{total}} heroes ready",
+    "gearMake": "made at smith Lv{{level}}",
     "autoSkip": "Skips auto runs · {{reason}}",
     "autoSkipWhy": {"fatigue": "tired", "morale": "low morale", "wound": "wounded"},
     "fatigue": "Fatigue {{value}}",
@@ -3062,6 +3079,7 @@
     "ok": "Let's go"
   },
   "news": {
+    "smithStep": "Smith Lv{{level}} can now be built for {{grade}} gear (needs weekday essences and abyss stones)",
     "townTag": "Village grows",
     "skillTag": "New skill",
     "town": "Village level {{level}}!",
@@ -3680,6 +3698,7 @@
     "revive": "{{actor}} raises {{target}}!"
   },
   "returnReport": {
+    "gearShort": "{{count}} heroes wear less than {{grade}} grade → Smith",
     "title": "{{dungeon}}: back home",
     "win": "Victory",
     "lose": "Defeat",

@@ -95,3 +95,4 @@ export { MAX_ESTATE, MAX_STAGE, canFound, crestPotential, foundingLines, perkOf,
 export { upgradePreview, type UpgradeLine, type UpgradePreview, type UpgradeUnlock } from './upgradePreview'
 export { canSoak, soak, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springRest, type Bath } from './spring'
 export { canLearnUltimate, forgetUltimateCost, heroUltimate, ultimateLevel, ultimatesOf } from './ultimates'
+export * from './gearAdvice'

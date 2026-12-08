@@ -1,4 +1,5 @@
 {
+  "gearAdvice": [{ "fromTier": 4, "grade": "fine" }, { "fromTier": 8, "grade": "epic" }],
   "enhanceMax": 3,
   "enhanceBonus": 0.2,
   "optionPower": 3,

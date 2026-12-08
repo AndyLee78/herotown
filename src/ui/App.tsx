@@ -41,7 +41,9 @@ import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
 import { achievementProgress } from '../core/codex'
 import { useGameNotifications } from './notifications'
-import { applyWithVaultHistory } from './game/specialDungeons'
+import { applyWithVaultHistory, openSpecialOn } from './game/specialDungeons'
+import type { GoSpecial } from './game/vaultSource'
+import { smithStepAt } from '../core/gearAdvice'
 import { Market } from './game/marketScreens'
 import { Tavern } from './game/tavernScreens'
 import { Spring } from './game/springScreen'
@@ -634,6 +636,12 @@ export function App() {
       setReportUnseen(false)
     }
   }
+  // The smith and town send the player to the special dungeon that gives what is short (2026-12-08).
+  const goSpecial: GoSpecial = (place) => {
+    if (place === 'raid') setBattleView('raid')
+    else { openSpecialOn(place); setBattleView('special') }
+    open('battle')
+  }
   // Where a suggestion or advice points (Docs/onboarding.md).
   const goTo: GoTo = (next, heroId) => {
     if (heroId && next === 'roster') setSelectedId(heroId)
@@ -800,6 +808,7 @@ export function App() {
                 <span className="muted">{t('news.unlocks', { names: item.unlocks.map((id) => t(`building.${id}`)).join(', ') })}</span>
               ) : null}
               {item.kind === 'town' && item.maxLevel ? <span className="muted">{t('news.maxLevel', { level: item.maxLevel })}</span> : null}
+              {item.kind === 'town' && smithStepAt(item.level) ? <span className="muted">{t('news.smithStep', { level: smithStepAt(item.level)!.level, grade: t(`grade.${smithStepAt(item.level)!.grade}`) })}</span> : null}
               {item.kind === 'skill' && !item.ultimate ? <span className="muted">{t('news.skillHint')}</span> : null}
             </button>
             <button type="button" className="btn tiny" aria-label={t('action.close')} onClick={() => setNews((list) => list.filter((entry) => entry.key !== item.key))}>×</button>
@@ -874,7 +883,7 @@ export function App() {
               {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
               {isOpen(save, 'chapter') ? <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button> : null}
             </div>
-            <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onSpring={() => open('spring')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} />
+            <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onSpring={() => open('spring')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} onSpecial={goSpecial} />
             </>
           ) : null}
           {screen === 'codex' ? <CodexScreen save={save} /> : null}
@@ -886,7 +895,7 @@ export function App() {
             <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} />
           ) : null}
           {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} /> : null}
-          {screen === 'smith' ? <Smith save={save} onAction={apply} /> : null}
+          {screen === 'smith' ? <Smith save={save} onAction={apply} onSpecial={goSpecial} /> : null}
           {screen === 'alchemy' ? <Alchemy save={save} onAction={apply} /> : null}
           {screen === 'magic' ? <Magic save={save} onAction={apply} /> : null}
           {screen === 'training' ? <Training save={save} onAction={apply} busy={adBusy} onWatch={(heroId) => watchAd('training', heroId)} /> : null}

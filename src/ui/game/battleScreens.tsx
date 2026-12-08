@@ -56,6 +56,8 @@ import { autoStatus,
   tierWinsNeeded,
   tripRoom,
   lowMorale,
+  gearNeed,
+  smithLevelFor,
   lifeRules,
   perkOf,
 } from '../../core'
@@ -566,6 +568,8 @@ export function Prep({
   const heroes = presetHeroes(save, preset)
   const busy = heroes.some((hero) => away.has(hero.id))
   const full = save.expeditions.length >= slots
+  // The gear a regular dungeon wants, and how many of the party wear it (2026-12-08).
+  const need = gearNeed(dungeon, heroes)
   const [stamping, setStamping] = useState(false)
   const eventNotice = dungeon.special === 'event'
     ? dungeon.id !== eventDungeonId(save) ? 'eventSeason' : eventRunsLeft(save) === 0 ? 'eventUsed' : null
@@ -590,6 +594,12 @@ export function Prep({
           <strong className="name">{t(`dungeon.${dungeon.id}.name`)}</strong>
           <span className="muted">{t('dungeon.recommended', { level: dungeon.recommendedLevel })}</span>
           {heroes.length > 0 ? <span className="muted">{t('storage.partyAverage', { level: Number((heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length).toFixed(1)) })}</span> : null}
+          {need ? (
+            <span className={need.ready < need.total ? 'gear-need short' : 'gear-need'}>
+              {t('prep.gear', { grade: t(`grade.${need.grade}`), ready: need.ready, total: need.total })}
+              {need.ready < need.total ? <> · {t('prep.gearMake', { level: smithLevelFor(need.grade) })}</> : null}
+            </span>
+          ) : null}
         </div>
         <Chip tone={full ? 'bad' : 'info'}>{t('battle.slots', { used: save.expeditions.length, count: slots })}</Chip>
         <button type="button" className="btn small" onClick={onDungeons}>

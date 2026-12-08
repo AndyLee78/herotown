@@ -101,6 +101,7 @@ import { InvasionCard } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
 import { Monuments, Prosperity } from './lateTown'
 import { SpecialRewardChips } from './specialDungeons'
+import { VaultSources, type GoSpecial } from './vaultSource'
 import { constructionName } from './placement'
 import type { useGameNotifications } from '../notifications'
 
@@ -242,6 +243,7 @@ export function Town({
   onSpring,
   onFestival,
   onSelectHero,
+  onSpecial,
 }: {
   save: GameState
   onAction: Act
@@ -258,6 +260,7 @@ export function Town({
   onSpring: () => void
   onFestival: () => void
   onSelectHero: (id: string) => void
+  onSpecial?: GoSpecial
 }) {
   const { t } = useTranslation()
   const [census, setCensus] = useState(false)
@@ -377,6 +380,7 @@ export function Town({
               ) : null}
               {cost && (locked || !capped) ? <UpgradeInfo id={id} current={current} /> : null}
               {cost && (locked || !capped) ? <CostList cost={cost} save={save} /> : null}
+              {cost && (locked || !capped) ? <VaultSources cost={cost} save={save} onGo={onSpecial} /> : null}
               <button type="button" className="btn primary" disabled={disabled} onClick={() => onAction({ type: 'build', id, now: gameNow() })}>
                 {current === 0 ? t('action.construct') : t('action.upgrade')}
               </button>
@@ -1290,7 +1294,7 @@ function Promotion({ save, onAction }: { save: GameState; onAction: Act }) {
   )
 }
 
-export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
+export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction: Act; onSpecial?: GoSpecial }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<'smith' | 'storage'>('smith')
   const [selected, setSelected] = useState<string | null>(null)
@@ -1330,6 +1334,8 @@ export function Smith({ save, onAction }: { save: GameState; onAction: Act }) {
                   </span>
                   <p className="muted">{t('smith.stats', { attack: recipe.attack, defense: recipe.defense })}</p>
                   <CostList cost={recipe} save={save} />
+                  {/* Only the next smith level: far-off recipes would bury the page in sources. */}
+                  {recipe.smithLevel <= save.buildings.smith + 1 ? <VaultSources cost={recipe} save={save} onGo={onSpecial} /> : null}
                   <button
                     type="button"
                     className="btn primary"

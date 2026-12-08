@@ -5,6 +5,7 @@ import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
 import { SquadBoard } from './squadScreens'
+import { EssenceUses } from './vaultSource'
 
 type SpecialReward = { key: VaultKey; amount: number; best?: number }
 type SpecialReport = DungeonReport & { specialReward?: SpecialReward }
@@ -81,7 +82,11 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
     { id: 'event', status: eventLocked ? t('special.unlock', { level: endgameRules.event.unlockTown }) : t('special.attempts', { left: eventRunsLeft(save), total: endgameRules.event.attemptsPerSeason }), ready: !eventLocked && eventRunsLeft(save) > 0 },
     { id: 'squad', status: squadOpen ? t('special.kind.todo', { count: squadLeft }) : t('special.kind.locked'), ready: squadLeft > 0 },
   ]
-  const [kind, setKind] = useState<SpecialKind>(() => kinds.find((entry) => entry.ready)?.id ?? 'weekday')
+  const [kind, setKind] = useState<SpecialKind>(() => {
+    const wanted = wantedKind
+    wantedKind = null
+    return wanted ?? kinds.find((entry) => entry.ready)?.id ?? 'weekday'
+  })
   return <section className="column">
     <div className="special-kinds" role="tablist">
       {kinds.map((entry) => (
@@ -96,6 +101,7 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
     {kind === 'weekday' ? <div className="card column">
       <strong>{t('special.weekday')}</strong>
       <span>{t('special.today', { element: element === 'choice' ? t('special.choice') : t(`vault.${element}`) })}</span>
+      <EssenceUses save={save} elements={allowed} />
       <Chip>{t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay })}</Chip>
       {weekdayLocked ? <p className="muted">{t('special.unlock', { level: endgameRules.weekday.unlockTown })}</p> : null}
       {!weekdayLocked && trialsLeft(save, now) === 0 ? <p className="muted">{t('result.trialsUsed')}</p> : null}
@@ -131,7 +137,13 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   </section>
 }
 
-type SpecialKind = 'weekday' | 'abyss' | 'event' | 'squad'
+export type SpecialKind = 'weekday' | 'abyss' | 'event' | 'squad'
+
+// A screen that sends the player here for a resource names the kind to open on (2026-12-08).
+let wantedKind: SpecialKind | null = null
+export function openSpecialOn(kind: SpecialKind) {
+  wantedKind = kind
+}
 
 export function RaidCard({ save, now, onSelect }: { save: GameState; now: number; onSelect?: (id: string) => void }) {
   const { t } = useTranslation()

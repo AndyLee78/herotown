@@ -3448,3 +3448,14 @@ button.chip {
   background: var(--paper);
   box-shadow: 0 2px 0 var(--wood-dark);
 }
+
+/* Suggested gear on the departure screen (2026-12-08). */
+.prep-head .gear-need { display: block; font-size: 0.82rem; color: var(--muted, #6b6150); }
+.prep-head .gear-need.short { color: #a8670b; font-weight: 700; }
+/* Where a short special resource comes from; what an essence makes (2026-12-08). */
+.vault-sources { display: flex; flex-direction: column; gap: 4px; }
+.vault-sources .advice-row { font-size: 0.82rem; }
+.essence-uses { display: flex; flex-direction: column; gap: 4px; }
+.essence-uses ul { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.essence-use { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; }
+.essence-use.done .chip { background: #dff2d8; }
