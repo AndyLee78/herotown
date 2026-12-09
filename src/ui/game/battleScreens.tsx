@@ -1,5 +1,4 @@
 import { monsterStage } from '../../core/intel'
-import { isOpen } from '../../core/unlocks'
 import { MasteryCard, MockCard, ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
@@ -299,7 +298,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
           <>
             <RewardRow label={t('battle.firstClear')} gold={dungeon.gold} drop={drop} scale={1} fame={drop.fame} />
             <RewardRow label={t('battle.repeat')} gold={Math.floor(dungeon.gold * repeat)} drop={drop} scale={repeat} />
-            {isOpen(save, 'auto') ? <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} drop={drop} scale={auto} /> : null}
+            {save.buildings.guild > 0 ? <RewardRow label={t('battle.autoReward')} gold={Math.floor(dungeon.gold * auto)} drop={drop} scale={auto} /> : null}
           </>
         ) : (
           <p className="muted">???</p>

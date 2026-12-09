@@ -933,9 +933,8 @@ function apply(state: GameState, action: GameAction): GameState {
     if (action.enabled && state.buildings.guild < 1) {
       return { ...state, notice: 'noGuild' }
     }
-    if (action.enabled && !isOpen(state, 'auto')) {
-      return { ...state, notice: 'locked' }
-    }
+    // What a building level lists works once it stands; the new-content
+    // card only introduces it, and never holds it back (2026-12-09).
     return { ...state, notice: null, auto: { ...state.auto, enabled: action.enabled } }
   }
   if (action.type === 'autoPolicy') {

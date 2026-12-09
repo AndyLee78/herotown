@@ -49,7 +49,7 @@ export function buildingMarks(state: GameState, now: number, done: readonly Buil
   }
   const wishes = isOpen(state, 'wish') ? fountainWishes(state, now) : 0
   if (wishes > 0) marks.fountain = { kind: 'wish', count: wishes }
-  const delivers = isOpen(state, 'contracts') && state.buildings.guild > 0 ? deliverable(state) : 0
+  const delivers = state.buildings.guild > 0 ? deliverable(state) : 0
   if (delivers > 0) marks.guild = { kind: 'deliver', count: delivers }
   const claims = isOpen(state, 'achievements') ? achievementProgress(state, townLevelOf(state).level).filter(({ ready }) => ready).length : 0
   if (claims > 0) marks.hall = { kind: 'claim', count: claims }

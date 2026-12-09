@@ -200,3 +200,12 @@ describe('a new guild', () => {
     expect(reduce(reduce(again, { type: 'catchUp', now: now + 6000 }), { type: 'catchUp', now: now + 7000 }).visitorNonce).toBe(built.visitorNonce)
   })
 })
+
+describe('guild effects without their cards', () => {
+  it('turns auto runs on once the guild stands, before the auto card opens', () => {
+    const base = freshState(5, 1_700_000_000_000)
+    const built = { ...base, buildings: { ...base.buildings, guild: 1 }, unlocks: {} }
+    expect(reduce(built, { type: 'auto', enabled: true }).auto.enabled).toBe(true)
+    expect(reduce(base, { type: 'auto', enabled: true }).notice).toBe('noGuild')
+  })
+})

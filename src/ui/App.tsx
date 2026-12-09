@@ -789,9 +789,9 @@ export function App() {
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">
         {isOpen(save, 'chapter') ? <ChapterCard save={save} onPick={(choice) => { play('open'); apply({ type: 'closeChapter', choice, now: gameNow() }) }} /> : null}
-        {isOpen(save, 'contracts') ? <ContractsCard save={save} onOpen={() => open('guild')} /> : null}
+        {save.buildings.guild > 0 ? <ContractsCard save={save} onOpen={() => open('guild')} /> : null}
         {isOpen(save, 'festival') ? <FestivalCard save={save} onOpen={() => open('festival')} /> : null}
-        {isOpen(save, 'auto') ? <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} /> : null}
+        {save.buildings.guild > 0 ? <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} /> : null}
         {news.map((item) => (
           <aside key={item.key} className="guide news-card">
             <button type="button" className="guide-body" onClick={() => {
