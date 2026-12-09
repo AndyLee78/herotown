@@ -4244,7 +4244,7 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
 // Save 35 and older: stats past 100 are capped and spread (2026-12-01).
 function capOldStats(state: GameState, version: unknown): GameState {
   if (typeof version !== 'number' || version >= 36) return state
-  const recap = (hero: Hero): Hero => ({ ...hero, stats: deriveStats(hero.age, hero.training, hero.potentials) })
+  const recap = (hero: Hero): Hero => ({ ...hero, stats: deriveStats(hero.age, hero.training, hero.potentials, hero) })
   return { ...state, roster: state.roster.map(recap), visitors: state.visitors.map(recap), retirees: (state.retirees ?? []).map((retiree) => ({ ...retiree, hero: recap(retiree.hero) })) }
 }
 

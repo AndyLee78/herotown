@@ -1,6 +1,6 @@
 import { seasonedOf, TEST_IDS, veteranCap } from '../../core/veteran'
 import { BloodChips, HeroHousePerks } from './houseScreens'
-import { xpToNext } from '../../core/hero'
+import { aptitudeOf, keyStats, xpToNext } from '../../core/hero'
 import { reviveCost } from '../../core/game'
 import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
@@ -8,6 +8,7 @@ import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
 import { TitleBadges, DeedProgress } from './titleBadges'
 import { QuestPanel } from './questPanel'
+import { GradeBadge, KeyStats } from './aptitude'
 import { clearHeroTab, wantedHeroPart, wantedHeroTab, type HeroTab } from './heroTab'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -372,7 +373,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                   return (
                     <div key={key}>
                       <dt>{t(`stat.${key}`)}</dt>
-                      <dd>{t('hero.range', range)}{peak ? <small className="muted peak-stat">{t('interview.peak', { value: peak[key] })}</small> : null}</dd>
+                      <dd>{t('hero.range', range)}{depth > 0 ? <GradeBadge value={aptitudeOf(hero)[key]} /> : null}{peak ? <small className="muted peak-stat">{t('interview.peak', { value: peak[key] })}</small> : null}</dd>
                     </div>
                   )
                 })}
@@ -461,6 +462,7 @@ function HeroLine({ hero, selected, status, onSelect, showMorale = true }: { her
           <strong>{hero.favorite ? '★ ' : ''}{hero.nickname ?? hero.name}</strong>
           {status ? <Chip tone="info">{t(status === 'away' ? 'battle.onTrip' : status === 'drilling' ? 'hero.drilling' : 'hero.scouting')}</Chip>
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
+          <KeyStats hero={hero} />
         </span>
         <span className="hero-line-meta">
           {t(`class.${hero.classId}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
@@ -667,17 +669,19 @@ function HeroDetail({
       </div>
       {tab === 'gear' ? <>
         <h3 className="section-title">{t('ui.stats')}</h3>
-        <dl className="stat-bars">
+        <dl className="stat-bars with-grade">
           {STAT_KEYS.map((key) => (
-            <div key={key}>
+            <div key={key} className={keyStats(hero.classId).includes(key) ? 'key' : undefined}>
               <dt>{t(`stat.${key}`)}</dt>
               <dd>
                 <Bar value={hero.stats[key]} max={STAT_SCALE} tone="info" />
                 <span>{hero.stats[key]}</span>
+                <GradeBadge value={aptitudeOf(hero)[key]} />
               </dd>
             </div>
           ))}
         </dl>
+        <p className="muted small stat-hint">{t('aptitude.hint')}</p>
 
         <SkillTree hero={hero} save={save} editable={inRoster} onAction={onAction} />
 

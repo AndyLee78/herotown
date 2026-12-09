@@ -17,6 +17,7 @@ import {
   type Gender,
   type Hero,
   type Stats,
+  type StatKey,
   type TraitId,
   type PersonalityId,
   type GiftId,
@@ -32,6 +33,8 @@ export type HeroDraft = import('./types').TitleHistory & {
   age: number
   training?: number
   potentials: Stats
+  aptitude?: Stats
+  aptFrom?: number
   potential?: number
   traitIds?: TraitId[]
   level?: number
@@ -76,13 +79,69 @@ export type HeroDraft = import('./types').TitleHistory & {
   blood?: unknown
 }
 
-export function deriveStats(age: number, training: number, potentials: Stats): Stats {
-  const bonus = training * progression.trainingBonus
+// A stat: what the hero was born with, bent by age, plus training grown at
+// the hero's aptitude. Past their prime, age also weighs on part of the
+// training, so an old hero is weaker (Docs/growth.md, 2026-12-09).
+export function deriveStats(age: number, training: number, potentials: Stats, growth?: { aptitude?: Stats; aptFrom?: number }): Stats {
+  const weight = age >= growthRules.aptitude.ageFrom ? growthRules.aptitude.ageWeight : 0
+  const from = Math.min(training, growth?.aptitude ? growth.aptFrom ?? 0 : training)
   const stats = {} as Stats
   for (const key of STAT_KEYS) {
-    stats[key] = Math.max(1, Math.round(potentials[key] * ageMultiplier(age, key) + bonus))
+    const age_ = ageMultiplier(age, key)
+    const trained = (from + (training - from) * (growth?.aptitude?.[key] ?? 1)) * progression.trainingBonus
+    stats[key] = Math.max(1, Math.round(potentials[key] * age_ + trained * (1 - weight + weight * age_)))
   }
   return capStats(stats)
+}
+
+// A newcomer's aptitude, drawn from the id on its own stream so no other roll
+// changes: around 1 a point, better on average with more potential.
+export function aptitudeFor(id: string, potential: number): Stats {
+  const rules = growthRules.aptitude
+  const rng = createRng(hashString(`aptitude:${id}`))
+  const mean = rules.mean + (potential - rules.meanAt) * rules.perPotential
+  const out = {} as Stats
+  for (const key of STAT_KEYS) {
+    const value = mean + rules.width * (rng.next() + rng.next() - 1)
+    out[key] = roundAptitude(value)
+  }
+  return out
+}
+
+export function aptitudeOf(hero: Pick<Hero, 'id' | 'potential' | 'aptitude'>): Stats {
+  return readAptitude(hero.aptitude) ?? aptitudeFor(hero.id, hero.potential)
+}
+
+export function roundAptitude(value: number): number {
+  const rules = growthRules.aptitude
+  return Math.round(Math.max(rules.min, Math.min(rules.max, value)) * 100) / 100
+}
+
+export function readAptitude(value: unknown): Stats | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const record = value as Record<string, unknown>
+  if (!STAT_KEYS.every((key) => typeof record[key] === 'number' && Number.isFinite(record[key]))) return undefined
+  const out = {} as Stats
+  for (const key of STAT_KEYS) out[key] = roundAptitude(record[key] as number)
+  return out
+}
+
+// Aptitude of exactly one point a level: the average hero, for balance
+// tools and tests that compare heroes on one thing alone.
+export const EVEN_APTITUDE: Stats = { str: 1, agi: 1, vit: 1, int: 1, wil: 1, wis: 1 }
+
+export type AptitudeGrade = 'S' | 'A' | 'B' | 'C'
+
+export function aptitudeGrade(value: number): AptitudeGrade {
+  return (growthRules.aptitude.grades.find((entry) => value >= entry.from)?.grade ?? 'C') as AptitudeGrade
+}
+
+// The two stats a class leans on in a fight: what it hits with, and what
+// keeps it (or the party) standing.
+export function keyStats(classId: ClassId): StatKey[] {
+  const klass = classById(classId)
+  const second: StatKey = klass.role === 'healer' ? 'wis' : 'vit'
+  return klass.attackStat === second ? [second, 'agi'] : [klass.attackStat as StatKey, second]
 }
 
 // No stat goes past 100; what a stat would gain past it is shared evenly by
@@ -143,6 +202,8 @@ export function createHero(draft: HeroDraft): Hero {
   const age = clampAge(draft.age)
   const training = clampTraining(draft.training ?? 0)
   const potentials = { ...draft.potentials }
+  const aptitude = readAptitude(draft.aptitude) ?? aptitudeFor(draft.id, draft.potential ?? 50)
+  const aptFrom = typeof draft.aptFrom === 'number' && draft.aptFrom > 0 ? Math.min(training, Math.round(draft.aptFrom)) : 0
   const skills = normalizeLearned(draft.classId, draft.learned, draft.level ?? 1)
   return {
     ...readTitles(draft),
@@ -153,7 +214,9 @@ export function createHero(draft: HeroDraft): Hero {
     age,
     training,
     potentials,
-    stats: deriveStats(age, training, potentials),
+    stats: deriveStats(age, training, potentials, { aptitude, aptFrom }),
+    aptitude,
+    ...(aptFrom > 0 ? { aptFrom } : {}),
     potential: draft.potential ?? 50,
     traitIds: [...(draft.traitIds ?? [])],
     level: draft.level ?? 1,
@@ -224,7 +287,10 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   return fields
 }
 
+// A hero from a save before aptitude keeps the stats trained so far; only
+// training from now on grows at the new aptitude.
 export function normalizeHero(hero: Hero): Hero {
+  if (!readAptitude(hero.aptitude)) return createHero({ ...hero, aptFrom: hero.training })
   return createHero(hero)
 }
 

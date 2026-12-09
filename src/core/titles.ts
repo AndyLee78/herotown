@@ -77,7 +77,7 @@ export function recordTripTitles(state: GameState, report: DungeonReport, ids: s
     let lifted = next
     for (let index = 0; index < gained; index += 1) lifted = awakenTitle(lifted)
     for (const title of (next.titles ?? []).slice(hero.titles?.length ?? 0)) lifted = chronicle(lifted, 'title', at, { title })
-    return { ...lifted, stats: deriveStats(lifted.age, lifted.training, lifted.potentials) }
+    return { ...lifted, stats: deriveStats(lifted.age, lifted.training, lifted.potentials, lifted) }
   })
   const graveyard = state.graveyard.map(grave => update(grave, false))
   return { ...state, roster, graveyard, ...(gains.length ? {

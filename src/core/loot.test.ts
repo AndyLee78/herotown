@@ -4,7 +4,7 @@ import { classById, lootRules } from './data'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { gearEffect, gearMods, normalizeGear, recipeById } from './gear'
-import { createHero } from './hero'
+import { createHero, EVEN_APTITUDE } from './hero'
 import { dungeonLoot, raidLoot, rollDrop, uniqueById, uniqueGear } from './loot'
 import { gearValue } from './market'
 import { createRng } from './rng'
@@ -19,7 +19,7 @@ const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 99, crown:
 
 function hero(id: string, classId: ClassId, gear: Gear[] = []): Hero {
   const starter = classById(classId).skills[0]!.id
-  return { ...createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, level: 20, training: 19, learned: [starter], personality: 'loner' }), gear }
+  return { ...createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, aptitude: EVEN_APTITUDE, level: 20, training: 19, learned: [starter], personality: 'loner' }), gear }
 }
 
 function unique(id: string, gearId = id): Gear {

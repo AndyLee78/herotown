@@ -4,7 +4,7 @@ import { classById, combatRules, dungeonById, nestRules, progression } from '../
 import { ordealLines } from '../src/core/ordeals'
 import { DEFAULT_TACTICS, runDungeon } from '../src/core/dungeon'
 import { freshState, presetById, reduce } from '../src/core/game'
-import { createHero, generateHero } from '../src/core/hero'
+import { createHero, EVEN_APTITUDE, generateHero } from '../src/core/hero'
 import { createRng } from '../src/core/rng'
 import { awaken, levelLimit, VISITOR_POTENTIAL_MAX } from '../src/core/growth'
 import { forgeGear, recipeById } from '../src/core/gear'
@@ -152,7 +152,8 @@ export function starterParties(samples: number): PartyMember[][] {
     let state = { ...initial, roster: heroes }
     for (const hero of heroes) state = reduce(state, { type: 'add', id: hero.id })
     const slots = presetById(state, state.presetId)?.slots ?? []
-    return heroes.map((hero, slot) => ({ hero, row: slots[slot]!.row }))
+    // The curve is tuned for the average aptitude; real heroes spread around it.
+    return heroes.map((hero, slot) => ({ hero: createHero({ ...hero, aptitude: EVEN_APTITUDE }), row: slots[slot]!.row }))
   })
 }
 
@@ -162,7 +163,7 @@ function typicalParty(sample: number): Hero[] {
     for (let seed = sample * 1000 + slot * 97; ; seed += 1) {
       const hero = generateHero(createRng(seed), `c${slot}-${seed}`, 0)
       if (hero.classId === classId) {
-        return hero
+        return createHero({ ...hero, aptitude: EVEN_APTITUDE })
       }
     }
   })

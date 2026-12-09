@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createHeroUnit } from './combat'
 import { moraleRules, villageRules } from './data'
 import { festivalCost, freshState, migrate, reduce, type GameState } from './game'
-import { createHero, xpToNext } from './hero'
+import { createHero, EVEN_APTITUDE, xpToNext } from './hero'
 import { cheer, driftMorale, griefFor, lowMorale, moraleOf, mourn } from './morale'
 import { emotionScale } from './personality'
 import type { ClassId, Hero } from './types'
@@ -22,7 +22,7 @@ const stats = { str: 14, agi: 12, vit: 14, int: 12, wil: 12, wis: 14 }
 // Timid heroes feel joy at its plain size, so the numbers below read as written;
 // grief and pride go through emotionScale (Docs/personality.md).
 function hero(id: string, classId: ClassId = 'warrior', extra: Partial<Hero> = {}): Hero {
-  return { ...createHero({ id, name: id, gender: 'male', classId, age: 30, potentials: stats, level: 5, training: 4, personality: 'timid' }), ...extra }
+  return { ...createHero({ id, name: id, gender: 'male', classId, age: 30, potentials: stats, aptitude: EVEN_APTITUDE, level: 5, training: 4, personality: 'timid' }), ...extra }
 }
 
 function town(roster: Hero[], season: 'spring' | 'summer' | 'autumn' | 'winter' = 'spring'): GameState {

@@ -386,6 +386,12 @@ export type Hero = TitleHistory & {
   training: number
   potentials: Stats
   stats: Stats
+  // How much each stat grows per point of training (Docs/growth.md
+  // aptitude, 2026-12-09): heroes of one class and level now differ.
+  aptitude?: Stats
+  // Training already done when a save first got aptitude; it stays at one
+  // point a level so nobody's stats jumped.
+  aptFrom?: number
   potential: number
   traitIds: TraitId[]
   level: number

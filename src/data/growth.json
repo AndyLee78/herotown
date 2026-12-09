@@ -9,6 +9,23 @@
     "visitorMax": 75,
     "max": 130
   },
+  "aptitude": {
+    "mean": 1,
+    "meanAt": 54,
+    "perPotential": 0.005,
+    "width": 0.6,
+    "min": 0.4,
+    "max": 2,
+    "inherit": 0.5,
+    "ageWeight": 0.3,
+    "ageFrom": 32,
+    "grades": [
+      { "grade": "S", "from": 1.35 },
+      { "grade": "A", "from": 1.12 },
+      { "grade": "B", "from": 0.88 },
+      { "grade": "C", "from": 0 }
+    ]
+  },
   "limit": {
     "base": 20,
     "perPotential": 0.37

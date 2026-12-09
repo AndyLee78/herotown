@@ -56,7 +56,7 @@ export function interview(state: GameState, id: string): GameState {
 
 // The stats a hero will have at their prime, from what they could become.
 export function peakStats(hero: Hero): Stats {
-  return deriveStats(scoutingRules.primeAge, hero.training, hero.potentials)
+  return deriveStats(scoutingRules.primeAge, hero.training, hero.potentials, hero)
 }
 
 // A newly arrived visitor may be a prodigy. Hiring terms were tried and

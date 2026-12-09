@@ -3,7 +3,7 @@ import { analyzeDefeat } from './analysis'
 import { createHeroUnit, simulateFloor, type BattleUnit } from './combat'
 import { monsterById, monsters } from './data'
 import { DEFAULT_TACTICS } from './dungeon'
-import { createHero } from './hero'
+import { createHero, EVEN_APTITUDE } from './hero'
 import { createRng } from './rng'
 import type { ClassId, DungeonReport, LogEntry, MonsterDef, PartyMember } from './types'
 
@@ -13,7 +13,7 @@ import type { ClassId, DungeonReport, LogEntry, MonsterDef, PartyMember } from '
 const stats = { str: 14, agi: 12, vit: 14, int: 12, wil: 12, wis: 14 }
 
 function member(id: string, classId: ClassId, row: 'front' | 'back' = 'front', level = 14): PartyMember {
-  return { row, hero: createHero({ id, name: id, gender: 'male', classId, age: 25, potentials: stats, level, training: level - 1 }) }
+  return { row, hero: createHero({ id, name: id, gender: 'male', classId, age: 25, potentials: stats, aptitude: EVEN_APTITUDE, level, training: level - 1 }) }
 }
 
 // Puts a test on the bandit chief for one fight, without its sweeps.

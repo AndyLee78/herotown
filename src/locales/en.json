@@ -878,6 +878,11 @@
     "male": "Male",
     "female": "Female"
   },
+  "aptitude": {
+    "title": "Aptitude {{grade}}: +{{rate}} per level",
+    "hint": "Letters are aptitude: how much a stat grows each level (S grows most).",
+    "hidden": "Aptitude ?"
+  },
   "stat": {
     "str": "STR",
     "agi": "AGI",

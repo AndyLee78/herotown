@@ -3,7 +3,7 @@ import { createHeroUnit, simulateFloor } from './combat'
 import { classById, combatRules, dungeonById, monsterById, villageRules } from './data'
 import { DEFAULT_TACTICS, defeatReason, runDungeon } from './dungeon'
 import { dungeonUnlocked, freshState } from './game'
-import { createHero } from './hero'
+import { createHero, EVEN_APTITUDE } from './hero'
 import { createRng } from './rng'
 import { kitted, starterParties, starterWinRates } from '../../tools/curve'
 import type { ClassId, LogEntry, PartyMember, Tactics } from './types'
@@ -13,7 +13,7 @@ import type { ClassId, LogEntry, PartyMember, Tactics } from './types'
 const stats = { str: 14, agi: 12, vit: 14, int: 12, wil: 12, wis: 14 }
 
 function member(id: string, classId: ClassId, row: 'front' | 'back' = 'front', level = 16): PartyMember {
-  return { row, hero: createHero({ id, name: id, gender: 'male', classId, age: 25, potentials: stats, level, training: level - 1 }) }
+  return { row, hero: createHero({ id, name: id, gender: 'male', classId, age: 25, potentials: stats, aptitude: EVEN_APTITUDE, level, training: level - 1 }) }
 }
 
 function fight(lineup: PartyMember[], tactics: Tactics = DEFAULT_TACTICS, scale = 1) {

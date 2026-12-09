@@ -3,8 +3,8 @@ import { bandForAge, ageBands, classById, classList, dungeons, familyRules, gift
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
 import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
-import { POTENTIAL_MAX } from './growth'
-import { createHero, distinctNames, rollGift, takenNames, withGiftPotentials } from './hero'
+import { growthRules, POTENTIAL_MAX } from './growth'
+import { aptitudeFor, aptitudeOf, createHero, distinctNames, rollGift, roundAptitude, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
 import { giftStageOf } from './skills'
 import { affinityScale, feel, inheritPersonality, partyFit } from './personality'
@@ -512,6 +512,14 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
   }
   const genes = inheritGenes(rng, gender, genesFor(mother), genesFor(father))
   const { gift, stage: giftStage } = inheritGift(id, mother, father)
+  // Aptitude runs in families too: half the parents' (the stronger leading),
+  // half the child's own draw (Docs/growth.md, 2026-12-09).
+  const own = aptitudeFor(id, potential)
+  const aptitude = {} as Stats
+  for (const key of STAT_KEYS) {
+    const parents = lean(aptitudeOf(mother)[key], aptitudeOf(father)[key], familyRules.statHigh)
+    aptitude[key] = roundAptitude(parents * growthRules.aptitude.inherit + own[key] * (1 - growthRules.aptitude.inherit))
+  }
   return createHero({
     id,
     name: rng.pick(names[gender]),
@@ -519,6 +527,7 @@ export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonu
     classId,
     age: 0,
     potentials: withGiftPotentials(potentials, gift, giftStage),
+    aptitude,
     potential,
     traitIds: traitIds.slice(0, familyRules.maxTraits),
     gift,

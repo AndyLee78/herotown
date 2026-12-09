@@ -4,7 +4,7 @@ import { classById, combatRules, giftRules, personalityRules, progression } from
 import { DEFAULT_TACTICS, gainXp, runDungeon, tripFatigue } from './dungeon'
 import { inheritGift } from './family'
 import { freshState, migrate, reduce, type GameState } from './game'
-import { createHero, generateVisitors, rollGift } from './hero'
+import { createHero, EVEN_APTITUDE, generateVisitors, rollGift } from './hero'
 import { createRng } from './rng'
 import { canLearn, heroSkillEffects, masteries } from './skills'
 import type { ClassId, GiftId, Hero, LogEntry, PersonalityId } from './types'
@@ -17,7 +17,7 @@ const stats = { str: 16, agi: 14, vit: 16, int: 14, wil: 14, wis: 16 }
 
 function hero(id: string, classId: ClassId, level = 25, learned: string[] = [], extra: Partial<Hero> = {}): Hero {
   const starter = classById(classId).skills[0]!.id
-  return createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, level, training: level - 1, learned: [starter, ...learned], personality: 'loner', ...extra })
+  return createHero({ id, name: id, gender: 'female', classId, age: 25, potentials: stats, aptitude: EVEN_APTITUDE, level, training: level - 1, learned: [starter, ...learned], personality: 'loner', ...extra })
 }
 
 function unit(entry: Hero, index = 0, row: 'front' | 'back' = 'front'): BattleUnit {

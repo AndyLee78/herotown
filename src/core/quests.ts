@@ -119,7 +119,7 @@ function completeStep(hero: Hero, at: number, events: QuestEvent[]): Hero {
   const lifted: Hero = {
     ...hero,
     potentials,
-    stats: deriveStats(hero.age, hero.training, potentials),
+    stats: deriveStats(hero.age, hero.training, potentials, hero),
     awakened: (hero.awakened ?? 0) + bonus * STAT_KEYS.length,
     quest: { ...quest, progress: 0, doneAt: at },
   }

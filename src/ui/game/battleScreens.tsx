@@ -67,6 +67,7 @@ import { gameNow } from '../clock'
 import { josa } from '../josa'
 import { ResourceIcon, type ResourceKind } from './icons'
 import { Bar, Chip, Portrait, Res, clampPercent, needsWarning, useNow, waitLabel } from './kit'
+import { KeyStats } from './aptitude'
 import { Report } from './villageScreens'
 import { EliteMonsters, MonsterIdentity } from './identity'
 import { DungeonLootHint } from './lootScreens'
@@ -1028,6 +1029,7 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
                   <span className="chips">
                     <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                     <Chip>{t('ui.level', { level: hero.level })}</Chip>
+                    <KeyStats hero={hero} />
                     {hero.family && (perkOf(save, hero)?.stage ?? 0) >= 1 ? <Chip>{t('houses.houseOf', { name: hero.family })}</Chip> : null}
                     {hero.expecting ? <Chip tone="info">{t('battle.expecting')}</Chip> : null}
                     {fit !== 0 ? <Chip tone={fit > 0 ? 'good' : 'bad'}>{t(fit > 0 ? 'personality.fit' : 'personality.clash', { percent: Math.abs(fit) })}</Chip> : null}

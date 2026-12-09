@@ -3498,3 +3498,18 @@ button.chip {
 .essence-uses ul { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .essence-use { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; }
 .essence-use.done .chip { background: #dff2d8; }
+
+/* Aptitude (Docs/growth.md, 2026-12-09): a letter for how fast a stat grows. */
+.apt-grade { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 2px; margin-left: 3px; border-radius: 4px; font-size: 0.66rem; font-weight: 800; line-height: 1; vertical-align: 1px; color: #fff; background: #a59680; }
+.apt-grade.g-S { background: #c9861a; }
+.apt-grade.g-A { background: #3f9a4f; }
+.apt-grade.g-B { background: #5a84b8; }
+.apt-grade.g-C { background: #a59680; }
+.key-stats { display: inline-flex; gap: 6px; white-space: nowrap; font-weight: 700; color: var(--ink, #4a3b28); }
+.key-stat { display: inline-flex; align-items: center; }
+.chips .key-stats { font-size: 0.74rem; align-self: center; }
+.stat-bars.with-grade dd { grid-template-columns: 1fr 28px 18px; }
+.stat-bars.with-grade dd .apt-grade { margin-left: 0; }
+.stat-bars .key dt { font-weight: 800; color: var(--ink, #4a3b28); }
+.stat-hint { margin: 4px 0 0; font-size: 0.72rem; }
+.hero-line-top .key-stats { margin-left: auto; font-size: 0.7rem; font-weight: 700; }
