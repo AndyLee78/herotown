@@ -152,6 +152,9 @@ export type AutoPlan = {
   // (2026-11-30). With none chosen, every party may go, selected one first.
   presets?: string[]
   targets?: Record<string, string>
+  // The newest ordinary dungeon each party has won, for parties set to
+  // follow their latest clear (2026-12-09: they followed party 1's).
+  latest?: Record<string, string>
   // Time each party still waits before its next run; a deeper dungeon takes
   // longer (2026-12-01).
   waits?: Record<string, number>
@@ -2221,16 +2224,38 @@ function autoPresetOrder(state: GameState): string[] {
 // Where a party's auto runs go: its own dungeon, else the plan's.
 function autoDungeonFor(state: GameState, presetId: string): string | null {
   const own = state.auto.targets?.[presetId]
-  const dungeonId = own === AUTO_LATEST ? latestCleared(state) : own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
+  const dungeonId = own === AUTO_LATEST ? latestCleared(state, presetId) : own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
   return dungeonId && state.cleared.includes(dungeonId) ? dungeonId : null
 }
 
 // A party set to follow the newest clear moves on by itself (2026-12-08).
 export const AUTO_LATEST = 'latest'
 
-// The ordinary dungeon cleared most recently for the first time.
-export function latestCleared(state: Pick<GameState, 'cleared'>): string | null {
-  return [...state.cleared].reverse().find((id) => dungeonExists(id) && !dungeonById(id).special) ?? null
+// The ordinary dungeon cleared most recently for the first time, or with a
+// party, the newest one that party has won. A save from before the record
+// reads the party's wins in the history; a party with none follows nothing.
+export function latestCleared(state: Pick<GameState, 'cleared'> & Partial<Pick<GameState, 'auto' | 'history'>>, presetId?: string): string | null {
+  const ordinary = (id: string | undefined) => id != null && dungeonExists(id) && !dungeonById(id).special
+  if (presetId == null) return [...state.cleared].reverse().find(ordinary) ?? null
+  const kept = state.auto?.latest?.[presetId]
+  if (ordinary(kept)) return kept!
+  const won = (state.history ?? []).filter((report) => report.presetId === presetId && report.victory && ordinary(report.dungeonId)).map((report) => report.dungeonId!)
+  return newestCleared(state.cleared, won)
+}
+
+// Of some dungeons, the one first cleared last.
+function newestCleared(cleared: string[], ids: string[]): string | null {
+  let best: string | null = null
+  for (const id of ids) if (best == null || cleared.indexOf(id) > cleared.indexOf(best)) best = id
+  return best
+}
+
+// A party's win moves its latest clear on when the dungeon is newer.
+function noteLatest(state: GameState, presetId: string | undefined, dungeonId: string, victory: boolean): GameState {
+  if (!presetId || !victory || !dungeonExists(dungeonId) || dungeonById(dungeonId).special) return state
+  const current = latestCleared(state, presetId)
+  if (current === dungeonId || newestCleared(state.cleared, current ? [current, dungeonId] : [dungeonId]) !== dungeonId) return state
+  return { ...state, auto: { ...state.auto, latest: { ...(state.auto.latest ?? {}), [presetId]: dungeonId } } }
 }
 
 export type AutoPartyStatus = {
@@ -2311,6 +2336,7 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
   next = dropFromPresets(grantVictoryRewards(afterTrip(bondParty({ ...next, ...settled, gold: next.gold + goldGain }, heroIds, report.victory), heroIds, report.victory), report, dungeonId, scale))
   next = recordTripTitles(next, report, heroIds, at)
   next = advanceQuests(next, heroIds, dungeonId, report.victory, state, at).state
+  next = noteLatest(next, presetId, dungeonId, report.victory)
   tally.runs += 1
   tally.gold += goldGain
   if (tally.details) {
@@ -2992,7 +3018,8 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   }
   // A trip sent by hand waits for its return report (2026-12-01).
   const returns = expedition.idle ? next.returns : [...(next.returns ?? []), expedition.id].slice(-RETURNS_KEEP)
-  return { ...next, history: [record, ...next.history].slice(0, expeditionRules.history), returns, research: recordAttempt(next.research, dungeonId, attemptOf(record, expedition.returnAt)), bestiary: studyReport(next.bestiary, record) }
+  const noted = noteLatest(next, expedition.presetId, dungeonId, report.victory)
+  return { ...noted, history: [record, ...next.history].slice(0, expeditionRules.history), returns, research: recordAttempt(next.research, dungeonId, attemptOf(record, expedition.returnAt)), bestiary: studyReport(next.bestiary, record) }
 }
 
 const RETURNS_KEEP = 5
@@ -4190,8 +4217,12 @@ function readAutoChoice(plan: AutoPlan): AutoPlan {
     plan.targets && typeof plan.targets === 'object'
       ? Object.fromEntries(Object.entries(plan.targets).filter(([key, value]) => typeof key === 'string' && typeof value === 'string'))
       : undefined
-  const { presets: _p, targets: _t, ...rest } = plan
-  return { ...rest, ...(presets?.length ? { presets } : {}), ...(targets && Object.keys(targets).length ? { targets } : {}) }
+  const latest =
+    plan.latest && typeof plan.latest === 'object'
+      ? Object.fromEntries(Object.entries(plan.latest).filter(([key, value]) => typeof key === 'string' && typeof value === 'string'))
+      : undefined
+  const { presets: _p, targets: _t, latest: _l, ...rest } = plan
+  return { ...rest, ...(presets?.length ? { presets } : {}), ...(targets && Object.keys(targets).length ? { targets } : {}), ...(latest && Object.keys(latest).length ? { latest } : {}) }
 }
 
 // One starting visitor always has an inborn gift, so a new village meets

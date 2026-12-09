@@ -100,9 +100,14 @@ describe('auto runs per party', () => {
     const first = state.presets[0]!.id
     state = reduce(state, { type: 'autoTarget', presetId: first, dungeonId: 'latest' })
     expect(state.notice).toBeNull()
+    // Each party follows its own newest win (2026-12-09).
+    state = { ...state, auto: { ...state.auto, latest: { [first]: 'moss_path' } } }
     expect(autoStatus(state).statuses[0]).toMatchObject({ dungeonId: 'moss_path' })
-    // A new first clear moves the party on by itself.
+    // Another party's new first clear does not move it.
     state = { ...state, cleared: [...state.cleared, 'abandoned_mine'] }
+    expect(autoStatus(state).statuses[0]).toMatchObject({ dungeonId: 'moss_path' })
+    // Its own win there does.
+    state = { ...state, auto: { ...state.auto, latest: { [first]: 'abandoned_mine' } } }
     expect(autoStatus(state).statuses[0]).toMatchObject({ dungeonId: 'abandoned_mine' })
   })
 

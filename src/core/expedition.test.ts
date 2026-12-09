@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { expeditionRules } from './data'
 import { heroPower } from './dungeon'
-import { busyHeroIds, dungeonUnlocked, freshState, migrate, reduce, type GameState } from './game'
+import { busyHeroIds, dungeonUnlocked, freshState, latestCleared, migrate, reduce, type GameState } from './game'
 import { openAll } from './unlocks'
 
 // Feature tests start with the whole unlock chain open (Docs/unlock.md).
@@ -154,5 +154,24 @@ describe('cancelling the party editor', () => {
     expect(back.presets.map((preset) => preset.slots)).toEqual(ready.presets.map((preset) => preset.slots))
     const gone = { ...edited, roster: edited.roster.filter((hero) => hero.id !== a.id) }
     expect(reduce(gone, { type: 'restoreParties', parties: opening }).presets[0]!.slots.some((slot) => slot.id === a.id)).toBe(false)
+  })
+})
+
+describe('following the latest clear', () => {
+  it("follows each party's own newest win, not another party's", () => {
+    const ready = hiredParty()
+    const out = reduce(ready, { type: 'depart', now })
+    const trip = out.expeditions[0]!
+    const back = reduce(out, { type: 'catchUp', now: trip.returnAt })
+    expect(back.history[0]?.victory).toBe(true)
+    expect(latestCleared(back, 'p1')).toBe(back.history[0]!.dungeonId)
+    expect(back.auto.latest?.p1).toBe(back.history[0]!.dungeonId)
+    expect(latestCleared(back, 'p2')).toBeNull()
+    // A later first clear by party 2 is party 2's alone.
+    const p2won = { ...back, cleared: [...back.cleared, 'moss_path'], auto: { ...back.auto, latest: { ...back.auto.latest, p2: 'moss_path' } } }
+    expect(latestCleared(p2won, 'p1')).toBe(back.history[0]!.dungeonId)
+    expect(latestCleared(p2won, 'p2')).toBe('moss_path')
+    // Kept through a save.
+    expect(latestCleared(migrate(JSON.parse(JSON.stringify(p2won)), now), 'p2')).toBe('moss_path')
   })
 })

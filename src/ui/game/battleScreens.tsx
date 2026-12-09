@@ -905,7 +905,7 @@ function AutoSettings({ save, onAction }: { save: GameState; onAction: Act }) {
               onChange={(event) => onAction({ type: 'autoTarget', presetId: save.presetId, dungeonId: event.target.value || null })}
             >
               {save.auto.policy === 'material' ? <option value="">{t('autoStatus.byMaterial')}</option> : null}
-              <option value={AUTO_LATEST}>{t('autoStatus.latest', { name: latestCleared(save) ? t(`dungeon.${latestCleared(save)}.name`) : '—' })}</option>
+              <option value={AUTO_LATEST}>{t('autoStatus.latest', { name: latestCleared(save, save.presetId) ? t(`dungeon.${latestCleared(save, save.presetId)}.name`) : '—' })}</option>
               {dungeons
                 .filter((entry) => save.cleared.includes(entry.id) && !entry.special)
                 .map((entry) => (
