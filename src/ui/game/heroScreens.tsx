@@ -8,6 +8,7 @@ import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
 import { TitleBadges, DeedProgress } from './titleBadges'
 import { QuestPanel } from './questPanel'
+import { clearHeroTab, wantedHeroPart, wantedHeroTab, type HeroTab } from './heroTab'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { isOpen, isTried } from '../../core/unlocks'
@@ -569,7 +570,6 @@ export function Roster({
   )
 }
 
-type HeroTab = 'gear' | 'growth' | 'records'
 const HERO_TABS: HeroTab[] = ['gear', 'growth', 'records']
 
 function HeroDetail({
@@ -597,7 +597,12 @@ function HeroDetail({
   const [confirmDismiss, setConfirmDismiss] = useState(false)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [heir, setHeir] = useState('')
-  const [tab, setTab] = useState<HeroTab>('gear')
+  const [tab, setTab] = useState<HeroTab>(() => wantedHeroTab() ?? 'gear')
+  useEffect(() => {
+    const part = wantedHeroPart()
+    if (part) document.querySelector(`.${part}`)?.scrollIntoView({ block: 'center' })
+    clearHeroTab()
+  }, [])
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null

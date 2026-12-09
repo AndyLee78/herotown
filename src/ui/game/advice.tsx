@@ -6,6 +6,7 @@ import { growthAdvice, missedChance, suggestions, type Advice, type AdviceScreen
 import type { UnlockStep } from '../../core/unlocks'
 import type { DungeonReport, GameState } from '../../core'
 import { Res } from './kit'
+import { openHeroTab } from './heroTab'
 
 // What to do next, first tries and growth advice (Docs/onboarding.md,
 // 2026-12-02): new players kept sending parties out and never found the
@@ -35,7 +36,11 @@ export function SuggestionCard({ save, now, count, onGo }: { save: GameState; no
     <aside className="guide advice-card">
       <span className="guide-tag"><Lightbulb size={11} aria-hidden="true" /> {t('advice.tag')}</span>
       {list.map((entry) => (
-        <button key={`${entry.id}:${entry.heroId ?? ''}`} type="button" className="advice-row" onClick={() => onGo(entry.screen, entry.heroId)}>
+        <button key={`${entry.id}:${entry.heroId ?? ''}`} type="button" className="advice-row" onClick={() => {
+          // The story hand-over is on the growth tab.
+          if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
+          onGo(entry.screen, entry.heroId)
+        }}>
           <span>{suggestionText(t, entry)}</span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
@@ -76,7 +81,10 @@ export function MissedChance({ save, now, onGo }: { save: GameState; now: number
   const entry = missedChance(save, now)
   if (!entry) return null
   return (
-    <button type="button" className="missed-chance" onClick={() => onGo(entry.screen, entry.heroId)}>
+    <button type="button" className="missed-chance" onClick={() => {
+      if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
+      onGo(entry.screen, entry.heroId)
+    }}>
       <Lightbulb size={15} aria-hidden="true" />
       <span>{suggestionText(t, entry)}</span>
       <ChevronRight size={15} aria-hidden="true" />
