@@ -40,8 +40,9 @@ describe('hot spring', () => {
   })
 
   it('stops at the day\'s soaks and refills the next day', () => {
-    expect(soaksPerDay(town(1, []))).toBe(10)
-    let state = town(1, [hero('a', { fatigue: 100 }), hero('b', { fatigue: 100 }), hero('c', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 8 } })
+    expect(soaksPerDay(town(1, []))).toBe(7)
+    expect(soaksPerDay(town(4, []))).toBe(10)
+    let state = town(1, [hero('a', { fatigue: 100 }), hero('b', { fatigue: 100 }), hero('c', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 5 } })
     for (const id of ['a', 'b']) state = reduce(state, { type: 'soak', id, now })
     expect(reduce(state, { type: 'soak', id: 'c', now }).notice).toBe('noSoaks')
     expect(reduce(state, { type: 'soak', id: 'c', now: now + 86_400_000 }).notice).toBeNull()
@@ -52,13 +53,13 @@ describe('hot spring', () => {
     let state = town(1, [hero('a', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 3 } })
     expect(reduce(state, { type: 'adReward', placement: 'spring', now }).notice).toBe('missing')
     for (let ad = 0; ad < adRules.spring.daily; ad += 1) {
-      state = { ...state, soaks: { day: localDateKey(now), used: 10 } }
+      state = { ...state, soaks: { day: localDateKey(now), used: 7 } }
       expect(soaksLeft(state, now)).toBe(0)
       state = reduce(state, { type: 'adReward', placement: 'spring', now })
       expect(state.notice).toBeNull()
-      expect(soaksLeft(state, now)).toBe(10)
+      expect(soaksLeft(state, now)).toBe(7)
     }
-    state = { ...state, soaks: { day: localDateKey(now), used: 10 } }
+    state = { ...state, soaks: { day: localDateKey(now), used: 7 } }
     expect(reduce(state, { type: 'adReward', placement: 'spring', now }).notice).toBe('adLimit')
   })
 
@@ -100,7 +101,7 @@ describe('hot spring', () => {
   })
 
   it('shows its gains in the upgrade preview', () => {
-    expect(upgradePreview('spring', 1).lines).toContainEqual({ key: 'soakAmount', from: 40, to: 50 })
+    expect(upgradePreview('spring', 1).lines).toContainEqual({ key: 'soaks', from: 7, to: 8 })
   })
 })
 
