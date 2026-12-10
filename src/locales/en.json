@@ -400,7 +400,6 @@
     "title": "Reset skills",
     "hint": "Forget every learned skill and the ultimate and get the points back. The cost grows with how many were learned.",
     "source": "Lethe blooms come from winning dungeons of tier {{tier}} and up, more on a first clear.",
-    "action": "Reset",
     "confirm": "All {{count}} learned will be forgotten. This cannot be undone.",
     "yes": "Reset",
     "cancel": "Cancel",
