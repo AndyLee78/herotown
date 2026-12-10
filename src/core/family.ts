@@ -84,6 +84,26 @@ export function isKin(a: Hero, b: Hero): boolean {
   return aElders.some((id) => bElders.includes(id))
 }
 
+// Why two heroes cannot become lovers, or null when they can; the tavern
+// shows it so a pair stuck at friends is not a mystery (2026-12-10).
+export type CourtBlock = 'sameGender' | 'young' | 'married' | 'mourning' | 'kin'
+
+export function courtBlock(a: Hero, b: Hero, now: number): CourtBlock | null {
+  if (a.gender === b.gender) {
+    return 'sameGender'
+  }
+  if (a.age < familyRules.loverMinAge || b.age < familyRules.loverMinAge) {
+    return 'young'
+  }
+  if (a.spouseId != null || b.spouseId != null) {
+    return 'married'
+  }
+  if (!isSingle(a, now) || !isSingle(b, now)) {
+    return 'mourning'
+  }
+  return isKin(a, b) ? 'kin' : null
+}
+
 // Whether two heroes could become lovers: living adults of opposite genders,
 // both free, and not close family.
 export function canCourt(a: Hero, b: Hero, now: number): boolean {

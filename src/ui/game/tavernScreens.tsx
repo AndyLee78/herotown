@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Beer } from 'lucide-react'
-import { adRules, adsRemaining, affinityScale, bondOf, bondStage, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, affinityScale, bondOf, bondStage, courtBlock, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel, Window } from './kit'
 import { gameNow } from '../clock'
 import { UiIcon } from './icons'
@@ -96,10 +96,12 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
         const second = adults.find(({ hero }) => hero.id === b)!.hero
         const before = bondOf(save, a, b)
         const fit = affinityScale(first, second)
+        const blocked = courtBlock(first, second, save.lastTickAt)
         return <div className="line" key={`${a}|${b}`}>
           <span>{t('tavern.preview', { a: first.name, b: second.name, before: number.format(before), after: number.format(Math.min(100, before + affinity)) })}</span>
           {fit >= 1.15 ? <Chip tone="good">{t('personality.goodMatch')}</Chip> : null}
           {fit <= 0.85 ? <Chip tone="warn">{t('personality.badMatch')}</Chip> : null}
+          {blocked ? <Chip>{t(`tavern.court.${blocked}`)}</Chip> : null}
         </div>
       })}</div> : null}
       {left > 0 || !onWatch ? (
@@ -131,7 +133,12 @@ function NightWindow({ save, night, onClose }: { save: GameState; night: Night; 
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
   const heroes = night.ids.map((id) => save.roster.find((hero) => hero.id === id)).filter((hero): hero is Hero => hero != null)
   const name = (id: string) => heroes.find((hero) => hero.id === id)?.name ?? '?'
-  const rows = night.pairs.map((pair) => ({ ...pair, after: bondOf(save, pair.a, pair.b), next: bondStage(save, pair.a, pair.b) }))
+  const courtOf = (a: string, b: string) => {
+    const first = heroes.find((hero) => hero.id === a)
+    const second = heroes.find((hero) => hero.id === b)
+    return first && second ? courtBlock(first, second, save.lastTickAt) : null
+  }
+  const rows = night.pairs.map((pair) => ({ ...pair, after: bondOf(save, pair.a, pair.b), next: bondStage(save, pair.a, pair.b), block: courtOf(pair.a, pair.b) }))
   // Pairs whose stage moved first, then by how much they grew.
   rows.sort((x, y) => Number(y.next !== y.stage) - Number(x.next !== x.stage) || (y.after - y.before) - (x.after - x.before))
   const moved = rows.filter((row) => row.next !== row.stage).length
@@ -163,6 +170,7 @@ function NightWindow({ save, night, onClose }: { save: GameState; night: Night; 
                 {row.next !== row.stage
                   ? <Chip tone="good">{t(`family.stage.${row.stage}`)} → {t(`family.stage.${row.next}`)}</Chip>
                   : <Chip>{t(`family.stage.${row.next}`)}</Chip>}
+                {row.block && row.next !== 'spouse' ? <span className="muted small tavern-result-why">{t(`tavern.court.${row.block}`)}</span> : null}
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit } from './combat'
 import { familyRules, maxAge, progression, timeRules, villageRules } from './data'
-import { isKin, isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
+import { isKin, isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, courtBlock, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
 import { canDeploy, createHero, generateHero, isChild, potentialBand, type HeroDraft } from './hero'
 import { beforeReset, exportSave, freshState, importSave, migrate, reduce, RESET_VERSION, SAVE_VERSION, type GameState } from './game'
 import { POTENTIAL_MAX, VISITOR_POTENTIAL_MAX } from './growth'
@@ -502,5 +502,18 @@ describe('bloodline G1 (Docs/bloodline.md)', () => {
     expect(importSave(exportSave(old as GameState), 5).gold).toBe(freshState(1, 5).gold)
     const current = { ...freshState(3, 0), gold: 9999 }
     expect(importSave(exportSave(current), 5).gold).toBe(9999)
+  })
+})
+
+describe('courtBlock', () => {
+  it('says why a pair stays friends', () => {
+    const man = hero('m', 'male')
+    expect(courtBlock(man, hero('w', 'female'), now)).toBeNull()
+    expect(courtBlock(man, hero('m2', 'male'), now)).toBe('sameGender')
+    expect(courtBlock(man, hero('girl', 'female', { age: 16 }), now)).toBe('young')
+    expect(courtBlock(man, { ...hero('wife', 'female'), spouseId: 'x' }, now)).toBe('married')
+    expect(courtBlock(man, { ...hero('widow', 'female'), widowedAt: now }, now)).toBe('mourning')
+    expect(courtBlock(man, { ...hero('sis', 'female'), parents: ['p', 'q'] }, now)).toBeNull()
+    expect(courtBlock({ ...man, parents: ['p', 'q'] }, { ...hero('sis', 'female'), parents: ['p', 'q'] }, now)).toBe('kin')
   })
 })
