@@ -187,6 +187,14 @@ type MoodSlot = { group: THREE.Group; kind: MoodKind; life: number; host: Walker
 
 // Bathers in the hot spring are drawn a little smaller (2026-12-10).
 const SOAK_SCALE = 0.8
+// How close two people on the square may stand, and the slack a follower
+// keeps before setting off again or stopping (2026-12-10).
+const PERSONAL_SPACE = 0.42
+const FOLLOW_START = 0.32
+const FOLLOW_STOP = 0.1
+// Where a parent's children walk: beside, then a step behind on either
+// side (a spouse takes the right at 0.62).
+const CHILD_SLOTS: [number, number][] = [[-0.48, 0], [-0.4, 0.5], [0.4, 0.55], [0, 0.75]]
 const MOOD_SPIKE = 8
 const MAX_MOODS = 4
 // Quiet spots just off the park's edge, where the park is now (Docs/layout.md L10).
@@ -2235,26 +2243,68 @@ export class VillageScene {
       }
       this.parkBeside(follower, leader, 0.62)
     }
+    // Each child of the same parent gets a slot of their own: all of them on
+    // one spot walked the same line and shoved each other (2026-12-10).
+    const taken = new Map<string, number>()
     for (const [childId, parentId] of this.parentOf) {
       const child = this.walkers.get(childId)
       const parent = this.walkers.get(parentId)
       if (!this.canStroll(child) || !this.canStroll(parent) || child.solo > 0) {
         continue
       }
-      this.parkBeside(child, parent, -0.48)
+      const slot = taken.get(parentId) ?? 0
+      taken.set(parentId, slot + 1)
+      const [side, back] = CHILD_SLOTS[slot % CHILD_SLOTS.length]!
+      this.parkBeside(child, parent, side, back)
     }
   }
 
-  private parkBeside(follower: Walker, leader: Walker, side: number) {
+  private parkBeside(follower: Walker, leader: Walker, side: number, back = 0) {
     const yaw = leader.root.rotation.y
-    follower.target.set(leader.root.position.x + Math.cos(yaw) * side, 0, leader.root.position.z - Math.sin(yaw) * side)
+    // `side` is to the leader's right, `back` behind them.
+    follower.target.set(
+      leader.root.position.x + Math.cos(yaw) * side - Math.sin(yaw) * back,
+      0,
+      leader.root.position.z - Math.sin(yaw) * side - Math.cos(yaw) * back,
+    )
     const distance = Math.hypot(follower.target.x - follower.root.position.x, follower.target.z - follower.root.position.z)
-    if (distance > 0.18) {
+    // Some slack both ways, so a follower at the slot does not flip between
+    // standing and walking every frame and shake (2026-12-10).
+    if (follower.state === 'idle' ? distance > FOLLOW_START : distance > FOLLOW_STOP) {
       follower.state = 'walk'
     } else if (follower.state === 'walk') {
       follower.state = 'idle'
       follower.timer = 0.45
     }
+  }
+
+  // People on the square keep a little room between them: two walkers on the
+  // same line drifted into one another (2026-12-10). Only those strolling or
+  // standing about; a hero leaning on a friend stays close.
+  private spaceWalkers() {
+    const free = [...this.walkers.values()].filter((walker) => walker.root.visible && this.canStroll(walker) && !walker.leanOn)
+    for (let i = 0; i < free.length; i += 1) {
+      for (let j = i + 1; j < free.length; j += 1) {
+        const a = free[i]!.root.position
+        const b = free[j]!.root.position
+        let dx = b.x - a.x
+        let dz = b.z - a.z
+        let gap = Math.hypot(dx, dz)
+        if (gap >= PERSONAL_SPACE) continue
+        if (gap < 1e-4) {
+          // Exactly on top of each other: part them sideways by id order.
+          dx = 1
+          dz = 0
+          gap = 1
+        }
+        const push = ((PERSONAL_SPACE - Math.min(gap, PERSONAL_SPACE)) / 2) * 0.35
+        a.x -= (dx / gap) * push
+        a.z -= (dz / gap) * push
+        b.x += (dx / gap) * push
+        b.z += (dz / gap) * push
+      }
+    }
+    for (const walker of free) pushOffObstacles(walker.root.position, this.obstacleList)
   }
 
   private readonly tick = () => {
@@ -2268,6 +2318,7 @@ export class VillageScene {
     for (const walker of this.walkers.values()) {
       this.step(walker, delta, time)
     }
+    this.spaceWalkers()
     this.stepMerchant(delta, time)
     this.stepMoods(delta, time)
     this.stepSpeeches(delta)
@@ -2484,7 +2535,10 @@ export class VillageScene {
           : 1
     const carrying = walker.state === 'arrive' && walker.slowTo > 0 ? walker.slowTo / pace : 1
     const lean = walker.leanOn ? 1.6 : 1
-    const stepLength = Math.min(distance, walker.speed * pace * trait * hurry * carrying * lean * delta)
+    // A spouse or child falling behind hurries up to the side slot instead of
+    // treading in the leader's footsteps (2026-12-10).
+    const follow = walker.state === 'walk' && walker.solo <= 0 && this.followsSomeone(walker) ? Math.min(1.9, Math.max(1, distance / 0.45)) : 1
+    const stepLength = Math.min(distance, walker.speed * pace * trait * hurry * carrying * lean * follow * delta)
     position.x += (dx / distance) * stepLength
     position.z += (dz / distance) * stepLength
     // Slide around circular obstacles (fountain, lamps, trees) instead of jamming.
