@@ -242,6 +242,7 @@
   "prep": {
     "gearMake": "대장간 Lv{{level}}에서 만들어요",
     "autoSkip": "자동 출정 쉼 · {{reason}}",
+    "strain": "지쳐서 다칠 수 있음 {{chance}}%",
     "autoSkipWhy": {"fatigue": "피로", "morale": "사기 낮음", "wound": "부상"},
     "fatigue": "피로 {{value}}",
     "recovering": "{{condition}} · 회복까지 {{time}}",
@@ -1013,7 +1014,8 @@
     "fatigued": "피로",
     "injured": "부상",
     "critical": "중상",
-    "dead": "사망"
+    "dead": "사망",
+    "strained": "무리해서 부상"
   },
   "potential": {
     "low": "잠재력 낮음",
@@ -1046,6 +1048,7 @@
     "clears": "토벌 {{count}}",
     "fatigue": "피로 {{fatigue}}",
     "fatigueEffect": "피로 {{fatigue}} · 공격·속도 −{{percent}}%",
+    "fatigueStrain": "피로 {{fatigue}} · 공격·속도 −{{percent}}% · 원정에서 다칠 확률 {{chance}}%",
     "recoverIn": "{{condition}} · 회복까지 {{hours}}시간",
     "warning": "경고",
     "childrenElsewhere": "아이 {{count}}명은 마을 인구 창에서 볼 수 있다.",

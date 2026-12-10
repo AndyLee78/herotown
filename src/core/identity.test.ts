@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyAuras, createHeroUnit, simulateFloor, type BattleUnit } from './combat'
 import { classById, combatRules, giftRules, personalityRules, progression } from './data'
-import { DEFAULT_TACTICS, gainXp, runDungeon, tripFatigue } from './dungeon'
+import { DEFAULT_TACTICS, gainXp, runDungeon, strainChance, tripFatigue } from './dungeon'
 import { inheritGift } from './family'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero, EVEN_APTITUDE, generateVisitors, rollGift } from './hero'
@@ -226,6 +226,30 @@ describe('the road home', () => {
     expect(fatigue([plain], 'p')).toBe(base)
     expect(fatigue([plain, solace], 'p')).toBe(Math.round(base * 0.9))
     expect(fatigue([iron], 'w')).toBe(Math.round(base * 0.75))
+  })
+
+  // Going out exhausted may hurt a hero who never fell (Docs/fatigue.md, 2026-12-10).
+  it('hurts an exhausted hero now and then, and never a rested one', () => {
+    expect(strainChance(79)).toBe(0)
+    expect(strainChance(80)).toBeCloseTo(0.1)
+    expect(strainChance(100)).toBeCloseTo(0.4)
+    const hurt = (fatigue: number) => {
+      let count = 0
+      for (let seed = 1; seed <= 200; seed += 1) {
+        const result = runDungeon([{ hero: hero('w', 'warrior', 40, [], { fatigue }), row: 'front' }], 'hill_cave', DEFAULT_TACTICS, seed)
+        const entry = result.ok ? result.report.conditions[0] : undefined
+        if (entry?.strain) {
+          expect(entry.condition).toBe('injured')
+          count += 1
+        }
+      }
+      return count
+    }
+    expect(hurt(0)).toBe(0)
+    expect(hurt(60)).toBe(0)
+    const worn = hurt(100)
+    expect(worn).toBeGreaterThan(50)
+    expect(worn).toBeLessThan(110)
   })
 
   it('brings a lucky party a little more gold', () => {

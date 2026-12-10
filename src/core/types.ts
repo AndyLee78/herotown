@@ -581,7 +581,8 @@ export type DungeonReport = {
   xp: number
   units: UnitReport[]
   log: LogEntry[]
-  conditions: { id: string; condition: Condition; fatigue: number }[]
+  // strain: hurt from going out worn out, not from falling (Docs/fatigue.md, 2026-12-10).
+  conditions: { id: string; condition: Condition; fatigue: number; strain?: true }[]
 }
 
 // One hero's change over a trip, for the return report (2026-12-01).

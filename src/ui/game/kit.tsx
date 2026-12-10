@@ -1,4 +1,5 @@
 import { xpToNext } from '../../core/hero'
+import { strainChance } from '../../core/dungeon'
 import { atLevelCap } from '../../core/growth'
 import type { TFunction } from 'i18next'
 import { Award, Crown, Flower2, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
@@ -222,6 +223,9 @@ export function fatigueText(t: TFunction, hero: Hero): string {
         ? lifeRules.fatigue.tiredPenalty
         : 0
   const fatigue = Math.round(hero.fatigue)
+  // Going out exhausted may hurt (Docs/fatigue.md, 2026-12-10).
+  const chance = Math.round(strainChance(hero.fatigue) * 100)
+  if (chance > 0) return t('hero.fatigueStrain', { fatigue, percent: Math.round(penalty * 100), chance })
   return penalty > 0 ? t('hero.fatigueEffect', { fatigue, percent: Math.round(penalty * 100) }) : t('hero.fatigue', { fatigue })
 }
 

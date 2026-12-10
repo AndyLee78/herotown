@@ -1,4 +1,5 @@
 import { monsterStage } from '../../core/intel'
+import { strainChance } from '../../core/dungeon'
 import { clearBattleTab, wantedBattleTab } from './battleTab'
 import { MasteryCard, MockCard, ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
@@ -589,6 +590,7 @@ function HeroStatus({ save, hero, presetId, now }: { save: GameState; hero: Hero
         {busy ? <Chip tone="info">{busy.kind === 'expedition'
           ? t('prep.returning', { dungeon: t(`dungeon.${busy.dungeonId}.name`), time: waitLabel(busy.until - now) })
           : t(`prep.${busy.kind}`, { time: waitLabel(busy.until - now) })}</Chip> : null}
+        {strainChance(hero.fatigue) > 0 && !injured && condition !== 'dead' ? <Chip tone="bad">{t('prep.strain', { chance: Math.round(strainChance(hero.fatigue) * 100) })}</Chip> : null}
         {autoSkip(save, hero, presetId) ? <Chip tone="warn">{t('prep.autoSkip', { reason: t(`prep.autoSkipWhy.${autoSkip(save, hero, presetId)}`) })}</Chip> : null}
         {status.parties.filter((id) => id !== presetId).map((id) => (
           <Chip key={id}>{id === 'auto' ? t('prep.auto') : t('battle.preset', { number: save.presets.findIndex((preset) => preset.id === id) + 1 })}</Chip>
@@ -1299,6 +1301,7 @@ function HistoryParty({ report, save }: { report: DungeonReport; save: GameState
         const name = growth?.name ?? unit?.name ?? hero?.name ?? '?'
         const level = growth ? (growth.levelTo > growth.levelFrom ? `${growth.levelFrom}→${growth.levelTo}` : `${growth.levelTo}`) : hero ? `${hero.level}` : ''
         const condition = report.conditions.find((entry) => entry.id === member.id)?.condition
+        const strain = report.conditions.find((entry) => entry.id === member.id)?.strain
         const hurt = condition === 'injured' || condition === 'critical' || condition === 'dead'
         return (
           <li key={member.id}>
@@ -1308,7 +1311,7 @@ function HistoryParty({ report, save }: { report: DungeonReport; save: GameState
               {unit?.dealt ? <span>{t('battle.historyDealt', { amount: unit.dealt.toLocaleString() })}</span> : null}
               {unit?.healed ? <span>{t('battle.historyHealed', { amount: unit.healed.toLocaleString() })}</span> : null}
             </span>
-            {hurt ? <Chip tone={condition === 'injured' ? 'warn' : 'bad'}>{t(`condition.${condition}`)}</Chip> : null}
+            {hurt ? <Chip tone={condition === 'injured' ? 'warn' : 'bad'}>{t(strain ? 'condition.strained' : `condition.${condition}`)}</Chip> : null}
           </li>
         )
       })}

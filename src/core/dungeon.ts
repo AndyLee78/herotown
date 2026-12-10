@@ -3,7 +3,7 @@ import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, 
 import { giftStageOf, heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
 import { canDeploy, createHero, xpToNext } from './hero'
-import { createRng } from './rng'
+import { createRng, type Rng } from './rng'
 import { unsolvedOrdeals } from './ordeals'
 import type { AffixId, Condition, DungeonFloor, DungeonReport, DungeonResult, Hero, PartyMember, Supplies, Tactics } from './types'
 
@@ -135,6 +135,8 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
 
   const fatigueCut = Math.min(trainingRules.partyAuraCap.fatigue, party.reduce((sum, member) => sum + effects.get(member.hero.id)!.fatigueCut, 0))
   const fatigueOwn = new Map(party.map((member) => [member.hero.id, effects.get(member.hero.id)!.selfFatigueCut]))
+  // How worn each hero set out, for the strain of going out exhausted.
+  const worn = new Map(party.map((member) => [member.hero.id, member.hero.fatigue]))
   const report: DungeonReport = {
     dungeonId,
     party: party.map(({ hero }) => ({ id: hero.id, classId: hero.classId, gender: hero.gender, age: hero.age, ...(hero.genes ? { genes: hero.genes } : {}) })),
@@ -156,13 +158,28 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
     log,
     conditions: heroes.map((hero) => ({
       id: hero.refId,
-      condition: judgeCondition(hero),
+      ...strained(judgeCondition(hero), worn.get(hero.refId) ?? 0, rng),
       // Short early trips tire a hero a little; deeper ones more (Docs/fatigue.md).
       // Solace and the iron body take the edge off the road (Docs/identity.md 5a).
       fatigue: Math.round(tripFatigue(dungeon.tier) * (1 - fatigueCut) * (1 - (fatigueOwn.get(hero.refId) ?? 0))) + (hero.hp > 0 ? 0 : lifeRules.fatigue.downedExtra),
     })),
   }
   return { ok: true, report }
+}
+
+// The chance an exhausted hero comes home hurt though still standing
+// (Docs/fatigue.md, 2026-12-10): none below 'strain.from', then rising to
+// 'strain.max' at 100.
+export function strainChance(fatigue: number): number {
+  const { from, min, max } = lifeRules.fatigue.strain
+  if (fatigue < from) return 0
+  return min + ((max - min) * Math.min(1, (fatigue - from) / Math.max(1, 100 - from)))
+}
+
+function strained(condition: Condition, fatigue: number, rng: Rng): { condition: Condition; strain?: true } {
+  if (condition !== 'healthy' && condition !== 'fatigued') return { condition }
+  const chance = strainChance(fatigue)
+  return chance > 0 && rng.next() < chance ? { condition: 'injured', strain: true } : { condition }
 }
 
 export function tripFatigue(tier: number): number {

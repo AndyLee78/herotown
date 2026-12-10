@@ -242,6 +242,7 @@
   "prep": {
     "gearMake": "made at smith Lv{{level}}",
     "autoSkip": "Skips auto runs · {{reason}}",
+    "strain": "May get hurt from strain · {{chance}}%",
     "autoSkipWhy": {"fatigue": "tired", "morale": "low morale", "wound": "wounded"},
     "fatigue": "Fatigue {{value}}",
     "recovering": "{{condition}} · recovers in {{time}}",
@@ -1013,7 +1014,8 @@
     "fatigued": "Fatigued",
     "injured": "Injured",
     "critical": "Critical",
-    "dead": "Dead"
+    "dead": "Dead",
+    "strained": "Hurt from strain"
   },
   "potential": {
     "low": "Low potential",
@@ -1046,6 +1048,7 @@
     "clears": "Clears: {{count}}",
     "fatigue": "Fatigue {{fatigue}}",
     "fatigueEffect": "Fatigue {{fatigue}} · attack and speed −{{percent}}%",
+    "fatigueStrain": "Fatigue {{fatigue}} · attack and speed −{{percent}}% · {{chance}}% chance of injury on a trip",
     "recoverIn": "{{condition}} · recovers in {{hours}}h",
     "warning": "Warning",
     "childrenElsewhere": "{{count}} children are listed in the census window.",

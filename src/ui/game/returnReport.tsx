@@ -21,7 +21,7 @@ export function pendingReturn(save: GameState): DungeonReport | null {
   return null
 }
 
-function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; xp: number }) {
+function GrowthLine({ save, entry, xp, strain = false }: { save: GameState; entry: HeroGrowth; xp: number; strain?: boolean }) {
   const { t } = useTranslation()
   const hero = save.roster.find((member) => member.id === entry.id)
   const max = xpToNext(entry.levelTo)
@@ -45,7 +45,7 @@ function GrowthLine({ save, entry, xp }: { save: GameState; entry: HeroGrowth; x
         {entry.skillPoints > 0 ? <Chip tone="good">{t('returnReport.skill', { count: entry.skillPoints })}</Chip> : null}
         {entry.lost ? <Chip tone="bad">{t('casualty.kind.lost')}</Chip>
           : entry.condition === 'dead' ? <Chip tone="bad">{t('casualty.kind.dead')}</Chip>
-          : entry.condition !== 'healthy' ? <Chip tone={entry.condition === 'fatigued' ? 'warn' : 'bad'}>{t(`condition.${entry.condition}`)}</Chip> : null}
+          : entry.condition !== 'healthy' ? <Chip tone={entry.condition === 'fatigued' ? 'warn' : 'bad'}>{t(strain && entry.condition === 'injured' ? 'condition.strained' : `condition.${entry.condition}`)}</Chip> : null}
       </span>
     </li>
   )
@@ -86,7 +86,7 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
         ) : null}
       </div>
       <ul className="growth-list">
-        {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} />)}
+        {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} strain={record.conditions.some((item) => item.id === entry.id && item.strain)} />)}
       </ul>
       {record.stars?.length ? <p className="stars-earned">{record.stars.map((star) => <span key={star}><span className="stars">{'★'.repeat(star)}</span> {t(`mastery.short${star}`)}</span>)}</p> : null}
       {record.tests?.length ? <p className="muted small">{t('mastery.testsMet', { tests: record.tests.map((id) => t(`intel.threat.${id}.name`)).join(', ') })}</p> : null}

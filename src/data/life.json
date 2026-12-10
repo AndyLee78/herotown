@@ -26,7 +26,9 @@
       36,
       40
     ],
-    "downedExtra": 12
+    "downedExtra": 12,
+    "_strain": "An exhausted hero (fatigue 'strain.from' or more) may come home injured though never downed: 'strain.min' at that fatigue, rising to 'strain.max' at 100. Only a plain injury, never worse (Docs/fatigue.md, 2026-12-10).",
+    "strain": { "from": 80, "min": 0.1, "max": 0.4 }
   },
   "injury": {
     "injuredPenalty": 0.15,
