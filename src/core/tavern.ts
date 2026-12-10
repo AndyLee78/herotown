@@ -47,7 +47,9 @@ function raise(bonds: Bond[], a: string, b: string, amount: number): Bond[] {
   return bonds.map((bond) => (bond === found ? { ...bond, affinity: Math.min(100, bond.affinity + amount) } : bond))
 }
 
-export function gather(state: GameState, heroIds: string[], busy: Set<string>): GameState {
+// An ad round (extra) comes on top of the season's rounds: it skips their
+// count and does not use one up; the daily ad cap limits it (2026-12-10).
+export function gather(state: GameState, heroIds: string[], busy: Set<string>, extra = false): GameState {
   if (level(state) < 1) {
     return { ...state, notice: 'noTavern' }
   }
@@ -62,7 +64,7 @@ export function gather(state: GameState, heroIds: string[], busy: Set<string>): 
   if (ids.some((id) => busy.has(id))) {
     return { ...state, notice: 'busyHero' }
   }
-  if (gatherLeft(state) < 1) {
+  if (!extra && gatherLeft(state) < 1) {
     return { ...state, notice: 'tavernFull' }
   }
   if (state.gold < tavernRules.cost) {
@@ -77,7 +79,7 @@ export function gather(state: GameState, heroIds: string[], busy: Set<string>): 
     together.has(hero.id) ? { ...feel(hero, 'joy', tavernRules.joy), fatigue: Math.min(100, hero.fatigue + tavernRules.fatigue) } : hero,
   )
   const season = seasonKey(state.calendar)
-  const used = state.tavern && state.tavern.season === season ? state.tavern.used + 1 : 1
+  const used = (state.tavern && state.tavern.season === season ? state.tavern.used : 0) + (extra ? 0 : 1)
   // Two rounds between ticks still get different stamps, so the scene sees both (review 161d1d1).
   const at = Math.max(state.lastTickAt, (state.tavern?.last?.at ?? 0) + 1)
   return { ...state, notice: null, gold: state.gold - tavernRules.cost, bonds, roster, tavern: { season, used, last: { heroIds: ids, at } } }

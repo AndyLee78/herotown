@@ -1,4 +1,4 @@
-export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn'
+export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn' | 'tavern'
 export type AdResult = 'rewarded' | 'skipped' | 'unavailable'
 
 export interface RewardedAds {

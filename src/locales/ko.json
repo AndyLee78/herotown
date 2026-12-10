@@ -162,6 +162,8 @@
     "choose": "함께할 어른 영웅을 {{min}}~{{max}}명 고르세요.",
     "preview": "{{a}} · {{b}} 호감도 {{before}} → {{after}}",
     "gather": "술자리 열기",
+    "adGather": "광고 보고 술자리 열기",
+    "adLeft": "오늘 광고 술자리 {{left}}/{{total}}",
     "levels": "선술집 레벨별 효과",
     "night": {"title": "술자리", "cheers": "건배!", "skip": "넘기고 결과 보기", "moved": "관계가 달라진 사이가 {{count}}쌍 있다.", "calm": "즐거운 밤이었다. 관계 단계가 바뀐 사이는 없다.", "mood": "함께한 영웅은 기분이 좋아졌고, 피로가 {{fatigue}} 쌓였다.", "ok": "확인"},
     "open": "선술집 열기",

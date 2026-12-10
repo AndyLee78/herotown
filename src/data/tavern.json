@@ -7,7 +7,7 @@
   ],
   "minPeople": 2,
   "maxPeople": 3,
-  "cost": 12,
+  "cost": 24,
   "affinity": 8,
   "joy": 4,
   "fatigue": 3,

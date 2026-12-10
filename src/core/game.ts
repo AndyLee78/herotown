@@ -17,7 +17,7 @@ import { cheer, driftMorale, lowMorale, moraleOf, mourn } from './morale'
 import { arrive, interview, type Interviews } from './scouting'
 import { enroll, graduate, teachSeason, unenroll } from './school'
 import { afterTrip, benchAtDeparture, feel } from './personality'
-import { festivalScale, gather, type TavernState } from './tavern'
+import { festivalScale, gather, gatherLeft, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
@@ -486,7 +486,7 @@ export function freshAutomation(): Automation {
 
 export type Festival = { season: string; kind: SeasonId }
 
-export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn'
+export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn' | 'tavern'
 
 export type AdUses = {
   date: string
@@ -554,7 +554,7 @@ export type GameAction =
   | { type: 'lockSeed'; locked: boolean }
   | { type: 'setSeed'; seed: number }
   | { type: 'reset'; now: number }
-  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string }
+  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string; heroIds?: string[] }
   | { type: 'cancelDrill'; heroId: string }
   | { type: 'claimGuide' }
   | { type: 'resolveIncident'; choice: string }
@@ -1337,7 +1337,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return declineProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
   }
   if (action.type === 'adReward') {
-    return grantAdReward(state, action.placement, action.now, action.heroId)
+    return grantAdReward(state, action.placement, action.now, action.heroId, action.heroIds)
   }
   return freshState(state.seed, action.now)
 }
@@ -1576,7 +1576,7 @@ export function localDateKey(now: number): string {
 }
 
 function emptyAds(now: number): AdUses {
-  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0, inn: 0 } }
+  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0, inn: 0, tavern: 0 } }
 }
 
 export function adsRemaining(state: GameState, placement: AdPlacement, now: number): number {
@@ -1601,16 +1601,17 @@ function readAds(value: unknown, now: number): AdUses {
       temple: numberOr(counts.temple, 0),
       training: numberOr(counts.training, 0),
       inn: numberOr(counts.inn, 0),
+      tavern: numberOr(counts.tavern, 0),
     },
   }
 }
 
-function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
+function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[]): GameState {
   const dated = state.ads.date === localDateKey(now) ? state : { ...state, ads: emptyAds(now) }
   if (dated.ads.counts[placement] >= adRules[placement].daily) {
     return { ...dated, notice: 'adLimit' }
   }
-  const rewarded = applyAdReward(dated, placement, now, heroId)
+  const rewarded = applyAdReward(dated, placement, now, heroId, heroIds)
   if (rewarded.notice) {
     return rewarded
   }
@@ -1623,7 +1624,14 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number, he
   }
 }
 
-function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
+function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[]): GameState {
+  // An ad opens one more round at the tavern once the season's are spent (2026-12-10).
+  if (placement === 'tavern') {
+    if (gatherLeft(state) > 0) {
+      return { ...state, notice: 'missing' }
+    }
+    return gather(state, heroIds ?? [], busyHeroIds(state), true)
+  }
   // With a full roster, new visitors come only for an ad (Docs/growth.md).
   if (placement === 'inn') {
     const called = apply({ ...state, seedLocked: false }, { type: 'refreshVisitors' })

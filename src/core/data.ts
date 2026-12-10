@@ -317,7 +317,7 @@ for (const key of ['travelMs', 'returnMs', 'msPerTick', 'presets', 'history'] as
   }
 }
 
-const adPlacements = ['absence', 'construction', 'temple'] as const
+const adPlacements = ['absence', 'construction', 'temple', 'tavern'] as const
 for (const placement of adPlacements) {
   const rule = adRules[placement]
   if (!Number.isInteger(rule.daily) || rule.daily < 1) {

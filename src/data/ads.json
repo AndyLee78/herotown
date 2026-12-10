@@ -17,5 +17,8 @@
   },
   "inn": {
     "daily": 3
+  },
+  "tavern": {
+    "daily": 3
   }
 }

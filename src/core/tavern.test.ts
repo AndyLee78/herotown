@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FEATURES } from './firstTry'
 import { createHeroUnit } from './combat'
-import { moraleRules, smithRules, tavernRules, timeRules } from './data'
+import { adRules, moraleRules, smithRules, tavernRules, timeRules } from './data'
 import { bondOf } from './family'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { forgeGear } from './gear'
@@ -61,6 +61,29 @@ describe('rounds at the tavern', () => {
     expect(reduce(state, { type: 'gather', heroIds: ['a', 'b'] }).notice).toBe('tavernFull')
     const turned = { ...state, calendar: { ...state.calendar, season: 'summer' as const } }
     expect(gatherLeft(turned)).toBe(tavernRules.sessionsPerSeason[0])
+  })
+
+  // Watching an ad opens one more round once the season's are spent, three a day (2026-12-10).
+  it('opens extra rounds for an ad, up to the daily cap', () => {
+    let state = town([hero('a'), hero('b')])
+    expect(reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] }).notice).toBe('missing')
+    for (let round = 0; round < tavernRules.sessionsPerSeason[0]!; round += 1) {
+      state = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
+    }
+    for (let ad = 0; ad < adRules.tavern.daily; ad += 1) {
+      const before = bondOf(state, 'a', 'b')
+      const gold = state.gold
+      state = reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
+      expect(state.notice).toBeNull()
+      expect(bondOf(state, 'a', 'b')).toBeGreaterThan(before)
+      expect(state.gold).toBe(gold - tavernRules.cost)
+      expect(gatherLeft(state)).toBe(0)
+    }
+    expect(reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] }).notice).toBe('adLimit')
+    // A failed round does not use up an ad.
+    const poor = reduce({ ...state, gold: 0, ads: { ...state.ads, counts: { ...state.ads.counts, tavern: 0 } } }, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
+    expect(poor.notice).toBe('poor')
+    expect(poor.ads.counts.tavern).toBe(0)
   })
 
   it('keeps away heroes who are out', () => {
