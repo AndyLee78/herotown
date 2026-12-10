@@ -2563,11 +2563,23 @@ button.chip {
   max-width: 100%;
 }
 
-.skill-branches .skill-row, .monster-profile {
+.monster-profile {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
+}
+
+/* The learned chip or learn button stays right of the skill name, however long the text (2026-12-10). */
+.skill-branches .skill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.skill-branches .skill-row-body {
+  flex: 1 1 auto;
 }
 
 .skill-branches .skill-row-body, .gift-details {
