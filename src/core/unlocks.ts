@@ -22,7 +22,7 @@ type Needs = {
   district?: boolean
   special?: 'weekday' | 'endless' | 'raid'
 }
-type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun'
+type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun' | 'treating'
 type Try = { actions?: string[]; check?: Check; view?: boolean }
 export type UnlockStep = { id: string; act: number; after?: string[]; needs: Needs; try: Try; screen?: string; gold: number }
 export type UnlockMark = { openedAt?: number; triedAt?: number }
@@ -35,7 +35,7 @@ export const unlockPatienceMs = file.patienceMin * 60_000
 export const unlockSpacingMs = file.spacingMin * 60_000
 export type UnlockId = string
 
-const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun']
+const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun', 'treating']
 const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special']
 {
   const seen = new Set<string>()
@@ -164,6 +164,10 @@ function checkMet(before: GameState, after: GameState, check: Check): boolean {
       return (after.trials?.used ?? 0) > 0 || (after.event?.used ?? 0) > 0 || newRun(before, after, ['weekday', 'event'])
     case 'raidRun':
       return after.raidKills > 0 || after.invasion?.last != null || newRun(before, after, ['raid'])
+    // The temple at work, however it started: with care on in automation it
+    // treats the wounded unasked, so no "treat" ever comes (2026-12-10).
+    case 'treating':
+      return after.roster.some((hero) => hero.treatAt != null || hero.resurrectAt != null)
   }
 }
 

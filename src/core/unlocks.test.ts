@@ -89,6 +89,20 @@ describe('unlock chain', () => {
     expect(isOpen(state, 'family')).toBe(false)
   })
 
+  it('counts the temple tried when it treats the wounded on its own (2026-12-10)', () => {
+    const base = freshState(3, now)
+    const state: GameState = {
+      ...base,
+      buildings: { ...base.buildings, temple: 1 },
+      automation: { ...base.automation, care: true },
+      roster: [hero('a', 'warrior', { condition: 'injured' })],
+      unlocks: { temple: { openedAt: now } },
+    }
+    const after = tick(state, now + 1000)
+    expect(after.roster[0]!.treatAt).toBeDefined()
+    expect(isTried(after, 'temple')).toBe(true)
+  })
+
   it('marks a view-only step tried when it is seen', () => {
     const state = reduce({ ...freshState(3, now), unlocks: { morale: { openedAt: now } } }, { type: 'seeUnlock', id: 'morale' })
     expect(isTried(state, 'morale')).toBe(true)

@@ -12,7 +12,7 @@
     { "id": "guild", "act": 2, "after": ["chapter"], "needs": { "building": "guild" }, "try": { "check": "twoParties" }, "screen": "battle", "gold": 30 },
     { "id": "smith", "act": 2, "after": ["chapter"], "needs": { "building": "smith" }, "try": { "actions": ["equip", "craft", "enhance"] }, "screen": "smith", "gold": 40 },
     { "id": "skills", "act": 2, "after": ["chapter"], "needs": { "heroLevel": 3 }, "try": { "actions": ["learn"] }, "screen": "roster", "gold": 20 },
-    { "id": "temple", "act": 2, "after": ["chapter"], "needs": { "hurt": true }, "try": { "actions": ["treat", "revive"] }, "screen": "temple", "gold": 20 },
+    { "id": "temple", "act": 2, "after": ["chapter"], "needs": { "hurt": true }, "try": { "actions": ["treat", "revive"], "check": "treating" }, "screen": "temple", "gold": 20 },
     { "id": "auto", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["auto", "idleDepart"] }, "screen": "battle", "gold": 30 },
     { "id": "contracts", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["deliver"], "check": "contract" }, "screen": "guild", "gold": 30 },
 
