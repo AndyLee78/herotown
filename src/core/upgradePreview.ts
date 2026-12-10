@@ -51,7 +51,7 @@ function facts(id: BuildingId, level: number): Record<string, number> {
     case 'market':
       return { sell: pct(at(marketRules.sellRatio, level)) }
     case 'tavern':
-      return { gatherings: at(tavernRules.sessionsPerSeason, level) }
+      return { gatherings: at(tavernRules.sessionsPerSeason, level), gatherGold: at(tavernRules.cost, level), gatherAffinity: at(tavernRules.affinity, level) }
     case 'legends':
       return { shrines: at(legendsRules.shrineSlots, level), legendGift: at(legendsRules.legendPotential, level) }
     case 'spring':

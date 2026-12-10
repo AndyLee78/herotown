@@ -44,9 +44,9 @@ describe('rounds at the tavern', () => {
     const state = town([hero('a', 'social'), hero('b', 'gentle'), hero('c', 'hotheaded'), hero('d', 'hotheaded')])
     let next = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
     next = reduce(next, { type: 'gather', heroIds: ['c', 'd'] })
-    expect(bondOf(next, 'a', 'b')).toBeCloseTo(tavernRules.affinity * affinityScale(state.roster[0]!, state.roster[1]!))
+    expect(bondOf(next, 'a', 'b')).toBeCloseTo(tavernRules.affinity[0]! * affinityScale(state.roster[0]!, state.roster[1]!))
     expect(bondOf(next, 'a', 'b')).toBeGreaterThan(bondOf(next, 'c', 'd'))
-    expect(next.gold).toBe(state.gold - 2 * tavernRules.cost)
+    expect(next.gold).toBe(state.gold - 2 * tavernRules.cost[0]!)
     expect(moraleOf(next.roster[0]!)).toBeGreaterThan(moraleRules.base)
     expect(next.roster[0]!.fatigue).toBe(tavernRules.fatigue)
     expect(gatherPreview(state, ['a', 'b'])[0]!.affinity).toBeCloseTo(bondOf(next, 'a', 'b'))
@@ -76,7 +76,7 @@ describe('rounds at the tavern', () => {
       state = reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
       expect(state.notice).toBeNull()
       expect(bondOf(state, 'a', 'b')).toBeGreaterThan(before)
-      expect(state.gold).toBe(gold - tavernRules.cost)
+      expect(state.gold).toBe(gold - tavernRules.cost[0]!)
       expect(gatherLeft(state)).toBe(0)
     }
     expect(reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] }).notice).toBe('adLimit')
@@ -84,6 +84,18 @@ describe('rounds at the tavern', () => {
     const poor = reduce({ ...state, gold: 0, ads: { ...state.ads, counts: { ...state.ads.counts, tavern: 0 } } }, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
     expect(poor.notice).toBe('poor')
     expect(poor.ads.counts.tavern).toBe(0)
+  })
+
+  // A bigger tavern costs more a round and does more (2026-12-10).
+  it('charges and gives more at a higher level', () => {
+    const run = (level: number) => {
+      const state = town([hero('a'), hero('b')], level)
+      const next = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
+      return { gold: state.gold - next.gold, affinity: bondOf(next, 'a', 'b') }
+    }
+    expect(run(1).gold).toBe(60)
+    expect(run(4).gold).toBe(200)
+    expect(run(4).affinity).toBeGreaterThan(run(1).affinity)
   })
 
   it('keeps away heroes who are out', () => {

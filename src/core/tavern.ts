@@ -15,6 +15,15 @@ function level(state: GameState): number {
   return Math.min(tavernRules.sessionsPerSeason.length, state.buildings.tavern)
 }
 
+// A round's gold and base affinity at this tavern's level (2026-12-10).
+export function tavernCost(state: GameState): number {
+  return tavernRules.cost[Math.max(0, level(state) - 1)]!
+}
+
+export function tavernAffinity(state: GameState): number {
+  return tavernRules.affinity[Math.max(0, level(state) - 1)]!
+}
+
 export function gatherLeft(state: GameState): number {
   const lvl = level(state)
   if (lvl < 1) {
@@ -28,7 +37,7 @@ export function gatherLeft(state: GameState): number {
 export function gatherPreview(state: GameState, heroIds: string[]): { a: string; b: string; affinity: number }[] {
   const heroes = heroIds.map((id) => state.roster.find((hero) => hero.id === id)).filter((hero): hero is Hero => hero != null)
   const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'tavern')
-  const base = tavernRules.affinity * (1 + (kept ? retirementRules.bonus.tavern : 0))
+  const base = tavernAffinity(state) * (1 + (kept ? retirementRules.bonus.tavern : 0))
   const pairs: { a: string; b: string; affinity: number }[] = []
   for (let i = 0; i < heroes.length; i += 1) {
     for (let j = i + 1; j < heroes.length; j += 1) {
@@ -67,7 +76,7 @@ export function gather(state: GameState, heroIds: string[], busy: Set<string>, e
   if (!extra && gatherLeft(state) < 1) {
     return { ...state, notice: 'tavernFull' }
   }
-  if (state.gold < tavernRules.cost) {
+  if (state.gold < tavernCost(state)) {
     return { ...state, notice: 'poor' }
   }
   let bonds = state.bonds ?? []
@@ -82,7 +91,7 @@ export function gather(state: GameState, heroIds: string[], busy: Set<string>, e
   const used = (state.tavern && state.tavern.season === season ? state.tavern.used : 0) + (extra ? 0 : 1)
   // Two rounds between ticks still get different stamps, so the scene sees both (review 161d1d1).
   const at = Math.max(state.lastTickAt, (state.tavern?.last?.at ?? 0) + 1)
-  return { ...state, notice: null, gold: state.gold - tavernRules.cost, bonds, roster, tavern: { season, used, last: { heroIds: ids, at } } }
+  return { ...state, notice: null, gold: state.gold - tavernCost(state), bonds, roster, tavern: { season, used, last: { heroIds: ids, at } } }
 }
 
 // Extra affinity each season for neighbours who mingle at the tavern.

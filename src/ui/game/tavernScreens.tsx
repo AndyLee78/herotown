@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Beer } from 'lucide-react'
-import { adRules, adsRemaining, affinityScale, bondOf, bondStage, familyRules, gatherLeft, gatherPreview, heroBusy, isChild, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, affinityScale, bondOf, bondStage, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel, Window } from './kit'
 import { gameNow } from '../clock'
 import { UiIcon } from './icons'
@@ -25,6 +25,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   const active = selected.filter((id) => adults.some(({ hero, busy }) => hero.id === id && !busy && hero.condition !== 'dead'))
   const preview = gatherPreview(save, active)
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
+  const cost = tavernCost(save)
   // An ad round lands once the ad is watched: the night shows when the
   // tavern's last round changes (2026-12-10).
   const waiting = useRef<{ night: Night; at: number | undefined } | null>(null)
@@ -48,23 +49,25 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
     waiting.current = { night: snapshot(), at: lastAt }
     onWatch?.(active)
   }
-  const enough = active.length >= tavernRules.minPeople && save.gold >= tavernRules.cost
+  const enough = active.length >= tavernRules.minPeople && save.gold >= cost
   return (
     <div className="column">
       <div className="banner">
         <Chip>{t('tavern.left', { left, total: tavernRules.sessionsPerSeason[level - 1] })}</Chip>
-        <Res kind="gold" amount={tavernRules.cost} />
+        <Res kind="gold" amount={cost} />
       </div>
       {/* The level table is reference, folded away so the heroes come first (2026-12-10). */}
       <details className="fold tavern-levels">
         <summary>{t('tavern.levels')}</summary>
         <table className="school-effects tavern-effects">
-          <thead><tr>{(['level', 'sessions', 'mingle', 'festival'] as const).map((key) => <th scope="col" key={key}>{t(`tavern.${key}`)}</th>)}</tr></thead>
+          <thead><tr>{(['level', 'sessions', 'cost', 'affinity', 'mingle', 'festival'] as const).map((key) => <th scope="col" key={key}>{t(`tavern.${key}`)}</th>)}</tr></thead>
           <tbody>{tavernRules.sessionsPerSeason.map((sessions, index) => (
             <tr key={index} aria-current={index + 1 === level ? 'true' : undefined}>
               <th scope="row">{index + 1}</th><td>{sessions}</td>
+              <td>{tavernRules.cost[index]}</td>
+              <td>+{tavernRules.affinity[index]}</td>
               <td>+{(index + 1) * tavernRules.minglePerLevel}</td>
-              <td>×{number.format(tavernRules.festivalScale[index]!)}</td>
+              <td>×{tavernRules.festivalScale[index]!.toLocaleString(i18n.language, { maximumFractionDigits: 2 })}</td>
             </tr>
           ))}</tbody>
         </table>
@@ -101,17 +104,17 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
       })}</div> : null}
       {left > 0 || !onWatch ? (
         <button className="btn primary" type="button" disabled={!enough || left === 0} onClick={gather}>
-          {t('tavern.gather')} <Res kind="gold" amount={tavernRules.cost} light />
+          {t('tavern.gather')} <Res kind="gold" amount={cost} light />
         </button>
       ) : (
         // The season's rounds are spent: an ad opens one more, up to the daily cap.
         <button className="btn gold" type="button" disabled={!enough || adsLeft === 0 || adBusy} onClick={watch}>
-          {t('tavern.adGather')} <Res kind="gold" amount={tavernRules.cost} light />
+          {t('tavern.adGather')} <Res kind="gold" amount={cost} light />
         </button>
       )}
       {left === 0 && onWatch ? <p className="muted">{t('tavern.adLeft', { left: adsLeft, total: adRules.tavern.daily })}</p> : null}
       {left === 0 && (!onWatch || adsLeft === 0) ? <p className="muted">{t('result.tavernFull')}</p> : null}
-      {save.gold < tavernRules.cost ? <p className="muted">{t('result.poor')}</p> : null}
+      {save.gold < cost ? <p className="muted">{t('result.poor')}</p> : null}
       {night ? createPortal(<NightWindow save={save} night={night} onClose={() => setNight(null)} />, document.body) : null}
     </div>
   )

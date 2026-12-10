@@ -317,6 +317,12 @@ for (const key of ['travelMs', 'returnMs', 'msPerTick', 'presets', 'history'] as
   }
 }
 
+for (const key of ['cost', 'affinity'] as const) {
+  if (tavernRules[key].length !== tavernRules.sessionsPerSeason.length || tavernRules[key].some((value) => !(value > 0))) {
+    throw new Error(`Tavern ${key} needs one positive value a level`)
+  }
+}
+
 const adPlacements = ['absence', 'construction', 'temple', 'tavern'] as const
 for (const placement of adPlacements) {
   const rule = adRules[placement]
