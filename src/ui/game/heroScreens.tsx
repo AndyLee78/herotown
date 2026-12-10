@@ -115,6 +115,7 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       <GiftBadge hero={hero} compact />
       <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
       <LevelChip hero={hero} />
+      <Chip>{t(`gender.${hero.gender}`)}</Chip>
       <Chip>{t('hero.age', { age: hero.age })}</Chip>
       <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip>
       {scouting ? <Chip tone="info">{t('hero.scouting')}</Chip> : null}
@@ -467,7 +468,7 @@ function HeroLine({ hero, selected, status, onSelect, showMorale = true, party }
           <KeyStats hero={hero} />
         </span>
         <span className="hero-line-meta">
-          {t(`class.${hero.classId}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
+          {t(`class.${hero.classId}`)} · {t(`gender.${hero.gender}`)} · {atLevelCap(hero) ? t('hero.levelMax', { level: hero.level }) : t('ui.level', { level: hero.level })} · {t('hero.age', { age: hero.age })}
         </span>
         <span className="hero-line-bottom">
           <span className={atLevelCap(hero) ? 'hero-line-xp max' : 'hero-line-xp'} title={atLevelCap(hero) ? t('hero.xpMax') : t('storage.xp', { xp: hero.xp, max: xpMax })}>

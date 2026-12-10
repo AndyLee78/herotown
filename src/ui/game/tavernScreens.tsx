@@ -86,7 +86,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
             <Portrait hero={hero} />
             <span className="tavern-pick-body">
               <strong>{hero.name}</strong>
-              <span className="muted">{reason || t(`personality.names.${personalityOf(hero)}`)}</span>
+              <span className="muted">{reason || `${t(`gender.${hero.gender}`)} · ${t(`personality.names.${personalityOf(hero)}`)}`}</span>
             </span>
           </button>
         })}
@@ -97,8 +97,11 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
         const before = bondOf(save, a, b)
         const fit = affinityScale(first, second)
         const blocked = courtBlock(first, second, save.lastTickAt)
+        const stage = bondStage(save, a, b)
         return <div className="line" key={`${a}|${b}`}>
           <span>{t('tavern.preview', { a: first.name, b: second.name, before: number.format(before), after: number.format(Math.min(100, before + affinity)) })}</span>
+          <Chip tone={stage === 'lover' || stage === 'spouse' ? 'good' : undefined}>{t(`family.stage.${stage}`)}</Chip>
+          {stage === 'lover' && before >= familyRules.proposeAt ? <Chip tone="good">{t('tavern.proposeSoon')}</Chip> : null}
           {fit >= 1.15 ? <Chip tone="good">{t('personality.goodMatch')}</Chip> : null}
           {fit <= 0.85 ? <Chip tone="warn">{t('personality.badMatch')}</Chip> : null}
           {blocked ? <Chip>{t(`tavern.court.${blocked}`)}</Chip> : null}
@@ -171,6 +174,7 @@ function NightWindow({ save, night, onClose }: { save: GameState; night: Night; 
                   ? <Chip tone="good">{t(`family.stage.${row.stage}`)} → {t(`family.stage.${row.next}`)}</Chip>
                   : <Chip>{t(`family.stage.${row.next}`)}</Chip>}
                 {row.block && row.next !== 'spouse' ? <span className="muted small tavern-result-why">{t(`tavern.court.${row.block}`)}</span> : null}
+                {row.next === 'lover' && row.after >= familyRules.proposeAt ? <span className="muted small tavern-result-why">{t('tavern.proposeSoon')}</span> : null}
               </li>
             ))}
           </ul>

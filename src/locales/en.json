@@ -167,6 +167,7 @@
     "adGather": "Watch an ad for another round",
     "adLeft": "Ad rounds today {{left}}/{{total}}",
     "levels": "Tavern effects by level",
+    "proposeSoon": "May propose when the season turns",
     "court": {"sameGender": "Same gender: friends at most", "young": "Under 18: friends at most", "married": "Married: friends at most", "mourning": "In mourning: friends for now", "kin": "Kin: friends at most"},
     "night": {"title": "A night out", "cheers": "Cheers!", "skip": "Skip to the results", "moved": "{{count}} pairs grew closer by a stage.", "calm": "A merry night. No pair changed stage.", "mood": "Everyone who came is in high spirits and gained {{fatigue}} fatigue.", "ok": "OK"},
     "open": "Open tavern",

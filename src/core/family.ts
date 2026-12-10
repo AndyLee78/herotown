@@ -138,14 +138,17 @@ export function bondStage(state: GameState, a: string, b: string): BondStage {
   return affinity >= familyRules.friendAt ? 'friend' : 'stranger'
 }
 
-// The heroes someone is closest to, highest affinity first.
+const STAGE_RANK: Record<BondStage, number> = { spouse: 3, lover: 2, friend: 1, stranger: 0 }
+
+// The heroes someone is closest to: spouse and lovers first, then by
+// affinity, so a lover is not lost among friends tied at 100 (2026-12-10).
 export function topBonds(state: GameState, id: string, count: number): { id: string; affinity: number; stage: BondStage }[] {
   return (state.bonds ?? [])
     .filter((bond) => bond.a === id || bond.b === id)
     .map((bond) => (bond.a === id ? bond.b : bond.a))
     .filter((other) => heroById(state, other))
     .map((other) => ({ id: other, affinity: bondOf(state, id, other), stage: bondStage(state, id, other) }))
-    .sort((x, y) => y.affinity - x.affinity)
+    .sort((x, y) => STAGE_RANK[y.stage] - STAGE_RANK[x.stage] || y.affinity - x.affinity)
     .slice(0, count)
 }
 

@@ -72,7 +72,7 @@ describe('bonds', () => {
     expect(bondStage(state, 'a', 'c')).toBe('friend')
     expect(bondStage(state, 'a', 'young')).toBe('friend')
     expect(bondStage(couple(), 'm', 'f')).toBe('spouse')
-    expect(topBonds(state, 'a', 2).map((bond) => bond.id)).toEqual(['c', 'young'])
+    expect(topBonds(state, 'a', 2).map((bond) => bond.id)).toEqual(['b', 'c'])
   })
 
   it('gives friends and lovers a capped bonus side by side, and it raises attack', () => {
@@ -515,5 +515,15 @@ describe('courtBlock', () => {
     expect(courtBlock(man, { ...hero('widow', 'female'), widowedAt: now }, now)).toBe('mourning')
     expect(courtBlock(man, { ...hero('sis', 'female'), parents: ['p', 'q'] }, now)).toBeNull()
     expect(courtBlock({ ...man, parents: ['p', 'q'] }, { ...hero('sis', 'female'), parents: ['p', 'q'] }, now)).toBe('kin')
+  })
+})
+
+describe('topBonds', () => {
+  it('lists a lover before friends tied at the same affinity', () => {
+    const roster = [hero('alaric', 'male'), hero('rook', 'male'), hero('cyril', 'male'), hero('tove', 'male'), hero('nora', 'female')]
+    const bonds = ['rook', 'cyril', 'tove', 'nora'].map((other) => ({ a: 'alaric', b: other, affinity: 100 }))
+    const state = town(roster, { bonds, lastTickAt: now })
+    const top = topBonds(state, 'alaric', 3)
+    expect(top[0]).toMatchObject({ id: 'nora', stage: 'lover' })
   })
 })
