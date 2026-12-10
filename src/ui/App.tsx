@@ -1,4 +1,5 @@
 import { Clock, Hammer, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
+import { openBattleTab } from './game/battleTab'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -900,7 +901,8 @@ export function App() {
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (
-            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} />
+            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')}
+              onParty={(presetId) => { apply({ type: 'preset', id: presetId }); setBattleView('dungeons'); openBattleTab('prep'); open('battle') }} />
           ) : null}
           {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} onOpen={open} /> : null}
           {screen === 'smith' ? <Smith save={save} onAction={apply} onSpecial={goSpecial} /> : null}

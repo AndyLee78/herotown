@@ -1022,6 +1022,7 @@
     "noble": "혈통의 잠재력"
   },
   "hero": {
+    "party": {"none": "파티 없음", "captain": "주장", "away": "{{dungeon}} 원정 중", "auto": "자동 출정", "go": "눌러서 파티 {{number}} 편성 보기"},
     "tab": {"gear": "능력·장비", "growth": "성장·상태", "records": "가족·기록"},
     "levelMax": "Lv {{level}} 최대",
     "xpMax": "최대 레벨 · 원정 경험의 절반은 동료에게 전수(받을 동료가 없으면 용맹 훈장)",

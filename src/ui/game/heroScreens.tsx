@@ -10,8 +10,9 @@ import { TitleBadges, DeedProgress } from './titleBadges'
 import { QuestPanel } from './questPanel'
 import { GradeBadge, KeyStats } from './aptitude'
 import { clearHeroTab, wantedHeroPart, wantedHeroTab, type HeroTab } from './heroTab'
+import { PartyChips, PartyMark } from './heroParty'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { isOpen, isTried } from '../../core/unlocks'
 import { useTranslation } from 'react-i18next'
 import { housing,
@@ -449,7 +450,7 @@ function RosterFilters({ role, sort, onRole, onSort, counts }: { role: RosterRol
   )
 }
 
-function HeroLine({ hero, selected, status, onSelect, showMorale = true }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void; showMorale?: boolean }) {
+function HeroLine({ hero, selected, status, onSelect, showMorale = true, party }: { hero: Hero; selected: boolean; status: 'away' | 'drilling' | 'scouting' | null; onSelect: () => void; showMorale?: boolean; party?: ReactNode }) {
   const { t } = useTranslation()
   const xpMax = xpToNext(hero.level)
   const morale = Math.round(moraleOf(hero))
@@ -460,6 +461,7 @@ function HeroLine({ hero, selected, status, onSelect, showMorale = true }: { her
       <span className="hero-line-main">
         <span className="hero-line-top">
           <strong>{hero.favorite ? '★ ' : ''}{hero.nickname ?? hero.name}</strong>
+          {party}
           {status ? <Chip tone="info">{t(status === 'away' ? 'battle.onTrip' : status === 'drilling' ? 'hero.drilling' : 'hero.scouting')}</Chip>
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
           <KeyStats hero={hero} />
@@ -487,6 +489,7 @@ export function Roster({
   onAction,
   busy,
   onWatch,
+  onParty,
 }: {
   save: GameState
   selectedId: string | null
@@ -494,6 +497,8 @@ export function Roster({
   onAction: Act
   busy: boolean
   onWatch: () => void
+  // Opens a party on the expedition screen (2026-12-10).
+  onParty?: (presetId: string) => void
 }) {
   const { t } = useTranslation()
   const [treeHouse, setTreeHouse] = useState<string | null>(null)
@@ -523,6 +528,7 @@ export function Roster({
               selected={hero.id === shownId}
               status={awayIds.has(hero.id) ? 'away' : save.drills.some((drill) => drill.heroId === hero.id) ? 'drilling' : save.scout?.heroId === hero.id ? 'scouting' : null}
               onSelect={() => onSelect(hero.id)}
+              party={<PartyMark save={save} heroId={hero.id} />}
             />
           ))}
           {listed.length === 0 && adults.length > 0 ? <p className="muted">{t('roster.noneInRole')}</p> : null}
@@ -561,7 +567,7 @@ export function Roster({
       <div className="detail-pane">
         {selected ? (
           <>
-            <HeroDetail hero={selected} save={save} inRoster={inRoster} onAction={onAction} busy={busy} onWatch={onWatch} onBack={() => onSelect(null)} onOpenTree={setTreeHouse} onSelect={onSelect} />
+            <HeroDetail hero={selected} save={save} inRoster={inRoster} onAction={onAction} busy={busy} onWatch={onWatch} onBack={() => onSelect(null)} onOpenTree={setTreeHouse} onSelect={onSelect} onParty={onParty} />
             {treeHouse ? <FamilyTree save={save} house={treeHouse} onSelect={onSelect} onClose={() => setTreeHouse(null)} /> : null}
           </>
         ) : (
@@ -584,6 +590,7 @@ function HeroDetail({
   onBack,
   onOpenTree,
   onSelect,
+  onParty,
 }: {
   hero: Hero
   save: GameState
@@ -594,6 +601,7 @@ function HeroDetail({
   onBack: () => void
   onOpenTree: (house: string) => void
   onSelect: (id: string) => void
+  onParty?: (presetId: string) => void
 }) {
   const { t } = useTranslation()
   const [confirmDismiss, setConfirmDismiss] = useState(false)
@@ -647,6 +655,7 @@ function HeroDetail({
             scouting={save.scout?.heroId === hero.id}
             drilling={save.drills.some((drill) => drill.heroId === hero.id)}
           />
+          {inRoster ? <PartyChips save={save} heroId={hero.id} onParty={onParty} /> : null}
           <HeroXp hero={hero} detailed />
           <span className="chips">
             {showMorale ? <Chip tone="info">{t(`personality.names.${personality}`)}</Chip> : null}

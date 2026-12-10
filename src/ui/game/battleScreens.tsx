@@ -1,4 +1,5 @@
 import { monsterStage } from '../../core/intel'
+import { clearBattleTab, wantedBattleTab } from './battleTab'
 import { MasteryCard, MockCard, ResearchNotes, ScoutReport, StageChip } from './analysisViews'
 import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
@@ -110,10 +111,17 @@ export function BattleViewTabs({ view, onView, views = ['dungeons', 'special', '
 
 export function BattleHub({ save, view = 'dungeons', onAction, onDepart, onOpen }: { save: GameState; view?: BattleView; onAction: Act; onDepart: (presetId: string) => void; onOpen?: (screen: Exclude<PrepScreen, 'editor' | 'scout'>) => void }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<Tab>('dungeons')
+  // A party chip on the hero window opens on the party's setup (2026-12-10).
+  const [tab, setTab] = useState<Tab>(() => wantedBattleTab() ?? 'dungeons')
   const now = useNow(true)
-  // A new foot tab always opens on its list.
   useEffect(() => {
+    clearBattleTab()
+  }, [])
+  // A new foot tab always opens on its list.
+  const shownView = useRef(view)
+  useEffect(() => {
+    if (shownView.current === view) return
+    shownView.current = view
     setTab('dungeons')
   }, [view])
   // The destination follows the foot tab: the regular tab never readies a
