@@ -159,6 +159,7 @@ function SkillReset({ hero, save, onAction }: { hero: Hero; save: GameState; onA
       <strong>{t('skillReset.title')}</strong>
       <span className="muted">{t('skillReset.hint')}</span>
       <span className="muted small">{t('skillReset.source', { tier: trainingRules.reset.drop.fromTier })}</span>
+      <span className="small">{t('skillReset.have', { count: save.vault.lethe })}</span>
     </div>
     {count === 0 ? <Chip>{t('skillReset.none')}</Chip> : asking ? <div className="skill-reset-ask">
       <span>{t('skillReset.confirm', { count })}</span>

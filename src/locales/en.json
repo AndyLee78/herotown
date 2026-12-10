@@ -404,7 +404,8 @@
     "confirm": "All {{count}} learned will be forgotten. This cannot be undone.",
     "yes": "Reset",
     "cancel": "Cancel",
-    "none": "Nothing to forget"
+    "none": "Nothing to forget",
+    "have": "Lethe blooms held: {{count}}"
   },
   "action": {
     "hire": "Hire ({{cost}})",
