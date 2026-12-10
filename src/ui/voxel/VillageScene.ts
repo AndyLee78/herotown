@@ -147,6 +147,8 @@ type Walker = {
   state: 'idle' | 'walk' | 'gather' | 'pack' | 'leave' | 'gone' | 'arrive' | 'vow' | 'drill' | 'toastWalk' | 'toast' | 'promote'
   away: boolean
   soaking?: boolean
+  // Which seat in the hot spring's pool (springSeats).
+  seat?: number
   fresh: boolean
   timer: number
   // Seconds left to be out of the gate once a party sets out (2026-11-30).
@@ -183,6 +185,8 @@ type Walker = {
 
 type MoodSlot = { group: THREE.Group; kind: MoodKind; life: number; host: Walker | null }
 
+// Bathers in the hot spring are drawn a little smaller (2026-12-10).
+const SOAK_SCALE = 0.8
 const MOOD_SPIKE = 8
 const MAX_MOODS = 4
 // Quiet spots just off the park's edge, where the park is now (Docs/layout.md L10).
@@ -1992,7 +1996,11 @@ export class VillageScene {
     // Busy elsewhere in a scene of its own: left alone until it is over.
     const held = new Set<Walker['state']>(['gone', 'leave', 'gather', 'pack', 'toast', 'toastWalk', 'promote'])
     let slot = 0
-    let seat = 0
+    // Seats already taken by heroes still soaking; a new bather takes the first free one.
+    const taken = new Set<number>()
+    for (const walker of this.walkers.values()) {
+      if (walker.kind === 'roster' && walker.state === 'drill' && walker.soaking && baths.has(walker.id) && !drills.has(walker.id) && walker.seat != null) taken.add(walker.seat)
+    }
     for (const walker of this.walkers.values()) {
       if (walker.kind !== 'roster') {
         continue
@@ -2001,8 +2009,7 @@ export class VillageScene {
       const soaking = baths.has(walker.id) && !drills.has(walker.id)
       const busy = drills.has(walker.id) || soaking
       if (busy && walker.state === 'drill' && Boolean(walker.soaking) === soaking) {
-        if (soaking) seat += 1
-        else slot += 1
+        if (!soaking) slot += 1
         continue
       }
       if (busy && !held.has(walker.state)) {
@@ -2010,11 +2017,16 @@ export class VillageScene {
         walker.soaking = soaking
         walker.root.visible = true
         if (soaking) {
+          let seat = 0
+          while (taken.has(seat)) seat += 1
+          taken.add(seat)
+          walker.seat = seat
           const spot = pool.seats[seat] ?? pool.seats[0]!
           walker.target.set(spot.x, 0, spot.z)
           walker.root.position.copy(walker.target)
           walker.root.rotation.y = Math.atan2(pool.faceX - spot.x, pool.faceZ - spot.z)
-          seat += 1
+          // A little smaller in the water so a full pool of ten still has gaps.
+          walker.root.scale.setScalar(SOAK_SCALE)
         } else {
           walker.target.set(pad.x + (slot % 2) * 0.55, 0, pad.z + Math.floor(slot / 2) * 0.55)
           walker.root.position.copy(walker.target)
@@ -2024,6 +2036,8 @@ export class VillageScene {
       } else if (!busy && walker.state === 'drill') {
         walker.state = 'idle'
         walker.soaking = false
+        walker.seat = undefined
+        walker.root.scale.setScalar(1)
         walker.rig.group.position.y = 0
         walker.timer = 0.8
         walker.target.set(PARK.x + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min), 0, PARK.z + walker.random() * PLAZA.max)
@@ -2357,6 +2371,8 @@ export class VillageScene {
       }
       return
     }
+    // Out of the pool by any road: back to full size.
+    if (!(walker.state === 'drill' && walker.soaking) && walker.root.scale.x !== 1) walker.root.scale.setScalar(1)
     if (walker.state === 'drill' && walker.soaking) {
       // Sitting low in the warm water, bobbing a little.
       idlePose(walker.rig, time, walker.phase)

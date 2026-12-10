@@ -250,14 +250,20 @@ export function trainingPad(): { x: number; z: number; faceX: number; faceZ: num
 }
 
 // Seats in the hot spring's pool for heroes soaking (Docs/spring.md), and a
-// point in front of the pool they look toward.
+// point in front of the pool they look toward. Ten fixed seats in two
+// staggered rows, listed middle first, so a bather keeps a spot while others
+// come and go and ten never sit on each other (2026-12-10). Past ten, more
+// squeeze in between the rows.
+const SPRING_SEATS: readonly (readonly [number, number])[] = [
+  [0, 0.3], [-0.28, -0.3], [0.28, -0.32], [-0.56, 0.32], [0.56, 0.28],
+  [-0.84, -0.31], [0.84, -0.29], [-1.12, 0.29], [1.12, 0.31], [-1.24, -0.3],
+]
 export function springSeats(count: number): { seats: { x: number; z: number }[]; faceX: number; faceZ: number } {
   const lot = LOTS.spring
-  const poolZ = lot.d * 0.2
-  const span = lot.w * 0.55
-  const seats = Array.from({ length: count }, (_, index) => {
-    const along = count < 2 ? 0 : -span / 2 + (span * index) / (count - 1)
-    return lotPoint(lot, along, poolZ - 0.12 + (index % 2) * 0.24)
+  const poolZ = lot.d * 0.22
+  const seats = Array.from({ length: Math.max(count, SPRING_SEATS.length) }, (_, index) => {
+    const [along, row] = SPRING_SEATS[index] ?? [-0.9 + ((index - SPRING_SEATS.length) % 5) * 0.45, 0]
+    return lotPoint(lot, along, poolZ + row)
   })
   const face = lotPoint(lot, 0, lot.d)
   return { seats, faceX: face.x, faceZ: face.z }
@@ -2222,9 +2228,10 @@ function drawSpring(b: Builder, w: number, d: number, level: number): number {
   b.box(0.5, 0.7, 0.05, '#7c4a3a', 0, 0.47, back + hutD / 2 + 0.02)
   b.box(0.5, 0.14, 0.06, '#e9d6a8', 0, 0.9, back + hutD / 2 + 0.03)
   // Stone pool with warm water.
-  const poolZ = d * 0.2
-  const poolW = w * 0.78
-  const poolD = d * 0.48
+  // Room for ten bathers in two rows (2026-12-10).
+  const poolZ = d * 0.22
+  const poolW = w * 0.86
+  const poolD = d * 0.52
   b.box(poolW, 0.3, poolD, '#8f8b83', 0, 0.2, poolZ)
   b.box(poolW - 0.24, 0.06, poolD - 0.24, '#6ec6d8', 0, 0.33, poolZ)
   for (const [x, z] of [[-poolW / 2, poolZ - poolD / 2], [poolW / 2, poolZ + poolD / 2], [-poolW / 2 + 0.2, poolZ + poolD / 2]] as const) {
