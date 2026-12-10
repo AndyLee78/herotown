@@ -33,8 +33,9 @@ describe('house rooms', () => {
     expect(family.members.map((hero) => hero.id)).toEqual(['wife', 'man', 'kid'])
     expect(family.expecting).toBe(true)
     expect(family.beds).toBe(4)
-    const shared = view.rooms.filter((room) => room.kind === 'shared')
-    expect(shared.map((room) => room.members.map((hero) => hero.id))).toEqual([['a'], ['b']])
+    // No spare bed for either: each has a room of one.
+    const single = view.rooms.filter((room) => room.kind === 'single')
+    expect(single.map((room) => room.members.map((hero) => hero.id))).toEqual([['a'], ['b']])
     expect(view.used).toBe(6)
     expect(view.beds).toBe(5)
     expect(view.overflow).toBe(1)
@@ -60,6 +61,13 @@ describe('house rooms', () => {
     expect(shared.map((room) => [room.members.length, room.empty])).toEqual([[2, 0], [1, 1], [0, 2], [0, 2], [0, 2]])
     expect(view.free).toBe(7)
     expect(shared.reduce((sum, room) => sum + room.empty, 0)).toBe(view.free)
+  })
+
+  it('calls a room of one bed a single room (2026-12-10)', () => {
+    // Five beds, two taken: three spare make a room of two, then one of one.
+    const view = houseRooms(town([person('a', 'female', 20), person('b', 'female', 21)], 1))
+    expect(view.beds).toBe(5)
+    expect(view.rooms.map((room) => [room.kind, room.members.length, room.empty])).toEqual([['shared', 2, 0], ['shared', 0, 2], ['single', 0, 1]])
   })
 
   it('keeps a lone parent with their children', () => {

@@ -269,6 +269,7 @@
     "family": "Couple’s double room",
     "parent": "Single-parent room",
     "shared": "Shared room",
+    "single": "Single room",
     "familyName": "Couple’s double room · {{name}} family",
     "overflow": "{{count}} more beds needed.",
     "expecting": "Baby on the way",

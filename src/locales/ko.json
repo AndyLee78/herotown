@@ -269,6 +269,7 @@
     "family": "부부 2인실",
     "parent": "한부모 방",
     "shared": "2인실",
+    "single": "1인실",
     "familyName": "부부 2인실 · {{name}} 가족",
     "overflow": "침대가 {{count}}개 모자랍니다.",
     "expecting": "곧 태어날 아기",

@@ -10,11 +10,12 @@ import type { Hero } from './types'
 // - family: a couple sharing a double room with their underage children.
 // - parent: a parent on their own with their children.
 // - shared: everyone else, two to a room, empty beds last.
+// - single: a room of one bed, when the beds come out odd (2026-12-10).
 // Retirees sleep in town without a bed; they show in a family room when they
 // have a spouse or children at home, and in `retirees` otherwise.
 
 export type Room = {
-  kind: 'family' | 'parent' | 'shared'
+  kind: 'family' | 'parent' | 'shared' | 'single'
   members: Hero[]
   // Beds the room takes from the house (retirees take none).
   beds: number
@@ -85,12 +86,12 @@ export function houseRooms(state: GameState): HouseView {
       const members = group.slice(index, index + 2)
       const empty = members.length === 1 && free > 0 ? 1 : 0
       free -= empty
-      rooms.push({ kind: 'shared', members, beds: members.length + empty, empty, expecting: false })
+      rooms.push({ kind: members.length + empty === 1 ? 'single' : 'shared', members, beds: members.length + empty, empty, expecting: false })
     }
   }
   for (; free > 0; free -= 2) {
     const empty = Math.min(2, free)
-    rooms.push({ kind: 'shared', members: [], beds: empty, empty, expecting: false })
+    rooms.push({ kind: empty === 1 ? 'single' : 'shared', members: [], beds: empty, empty, expecting: false })
   }
 
   return {

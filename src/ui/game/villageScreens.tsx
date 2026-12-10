@@ -113,7 +113,7 @@ type Workshop = keyof GameState['automation']['queues']
 export function House({ save, onSelectHero }: { save: GameState; onSelectHero: (id: string) => void }) {
   const { t } = useTranslation()
   const view = houseRooms(save)
-  const kinds = ['family', 'parent', 'shared'] as const
+  const kinds = ['family', 'parent', 'shared', 'single'] as const
   const groups = kinds.map((kind) => ({ kind, rooms: view.rooms.filter((room) => room.kind === kind) }))
   const busy = busyHeroIds(save)
   const retired = new Set(save.retirees.map(({ hero }) => hero.id))
@@ -141,7 +141,8 @@ export function House({ save, onSelectHero }: { save: GameState; onSelectHero: (
         <div className="chips">
           <Chip>{t('house.beds', { used: view.used, beds: view.beds })}</Chip>
           <Chip>{t('house.free', { count: view.free })}</Chip>
-          {groups.map(({ kind, rooms }) => <Chip key={kind}>{t('house.roomCount', { room: t(`house.${kind}`), count: rooms.length })}</Chip>)}
+          {/* A single room only comes from an odd bed count: no chip when there is none. */}
+          {groups.filter(({ kind, rooms }) => kind !== 'single' || rooms.length > 0).map(({ kind, rooms }) => <Chip key={kind}>{t('house.roomCount', { room: t(`house.${kind}`), count: rooms.length })}</Chip>)}
         </div>
         {view.overflow > 0 ? <p className="banner bad">{t('house.overflow', { count: view.overflow })}</p> : null}
         {/* A full house stops new hires and births (2026-11-30). */}
