@@ -3568,3 +3568,6 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .tavern-result-bar .bar { flex: 1; }
 .tavern-result-row .chip { grid-row: 1; grid-column: 2; }
 @media (prefers-reduced-motion: reduce) { .tavern-seat, .tavern-cheers svg, .tavern-scene-text { animation: none; } }
+
+/* The spring's ad refill (2026-12-10). */
+.spring-refill { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

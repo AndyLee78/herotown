@@ -20,5 +20,8 @@
   },
   "tavern": {
     "daily": 3
+  },
+  "spring": {
+    "daily": 3
   }
 }

@@ -51,7 +51,7 @@ import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
-import { finishBaths, readBaths, readSoaks, soak, springRest, type Bath, type Soaks } from './spring'
+import { finishBaths, readBaths, readSoaks, soak, soaksLeft, springRest, type Bath, type Soaks } from './spring'
 import { forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
@@ -486,7 +486,7 @@ export function freshAutomation(): Automation {
 
 export type Festival = { season: string; kind: SeasonId }
 
-export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn' | 'tavern'
+export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn' | 'tavern' | 'spring'
 
 export type AdUses = {
   date: string
@@ -1576,7 +1576,7 @@ export function localDateKey(now: number): string {
 }
 
 function emptyAds(now: number): AdUses {
-  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0, inn: 0, tavern: 0 } }
+  return { date: localDateKey(now), counts: { absence: 0, construction: 0, temple: 0, training: 0, inn: 0, tavern: 0, spring: 0 } }
 }
 
 export function adsRemaining(state: GameState, placement: AdPlacement, now: number): number {
@@ -1602,6 +1602,7 @@ function readAds(value: unknown, now: number): AdUses {
       training: numberOr(counts.training, 0),
       inn: numberOr(counts.inn, 0),
       tavern: numberOr(counts.tavern, 0),
+      spring: numberOr(counts.spring, 0),
     },
   }
 }
@@ -1625,6 +1626,13 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number, he
 }
 
 function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[]): GameState {
+  // An ad fills the hot spring's soaks for the day again once they are spent (2026-12-10).
+  if (placement === 'spring') {
+    if (state.buildings.spring < 1 || soaksLeft(state, now) > 0) {
+      return { ...state, notice: 'missing' }
+    }
+    return { ...state, notice: null, soaks: { day: localDateKey(now), used: 0 } }
+  }
   // An ad opens one more round at the tavern once the season's are spent (2026-12-10).
   if (placement === 'tavern') {
     if (gatherLeft(state) > 0) {

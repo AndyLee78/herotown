@@ -913,7 +913,7 @@ export function App() {
           {screen === 'guild' ? <Guild save={save} onAction={apply} /> : null}
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={(heroIds) => watchAd('tavern', undefined, heroIds)} /> : null}
-          {screen === 'spring' ? <Spring save={save} onAction={apply} /> : null}
+          {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
           {screen === 'legends' ? <Legends save={save} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'settings' ? (

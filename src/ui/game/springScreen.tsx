@@ -1,11 +1,11 @@
 // The hot spring screen (Docs/spring.md): who is in the water now, who is
 // tired, and a soak for one of them at a time.
 import { useTranslation } from 'react-i18next'
-import { busyHeroIds, canSoak, isChild, lifeRules, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springRest, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, busyHeroIds, canSoak, isChild, lifeRules, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springRest, type GameAction, type GameState, type Hero } from '../../core'
 import { gameNow } from '../clock'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel } from './kit'
 
-export function Spring({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => void; busy?: boolean; onWatch?: () => void }) {
   const { t } = useTranslation()
   const now = useNow(true)
   if (save.buildings.spring < 1) return <p className="banner">{t('spring.unbuilt')}</p>
@@ -38,6 +38,15 @@ export function Spring({ save, onAction }: { save: GameState; onAction: (action:
           <Res kind="herb" amount={cost.herb} light />
         </span>
       </div>
+      {/* The day's soaks spent: an ad fills them again, three times a day (2026-12-10). */}
+      {left < 1 && onWatch ? (
+        <div className="spring-refill">
+          <button type="button" className="btn gold" disabled={adBusy || adsRemaining(save, 'spring', now) < 1} onClick={onWatch}>
+            {t('spring.adRefill', { count: soaksPerDay(save) })}
+          </button>
+          <span className="muted small">{t('spring.adLeft', { left: adsRemaining(save, 'spring', now), total: adRules.spring.daily })}</span>
+        </div>
+      ) : null}
       <p className="muted">{t('spring.hint')}</p>
       {baths.length ? (
         <section className="column">

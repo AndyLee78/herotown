@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { springRules } from './data'
-import { exportSave, freshState, importSave, reduce, type GameState } from './game'
+import { adRules, springRules } from './data'
+import { exportSave, freshState, importSave, localDateKey, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { LAYOUT_BUILDINGS, buildingOnRoad, layoutValid, readLayout, rectOf } from './layout'
-import { finishBaths, soakAmount, soakTime, soaksLeft } from './spring'
+import { finishBaths, soakAmount, soakTime, soaksLeft, soaksPerDay } from './spring'
 import { heroBusy } from './readiness'
 import type { Hero } from './types'
 import { upgradePreview } from './upgradePreview'
@@ -40,10 +40,26 @@ describe('hot spring', () => {
   })
 
   it('stops at the day\'s soaks and refills the next day', () => {
-    let state = town(1, [hero('a', { fatigue: 100 }), hero('b', { fatigue: 100 }), hero('c', { fatigue: 100 })])
+    expect(soaksPerDay(town(1, []))).toBe(10)
+    let state = town(1, [hero('a', { fatigue: 100 }), hero('b', { fatigue: 100 }), hero('c', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 8 } })
     for (const id of ['a', 'b']) state = reduce(state, { type: 'soak', id, now })
     expect(reduce(state, { type: 'soak', id: 'c', now }).notice).toBe('noSoaks')
     expect(reduce(state, { type: 'soak', id: 'c', now: now + 86_400_000 }).notice).toBeNull()
+  })
+
+  // An ad fills the day's soaks again once they are spent, three times a day (2026-12-10).
+  it('refills the soaks for an ad, up to the daily cap', () => {
+    let state = town(1, [hero('a', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 3 } })
+    expect(reduce(state, { type: 'adReward', placement: 'spring', now }).notice).toBe('missing')
+    for (let ad = 0; ad < adRules.spring.daily; ad += 1) {
+      state = { ...state, soaks: { day: localDateKey(now), used: 10 } }
+      expect(soaksLeft(state, now)).toBe(0)
+      state = reduce(state, { type: 'adReward', placement: 'spring', now })
+      expect(state.notice).toBeNull()
+      expect(soaksLeft(state, now)).toBe(10)
+    }
+    state = { ...state, soaks: { day: localDateKey(now), used: 10 } }
+    expect(reduce(state, { type: 'adReward', placement: 'spring', now }).notice).toBe('adLimit')
   })
 
   it('needs the spring, a hero at home, and the price', () => {
@@ -84,7 +100,7 @@ describe('hot spring', () => {
   })
 
   it('shows its gains in the upgrade preview', () => {
-    expect(upgradePreview('spring', 1).lines).toContainEqual({ key: 'soaks', from: 2, to: 3 })
+    expect(upgradePreview('spring', 1).lines).toContainEqual({ key: 'soakAmount', from: 40, to: 50 })
   })
 })
 

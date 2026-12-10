@@ -323,7 +323,7 @@ for (const key of ['cost', 'affinity'] as const) {
   }
 }
 
-const adPlacements = ['absence', 'construction', 'temple', 'tavern'] as const
+const adPlacements = ['absence', 'construction', 'temple', 'tavern', 'spring'] as const
 for (const placement of adPlacements) {
   const rule = adRules[placement]
   if (!Number.isInteger(rule.daily) || rule.daily < 1) {
