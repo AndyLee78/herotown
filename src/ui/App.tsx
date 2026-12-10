@@ -1,4 +1,4 @@
-import { Clock, Hammer, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
+import { Clock, Hammer, Menu, MessageCircle, Moon, PictureInPicture2, X } from 'lucide-react'
 import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -1064,6 +1064,18 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
   const now = useNow(save.construction != null)
+  // The folded tool buttons: open on a tap, and while the placing tip points at the hammer.
+  const [tools, setTools] = useState(false)
+  const toolsOpen = tools || placeTip === true
+  const toolsBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!tools) return
+    const close = (event: PointerEvent) => {
+      if (toolsBox.current && !toolsBox.current.contains(event.target as Node)) setTools(false)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [tools])
   // Where the top bar ends, so the cards under it on a phone never cover it (2026-12-10).
   const bar = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -1097,33 +1109,41 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
           </button>
         ) : null}
       </>} />
-      {onPlace ? (
-        <span className="place-btn-wrap">
-          <button type="button" className={placeTip ? 'icon-btn tip-target' : 'icon-btn'} aria-label={t('place.open')} title={t('place.open')} onClick={() => { onPlaceTip?.(); onPlace() }}>
-            <Hammer size={22} aria-hidden="true" />
+      {/* On a narrow screen the buttons fold behind one menu button (2026-12-10). */}
+      <div className="hud-tools" ref={toolsBox}>
+        <button type="button" className={placeTip ? 'icon-btn hud-tools-toggle tip-target' : 'icon-btn hud-tools-toggle'} aria-expanded={toolsOpen} aria-label={t('hud.tools')} onClick={() => setTools(!tools)}>
+          {toolsOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+        </button>
+        <div className={toolsOpen ? 'hud-tool-list open' : 'hud-tool-list'}>
+        {onPlace ? (
+          <span className="place-btn-wrap">
+            <button type="button" className={placeTip ? 'icon-btn tip-target' : 'icon-btn'} aria-label={t('place.open')} title={t('place.open')} onClick={() => { setTools(false); onPlaceTip?.(); onPlace() }}>
+              <Hammer size={22} aria-hidden="true" />
+            </button>
+            {/* After a "new" card opened placing, where to find it again (2026-12-10). */}
+            {placeTip ? (
+              <span className="place-tip" role="status">
+                <span>{t('place.tip')}</span>
+                <button type="button" className="btn tiny" onClick={onPlaceTip}>{t('place.tipOk')}</button>
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+        {onMini ? (
+          <button type="button" className="icon-btn" aria-label={t('mini.open')} title={t('mini.open')} onClick={() => { setTools(false); onMini() }}>
+            <PictureInPicture2 size={22} aria-hidden="true" />
           </button>
-          {/* After a "new" card opened placing, where to find it again (2026-12-10). */}
-          {placeTip ? (
-            <span className="place-tip" role="status">
-              <span>{t('place.tip')}</span>
-              <button type="button" className="btn tiny" onClick={onPlaceTip}>{t('place.tipOk')}</button>
-            </span>
-          ) : null}
-        </span>
-      ) : null}
-      {onMini ? (
-        <button type="button" className="icon-btn" aria-label={t('mini.open')} title={t('mini.open')} onClick={onMini}>
-          <PictureInPicture2 size={22} aria-hidden="true" />
+        ) : null}
+        {onIdle ? (
+          <button type="button" className="icon-btn idle-now" aria-label={t('idle.start')} title={t('idle.start')} onClick={() => { setTools(false); onIdle() }}>
+            <Moon size={22} aria-hidden="true" />
+          </button>
+        ) : null}
+        <button type="button" className="icon-btn" aria-label={t('screen.settings')} onClick={() => { setTools(false); onOpen('settings') }}>
+          <UiIcon name="settings" size={24} />
         </button>
-      ) : null}
-      {onIdle ? (
-        <button type="button" className="icon-btn idle-now" aria-label={t('idle.start')} title={t('idle.start')} onClick={onIdle}>
-          <Moon size={22} aria-hidden="true" />
-        </button>
-      ) : null}
-      <button type="button" className="icon-btn" aria-label={t('screen.settings')} onClick={() => onOpen('settings')}>
-        <UiIcon name="settings" size={24} />
-      </button>
+        </div>
+      </div>
     </header>
   )
 }
