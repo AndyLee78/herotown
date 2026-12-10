@@ -28,7 +28,7 @@ import { lighthousePotential, monumentStage, raiseMonument, statueXp, type Monum
 import { prosper } from './prosperity'
 import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder, trade, updateMerchant, type Market, type MerchantOffer, type OrderItem } from './market'
 import { autoFormation } from './formation'
-import { forgetSkill, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills } from './drill'
+import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
@@ -579,7 +579,7 @@ export type GameAction =
   | { type: 'scout'; heroId: string; now: number }
   | { type: 'buyIntel' }
   | { type: 'drill'; heroId: string; now: number }
-  | { type: 'forget'; heroId: string; skillId: string }
+  | { type: 'resetSkills'; heroId: string }
   | { type: 'learnUltimate'; heroId: string; ultimateId: string; now: number }
   | { type: 'forgetUltimate'; heroId: string }
   | { type: 'deliver'; contractId: string }
@@ -1219,8 +1219,8 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'cancelDrill') {
     return cancelDrill(state, action.heroId)
   }
-  if (action.type === 'forget') {
-    return forgetSkill(state, action.heroId, action.skillId)
+  if (action.type === 'resetSkills') {
+    return resetSkills(state, action.heroId)
   }
   if (action.type === 'learnUltimate') {
     return startLesson(state, action.heroId, action.ultimateId, action.now, busyHeroIds(state))
@@ -2384,6 +2384,9 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
     }
   }
   let fame = state.fame
+  // Lethe blooms, for unlearning skills, from the middle tiers on (2026-12-10).
+  const lethe = dungeonExists(dungeonId) ? letheDrop(dungeonById(dungeonId).tier, first, report.luck ?? 0) : 0
+  const vault = lethe > 0 ? { ...state.vault, lethe: state.vault.lethe + lethe } : state.vault
   const cleared = state.cleared.includes(dungeonId) ? state.cleared : [...state.cleared, dungeonId]
   const clears = { ...state.clears, [dungeonId]: (state.clears?.[dungeonId] ?? 0) + 1 }
   if (first) {
@@ -2396,7 +2399,7 @@ function grantVictoryRewards(state: GameState, report: DungeonReport, dungeonId:
     roster = cheer(roster, party, moraleRules.joy.firstClear)
   }
   // Gear drops: a sure piece on a first clear, then a chance (Docs/identity.md 5c).
-  const looted = dungeonLoot({ ...state, roster, materials, fame, cleared, clears }, dungeonId, first, scale != null, report.luck ?? 0, tag, report.elites ?? 0)
+  const looted = dungeonLoot({ ...state, roster, materials, fame, cleared, clears, vault }, dungeonId, first, scale != null, report.luck ?? 0, tag, report.elites ?? 0)
   // The old one-off cave quest gave way to the contract board (Docs/guild.md).
   return progressClear(looted, dungeonId)
 }

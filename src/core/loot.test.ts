@@ -15,7 +15,7 @@ import type { ClassId, Gear, Hero } from './types'
 
 const now = 1_700_000_000_000
 const stats = { str: 16, agi: 14, vit: 16, int: 14, wil: 14, wis: 16 }
-const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 99, crown: 99, core: 99, valor: 999, token: 999 }
+const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 99, crown: 99, core: 99, valor: 999, token: 999, lethe: 0 }
 
 function hero(id: string, classId: ClassId, gear: Gear[] = []): Hero {
   const starter = classById(classId).skills[0]!.id

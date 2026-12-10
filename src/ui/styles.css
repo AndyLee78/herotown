@@ -3513,3 +3513,11 @@ button.chip {
 .stat-bars .key dt { font-weight: 800; color: var(--ink, #4a3b28); }
 .stat-hint { margin: 4px 0 0; font-size: 0.72rem; }
 .hero-line-top .key-stats { margin-left: auto; font-size: 0.7rem; font-weight: 700; }
+
+/* Skill reset (2026-12-10): one card under the innate skill. */
+.skill-reset { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 6px 0; }
+.skill-reset .skill-row-body { display: flex; flex-direction: column; gap: 2px; max-width: none; }
+.skill-reset-go, .skill-reset-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.skill-reset-ask > span:first-child { font-size: 0.8rem; font-weight: 700; color: #b5493d; }
+.vault-lethe { color: #8a4a7a; }
+.skill-reset > .chip { align-self: flex-end; }

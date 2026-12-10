@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyAuras, createHeroUnit, simulateFloor } from './combat'
 import { classById, trainingRules } from './data'
-import { drillTime, drillXp, partyLevel } from './drill'
+import { drillTime, drillXp, letheDrop, partyLevel } from './drill'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { busyHeroIds, freshState, migrate, reduce, type GameState } from './game'
 import { createHero, xpToNext } from './hero'
@@ -123,17 +123,27 @@ describe('the training ground', () => {
     expect(done.roster.find((entry) => entry.id === 'new')!.level).toBe(5)
   })
 
-  it('forgets a learned skill for gold and gives the point back', () => {
+  it('unlearns every pick at once, for gold and lethe blooms by the count', () => {
     const starter = ids('warrior')[0]!
-    const state = { ...town(), roster: [hero('w', 'warrior', 8, [starter, 'warrior.guard', 'warrior.slam'])] }
-    expect(state.roster[0]!.skillPoints).toBe(0)
-    const forgot = reduce(state, { type: 'forget', heroId: 'w', skillId: 'warrior.guard' })
-    expect(forgot.gold).toBe(state.gold - trainingRules.forgetGold)
-    expect(forgot.roster[0]).toMatchObject({ learned: [starter, 'warrior.slam'], skillPoints: 1 })
-    expect(reduce(state, { type: 'forget', heroId: 'w', skillId: starter }).notice).toBe('skill')
-    // Only a branch's last learned step can go.
-    const stepped = { ...state, roster: [hero('w', 'warrior', 8, [starter, 'warrior.guard', 'warrior.wall'])] }
-    expect(reduce(stepped, { type: 'forget', heroId: 'w', skillId: 'warrior.guard' }).notice).toBe('skill')
+    const base = { ...town(), roster: [hero('w', 'warrior', 8, [starter, 'warrior.guard', 'warrior.wall'])] }
+    expect(base.roster[0]!.skillPoints).toBe(0)
+    expect(reduce(base, { type: 'resetSkills', heroId: 'w' }).notice).toBe('resources')
+    const state = { ...base, vault: { ...base.vault, lethe: 10 } }
+    const reset = reduce(state, { type: 'resetSkills', heroId: 'w' })
+    expect(reset.notice).toBeNull()
+    expect(reset.gold).toBe(state.gold - 2 * trainingRules.reset.gold)
+    expect(reset.vault.lethe).toBe(10 - 2 * trainingRules.reset.lethe)
+    expect(reset.roster[0]).toMatchObject({ learned: [starter], skillPoints: 2 })
+    // Nothing to unlearn, or no training ground.
+    expect(reduce(reset, { type: 'resetSkills', heroId: 'w' }).notice).toBe('skill')
+    expect(reduce({ ...state, buildings: { ...state.buildings, training: 0 } }, { type: 'resetSkills', heroId: 'w' }).notice).toBe('noTraining')
+  })
+
+  it('drops lethe blooms from the middle tiers on, more on a first clear', () => {
+    expect(letheDrop(trainingRules.reset.drop.fromTier - 1, true)).toBe(0)
+    expect(letheDrop(trainingRules.reset.drop.fromTier, false)).toBe(1)
+    expect(letheDrop(trainingRules.reset.drop.fromTier, true)).toBe(trainingRules.reset.drop.firstClear)
+    expect(letheDrop(20, false)).toBeGreaterThan(letheDrop(10, false))
   })
 
   it('opens a version 13 save with nobody training', () => {
@@ -158,8 +168,8 @@ describe('review 8e25753 fixes', () => {
     const [starter, taunt, guard] = [ids('warrior')[0], 'warrior.taunt', 'warrior.guard']
     const base = freshState(5, now)
     const kept = { ...hero('w', 'warrior', 2), learned: [starter!, taunt!], skillPoints: 0 }
-    const state = { ...base, gold: 500, buildings: { ...base.buildings, training: 1 }, roster: [kept] }
-    const forgot = reduce(state, { type: 'forget', heroId: 'w', skillId: taunt! })
+    const state = { ...base, gold: 500, vault: { ...base.vault, lethe: 9 }, buildings: { ...base.buildings, training: 1 }, roster: [kept] }
+    const forgot = reduce(state, { type: 'resetSkills', heroId: 'w' })
     expect(forgot.roster[0]).toMatchObject({ learned: [starter], skillPoints: 0 })
     expect(reduce(forgot, { type: 'learn', id: 'w', skillId: guard! }).notice).toBe('skill')
     expect(reduce({ ...state, roster: [{ ...kept, skillPoints: 3 }] }, { type: 'learn', id: 'w', skillId: guard! }).notice).toBe('skill')

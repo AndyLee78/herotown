@@ -9,6 +9,11 @@
   ],
   "legacyPickLevels": [3, 7, 11, 15, 20, 25],
   "forgetGold": 40,
+  "reset": {
+    "gold": 50,
+    "lethe": 2,
+    "drop": { "fromTier": 7, "perTiers": 4, "firstClear": 3 }
+  },
   "sessionMs": [
     600000,
     480000,

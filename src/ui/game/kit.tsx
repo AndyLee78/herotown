@@ -1,7 +1,7 @@
 import { xpToNext } from '../../core/hero'
 import { atLevelCap } from '../../core/growth'
 import type { TFunction } from 'i18next'
-import { Award, Crown, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
+import { Award, Crown, Flower2, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ESSENCES, classList, lifeRules, lowMorale, moraleOf, moraleRules, type GameState, type Gear, type Hero, type LogEntry, type VaultKey } from '../../core'
@@ -117,8 +117,8 @@ export function Res({ kind, amount, short = false, light = false }: { kind: Reso
 }
 
 type Cost = Partial<Record<'gold' | 'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal' | VaultKey, number>>
-export const vaultKinds = [...ESSENCES, 'abyss', 'scale', 'crown', 'core', 'valor', 'token'] as const
-const vaultIcons = { scale: Shield, crown: Crown, core: Hexagon, valor: Award, token: Ticket }
+export const vaultKinds = [...ESSENCES, 'abyss', 'scale', 'crown', 'core', 'valor', 'token', 'lethe'] as const
+const vaultIcons = { scale: Shield, crown: Crown, core: Hexagon, valor: Award, token: Ticket, lethe: Flower2 }
 
 export function VaultAmount({ kind, amount, short = false }: { kind: VaultKey; amount: number | string; short?: boolean }) {
   const { t } = useTranslation()

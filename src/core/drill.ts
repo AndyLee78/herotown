@@ -5,7 +5,7 @@ import { gainXp } from './dungeon'
 import type { GameState } from './game'
 import { neighbourBonus } from './charm'
 import { canDeploy, isChild, xpToNext } from './hero'
-import { canForget, normalizeLearned } from './skills'
+import { normalizeLearned, starterSkill } from './skills'
 import { canLearnUltimate } from './ultimates'
 import { annexOf, houseRules } from './houses'
 import type { Hero } from './types'
@@ -177,29 +177,50 @@ export function finishDrills(state: GameState, until: number): GameState {
   return { ...state, gold: state.gold + refund, drills: state.drills.filter((drill) => drill.finishAt > until), roster }
 }
 
-// Forgetting a learned skill gives its point back (Docs/skills.md).
-export function forgetSkill(state: GameState, heroId: string, skillId: string): GameState {
+// Unlearning (2026-12-10): one button takes back every learned pick and the
+// ultimate, priced by how many there are, in gold and lethe blooms.
+export function resetCount(hero: Hero): number {
+  return hero.learned.filter((id) => id !== starterSkill(hero.classId)).length + (hero.ultimate ? 1 : 0)
+}
+
+export function resetCost(hero: Hero): { gold: number; lethe: number } {
+  const count = resetCount(hero)
+  return { gold: count * trainingRules.reset.gold, lethe: count * trainingRules.reset.lethe }
+}
+
+export function resetSkills(state: GameState, heroId: string): GameState {
   if (state.buildings.training < 1) {
     return { ...state, notice: 'noTraining' }
   }
   const hero = state.roster.find((entry) => entry.id === heroId)
-  // Only the last step of a branch (Docs/identity.md 5a).
-  if (!hero || !canForget(hero, skillId)) {
+  if (!hero || resetCount(hero) === 0) {
     return { ...state, notice: 'skill' }
   }
-  if (state.gold < trainingRules.forgetGold) {
+  const cost = resetCost(hero)
+  if (state.gold < cost.gold || state.vault.lethe < cost.lethe) {
     return { ...state, notice: 'resources' }
   }
   return {
     ...state,
     notice: null,
-    gold: state.gold - trainingRules.forgetGold,
-    roster: state.roster.map((entry) =>
-      // The points follow the level, so a pick kept from an older save below
-      // Lv3 does not turn into a free early pick (review 8e25753).
-      entry.id === heroId ? { ...entry, ...normalizeLearned(entry.classId, entry.learned.filter((id) => id !== skillId), entry.level) } : entry,
-    ),
+    gold: state.gold - cost.gold,
+    vault: { ...state.vault, lethe: state.vault.lethe - cost.lethe },
+    roster: state.roster.map((entry) => {
+      if (entry.id !== heroId) return entry
+      const { ultimate: _dropped, ...rest } = entry
+      // The points follow the level, as when they were earned.
+      return { ...rest, ...normalizeLearned(entry.classId, [], entry.level) }
+    }),
   }
+}
+
+// Lethe blooms from a won dungeon of the middle tiers on: one, more deeper
+// in, and a few on a first clear.
+export function letheDrop(tier: number, first: boolean, luck = 0): number {
+  const drop = trainingRules.reset.drop
+  if (tier < drop.fromTier) return 0
+  const base = 1 + Math.floor((tier - drop.fromTier) / drop.perTiers)
+  return Math.max(1, Math.floor(base * (first ? drop.firstClear : 1) * (1 + luck)))
 }
 
 export function readDrills(value: unknown): Drill[] {

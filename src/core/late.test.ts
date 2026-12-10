@@ -11,7 +11,7 @@ import { rewardBonus } from './raid'
 // raid tiers and prosperity.
 
 const now = 1_700_000_000_000
-const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 99, crown: 99, core: 99, valor: 999, token: 999 }
+const rich = { flame: 999, frost: 999, light: 999, abyss: 999, scale: 99, crown: 99, core: 99, valor: 999, token: 999, lethe: 0 }
 const plenty = { wood: 9999, stone: 9999, iron: 9999, bone: 9999, herb: 9999, crystal: 9999 }
 
 function town(level: number, extra: Partial<GameState> = {}): GameState {

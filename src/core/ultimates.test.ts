@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit, simulateFloor } from './combat'
-import { classById, classList, ultimateRules } from './data'
+import { classById, classList, trainingRules, ultimateRules } from './data'
 import { DEFAULT_TACTICS } from './dungeon'
 import { finishDrills, lessonGold, lessonTime } from './drill'
 import { freshState, reduce, type GameState } from './game'
@@ -71,6 +71,12 @@ describe('ultimates', () => {
     const freed = reduce(state, { type: 'forgetUltimate', heroId: held.id })
     expect(freed.roster[0]!.ultimate).toBeUndefined()
     expect(freed.gold).toBeLessThan(state.gold)
+    // Unlearning everything takes the ultimate too, and counts it.
+    const rich = { ...state, gold: 9999, vault: { ...state.vault, lethe: 99 } }
+    const reset = reduce(rich, { type: 'resetSkills', heroId: held.id })
+    expect(reset.roster[0]!.ultimate).toBeUndefined()
+    expect(reset.roster[0]!.learned).toHaveLength(1)
+    expect(rich.vault.lethe - reset.vault.lethe).toBe((held.learned.length - 1 + 1) * trainingRules.reset.lethe)
   })
 
   it('drops an ultimate that no longer fits when a hero is read', () => {
