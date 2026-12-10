@@ -3534,3 +3534,37 @@ button.chip.party-chip { border: 0; cursor: pointer; font-family: inherit; }
 button.chip.party-chip:hover { filter: brightness(0.95); }
 .chip.party-chip.none { opacity: 0.6; font-weight: 600; }
 .party-mark { flex: none; font-size: 0.66rem; font-weight: 800; color: #6b4a2b; background: var(--paper-2); border-radius: 4px; padding: 0 4px; }
+
+/* Tavern: small hero cards in a grid, and the night out (2026-12-10). */
+.tavern-levels { margin: 0; }
+.tavern-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.tavern-pick { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 6px; border: 2px solid transparent; border-radius: 10px; background: var(--paper-2); font: inherit; text-align: left; cursor: pointer; }
+.tavern-pick .portrait { width: 32px; height: 32px; flex: none; }
+.tavern-pick.selected { border-color: var(--gold, #c99a2e); background: #fff3d1; }
+.tavern-pick:disabled { opacity: 0.5; cursor: default; }
+.tavern-pick-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.tavern-pick-body strong, .tavern-pick-body .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tavern-pick-body .muted { font-size: 0.72rem; }
+.tavern-preview { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.tavern-preview .line { padding: 2px 0; }
+.tavern-scene { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 12px 0 4px; border: 0; background: none; font: inherit; cursor: pointer; }
+.tavern-table { position: relative; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #a8743f 0 46%, transparent 47%); }
+.tavern-seat { position: absolute; left: 50%; top: 50%; transform: rotate(calc(360deg * var(--seat) / var(--seats))) translateY(-88px) rotate(calc(-360deg * var(--seat) / var(--seats))); margin: -20px 0 0 -20px; animation: tavern-sway 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--seat) * -0.2s); }
+.tavern-seat .portrait { width: 40px; height: 40px; }
+.tavern-cheers { position: absolute; left: 50%; top: 50%; display: flex; gap: 2px; transform: translate(-50%, -50%); color: #f4d27a; }
+.tavern-cheers svg { animation: tavern-clink 0.7s ease-in-out infinite alternate; }
+.tavern-cheers svg.flip { transform: scaleX(-1); animation-name: tavern-clink-flip; }
+.tavern-scene-text { font-size: 1.3rem; font-weight: 800; color: #6b4a2b; animation: tavern-pop 0.6s ease-out both 0.3s; }
+@keyframes tavern-sway { from { translate: 0 -2px; } to { translate: 0 3px; } }
+@keyframes tavern-clink { from { transform: rotate(0); } to { transform: rotate(18deg) translateX(3px); } }
+@keyframes tavern-clink-flip { from { transform: scaleX(-1) rotate(0); } to { transform: scaleX(-1) rotate(18deg) translateX(3px); } }
+@keyframes tavern-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+.tavern-result p { margin: 0; }
+.tavern-result-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+.tavern-result-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: var(--paper-2); }
+.tavern-result-row.up { background: #e6f4d9; }
+.tavern-result-names { font-weight: 700; }
+.tavern-result-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+.tavern-result-bar .bar { flex: 1; }
+.tavern-result-row .chip { grid-row: 1; grid-column: 2; }
+@media (prefers-reduced-motion: reduce) { .tavern-seat, .tavern-cheers svg, .tavern-scene-text { animation: none; } }

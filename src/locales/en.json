@@ -162,6 +162,8 @@
     "choose": "Choose {{min}}–{{max}} adult heroes.",
     "preview": "{{a}} and {{b}} · affinity {{before}} → {{after}}",
     "gather": "Host a round",
+    "levels": "Tavern effects by level",
+    "night": {"title": "A night out", "cheers": "Cheers!", "skip": "Skip to the results", "moved": "{{count}} pairs grew closer by a stage.", "calm": "A merry night. No pair changed stage.", "mood": "Everyone who came is in high spirits and gained {{fatigue}} fatigue.", "ok": "OK"},
     "open": "Open tavern",
     "hosted": "Hosted by the tavern · effect ×{{scale}}",
     "busy": {
@@ -947,7 +949,7 @@
     "stage": {
       "stranger": "Acquaintance",
       "friend": "Friend",
-      "lover": "Sweetheart",
+      "lover": "Interested",
       "spouse": "Married"
     },
     "due": "Expecting",

@@ -162,6 +162,8 @@
     "choose": "함께할 어른 영웅을 {{min}}~{{max}}명 고르세요.",
     "preview": "{{a}} · {{b}} 호감도 {{before}} → {{after}}",
     "gather": "술자리 열기",
+    "levels": "선술집 레벨별 효과",
+    "night": {"title": "술자리", "cheers": "건배!", "skip": "넘기고 결과 보기", "moved": "관계가 달라진 사이가 {{count}}쌍 있다.", "calm": "즐거운 밤이었다. 관계 단계가 바뀐 사이는 없다.", "mood": "함께한 영웅은 기분이 좋아졌고, 피로가 {{fatigue}} 쌓였다.", "ok": "확인"},
     "open": "선술집 열기",
     "hosted": "선술집이 주최합니다 · 효과 ×{{scale}}",
     "busy": {
@@ -947,7 +949,7 @@
     "stage": {
       "stranger": "아는 사이",
       "friend": "친구",
-      "lover": "연인",
+      "lover": "관심",
       "spouse": "부부"
     },
     "due": "출산 예정",
