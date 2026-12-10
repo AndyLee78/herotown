@@ -2855,6 +2855,8 @@
     }
   },
   "place": {
+    "tip": "Moving buildings, roads, decor and new land are always here, under this hammer.",
+    "tipOk": "Got it",
     "cuts": "Cuts the road to: {{names}} (they cannot be built or upgraded until joined again)",
     "sides": {"west": "West", "north": "North", "east": "East"},
     "landSize": "Land now {{w}}×{{d}}",

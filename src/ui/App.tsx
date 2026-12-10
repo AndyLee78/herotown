@@ -650,6 +650,12 @@ export function App() {
 
   // The placement screen (Docs/layout.md L3).
   const placing = usePlacement(save, apply, gameNow)
+  // Opened from a "new" card, placing points at the hammer once it closes,
+  // so players learn where to find it again (2026-12-10).
+  const [placeTip, setPlaceTip] = useState<'opened' | 'show' | null>(null)
+  useEffect(() => {
+    if (placeTip === 'opened' && !placing.active) setPlaceTip('show')
+  }, [placeTip, placing.active])
 
   if (!save) {
     return (
@@ -769,6 +775,8 @@ export function App() {
         onMini={miniSupported() && isTried(save, 'chapter') && !mini.win ? () => void mini.open() : undefined}
         // Until the "arrange" step joins the content order (Docs/layout.md L7), it opens with the market.
         onPlace={isOpen(save, 'arrange') && !placing.active && !mini.win ? () => { play('open'); setScreen(null); placing.open() } : undefined}
+        placeTip={placeTip === 'show'}
+        onPlaceTip={() => setPlaceTip(null)}
       />
       {placing.active ? <PlacementPanel save={save} placing={placing} /> : null}
       {idle ? (
@@ -780,7 +788,7 @@ export function App() {
       <div className="corner-cards">
         {/* One card on the left at a time: a newly opened step, else the guide (Docs/unlock.md). */}
         {newStep ? (
-          <UnlockCard save={save} step={newStep} onGo={(target) => { if (target === 'place') { setScreen(null); placing.open() } else if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
+          <UnlockCard save={save} step={newStep} onGo={(target) => { if (target === 'place') { setScreen(null); placing.open(); setPlaceTip('opened') } else if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
         ) : (
           <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         )}
@@ -1048,7 +1056,7 @@ export function App() {
   )
 }
 
-function Hud({ save, onOpen, onIdle, onMini, onPlace }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void; onMini?: () => void; onPlace?: () => void }) {
+function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { save: GameState; onOpen: (screen: Screen) => void; onIdle?: () => void; onMini?: () => void; onPlace?: () => void; placeTip?: boolean; onPlaceTip?: () => void }) {
   const { t } = useTranslation()
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
@@ -1083,9 +1091,18 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace }: { save: GameState; onOpe
         ) : null}
       </div>
       {onPlace ? (
-        <button type="button" className="icon-btn" aria-label={t('place.open')} title={t('place.open')} onClick={onPlace}>
-          <Hammer size={22} aria-hidden="true" />
-        </button>
+        <span className="place-btn-wrap">
+          <button type="button" className={placeTip ? 'icon-btn tip-target' : 'icon-btn'} aria-label={t('place.open')} title={t('place.open')} onClick={() => { onPlaceTip?.(); onPlace() }}>
+            <Hammer size={22} aria-hidden="true" />
+          </button>
+          {/* After a "new" card opened placing, where to find it again (2026-12-10). */}
+          {placeTip ? (
+            <span className="place-tip" role="status">
+              <span>{t('place.tip')}</span>
+              <button type="button" className="btn tiny" onClick={onPlaceTip}>{t('place.tipOk')}</button>
+            </span>
+          ) : null}
+        </span>
       ) : null}
       {onMini ? (
         <button type="button" className="icon-btn" aria-label={t('mini.open')} title={t('mini.open')} onClick={onMini}>
