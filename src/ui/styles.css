@@ -1907,7 +1907,7 @@ input[type='range'] {
 
 .bond {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -3631,3 +3631,7 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
   .game:has(.reward-badge.stacked) .corner-cards:not(.right) { bottom: calc(98px + var(--safe-bottom)); }
   .corner-cards.right { top: calc(56px + var(--safe-top)); width: min(280px, calc(50% - 60px)); }
 }
+/* The affinity number beside the bond bar (2026-12-10). */
+.bond-meter { display: flex; align-items: center; gap: 6px; }
+.bond-meter .bar { width: 72px; }
+.bond-meter .small { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }

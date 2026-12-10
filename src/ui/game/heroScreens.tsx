@@ -960,7 +960,10 @@ function FamilyPanel({
         return (
           <button key={bond.id} type="button" className="bond" onClick={() => onSelect(other.id)}>
             <span>{other.family ? `${other.name} · ${other.family}` : other.name}</span>
-            <Bar value={bond.affinity} max={100} tone={bond.stage === 'spouse' || bond.stage === 'lover' ? 'good' : 'info'} />
+            <span className="bond-meter">
+              <Bar value={bond.affinity} max={100} tone={bond.stage === 'spouse' || bond.stage === 'lover' ? 'good' : 'info'} />
+              <span className="muted small">{Math.round(bond.affinity)}/100</span>
+            </span>
             <span className="chips">
               <Chip>{t(`family.stage.${bond.stage}`)}</Chip>
               {fit >= 1.15 ? <Chip tone="good">{t('personality.goodMatch')}</Chip> : null}
