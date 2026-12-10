@@ -2,7 +2,7 @@ import trailFile from '../data/trail.json'
 import { addSupplies } from './alchemy'
 import { classById, dungeonById, lifeRules, villageRules } from './data'
 import { gainXp } from './dungeon'
-import { addAffinity, femaleChance } from './family'
+import { addTripAffinity, bondOf, femaleChance } from './family'
 import { townLevelOf, visitorCap, type Expedition, type GameState, type MaterialName } from './game'
 import { distinctNames, generateHero, openClasses, takenNames } from './hero'
 import { shiftMorale } from './morale'
@@ -156,9 +156,17 @@ export function settleTrail(state: GameState, trip: Expedition, report: DungeonR
       case 'affinity': {
         let bonds = next.bonds
         const list = [...ids]
-        for (let a = 0; a < list.length; a += 1) for (let b = a + 1; b < list.length; b += 1) bonds = addAffinity(bonds, list[a]!, list[b]!, effect.amount)
+        // Capped like any trip: friends at most outside a spring festival (2026-12-10).
+        let gained = 0
+        for (let a = 0; a < list.length; a += 1) {
+          for (let b = a + 1; b < list.length; b += 1) {
+            const before = bondOf({ ...next, bonds }, list[a]!, list[b]!)
+            bonds = addTripAffinity(next, bonds, list[a]!, list[b]!, effect.amount)
+            gained = Math.max(gained, bondOf({ ...next, bonds }, list[a]!, list[b]!) - before)
+          }
+        }
         next = { ...next, bonds }
-        landed.push({ kind: 'affinity', amount: effect.amount })
+        if (gained > 0) landed.push({ kind: 'affinity', amount: effect.amount })
         break
       }
       case 'potion':

@@ -265,22 +265,31 @@ export function addAffinity(bonds: Bond[], a: string, b: string, amount: number)
   return bonds.map((bond) => (bond === found ? { ...bond, affinity: clamp(bond.affinity + amount, 0, 100) } : bond))
 }
 
+function festiveSeason(state: GameState): boolean {
+  return state.festival?.kind === 'spring' && state.festival.season === `${state.calendar.year}-${state.calendar.season}`
+}
+
+// Trips make comrades: past friendship only the tavern, the seasons and a
+// spring festival bring heroes closer (Docs/tavern.md, 2026-12-08). This
+// holds for anything on an expedition, the road's events too (2026-12-10).
+export function addTripAffinity(state: GameState, bonds: Bond[], a: string, b: string, amount: number): Bond[] {
+  const cap = festiveSeason(state) ? 100 : familyRules.tripAffinityCap
+  const room = Math.max(0, cap - (bondFor(bonds, a, b)?.affinity ?? 0))
+  return addAffinity(bonds, a, b, Math.min(room, amount))
+}
+
 // Heroes who came home from the same expedition grow closer.
 export function bondParty(state: GameState, ids: string[], victory: boolean): GameState {
   const present = ids.filter((id) => state.roster.some((hero) => hero.id === id))
   // A spring festival this season doubles what a trip brings (Docs/morale.md).
-  const festive = state.festival?.kind === 'spring' && state.festival.season === `${state.calendar.year}-${state.calendar.season}`
+  const festive = festiveSeason(state)
   const amount = (familyRules.affinityPerTrip + (victory ? familyRules.affinityWinBonus : 0)) * (festive ? moraleRules.festival.bondBoost * festivalScale(state) : 1)
-  // Trips make comrades: past friendship only the tavern, the seasons and a
-  // spring festival bring heroes closer (Docs/tavern.md, 2026-12-08).
-  const cap = festive ? 100 : familyRules.tripAffinityCap
   let bonds = state.bonds ?? []
   for (let i = 0; i < present.length; i += 1) {
     for (let j = i + 1; j < present.length; j += 1) {
       const a = present[i] as string
       const b = present[j] as string
-      const room = Math.max(0, cap - (bondFor(bonds, a, b)?.affinity ?? 0))
-      bonds = addAffinity(bonds, a, b, Math.min(room, amount * matchOf(state, a, b)))
+      bonds = addTripAffinity(state, bonds, a, b, amount * matchOf(state, a, b))
     }
   }
   return { ...state, bonds }

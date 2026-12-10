@@ -93,6 +93,17 @@ describe('events on the road', () => {
     throw new Error('no trap in 60 seeds')
   })
 
+  it('stops road affinity at friends, like any trip (2026-12-10)', () => {
+    const base = village(['warrior', 'bard', 'cleric'])
+    const state = { ...base, bonds: [{ a: 'h0', b: 'h1', affinity: 39 }, { a: 'h0', b: 'h2', affinity: 60 }] }
+    const trip = { ...send(state).expeditions[0]!, trail: { event: 'bard', appearAt: now, choice: 'listen' } }
+    const { state: after } = settleTrail(state, trip, trip.report)
+    const bond = (a: string, b: string) => after.bonds.find((entry) => entry.a === a && entry.b === b)?.affinity ?? 0
+    expect(bond('h0', 'h1')).toBe(40)
+    expect(bond('h0', 'h2')).toBe(60)
+    expect(bond('h1', 'h2')).toBe(3)
+  })
+
   it('meets something on part of the later trips', () => {
     const state = { ...village(), expeditionNonce: 99 }
     let met = 0
