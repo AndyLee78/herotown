@@ -2999,7 +2999,8 @@ button.chip {
 .corner-cards:empty { display: none; }
 @media (max-width: 600px) {
   .corner-cards.right {
-    top: calc(156px + var(--safe-top));
+    /* Just under the top bar, however many rows it takes (2026-12-10). */
+    top: calc(var(--hud-bottom, calc(146px + var(--safe-top))) + 10px);
     right: 8px;
     bottom: auto;
     left: 8px;
@@ -3571,3 +3572,14 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 
 /* The spring's ad refill (2026-12-10). */
 .spring-refill { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* HUD resources: one row while they fit, else gold plus a dropdown (2026-12-10). */
+.resources { position: relative; min-width: 0; }
+.resources-measure { position: absolute; left: 0; top: 0; display: flex; flex-wrap: nowrap; gap: 6px; width: max-content; visibility: hidden; pointer-events: none; }
+.resources.compact { flex-wrap: nowrap; }
+.res-more-wrap { position: relative; display: inline-flex; }
+.res-more { gap: 2px; padding: 3px 8px 3px 6px; cursor: pointer; font: inherit; font-weight: 800; }
+.res-more-icons { display: inline-flex; gap: 1px; }
+.res-drop { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 20; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px; padding: 8px; background: var(--paper); border: 3px solid var(--wood); border-radius: 14px; box-shadow: 0 4px 0 var(--wood-dark), 0 8px 18px rgba(0, 0, 0, 0.2); }
+/* An open resource dropdown sits above the cards under the bar (2026-12-10). */
+.hud:has(.res-drop) { z-index: 30; }

@@ -2816,6 +2816,7 @@
     "icons": "아이콘",
     "previews": "던전 미리보기"
   },
+  "hud": {"materials": "자원 더 보기"},
   "ui": {
     "level": "Lv {{level}}",
     "hire": "고용",

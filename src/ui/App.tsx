@@ -1,6 +1,7 @@
 import { Clock, Hammer, MessageCircle, Moon, PictureInPicture2 } from 'lucide-react'
+import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   fountainLevel,
@@ -71,7 +72,7 @@ import { buildingMarks, finishedWork } from './game/marks'
 import { constructionName, PlacementPanel, usePlacement } from './game/placement'
 import { MiniStrip, miniSupported, useMiniWindow } from './miniWindow'
 import { createPortal } from 'react-dom'
-import { buildingStepOpen, cardUnlock, isOpen, isTried, materialShown, nextBuilding, unlockSteps } from '../core/unlocks'
+import { buildingStepOpen, cardUnlock, isOpen, isTried, nextBuilding, unlockSteps } from '../core/unlocks'
 import { registerSW } from 'virtual:pwa-register'
 import { isSoundName, play, unlockSound } from './sound'
 
@@ -1063,8 +1064,19 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
   const level = townLevelOf(save)
   const next = villageRules.levels.find((entry) => entry.level === level.level + 1)
   const now = useNow(save.construction != null)
+  // Where the top bar ends, so the cards under it on a phone never cover it (2026-12-10).
+  const bar = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const element = bar.current
+    if (!element) return
+    const mark = () => document.documentElement.style.setProperty('--hud-bottom', `${Math.round(element.getBoundingClientRect().bottom)}px`)
+    mark()
+    const observer = new ResizeObserver(mark)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <header className="hud">
+    <header className="hud" ref={bar}>
       <button type="button" className="town-badge" onClick={() => onOpen('town')}>
         <span className="town-level">{level.level}</span>
         <span className="town-info">
@@ -1076,14 +1088,7 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
           </span>
         </span>
       </button>
-      <div className="resources">
-        <Res kind="gold" amount={save.gold} />
-        {materialShown(save, 'wood') ? <Res kind="wood" amount={save.materials.wood} /> : null}
-        {materialShown(save, 'stone') ? <Res kind="stone" amount={save.materials.stone} /> : null}
-        {materialShown(save, 'iron') ? <Res kind="iron" amount={save.materials.iron} /> : null}
-        {materialShown(save, 'bone') ? <Res kind="bone" amount={save.materials.bone} /> : null}
-        {materialShown(save, 'herb') ? <Res kind="herb" amount={save.materials.herb} /> : null}
-        {materialShown(save, 'crystal') ? <Res kind="crystal" amount={save.materials.crystal} /> : null}
+      <HudResources save={save} extra={<>
         {save.warning ? <span className="res alert">{t('ui.wagesShort')}</span> : null}
         {save.construction ? (
           <button type="button" className="res timer" onClick={() => onOpen('town')}>
@@ -1091,7 +1096,7 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
             {constructionName(save, t)} {waitLabel(save.construction.finishAt - now)}
           </button>
         ) : null}
-      </div>
+      </>} />
       {onPlace ? (
         <span className="place-btn-wrap">
           <button type="button" className={placeTip ? 'icon-btn tip-target' : 'icon-btn'} aria-label={t('place.open')} title={t('place.open')} onClick={() => { onPlaceTip?.(); onPlace() }}>

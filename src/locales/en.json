@@ -2816,6 +2816,7 @@
     "icons": "Icons",
     "previews": "Dungeon previews"
   },
+  "hud": {"materials": "More materials"},
   "ui": {
     "level": "Lv {{level}}",
     "hire": "Hire",
