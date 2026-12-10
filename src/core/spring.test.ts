@@ -48,6 +48,21 @@ describe('hot spring', () => {
     expect(reduce(state, { type: 'soak', id: 'c', now: now + 86_400_000 }).notice).toBeNull()
   })
 
+  // Ten in the water at most, however many soaks an ad gave back (2026-12-10).
+  it('lets no more than ten heroes in at once', () => {
+    const ids = Array.from({ length: 11 }, (_, index) => `h${index}`)
+    let state = town(4, ids.map((id) => hero(id, { fatigue: 100 })), { gold: 5000, materials: { ...freshState(3, now).materials, herb: 500 } })
+    for (const id of ids.slice(0, 10)) {
+      state = { ...reduce(state, { type: 'soak', id, now }), soaks: { day: localDateKey(now), used: 0 } }
+      expect(state.notice).toBeNull()
+    }
+    expect(state.baths).toHaveLength(springRules.capacity)
+    expect(reduce(state, { type: 'soak', id: 'h10', now }).notice).toBe('springFull')
+    // One out, one in.
+    state = finishBaths({ ...state, baths: state.baths!.map((bath, index) => (index === 0 ? { ...bath, finishAt: now } : bath)) }, now)
+    expect(reduce(state, { type: 'soak', id: 'h10', now }).notice).toBeNull()
+  })
+
   // An ad fills the day's soaks again once they are spent, three times a day (2026-12-10).
   it('refills the soaks for an ad, up to the daily cap', () => {
     let state = town(1, [hero('a', { fatigue: 100 })], { soaks: { day: localDateKey(now), used: 3 } })

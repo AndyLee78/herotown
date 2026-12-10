@@ -249,6 +249,7 @@ export type GameNotice =
   | 'poor'
   | 'noSpring'
   | 'noSoaks'
+  | 'springFull'
   | 'missing'
   | 'beds'
   | 'building'

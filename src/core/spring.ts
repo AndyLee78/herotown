@@ -41,6 +41,15 @@ export function soakCost(): { gold: number; herb: number } {
   return springRules.soakCost
 }
 
+// How many heroes fit in the water at once (2026-12-10): the pool's seats.
+export function springCapacity(): number {
+  return springRules.capacity
+}
+
+export function springFull(state: GameState): boolean {
+  return (state.baths ?? []).length >= springCapacity()
+}
+
 // How long one soak keeps a hero in the water.
 export function soakTime(state: Pick<GameState, 'buildings'>): number {
   return state.buildings.spring > 0 ? at(springRules.soakMinutes, state.buildings.spring) * 60_000 : 0
@@ -60,6 +69,7 @@ export function soak(state: GameState, heroId: string, now: number, busy: Readon
   if (state.buildings.spring < 1) return { ...state, notice: 'noSpring' }
   if (!canSoak(state, heroId, busy)) return { ...state, notice: 'missing' }
   if (soaksLeft(state, now) < 1) return { ...state, notice: 'noSoaks' }
+  if (springFull(state)) return { ...state, notice: 'springFull' }
   const cost = soakCost()
   if (state.gold < cost.gold || state.materials.herb < cost.herb) return { ...state, notice: 'resources' }
   const day = localDateKey(now)
