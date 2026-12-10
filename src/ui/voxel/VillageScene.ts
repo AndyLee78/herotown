@@ -189,12 +189,13 @@ type MoodSlot = { group: THREE.Group; kind: MoodKind; life: number; host: Walker
 const SOAK_SCALE = 0.8
 // How close two people on the square may stand, and the slack a follower
 // keeps before setting off again or stopping (2026-12-10).
-const PERSONAL_SPACE = 0.42
+const PERSONAL_SPACE = 0.56
 const FOLLOW_START = 0.32
 const FOLLOW_STOP = 0.1
+const SPOUSE_SOLO_CHANCE = 0.6
 // Where a parent's children walk: beside, then a step behind on either
 // side (a spouse takes the right at 0.62).
-const CHILD_SLOTS: [number, number][] = [[-0.48, 0], [-0.4, 0.5], [0.4, 0.55], [0, 0.75]]
+const CHILD_SLOTS: [number, number][] = [[-0.6, 0], [-0.45, 0.58], [0.45, 0.62], [0, 0.95]]
 const MOOD_SPIKE = 8
 const MAX_MOODS = 4
 // Quiet spots just off the park's edge, where the park is now (Docs/layout.md L10).
@@ -2238,7 +2239,7 @@ export class VillageScene {
     for (const [leaderId, followerId] of this.spouseOf) {
       const leader = this.walkers.get(leaderId)
       const follower = this.walkers.get(followerId)
-      if (!this.canStroll(leader) || !this.canStroll(follower)) {
+      if (!this.canStroll(leader) || !this.canStroll(follower) || follower.solo > 0) {
         continue
       }
       this.parkBeside(follower, leader, 0.62)
@@ -2456,6 +2457,11 @@ export class VillageScene {
         if (this.parentOf.has(walker.id) && walker.solo <= 0 && walker.random() < 0.28) {
           walker.solo = 3 + walker.random() * 2
         }
+        // A married couple walks together now and then, not all day: glued
+        // side by side, every couple read as a pair stuck together (2026-12-10).
+        if (!this.parentOf.has(walker.id) && this.followsSomeone(walker) && walker.solo <= 0 && walker.random() < SPOUSE_SOLO_CHANCE) {
+          walker.solo = 10 + walker.random() * 12
+        }
         if (this.followsSomeone(walker) && walker.solo <= 0) {
           walker.timer = 0.6
           return
@@ -2530,7 +2536,8 @@ export class VillageScene {
     const hurry =
       walker.state === 'gather' || walker.state === 'leave' || walker.state === 'toastWalk'
         ? 1.4
-        : walker.solo > 0
+        // A child dashing off runs; a spouse strolling alone just walks.
+        : walker.solo > 0 && this.parentOf.has(walker.id)
           ? 1.65
           : 1
     const carrying = walker.state === 'arrive' && walker.slowTo > 0 ? walker.slowTo / pace : 1
