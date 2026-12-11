@@ -657,7 +657,7 @@
     "adUsed": "이 보고서의 광고 보상은 이미 받았습니다.",
     "wornParty": "다친 영웅이 있습니다. 출정하면 더 위험합니다.",
     "fallenInParty": "파티에 쓰러진 영웅이 있습니다. 그 영웅은 남고 나머지만 출정합니다.",
-    "restingInParty": "출산을 앞둔 영웅은 마을에 남고, 나머지만 출정합니다.",
+    "restingInParty": "출산을 앞두었거나 아이를 돌보는 영웅은 마을에 남고, 나머지만 출정합니다.",
     "busyInParty": "다른 원정·훈련·정찰 중인 영웅은 남고, 나머지만 출정합니다.",
     "noHouse": "지금은 결혼할 수 없습니다.",
     "gold": "골드 {{gold}}",
@@ -983,7 +983,9 @@
       "spouse": "부부"
     },
     "due": "출산 예정",
+    "nursing": "육아 중",
     "dueIn": "출산까지 {{time}}",
+    "nursingLeft": "육아 끝까지 {{time}}",
     "propose": "청혼",
     "proposeText": "{{a}}와 {{b}}가 결혼하고 싶어합니다. 결혼하면 2인실을 함께 씁니다.",
     "accept": "승낙",
@@ -1086,6 +1088,7 @@
     "childrenElsewhere": "아이 {{count}}명은 마을 인구 창에서 볼 수 있다.",
     "growsUp": "{{age}}살이 되면 출전할 수 있다.",
     "afterBirth": "아이를 낳은 뒤 출전할 수 있다.",
+    "afterNursing": "아이를 돌보는 기간이 끝나면 출전할 수 있다.",
     "scouting": "정찰 중",
     "drilling": "훈련 중"
   },
@@ -2489,6 +2492,7 @@
     "time": "훈련 시간 {{time}} · 한 번에 피로 +{{fatigue}}",
     "tired": "피로 · 효과 -{{percent}}%",
     "expecting": "출산 예정 · 훈련 불가",
+    "nursing": "육아 중 · 훈련 불가",
     "caughtUp": "파티 수준 · 효과 미미"
   },
   "smith": {
@@ -2735,7 +2739,8 @@
     "returnedLose": "{{dungeon}}에서 패배하고 돌아왔다.",
     "expecting": "출산 예정",
     "staysHome": "출정 못 함 {{count}}명",
-    "expectingStays": "출산 예정 · 출정 불가"
+    "expectingStays": "출산 예정 · 출정 불가",
+    "nursingStays": "육아 중 · 출정 불가"
   },
   "log": {
     "ultimate": "{{actor}}의 궁극기 — {{ultimate}}!",

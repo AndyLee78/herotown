@@ -451,6 +451,8 @@ export type Hero = TitleHistory & {
   widowedAt?: number
   // A child on the way: decided at conception, born at dueAt.
   expecting?: { dueAt: number; child: Hero }
+  // A new father stays home caring for the baby as long as the mother carried it (2026-12-12).
+  nursing?: { untilAt: number }
   genes?: Genes
 }
 

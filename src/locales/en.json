@@ -657,7 +657,7 @@
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
     "fallenInParty": "A fallen hero is in the party. They stay behind and the rest set out.",
-    "restingInParty": "A hero expecting a child stays in the village; the rest set out.",
+    "restingInParty": "A hero expecting or caring for a baby stays in the village; the rest set out.",
     "busyInParty": "Heroes away on another trip, training or scouting stay; the rest set out.",
     "noHouse": "Marriage is unavailable right now.",
     "gold": "Gold {{gold}}",
@@ -983,7 +983,9 @@
       "spouse": "Married"
     },
     "due": "Expecting",
+    "nursing": "Caring for a baby",
     "dueIn": "Due in {{time}}",
+    "nursingLeft": "Baby care ends in {{time}}",
     "propose": "Proposal",
     "proposeText": "{{a}} and {{b}} want to marry. They’ll share a double room.",
     "accept": "Accept",
@@ -1086,6 +1088,7 @@
     "childrenElsewhere": "{{count}} children are listed in the census window.",
     "growsUp": "Can go out at age {{age}}.",
     "afterBirth": "Can go out after the birth.",
+    "afterNursing": "Can go out once the baby care ends.",
     "scouting": "Scouting",
     "drilling": "Training"
   },
@@ -2489,6 +2492,7 @@
     "time": "Session {{time}} · +{{fatigue}} fatigue each",
     "tired": "Tired · -{{percent}}% gain",
     "expecting": "Expecting · cannot train",
+    "nursing": "Caring for a baby · cannot train",
     "caughtUp": "At party level · little gain"
   },
   "smith": {
@@ -2735,7 +2739,8 @@
     "returnedLose": "The party is back from {{dungeon}} after a defeat.",
     "expecting": "Expecting",
     "staysHome": "{{count}} cannot go",
-    "expectingStays": "Expecting · stays home"
+    "expectingStays": "Expecting · stays home",
+    "nursingStays": "Caring for a baby · cannot go"
   },
   "log": {
     "ultimate": "{{actor}} unleashes {{ultimate}}!",

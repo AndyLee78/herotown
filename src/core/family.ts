@@ -402,17 +402,29 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
 }
 
 // Children whose time has come join the village.
+// A new father cares for the baby as long as the mother carried it, and is
+// free again after (2026-12-12).
 export function deliverBirths(state: GameState, now: number, events: FamilyEvents): GameState {
+  const freed = (hero: Hero): Hero => (hero.nursing && hero.nursing.untilAt <= now ? createHero({ ...hero, nursing: undefined }) : hero)
+  if (state.roster.some((hero) => hero.nursing && hero.nursing.untilAt <= now)) {
+    state = { ...state, roster: state.roster.map(freed) }
+  }
   const born: Hero[] = []
+  const leave = new Map<string, number>()
   const deliver = (hero: Hero): Hero => {
     if (!hero.expecting || hero.expecting.dueAt > now) {
       return hero
     }
     born.push(hero.expecting.child)
     events.births.push(hero.expecting.child.name)
+    const father = hero.expecting.child.parents?.[1]
+    if (father) leave.set(father, hero.expecting.dueAt + timeRules.seasonMs)
     return createHero({ ...hero, expecting: undefined })
   }
-  const roster = state.roster.map(deliver)
+  const roster = state.roster.map(deliver).map((hero) => {
+    const untilAt = leave.get(hero.id)
+    return untilAt != null && untilAt > now && hero.condition !== 'dead' ? createHero({ ...hero, nursing: { untilAt } }) : hero
+  })
   const retirees = state.retirees.map((retiree) => ({ ...retiree, hero: deliver(retiree.hero) }))
   if (born.length === 0) {
     return state

@@ -193,6 +193,28 @@ describe('children', () => {
     expect(familyOf(born, child!.id).parents.map((entry) => entry.id).sort()).toEqual(['f', 'm'])
   })
 
+  it('keeps the father home caring for the baby as long as the mother carried it (2026-12-12)', () => {
+    let state = couple()
+    for (let season = 0; season < 20 && !state.roster.some((entry) => entry.expecting); season += 1) {
+      state = passSeasons(state, 1)
+    }
+    const dueAt = state.roster.find((entry) => entry.id === 'f')!.expecting!.dueAt
+    expect(canDeploy(state.roster.find((entry) => entry.id === 'm')!)).toBe(true)
+    // Step in pieces under the offline cap, up to just past a moment.
+    const until = (from: GameState, at: number) => {
+      let next = from
+      while (next.lastTickAt < at) next = reduce(next, { type: 'catchUp', now: Math.min(at, next.lastTickAt + timeRules.seasonMs / 2) })
+      return next
+    }
+    const born = until(state, dueAt + 1000)
+    const father = born.roster.find((entry) => entry.id === 'm')!
+    expect(father.nursing?.untilAt).toBe(dueAt + timeRules.seasonMs)
+    expect(canDeploy(father)).toBe(false)
+    expect(migrate(JSON.parse(JSON.stringify(born)), born.lastTickAt).roster.find((entry) => entry.id === 'm')!.nursing).toEqual(father.nursing)
+    const later = until(born, dueAt + timeRules.seasonMs + 1000)
+    expect(later.roster.find((entry) => entry.id === 'm')!.nursing?.untilAt ?? 0).not.toBe(dueAt + timeRules.seasonMs)
+  })
+
   it('does not conceive when the mother is too old or the beds are full', () => {
     const old = { ...couple(), roster: couple().roster.map((entry) => (entry.id === 'f' ? { ...entry, age: familyRules.maxMotherAge + 1 } : entry)) }
     expect(passSeasons(old, 8).roster.some((entry) => entry.expecting)).toBe(false)

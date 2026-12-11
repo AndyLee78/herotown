@@ -467,6 +467,7 @@ function HeroLine({ hero, selected, status, onSelect, showMorale = true, party }
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
           {/* Expecting a child: stays home until the birth, said so plainly (2026-12-12). */}
           {hero.expecting ? <Chip tone="warn">{t('battle.expectingStays')}</Chip> : null}
+          {hero.nursing ? <Chip tone="warn">{t('battle.nursingStays')}</Chip> : null}
           <KeyStats hero={hero} />
         </span>
         <span className="hero-line-meta">
@@ -618,7 +619,7 @@ function HeroDetail({
   }, [])
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
-  const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null
+  const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null || hero.nursing != null
   const now = useNow(waiting)
   const careAt = hero.resurrectAt ?? hero.treatAt
   const recovery = recoveryText(t, hero, now)
@@ -892,7 +893,7 @@ function HeroDetail({
         )}
       </div> : null}
       {canDeploy(hero) ? null : (
-        <p className="muted">{isChild(hero) ? t('hero.growsUp', { age: deployAge() }) : hero.expecting ? t('hero.afterBirth') : t('result.dead')}</p>
+        <p className="muted">{isChild(hero) ? t('hero.growsUp', { age: deployAge() }) : hero.expecting ? t('hero.afterBirth') : hero.nursing ? t('hero.afterNursing') : t('result.dead')}</p>
       )}
     </article>
   )
@@ -949,6 +950,12 @@ function FamilyPanel({
         <p className="chips">
           <Chip tone="info">{t('family.due')}</Chip>
           <span className="muted">{t('family.dueIn', { time: waitLabel(Math.max(0, hero.expecting.dueAt - now)) })}</span>
+        </p>
+      ) : null}
+      {hero.nursing ? (
+        <p className="chips">
+          <Chip tone="info">{t('family.nursing')}</Chip>
+          <span className="muted">{t('family.nursingLeft', { time: waitLabel(Math.max(0, hero.nursing.untilAt - now)) })}</span>
         </p>
       ) : null}
       <h3 className="section-title">{t('family.bonds')}</h3>

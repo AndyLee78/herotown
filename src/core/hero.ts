@@ -75,6 +75,8 @@ export type HeroDraft = import('./types').TitleHistory & {
   spouseId?: string
   widowedAt?: number
   expecting?: { dueAt: number; child: Hero }
+  // A new father stays home caring for the baby as long as the mother carried it (2026-12-12).
+  nursing?: { untilAt: number }
   genes?: Genes
   blood?: unknown
 }
@@ -277,6 +279,9 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   if (draft.expecting && typeof draft.expecting.dueAt === 'number' && draft.expecting.child) {
     fields.expecting = { dueAt: draft.expecting.dueAt, child: createHero(draft.expecting.child) }
   }
+  if (draft.nursing && typeof draft.nursing.untilAt === 'number') {
+    fields.nursing = { untilAt: draft.nursing.untilAt }
+  }
   if (isGenes(draft.genes)) {
     fields.genes = { ...draft.genes }
   }
@@ -308,7 +313,7 @@ export function canDeploy(hero: Hero | number): boolean {
   if (typeof hero === 'number') {
     return bandForAge(clampAge(hero)).canDeploy
   }
-  return hero.condition !== 'dead' && hero.expecting == null && bandForAge(clampAge(hero.age)).canDeploy
+  return hero.condition !== 'dead' && hero.expecting == null && hero.nursing == null && bandForAge(clampAge(hero.age)).canDeploy
 }
 
 export function withAge(hero: Hero, age: number): Hero {

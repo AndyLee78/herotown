@@ -1124,6 +1124,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
                   <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                   {drilling ? <Chip tone="info">{t('hero.drilling')}</Chip> : null}
                   {hero.expecting ? <Chip tone="warn">{t('training.expecting')}</Chip> : null}
+                  {hero.nursing ? <Chip tone="warn">{t('training.nursing')}</Chip> : null}
                   {drillCaughtUp(save, hero) ? <Chip tone="warn">{t('training.caughtUp')}</Chip> : null}
                   {drillFatigueCut(hero) > 0 ? <Chip tone="warn">{t('training.tired', { percent: Math.round(drillFatigueCut(hero) * 100) })}</Chip> : null}
                 </span>
