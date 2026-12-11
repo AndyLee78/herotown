@@ -3539,7 +3539,7 @@
     "on": "On",
     "off": "Off"
   },
-  "magicFit": {"title": "Trinkets to fit", "lead": "Trinkets against what each party's dungeon throws at it. One in storage goes on at once; otherwise the workshop makes one for that hero, worn as soon as it is done if a trinket slot is free.", "none": "The parties already carry what their dungeons call for, or their trinket slots are full.", "threat": "Against {{threat}}", "for": "{{item}} for {{name}}"},
+  "magicFit": {"title": "Trinkets to fit", "lead": "Spare trinkets in storage go first, to party heroes with a free slot. Then the workshop makes what each party's dungeon calls for, for that hero, worn as soon as it is done if a trinket slot is free.", "none": "The parties already carry what their dungeons call for, or their trinket slots are full.", "threat": "Against {{threat}}", "for": "{{item}} for {{name}}"},
   "magicStore": {"worn": "wearing: {{names}}", "none": "none", "full": "With both trinket slots taken, the older one goes back to storage.", "empty": "No trinkets in storage. The magic workshop makes them."},
   "smithFit": {
     "title": "Made to fit",

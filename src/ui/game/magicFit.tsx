@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { busyHeroIds, trinketNeeds, trinketOrdered, trinketUnlocked, type GameAction, type GameState } from '../../core'
 import { trinketById } from '../../core/data'
 import { gameNow } from '../clock'
-import { Chip, CostList, affordable } from './kit'
+import { Chip, CostList, affordable, itemLabel } from './kit'
 
 // The magic workshop's fit card (2026-12-11), as the smith's: for each party,
 // the trinkets its dungeon calls for. One in storage is worn at once; else
@@ -17,20 +17,21 @@ export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: 
       <strong>{t('magicFit.title')}</strong>
       <span className="muted">{t('magicFit.lead')}</span>
       {needs.length === 0 ? <span className="muted">{t('magicFit.none')}</span> : null}
+      {/* What waits in storage first, as at the smith (2026-12-11). */}
       {needs.map(({ presetId, number, dungeonId, hero, trinketId, threat, stored }) => {
         const name = hero.nickname ?? hero.name
-        const item = t(`item.trinket.${trinketId}`)
+        const item = stored ? itemLabel(t, stored, hero.classId) : t(`item.trinket.${trinketId}`)
         const chips = (
           <span className="chips">
             <Chip>{t('battle.preset', { number })} · {t(`dungeon.${dungeonId}.name`)}</Chip>
-            <Chip tone="warn">{t('magicFit.threat', { threat: t(`intel.threat.${threat}.name`) })}</Chip>
+            {threat ? <Chip tone="warn">{t('magicFit.threat', { threat: t(`intel.threat.${threat}.name`) })}</Chip> : null}
             {stored ? <Chip tone="good">{t('smithFit.inStash')}</Chip> : null}
             {busy.has(hero.id) ? <Chip tone="info">{t('smithFit.away')}</Chip> : null}
           </span>
         )
         if (stored) {
           return (
-            <div className="smith-fit-row" key={`${presetId}-${hero.id}-${trinketId}`}>
+            <div className="smith-fit-row" key={`${presetId}-${hero.id}-${stored?.id ?? trinketId}`}>
               <div className="column grow">
                 <span>{t('smithFit.row', { name, item })}</span>
                 {chips}
@@ -42,8 +43,8 @@ export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: 
             </div>
           )
         }
-        const trinket = trinketById(trinketId)
-        if (!trinket) return null
+        const trinket = trinketId ? trinketById(trinketId) : undefined
+        if (!trinket || !trinketId) return null
         const cost = { gold: trinket.gold, crystal: trinket.crystal }
         const locked = !trinketUnlocked(save, trinketId)
         const making = trinketOrdered(save, hero.id, trinketId)

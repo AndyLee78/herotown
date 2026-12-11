@@ -198,6 +198,14 @@ describe('trinkets and the magic workshop', () => {
     // Someone in the party wears it already: nothing more for traps.
     const wearing = { ...state, roster: [a!, { ...b!, gear: [...b!.gear, trinket('trapSense', 8)] }] }
     expect(trinketNeeds(wearing).some((need) => need.trinketId === 'trapSense')).toBe(false)
+    // Spares in storage are offered before anything is made, even with no threat to answer,
+    // and what the workshop cannot make yet takes no slot (2026-12-11).
+    const crown: Gear = { id: 'crown-1', recipeId: 'unique.crown', slot: 'trinket', grade: 'epic', enhance: 0, unique: 'crypt_crown' } as Gear
+    const spare = trinketNeeds({ ...state, stash: [crown, trinket('calm', 7)] })
+    expect(spare[0]?.stored?.id).toBe('crown-1')
+    expect(spare[0]?.threat).toBeUndefined()
+    expect(spare.findIndex((need) => need.stored == null)).toBeGreaterThan(spare.findIndex((need) => need.stored?.id === 't-calm-7'))
+    expect(spare.some((need) => need.stored == null && need.trinketId === 'calm')).toBe(false)
   })
 
   it('needs the workshop, its level, and crystals', () => {
