@@ -2,6 +2,7 @@ import unlockFile from '../data/unlocks.json'
 import { dungeons, schoolRules, specialDungeons, villageRules } from './data'
 import { specialReached, townLevelOf, type BuildingId, type GameState } from './game'
 import { districtOpen } from './houses'
+import { isLegend } from './family'
 import { isChild } from './hero'
 import { defaultLayout, landCount } from './layout'
 
@@ -21,6 +22,8 @@ type Needs = {
   married?: boolean
   district?: boolean
   special?: 'weekday' | 'endless' | 'raid'
+  // A hero of the village has become a legend, living, retired or fallen (2026-12-11).
+  legend?: boolean
 }
 type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun' | 'treating'
 type Try = { actions?: string[]; check?: Check; view?: boolean }
@@ -36,7 +39,7 @@ export const unlockSpacingMs = file.spacingMin * 60_000
 export type UnlockId = string
 
 const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun', 'treating']
-const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special']
+const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special', 'legend']
 {
   const seen = new Set<string>()
   for (const step of unlockSteps) {
@@ -134,7 +137,15 @@ export function needsMet(state: GameState, needs: Needs): boolean {
   if (needs.married && !state.roster.some((hero) => hero.spouseId)) return false
   if (needs.district && !districtOpen(state)) return false
   if (needs.special && !special(state, needs.special)) return false
+  if (needs.legend && !hasLegend(state)) return false
   return true
+}
+
+// The hall of fame waits for someone to honour (2026-12-11: legends became rare).
+function hasLegend(state: GameState): boolean {
+  return state.roster.some((hero) => hero.condition !== 'dead' && !isChild(hero) && isLegend(hero))
+    || (state.retirees ?? []).some((retiree) => isLegend(retiree.hero))
+    || state.graveyard.some((grave) => grave.legend)
 }
 
 // Gates that only depend on how far the town has come, not on luck:

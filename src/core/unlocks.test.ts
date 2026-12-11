@@ -83,6 +83,16 @@ describe('unlock chain', () => {
     expect(isOpen(second, 'temple')).toBe(false)
   })
 
+  it('opens the hall of fame only once the village has a legend (2026-12-11)', () => {
+    const done = { openedAt: now, triedAt: now }
+    const before = unlockSteps.slice(0, unlockSteps.findIndex((step) => step.id === 'legends'))
+    const unlocks = Object.fromEntries(before.map((step) => [step.id, done]))
+    const state: GameState = { ...freshState(3, now), fame: fameFor(10), unlocks, roster: [hero('a', 'warrior', { level: 29 })] }
+    const at = now + unlockSpacingMs + 1000
+    expect(isOpen(tick(state, at), 'legends')).toBe(false)
+    expect(isOpen(tick({ ...state, roster: [hero('a', 'warrior', { level: 30 })] }, at), 'legends')).toBe(true)
+  })
+
   it('counts a step tried before it opens, so it never waits', () => {
     const state = tick({ ...freshState(3, now), roster: [hero('a', 'warrior', { spouseId: 'b' }), hero('b', 'cleric', { gender: 'male', spouseId: 'a' })] }, now + 1000)
     expect(isTried(state, 'family')).toBe(true)

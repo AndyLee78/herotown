@@ -32,7 +32,7 @@
     { "id": "school", "act": 4, "after": ["morale"], "needs": { "building": "school", "pupil": true }, "try": { "actions": ["enroll"] }, "screen": "school", "gold": 50 },
     { "id": "family", "act": 4, "after": ["morale"], "needs": { "couple": true }, "try": { "check": "married" }, "screen": "roster", "gold": 40 },
 
-    { "id": "legends", "act": 5, "after": ["family"], "needs": { "building": "legends" }, "try": { "actions": ["enshrine"] }, "screen": "legends", "gold": 50 },
+    { "id": "legends", "act": 5, "after": ["family"], "needs": { "building": "legends", "legend": true }, "try": { "actions": ["enshrine"] }, "screen": "legends", "gold": 50 },
     { "id": "houses", "act": 5, "after": ["family"], "needs": { "district": true, "married": true }, "try": { "check": "house" }, "screen": "houses", "gold": 80 },
     { "id": "bloodline", "act": 5, "after": ["houses"], "needs": {}, "try": { "view": true }, "screen": "roster", "gold": 20 },
     { "id": "land", "act": 5, "after": ["decor"], "needs": { "town": 4 }, "try": { "actions": ["expandLand"] }, "screen": "place", "gold": 100 },
