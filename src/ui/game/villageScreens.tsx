@@ -32,8 +32,11 @@ import {
   deployAge,
   isChild,
   nextAge,
+  drillCaughtUp,
+  drillFatigueCut,
   drillGold,
   drillTime,
+  trainingRules,
   lessonTime,
   drillXp,
   dungeons,
@@ -1048,7 +1051,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
         {' · '}
         {t('training.partyLevel', { level: Math.round(partyLevel(save) * 10) / 10 })}
       </p>
-      <p className="muted">{t('training.time', { time: waitLabel(drillTime(save)) })}</p>
+      <p className="muted">{t('training.time', { time: waitLabel(drillTime(save)), fatigue: trainingRules.drillFatigue.perSession })}</p>
       <PostPicker save={save} post="coach" onAction={onAction} />
       <label className="toggle">
         <input type="checkbox" role="switch" checked={save.automation.drill} onChange={(event) => onAction({ type: 'automation', drill: event.currentTarget.checked })} />
@@ -1097,7 +1100,9 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
       <div className="hero-list">
         {listed.map(({ hero, xp, gold }) => {
           const drilling = busy.has(hero.id)
-          const levels = Math.round((xp / Math.max(1, xpToNext(hero.level))) * 10) / 10
+          const share = xp / Math.max(1, xpToNext(hero.level))
+          // A sliver of a level (training at party level) shows as 0.03, not 0.
+          const levels = share < 0.1 ? Math.round(share * 100) / 100 : Math.round(share * 10) / 10
           const canSend =
             level >= 1 &&
             !drilling &&
@@ -1116,6 +1121,8 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
                 <span className="chips">
                   <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                   {drilling ? <Chip tone="info">{t('hero.drilling')}</Chip> : null}
+                  {drillCaughtUp(save, hero) ? <Chip tone="warn">{t('training.caughtUp')}</Chip> : null}
+                  {drillFatigueCut(hero) > 0 ? <Chip tone="warn">{t('training.tired', { percent: Math.round(drillFatigueCut(hero) * 100) })}</Chip> : null}
                 </span>
                 <span className="muted">{t('training.gain', { xp, levels })}</span>
               </span>

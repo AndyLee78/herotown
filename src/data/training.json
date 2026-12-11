@@ -33,9 +33,11 @@
     },
     {
       "gap": -99,
-      "share": 0.25
+      "share": 0.03
     }
   ],
+  "_drillFatigue": "A drill session tires the hero by 'perSession' fatigue when it ends; a tired hero (life.json tiredAt) learns 'tiredCut' less, an exhausted one 'exhaustedCut' less, and a repeating drill stops at exhaustion or once the hero has caught up with the party (2026-12-11).",
+  "drillFatigue": { "perSession": 8, "tiredCut": 0.25, "exhaustedCut": 0.5 },
   "partyAuraCap": {
     "guard": 0.08,
     "attack": 0.06,

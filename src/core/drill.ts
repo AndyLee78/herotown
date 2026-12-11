@@ -1,6 +1,6 @@
 import { atLevelCap, canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
-import { automationRules, retirementRules, trainingRules, ultimateRules } from './data'
+import { automationRules, lifeRules, retirementRules, trainingRules, ultimateRules } from './data'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
 import { neighbourBonus } from './charm'
@@ -31,7 +31,29 @@ export function drillXp(state: GameState, hero: Hero): number {
   // A house with a training hall annex trains harder (Docs/bloodline.md 5.1).
   const hall = annexOf(state, hero) === 'hall' ? houseRules.annexes.hall.drillXp : 0
   // Training beside the guild teaches a little more (Docs/layout.md L5).
-  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp) * (1 + hall) * (1 + neighbourBonus(state, 'drillXp')))
+  return Math.round(xpToNext(hero.level) * share * (1 + coaching(state, hero.id) * postRules.coach.xp) * (1 + hall) * (1 + neighbourBonus(state, 'drillXp')) * (1 - drillFatigueCut(hero)))
+}
+
+// A tired hero learns less at the training ground (2026-12-11).
+export function drillFatigueCut(hero: Hero): number {
+  const rules = trainingRules.drillFatigue
+  if (hero.fatigue >= lifeRules.fatigue.exhaustedAt) return rules.exhaustedCut
+  if (hero.fatigue >= lifeRules.fatigue.tiredAt) return rules.tiredCut
+  return 0
+}
+
+// Training is for catching up: a hero within a level of the party learns
+// only a sliver (2026-12-11).
+export function drillCaughtUp(state: GameState, hero: Hero): boolean {
+  return partyLevel(state) - hero.level < automationRules.drillGap
+}
+
+// Why a repeating drill does not start again, or null (2026-12-11).
+export function repeatStop(state: GameState, hero: Hero): 'cap' | 'caughtUp' | 'exhausted' | null {
+  if (atLevelCap(hero)) return 'cap'
+  if (drillCaughtUp(state, hero)) return 'caughtUp'
+  if (hero.fatigue >= lifeRules.fatigue.exhaustedAt) return 'exhausted'
+  return null
 }
 
 // The coach, a retired hero, helps everyone training (Docs/growth.md;
@@ -148,7 +170,7 @@ function fillDrills(state: GameState, at: number, busy: (state: GameState) => Se
     const pick = next.roster
       .filter((hero) => !reserved.has(hero.id) && !away.has(hero.id) && !isChild(hero) && canDeploy(hero) && hero.condition !== 'injured' && hero.condition !== 'critical')
       // A hero at the level cap gains nothing; gold went on them while others waited (G7).
-      .filter((hero) => target - hero.level >= automationRules.drillGap && !atLevelCap(hero) && next.gold >= drillGold(hero))
+      .filter((hero) => target - hero.level >= automationRules.drillGap && !atLevelCap(hero) && hero.fatigue < lifeRules.fatigue.exhaustedAt && next.gold >= drillGold(hero))
       .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id))[0]
     if (!pick) {
       break
@@ -183,7 +205,7 @@ export function finishDrills(state: GameState, until: number, busy: (state: Game
     next = finishDue(next, at)
     for (const heroId of again) {
       const hero = next.roster.find((entry) => entry.id === heroId)
-      if (!hero || atLevelCap(hero)) continue
+      if (!hero || repeatStop(next, hero)) continue
       const started = startDrill(next, heroId, at, busy(next))
       if (started.notice) continue
       next = { ...started, drills: started.drills.map((drill) => (drill.heroId === heroId ? { ...drill, repeat: true } : drill)) }
@@ -214,7 +236,10 @@ function finishDue(state: GameState, until: number): GameState {
       refund += lesson.gold ?? 0
       return hero
     }
-    return gains.has(hero.id) && hero.condition !== 'dead' ? gainXp(hero, Math.round(gains.get(hero.id)! * (1 + statueXp(state)))) : hero
+    if (!gains.has(hero.id) || hero.condition === 'dead') return hero
+    // A session tires the hero like a short trip would (2026-12-11).
+    const trained = gainXp(hero, Math.round(gains.get(hero.id)! * (1 + statueXp(state))))
+    return { ...trained, fatigue: Math.min(100, trained.fatigue + trainingRules.drillFatigue.perSession) }
   })
   return { ...state, gold: state.gold + refund, drills: state.drills.filter((drill) => drill.finishAt > until), roster }
 }

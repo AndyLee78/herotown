@@ -3,11 +3,11 @@ import { openAll } from './unlocks'
 import { FEATURES } from './firstTry'
 import { adRules, classById, villageRules } from './data'
 import { guideStatus, guideSteps } from './guide'
-import { drillGold } from './drill'
+import { drillGold, drillXp } from './drill'
 import { passOnXp, totalXp } from './mentor'
 import { offerReward, rewardRules } from './rewards'
 import { autoStatus, bedCount, expeditionSlots, freshState, migrate, reduce, type GameState } from './game'
-import { createHero } from './hero'
+import { createHero, xpToNext } from './hero'
 import type { ClassId, Hero } from './types'
 
 // Fixes from the 2026-11-30 playtest list.
@@ -45,6 +45,26 @@ describe('training', () => {
     const off = reduce(repeating, { type: 'repeatDrill', heroId: 'a', on: false })
     expect(off.drills[0]?.repeat).toBeUndefined()
     expect(reduce(off, { type: 'catchUp', now: now + session + 1000 }).drills).toHaveLength(0)
+  })
+
+  it('teaches little at party level, tires the hero and stops repeating once caught up or exhausted (2026-12-11)', () => {
+    const state = village()
+    const top = state.roster.find((entry) => entry.id === 'b')!
+    // Within a level of the party a session is worth 3% of a level.
+    expect(drillXp(state, top) / xpToNext(top.level)).toBeCloseTo(0.03, 2)
+    // A session tires the hero.
+    const started = reduce(state, { type: 'drill', heroId: 'a', now })
+    const session = started.drills[0]!.finishAt - now
+    const done = reduce(started, { type: 'catchUp', now: now + session + 1000 })
+    expect(done.roster.find((entry) => entry.id === 'a')!.fatigue).toBeGreaterThan(0)
+    // An exhausted hero learns half as much, and a repeat ends with the session.
+    const worn = village({ roster: state.roster.map((entry) => (entry.id === 'a' ? { ...entry, fatigue: 85 } : entry)) })
+    expect(drillXp(worn, worn.roster[0]!)).toBe(Math.round(drillXp(state, state.roster[0]!) / 2))
+    const tired = reduce(reduce(worn, { type: 'drill', heroId: 'a', now }), { type: 'repeatDrill', heroId: 'a', on: true })
+    expect(reduce(tired, { type: 'catchUp', now: now + session + 1000 }).drills).toHaveLength(0)
+    // A hero at party level does not train again on repeat.
+    const atLevel = reduce(reduce(state, { type: 'drill', heroId: 'b', now }), { type: 'repeatDrill', heroId: 'b', on: true })
+    expect(reduce(atLevel, { type: 'catchUp', now: now + session + 1000 }).drills).toHaveLength(0)
   })
 
   it('can be cancelled for a full refund', () => {
