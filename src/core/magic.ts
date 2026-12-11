@@ -8,9 +8,26 @@ import type { Gear, Hero, TrinketId } from './types'
 export type MagicJob = {
   trinketId: TrinketId
   finishAt: number
+  // Made for this hero: worn as soon as it is done if a slot is free (2026-12-11).
+  forHeroId?: string
 }
 
 export const TRINKET_IDS: TrinketId[] = ['alert', 'trapSense', 'poisonWard', 'steady', 'calm', 'thornGuard', 'markWard', 'curseWard']
+
+// A queued order: the trinket, and after '>' the hero it is made for, as the
+// smith's orders are written (2026-12-11).
+export function trinketOrder(trinketId: TrinketId, heroId?: string): string {
+  return heroId ? `${trinketId}>${heroId}` : trinketId
+}
+
+export function splitTrinketOrder(order: string): { trinketId: TrinketId; heroId?: string } {
+  const [id = '', heroId] = order.split('>')
+  return { trinketId: id as TrinketId, ...(heroId ? { heroId } : {}) }
+}
+
+export function validTrinketOrder(order: string): boolean {
+  return TRINKET_IDS.includes(splitTrinketOrder(order).trinketId)
+}
 
 export function trinketRecipe(id: TrinketId): string {
   return `trinket.${id}`
@@ -43,8 +60,9 @@ export function enchantTime(state: GameState, trinketId: TrinketId): number {
   return Math.round((trinket?.ms ?? 0) * speed * (1 - (kept ? retirementRules.bonus.magic : 0)))
 }
 
-export function startEnchant(state: GameState, trinketId: TrinketId, now: number): GameState {
-  const trinket = trinketById(trinketId)
+export function startEnchant(state: GameState, order: string, now: number): GameState {
+  const { trinketId, heroId } = splitTrinketOrder(order)
+  const trinket = TRINKET_IDS.includes(trinketId) ? trinketById(trinketId) : undefined
   if (state.buildings.magic < 1) {
     return { ...state, notice: 'noMagic' }
   }
@@ -65,7 +83,7 @@ export function startEnchant(state: GameState, trinketId: TrinketId, now: number
     notice: null,
     gold: state.gold - trinket.gold,
     materials: { ...state.materials, crystal: state.materials.crystal - trinket.crystal },
-    magic: { trinketId, finishAt: now + enchantTime(state, trinketId) },
+    magic: { trinketId, finishAt: now + enchantTime(state, trinketId), ...(heroId ? { forHeroId: heroId } : {}) },
   }
 }
 
@@ -85,5 +103,7 @@ export function readMagicJob(value: unknown): MagicJob | null {
     return null
   }
   const job = value as MagicJob
-  return TRINKET_IDS.includes(job.trinketId) && typeof job.finishAt === 'number' ? { trinketId: job.trinketId, finishAt: job.finishAt } : null
+  return TRINKET_IDS.includes(job.trinketId) && typeof job.finishAt === 'number'
+    ? { trinketId: job.trinketId, finishAt: job.finishAt, ...(typeof job.forHeroId === 'string' ? { forHeroId: job.forHeroId } : {}) }
+    : null
 }

@@ -83,6 +83,7 @@ import {
   type Grave,
   type Hero,
   type StatKey,
+  splitTrinketOrder,
 } from '../../core'
 import { festivalLeftMs } from './festivalCard'
 import { festivalCost, promotionMaterials, type MaterialName } from '../../core/game'
@@ -97,6 +98,7 @@ import { GearOptions, GearTypePicker } from './gearDetails'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
 import { STASH_PAGE, Storage } from './storageScreen'
 import { FitCard, SalvageButton } from './smithFit'
+import { TrinketFitCard } from './magicFit'
 import { josa } from '../josa'
 import { InvasionCard } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
@@ -174,6 +176,14 @@ export function House({ save, onSelectHero }: { save: GameState; onSelectHero: (
   )
 }
 
+// A queued trinket, and the hero it is made for (2026-12-11).
+function magicOrderLabel(t: TFunction, save: GameState, order: string): string {
+  const { trinketId, heroId } = splitTrinketOrder(order)
+  const hero = heroId ? save.roster.find((entry) => entry.id === heroId) : undefined
+  const name = t(`item.trinket.${trinketId}`)
+  return hero ? t('magicFit.for', { item: name, name: hero.nickname ?? hero.name }) : name
+}
+
 function WorkshopQueue({ save, building, onAction }: { save: GameState; building: Workshop; onAction: Act }) {
   const { t } = useTranslation()
   const queue = save.automation.queues[building]
@@ -187,7 +197,7 @@ function WorkshopQueue({ save, building, onAction }: { save: GameState; building
         <ol className="plain">
           {queue.map((id, index) => (
             <li key={`${id}-${index}`} className="line">
-              <span>{t('automation.order', { number: index + 1, name: building === 'smith' ? recipeLabel(t, id) : t(`${prefix}.${id}`) })}</span>
+              <span>{t('automation.order', { number: index + 1, name: building === 'smith' ? recipeLabel(t, id) : building === 'magic' ? magicOrderLabel(t, save, id) : t(`${prefix}.${id}`) })}</span>
               <button type="button" className="btn small" onClick={() => onAction({ type: 'dequeue', building, index })}>{t('ui.cancel')}</button>
             </li>
           ))}
@@ -1230,6 +1240,7 @@ export function Guild({ save, onAction }: { save: GameState; onAction: Act }) {
 
 export function Magic({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
+  const [tab, setTab] = useState<'magic' | 'storage'>('magic')
   const working = save.magic != null
   const now = useNow(working)
   const level = save.buildings.magic
@@ -1237,16 +1248,25 @@ export function Magic({ save, onAction }: { save: GameState; onAction: Act }) {
   const job = save.magic
   const total = job ? Math.max(1, enchantTime(save, job.trinketId)) : 1
   const left = job ? Math.max(0, job.finishAt - now) : 0
+  const maker = job?.forHeroId ? save.roster.find((hero) => hero.id === job.forHeroId) : undefined
+  // Trinkets are kept here, not at the smith (2026-12-11).
+  const tabs = <div className="tabs" role="tablist" aria-label={t('screen.magic')}>
+    <button type="button" role="tab" aria-selected={tab === 'magic'} onClick={() => setTab('magic')}>{t('screen.magic')}</button>
+    <button type="button" role="tab" aria-selected={tab === 'storage'} onClick={() => setTab('storage')}>{t('label.stash')}</button>
+  </div>
+  if (tab === 'storage') return <>{tabs}<div role="tabpanel" aria-label={t('label.stash')}><Storage save={save} onAction={onAction} trinkets /></div></>
   return (
     <>
+      {tabs}
       <p className="banner">
         <UiIcon name="magic" size={18} />
         {level < 1 ? t('magic.unbuilt') : t('magic.level', { level })}
         {' · '}
-        {job ? t('magic.working', { name: t(`item.trinket.${job.trinketId}`), time: waitLabel(left) }) : t('magic.idle')}
+        {job ? t('magic.working', { name: maker ? t('magicFit.for', { item: t(`item.trinket.${job.trinketId}`), name: maker.nickname ?? maker.name }) : t(`item.trinket.${job.trinketId}`), time: waitLabel(left) }) : t('magic.idle')}
       </p>
       {job ? <Bar value={total - left} max={total} tone="info" /> : null}
       <WorkshopQueue save={save} building="magic" onAction={onAction} />
+      <TrinketFitCard save={save} onAction={onAction} />
       <h3 className="section-title">{t('magic.craft')}</h3>
       <div className="grid">
         {magicRules.trinkets.map((trinket) => {
@@ -1321,6 +1341,8 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
   const now = useNow(working)
   const recipes = smithRules.recipes.filter((recipe) => recipe.smithLevel < 99)
   const queueFull = save.automation.queues.smith.length >= save.buildings.smith
+  // Trinkets live in the magic workshop's storage (2026-12-11).
+  const smithStash = save.stash.filter((item) => item.slot !== 'trinket')
   const tabs = <div className="tabs" role="tablist" aria-label={t('screen.smith')}>
     <button type="button" role="tab" aria-selected={tab === 'smith'} onClick={() => setTab('smith')}>{t('screen.smith')}</button>
     <button type="button" role="tab" aria-selected={tab === 'storage'} onClick={() => setTab('storage')}>{t('label.stash')}</button>
@@ -1379,9 +1401,9 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
         </div>
         <div>
           <h3 className="section-title">{t('label.stash')}</h3>
-          {save.stash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
+          {smithStash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
           <ul className="plain gear-grid narrow">
-            {[...save.stash].reverse().slice(0, stashShown).map((item) => {
+            {[...smithStash].reverse().slice(0, stashShown).map((item) => {
               const cost = enhanceCostFor(item)
               const limit = enhanceLimit(item)
               const canEnhance = item.slot !== 'trinket' && item.enhance < limit
@@ -1405,7 +1427,7 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
               </li>
             })}
           </ul>
-          {save.stash.length > stashShown ? <button type="button" className="btn" onClick={() => setStashShown((count) => count + STASH_PAGE)}>{t('storage.more', { count: save.stash.length - stashShown })}</button> : null}
+          {smithStash.length > stashShown ? <button type="button" className="btn" onClick={() => setStashShown((count) => count + STASH_PAGE)}>{t('storage.more', { count: smithStash.length - stashShown })}</button> : null}
         </div>
       </div>
     </>

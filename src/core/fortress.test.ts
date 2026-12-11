@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit, simulateFloor, springTrap } from './combat'
-import { combatRules, dungeonById, magicRules, villageRules } from './data'
+import { combatRules, dungeonById, dungeons, magicRules, villageRules } from './data'
 import { DEFAULT_TACTICS, defeatReason, runDungeon } from './dungeon'
 import { dungeonUnlocked, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { enchantTime, heroTrinkets } from './magic'
+import { dungeonThreats } from './intel'
+import { trinketNeeds } from './trinketFit'
 import { createRng, type Rng } from './rng'
 import type { ClassId, Gear, LogEntry, PartyMember, TrinketId } from './types'
 import { forgedGear } from '../../tools/curve'
@@ -155,6 +157,47 @@ describe('trinkets and the magic workshop', () => {
     const done = reduce(started, { type: 'catchUp', now: now + enchantTime(state, 'alert') + 1 })
     expect(done.magic).toBeNull()
     expect(done.stash.at(-1)).toMatchObject({ slot: 'trinket', recipeId: 'trinket.alert' })
+  })
+
+  it('makes a trinket for a hero and puts it on when a slot is free (2026-12-11)', () => {
+    const base = ready()
+    const hero = base.roster[0] ?? base.visitors[0]!
+    const state: GameState = { ...base, roster: [{ ...hero, gear: hero.gear.filter((item) => item.slot !== 'trinket') }] }
+    const started = reduce(state, { type: 'enchant', trinketId: 'alert', forHeroId: hero.id, now })
+    expect(started.magic).toMatchObject({ trinketId: 'alert', forHeroId: hero.id })
+    const queued = reduce(started, { type: 'enchant', trinketId: 'trapSense', forHeroId: hero.id, now })
+    expect(queued.automation.queues.magic).toEqual([`trapSense>${hero.id}`])
+    // Cancelling the hero's order pays it back like any other.
+    const back = reduce(queued, { type: 'dequeue', building: 'magic', index: 0 })
+    expect(back.gold).toBe(started.gold)
+    expect(back.materials.crystal).toBe(started.materials.crystal)
+    const done = reduce(queued, { type: 'catchUp', now: now + enchantTime(state, 'alert') * 3 })
+    const worn = done.roster[0]!.gear.filter((item) => item.slot === 'trinket').map((item) => item.recipeId)
+    expect(worn).toEqual(['trinket.alert', 'trinket.trapSense'])
+    expect(done.stash.some((item) => item.slot === 'trinket')).toBe(false)
+    // With both slots taken the next one waits in storage.
+    const third = reduce(reduce(done, { type: 'enchant', trinketId: 'alert', forHeroId: hero.id, now: done.lastTickAt }), { type: 'catchUp', now: done.lastTickAt + enchantTime(state, 'alert') + 1 })
+    expect(third.roster[0]!.gear.filter((item) => item.slot === 'trinket')).toHaveLength(2)
+    expect(third.stash.at(-1)).toMatchObject({ recipeId: 'trinket.alert' })
+  })
+
+  it('advises trinkets against what a party\'s dungeon brings (2026-12-11)', () => {
+    const base = ready()
+    const trapped = dungeons.find((dungeon) => dungeonThreats(dungeon.id).some((threat) => threat.id === 'trap'))!.id
+    // Two heroes, two slots each: the watcher and trap finder go to one of them only.
+    const [a, b] = base.visitors.slice(0, 2).map((hero) => ({ ...hero, gear: hero.gear.filter((item) => item.slot !== 'trinket') }))
+    const preset = { ...base.presets[0]!, slots: [{ id: a!.id, row: 'front' as const }, { id: b!.id, row: 'back' as const }] }
+    const state: GameState = { ...base, roster: [a!, b!], presets: [preset], cleared: [trapped], auto: { ...base.auto, dungeonId: trapped, policy: 'safe' } }
+    const needs = trinketNeeds(state)
+    expect(needs.filter((need) => need.trinketId === 'trapSense')).toHaveLength(1)
+    expect(needs.filter((need) => need.trinketId === 'alert').length).toBeLessThanOrEqual(1)
+    for (const hero of [a!, b!]) expect(needs.filter((need) => need.hero.id === hero.id).length).toBeLessThanOrEqual(2)
+    // One in storage is offered first.
+    const stored = trinketNeeds({ ...state, stash: [trinket('trapSense', 9)] }).find((need) => need.trinketId === 'trapSense')
+    expect(stored?.stored?.id).toBe('t-trapSense-9')
+    // Someone in the party wears it already: nothing more for traps.
+    const wearing = { ...state, roster: [a!, { ...b!, gear: [...b!.gear, trinket('trapSense', 8)] }] }
+    expect(trinketNeeds(wearing).some((need) => need.trinketId === 'trapSense')).toBe(false)
   })
 
   it('needs the workshop, its level, and crystals', () => {

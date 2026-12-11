@@ -30,7 +30,7 @@ import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder,
 import { autoFormation } from './formation'
 import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
-import { TRINKET_IDS, enchantTime, finishEnchant, readMagicJob, startEnchant, type MagicJob } from './magic'
+import { enchantTime, finishEnchant, readMagicJob, splitTrinketOrder, startEnchant, trinketOrder, validTrinketOrder, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById } from './data'
 import { passOn } from './mentor'
@@ -478,7 +478,7 @@ export type Automation = {
   care: boolean
   drill: boolean
   potions: Supplies
-  queues: { smith: string[]; alchemy: PotionId[]; magic: TrinketId[] }
+  queues: { smith: string[]; alchemy: PotionId[]; magic: string[] }
 }
 
 export function freshAutomation(): Automation {
@@ -509,7 +509,7 @@ export type GameAction =
   | { type: 'enhance'; gearId: string; now: number }
   | { type: 'equip'; heroId: string; gearId: string }
   | { type: 'unequip'; heroId: string; slot: GearSlot; gearId?: string }
-  | { type: 'enchant'; trinketId: TrinketId; now: number }
+  | { type: 'enchant'; trinketId: TrinketId; forHeroId?: string; now: number }
   | { type: 'add'; id: string; presetId?: string }
   | { type: 'autoFill'; presetId: string }
   | { type: 'row'; id: string; row: Row; presetId?: string }
@@ -1121,7 +1121,11 @@ function apply(state: GameState, action: GameAction): GameState {
     return makeWish(state, action.now)
   }
   if (action.type === 'enchant') {
-    return state.magic ? enqueue(state, 'magic', action.trinketId) : startEnchant(state, action.trinketId, action.now)
+    if (action.forHeroId && !state.roster.some((hero) => hero.id === action.forHeroId)) {
+      return { ...state, notice: 'missing' }
+    }
+    const order = trinketOrder(action.trinketId, action.forHeroId)
+    return state.magic ? enqueue(state, 'magic', order) : startEnchant(state, order, action.now)
   }
   if (action.type === 'brew') {
     return state.alchemy ? enqueue(state, 'alchemy', action.potionId) : startBrew(state, action.potionId, action.now)
@@ -2253,7 +2257,7 @@ function autoPresetOrder(state: GameState): string[] {
 }
 
 // Where a party's auto runs go: its own dungeon, else the plan's.
-function autoDungeonFor(state: GameState, presetId: string): string | null {
+export function autoDungeonFor(state: GameState, presetId: string): string | null {
   const own = state.auto.targets?.[presetId]
   const dungeonId = own === AUTO_LATEST ? latestCleared(state, presetId) : own ?? (state.auto.policy === 'material' ? dungeonForMaterial(state) : state.auto.dungeonId)
   return dungeonId && state.cleared.includes(dungeonId) ? dungeonId : null
@@ -3459,6 +3463,23 @@ function finishSmith(state: GameState, now: number, crafted: string[]): GameStat
   }
 }
 
+// A trinket made for a hero goes on at once when they have a free slot, do
+// not wear the same one and are home; otherwise it waits in the magic
+// workshop's storage (2026-12-11).
+function finishMagic(state: GameState, at: number, crafted: string[]): GameState {
+  const heroId = state.magic?.finishAt != null && state.magic.finishAt <= at ? state.magic.forHeroId : undefined
+  const before = state.craftNonce
+  const next = finishEnchant(state, at, crafted)
+  if (!heroId || next.craftNonce === before) return next
+  const made = next.stash[next.stash.length - 1]
+  const hero = next.roster.find((entry) => entry.id === heroId)
+  if (!made || !hero || hero.condition === 'dead') return next
+  const worn = hero.gear.filter((item) => item.slot === 'trinket')
+  if (worn.length >= magicRules.trinketSlots || worn.some((item) => item.recipeId === made.recipeId)) return next
+  const fitted = equipGear(next, heroId, made.id)
+  return fitted.notice ? next : fitted
+}
+
 // A piece made for a hero goes onto them when it beats what they wear and
 // they are home; otherwise it waits in storage (Docs/smith.md).
 function fitMade(state: GameState, heroId: string, gear: Gear): GameState {
@@ -3875,7 +3896,7 @@ function enqueue(state: GameState, building: QueueBuilding, id: string): GameSta
       ? startCraft({ ...state, smith: null }, id, 0)
       : building === 'alchemy'
         ? startBrew({ ...state, alchemy: null }, id as PotionId, 0)
-        : startEnchant({ ...state, magic: null }, id as TrinketId, 0)
+        : startEnchant({ ...state, magic: null }, id, 0)
   if (probe.notice) {
     return { ...state, notice: probe.notice }
   }
@@ -3935,7 +3956,7 @@ function orderCost(building: QueueBuilding, id: string) {
     const potion = potionById(id)
     return potion ? { ...none, gold: potion.gold, herb: potion.herb, bone: potion.bone } : none
   }
-  const trinket = trinketById(id)
+  const trinket = trinketById(splitTrinketOrder(id).trinketId)
   return trinket ? { ...none, gold: trinket.gold, crystal: trinket.crystal } : none
 }
 
@@ -3954,7 +3975,8 @@ function startNext(state: GameState, building: QueueBuilding, at: number): GameS
     if (building === 'alchemy') {
       return { ...state, automation, alchemy: { potionId: id as PotionId, finishAt: at + brewTime(state, id as PotionId) } }
     }
-    return { ...state, automation, magic: { trinketId: id as TrinketId, finishAt: at + enchantTime(state, id as TrinketId) } }
+    const { trinketId, heroId } = splitTrinketOrder(id)
+    return { ...state, automation, magic: { trinketId, finishAt: at + enchantTime(state, trinketId), ...(heroId ? { forHeroId: heroId } : {}) } }
   }
   if (building === 'alchemy') {
     for (const potionId of automationRules.potionOrder as PotionId[]) {
@@ -3989,7 +4011,7 @@ function runWorkshop(state: GameState, building: QueueBuilding, from: number, un
       break
     }
     const at = job.finishAt
-    next = building === 'smith' ? finishSmith(next, at, crafted) : building === 'alchemy' ? finishBrew(next, at, crafted) : finishEnchant(next, at, crafted)
+    next = building === 'smith' ? finishSmith(next, at, crafted) : building === 'alchemy' ? finishBrew(next, at, crafted) : finishMagic(next, at, crafted)
     next = startNext(next, building, at)
   }
   return next
@@ -4030,7 +4052,7 @@ function readAutomation(value: unknown): Automation {
     queues: {
       smith: list(record.queues?.smith),
       alchemy: list(record.queues?.alchemy).filter((id): id is PotionId => POTION_IDS.includes(id as PotionId)),
-      magic: list(record.queues?.magic).filter((id): id is TrinketId => TRINKET_IDS.includes(id as TrinketId)),
+      magic: list(record.queues?.magic).filter(validTrinketOrder),
     },
   }
 }

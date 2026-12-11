@@ -9,12 +9,14 @@ import { SalvageButton } from './smithFit'
 // A long storage shows a page at a time (UX pass 2026-11-30).
 export const STASH_PAGE = 24
 
-const slots = ['weapon', 'armor', 'trinket'] as const
+const slots = ['weapon', 'armor'] as const
 const grades = ['common', 'fine', 'rare', 'epic', 'legend'] as const
 const sorts = ['recent', 'grade', 'attack', 'defense'] as const
 const types = [...smithRules.weaponTypes, ...smithRules.armorTypes]
 
-export function Storage({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+// The smith keeps weapons and armour; the magic workshop keeps the trinkets
+// (2026-12-11).
+export function Storage({ save, onAction, trinkets = false }: { save: GameState; onAction: (action: GameAction) => void; trinkets?: boolean }) {
   const { t } = useTranslation()
   const [slot, setSlot] = useState('all')
   const [grade, setGrade] = useState('all')
@@ -30,7 +32,8 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
     setShown(STASH_PAGE)
   }
   const items = [...save.stash].reverse()
-    .filter((item) => (slot === 'all' || item.slot === slot) && (grade === 'all' || item.grade === grade)
+    .filter((item) => (item.slot === 'trinket') === trinkets)
+    .filter((item) => trinkets || (slot === 'all' || item.slot === slot) && (grade === 'all' || item.grade === grade)
       && (kind === 'all' || Boolean(item.unique) === (kind === 'unique')))
     .sort((a, b) => {
       if (sort === 'grade') return grades.indexOf(b.grade) - grades.indexOf(a.grade)
@@ -49,14 +52,14 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
     setChoice(undefined)
   }
   return <div className="column">
-    <div className="storage-filters">
+    {trinkets ? null : <div className="storage-filters">
       {field('storage.slot', slot, setSlot, ['all', ...slots], 'label.slot')}
       {field('storage.grade', grade, setGrade, ['all', ...grades], 'grade')}
       {field('storage.kind', kind, setKind, ['all', 'unique', 'ordinary'], 'storage')}
       {field('storage.sort', sort, setSort, sorts, 'storage')}
-    </div>
+    </div>}
     {save.buildings.market < 1 ? <p className="muted">{t('result.noMarket')}</p> : null}
-    {!items.length ? <p className="muted">{t('storage.empty')}</p> : null}
+    {!items.length ? <p className="muted">{t(trinkets ? 'magicStore.empty' : 'storage.empty')}</p> : null}
     <ul className="plain gear-grid">{items.slice(0, shown).map((item) => {
       const name = itemLabel(t, item, 'warrior')
       const value = gearValue(item)
@@ -82,7 +85,9 @@ export function Storage({ save, onAction }: { save: GameState; onAction: (action
           {eligible.length ? <span>{t('storage.selectHero')}</span> : <span className="muted">{t('storage.noHero')}</span>}
           <div className="chips">{eligible.map((hero) => <button key={hero.id} type="button" className="btn small" onClick={() => equip(item, hero.id)}>
             {hero.name} · {t(`class.${hero.classId}`)} · {t('ui.level', { level: hero.level })}
+            {trinkets ? ` · ${t('magicStore.worn', { names: hero.gear.filter((gear) => gear.slot === 'trinket').map((gear) => itemLabel(t, gear, hero.classId)).join(', ') || t('magicStore.none') })}` : null}
           </button>)}</div>
+          {trinkets ? <span className="muted small">{t('magicStore.full')}</span> : null}
           <button type="button" className="btn small" onClick={() => setChoice(undefined)}>{t('ui.cancel')}</button>
         </div> : null}
         {choice?.id === item.id && choice.action === 'sell' && save.buildings.market > 0 ? <div className="column">

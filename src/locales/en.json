@@ -2458,7 +2458,7 @@
     "working": "Making {{name}} · {{time}}",
     "craft": "Trinkets",
     "locked": "Opens at workshop level {{level}}.",
-    "stashHint": "{{count}} trinkets in storage"
+    "stashHint": "{{count}} trinkets in storage · wear or sell them on the storage tab"
   },
   "training": {
     "open": "Open training ground",
@@ -3536,6 +3536,8 @@
     "on": "On",
     "off": "Off"
   },
+  "magicFit": {"title": "Trinkets to fit", "lead": "Trinkets against what each party's dungeon throws at it. One in storage goes on at once; otherwise the workshop makes one for that hero, worn as soon as it is done if a trinket slot is free.", "none": "The parties already carry what their dungeons call for, or their trinket slots are full.", "threat": "Against {{threat}}", "for": "{{item}} for {{name}}"},
+  "magicStore": {"worn": "wearing: {{names}}", "none": "none", "full": "With both trinket slots taken, the older one goes back to storage.", "empty": "No trinkets in storage. The magic workshop makes them."},
   "smithFit": {
     "title": "Made to fit",
     "lead": "Heroes without a usable weapon or armour. The smith makes the kind they use and puts it on them when done.",
