@@ -2,18 +2,17 @@
   "absence": {
     "daily": 3
   },
+  "_shortenMs": "A construction or training ad cuts a fixed 30 minutes off what is left (2026-12-11).",
   "construction": {
     "daily": 5,
-    "shortenRatio": 0.3,
-    "shortenMinMs": 1800000
+    "shortenMs": 1800000
   },
   "temple": {
     "daily": 3
   },
   "training": {
     "daily": 5,
-    "shortenRatio": 0.3,
-    "shortenMinMs": 120000
+    "shortenMs": 1800000
   },
   "inn": {
     "daily": 3

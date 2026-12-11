@@ -78,12 +78,13 @@ describe('training', () => {
     expect(reduce(cancelled, { type: 'cancelDrill', heroId: 'a' }).notice).toBe('missing')
   })
 
-  it('is shortened by an ad, and finishes when the cut covers what is left', () => {
+  it('is shortened by a fixed 30 minutes, which finishes a session at once (2026-12-11)', () => {
     const started = reduce(village(), { type: 'drill', heroId: 'a', now })
     const before = started.drills[0]!.finishAt
+    expect(adRules.training.shortenMs).toBe(30 * 60_000)
+    expect(before - now).toBeLessThanOrEqual(adRules.training.shortenMs)
     const cut = reduce(started, { type: 'adReward', placement: 'training', now, heroId: 'a' })
-    const left = before - now
-    expect(cut.drills[0]!.finishAt).toBe(before - Math.round(Math.max(left * adRules.training.shortenRatio, adRules.training.shortenMinMs)))
+    expect(cut.drills).toHaveLength(0)
     expect(cut.ads.counts.training).toBe(1)
     const late = reduce(started, { type: 'adReward', placement: 'training', now: before - 1000, heroId: 'a' })
     expect(late.drills).toHaveLength(0)

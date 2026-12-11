@@ -1661,15 +1661,14 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     const called = apply({ ...state, seedLocked: false }, { type: 'refreshVisitors' })
     return { ...called, seedLocked: state.seedLocked, notice: null }
   }
-  // An ad shortens one training session like a building (2026-11-30).
+  // An ad shortens one training session like a building (2026-11-30): 30 minutes (2026-12-11).
   if (placement === 'training') {
     const drill = state.drills.find((entry) => entry.heroId === heroId && entry.finishAt > now)
     if (!drill) {
       return { ...state, notice: 'missing' }
     }
-    const remaining = drill.finishAt - now
-    const cut = Math.round(Math.max(remaining * adRules.training.shortenRatio, adRules.training.shortenMinMs))
-    const finishAt = Math.max(now, drill.finishAt - cut)
+    // A fixed cut, the same every time (2026-12-11).
+    const finishAt = Math.max(now, drill.finishAt - adRules.training.shortenMs)
     const shortened = { ...state, notice: null, drills: state.drills.map((entry) => (entry === drill ? { ...entry, finishAt } : entry)) }
     return finishAt <= now ? finishDrills(shortened, now, busyHeroIds) : shortened
   }
@@ -1691,9 +1690,8 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     if (!state.construction || state.construction.finishAt <= now) {
       return { ...state, notice: 'missing' }
     }
-    const remaining = state.construction.finishAt - now
-    const cut = Math.round(Math.max(remaining * adRules.construction.shortenRatio, adRules.construction.shortenMinMs))
-    const finishAt = Math.max(now, state.construction.finishAt - cut)
+    // A fixed cut, the same every time (2026-12-11).
+    const finishAt = Math.max(now, state.construction.finishAt - adRules.construction.shortenMs)
     const shortened = { ...state, notice: null, construction: { ...state.construction, finishAt } }
     return finishAt <= now ? finishConstruction(shortened, now, []) : shortened
   }

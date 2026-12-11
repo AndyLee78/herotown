@@ -346,7 +346,7 @@ export function Town({
             <Bar value={total - (save.construction.finishAt - now)} max={total} tone="info" />
           </div>
           <button type="button" className="btn ad small" disabled={busy} onClick={onWatch}>
-            {t('action.adConstruction', { left: adsRemaining(save, 'construction', gameNow()), cap: adRules.construction.daily })}
+            {t('action.adConstruction', { left: adsRemaining(save, 'construction', gameNow()), cap: adRules.construction.daily, minutes: Math.round(adRules.construction.shortenMs / 60_000) })}
           </button>
           {import.meta.env.DEV ? (
             <button type="button" className="btn small" onClick={() => onAction({ type: 'finishBuild', now: gameNow() })}>
@@ -1079,7 +1079,7 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
               <div className="row">
                 {onWatch ? (
                   <button type="button" className="btn ad small" disabled={adBusy || adsRemaining(save, 'training', gameNow()) <= 0} onClick={() => onWatch(drill.heroId)}>
-                    {t('action.adTraining', { left: adsRemaining(save, 'training', gameNow()), cap: adRules.training.daily })}
+                    {t('action.adTraining', { left: adsRemaining(save, 'training', gameNow()), cap: adRules.training.daily, minutes: Math.round(adRules.training.shortenMs / 60_000) })}
                   </button>
                 ) : null}
                 <button type="button" className="btn small" onClick={() => onAction({ type: 'cancelDrill', heroId: drill.heroId })}>

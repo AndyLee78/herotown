@@ -562,19 +562,19 @@ describe('economy fixes', () => {
     expect(reset.gold).toBe(blocked.gold + 40)
   })
 
-  it('shortens construction by the larger of 30 percent and 30 minutes', () => {
+  it('shortens construction by a fixed 30 minutes each time (2026-12-11)', () => {
     const day = new Date(2026, 10, 22, 15).getTime()
     // A long build (smith level 3) so 30 percent is more than 30 minutes.
     const base = freshState(1, day)
     const ready = { ...base, fame: 36, buildings: { ...base.buildings, smith: 2 }, materials: { wood: 40, stone: 40, iron: 40, bone: 0, herb: 0, crystal: 0 } }
     const started = reduce(ready, { type: 'build', id: 'smith', now: day })
     const finishAt = started.construction?.finishAt ?? day
-    const remaining = finishAt - day
-    const cut = Math.round(Math.max(remaining * adRules.construction.shortenRatio, adRules.construction.shortenMinMs))
     const shortened = reduce(started, { type: 'adReward', placement: 'construction', now: day })
-    expect(shortened.construction?.finishAt).toBe(finishAt - cut)
+    expect(adRules.construction.shortenMs).toBe(30 * 60_000)
+    expect(shortened.construction?.finishAt).toBe(finishAt - adRules.construction.shortenMs)
     expect(shortened.ads.counts.construction).toBe(1)
-    expect(cut).toBeGreaterThan(adRules.construction.shortenMinMs)
+    const again = reduce(shortened, { type: 'adReward', placement: 'construction', now: day })
+    expect(again.construction?.finishAt).toBe(finishAt - 2 * adRules.construction.shortenMs)
   })
 
   it('finishes the hero currently being treated', () => {

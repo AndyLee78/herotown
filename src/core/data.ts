@@ -330,11 +330,10 @@ for (const placement of adPlacements) {
     throw new Error(`${placement} ads need a daily cap of at least 1`)
   }
 }
-if (adRules.construction.shortenRatio <= 0 || adRules.construction.shortenRatio > 1) {
-  throw new Error('Construction ads need a shorten ratio between 0 and 1')
-}
-if (!Number.isInteger(adRules.construction.shortenMinMs) || adRules.construction.shortenMinMs < 1) {
-  throw new Error('Construction ads need a positive minimum shorten time')
+for (const placement of ['construction', 'training'] as const) {
+  if (!Number.isInteger(adRules[placement].shortenMs) || adRules[placement].shortenMs < 1) {
+    throw new Error(`${placement} ads need a positive shorten time`)
+  }
 }
 
 validateGameData({
