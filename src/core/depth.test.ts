@@ -146,6 +146,10 @@ describe('alchemy workshop and potion stock', () => {
     const left = reduce(state, { type: 'depart', confirm: true, now })
     expect(left.expeditions[0]?.supplies).toEqual({ antidote: 2 })
     expect(left.potions.antidote).toBe(2)
+    // Potions carried still count toward the standing stock: leaving starts no brew (2026-12-11).
+    const kept = reduce(left, { type: 'potionTarget', potionId: 'antidote', count: 4 })
+    expect(reduce(kept, { type: 'catchUp', now: now + 1000 }).alchemy).toBeNull()
+    expect(reduce({ ...kept, expeditions: [] }, { type: 'catchUp', now: now + 1000 }).alchemy?.potionId).toBe('antidote')
     const home = reduce(left, { type: 'catchUp', now: (left.expeditions[0]?.returnAt ?? now) + 1 })
     const used = home.history[0]?.potionsUsed?.antidote ?? 0
     expect(home.potions.antidote).toBe(4 - used)

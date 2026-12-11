@@ -15,7 +15,7 @@ export { currentRaid, nextWeekAt, raidBoss, raidWeek, rewardBonus, type Raid } f
 export { eventDungeonId, eventRunsLeft, eventShop, type EventState } from './events'
 export { archBonus, lighthouseOffers, lighthousePotential, monumentCost, monumentStage, statueXp, wallsCut, type MonumentId } from './monuments'
 export { nextRankFame, prosperityBonus, prosperityRank, rankMaterials, rankOffering } from './prosperity'
-export { enhanceCostFor, enhanceLimit } from './game'
+export { enhanceCostFor, enhanceLimit, potionsOwned } from './game'
 export { warned, type Invasion, type InvasionResult } from './invasion'
 export { ESSENCES, abyssFloors, abyssShards, nextDayAt, specialBlock, todayElement, trialsLeft, type Vault, type VaultKey } from './trials'
 export { blessing, isLegendId, livingLegends, shrineMorale, shrineSlots } from './legends'

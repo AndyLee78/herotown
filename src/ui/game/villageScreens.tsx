@@ -13,7 +13,7 @@ import type { TFunction } from 'i18next'
 import { IconSheet, UiIcon } from './icons'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
+import { potionsOwned,
   rewardRules,
   type RewardOption,
   personalityOf,
@@ -1001,6 +1001,8 @@ export function Alchemy({ save, onAction }: { save: GameState; onAction: Act }) 
                   <div className="line">
                     <span>{name}</span>
                     <Chip>{t('automation.inStock', { count: save.potions[id] ?? 0 })}</Chip>
+                    {/* Potions out with parties count toward the standing stock (2026-12-11). */}
+                    {potionsOwned(save, id) > (save.potions[id] ?? 0) ? <Chip tone="info">{t('automation.carried', { count: potionsOwned(save, id) - (save.potions[id] ?? 0) })}</Chip> : null}
                   </div>
                   <div className="row">
                     <label htmlFor={`potion-target-${id}`}>{t('automation.stockTarget')}</label>

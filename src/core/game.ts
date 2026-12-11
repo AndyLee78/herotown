@@ -4005,7 +4005,7 @@ function startNext(state: GameState, building: QueueBuilding, at: number): GameS
   if (building === 'alchemy') {
     for (const potionId of automationRules.potionOrder as PotionId[]) {
       const want = state.automation.potions[potionId] ?? 0
-      if (want > 0 && (state.potions[potionId] ?? 0) < want) {
+      if (want > 0 && potionsOwned(state, potionId) < want) {
         const started = startBrew(state, potionId, at)
         if (!started.notice) {
           return started
@@ -4014,6 +4014,12 @@ function startNext(state: GameState, building: QueueBuilding, at: number): GameS
     }
   }
   return state
+}
+
+// Potions in the stock plus those parties carry on their trips: a party
+// taking potions along does not start a brew, only drinking them does (2026-12-11).
+export function potionsOwned(state: GameState, potionId: PotionId): number {
+  return (state.potions[potionId] ?? 0) + state.expeditions.reduce((sum, expedition) => sum + (expedition.supplies?.[potionId] ?? 0), 0)
 }
 
 function jobOf(state: GameState, building: QueueBuilding): { finishAt: number } | null {
