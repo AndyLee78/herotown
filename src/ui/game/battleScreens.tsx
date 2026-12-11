@@ -1043,7 +1043,7 @@ export function PartyEditor({ save, onAction, onBack }: { save: GameState; onAct
                     <Chip>{t('ui.level', { level: hero.level })}</Chip>
                     <KeyStats hero={hero} />
                     {hero.family && (perkOf(save, hero)?.stage ?? 0) >= 1 ? <Chip>{t('houses.houseOf', { name: hero.family })}</Chip> : null}
-                    {hero.expecting ? <Chip tone="info">{t('battle.expecting')}</Chip> : null}
+                    {hero.expecting ? <Chip tone="warn">{t('battle.expectingStays')}</Chip> : null}
                     {fit !== 0 ? <Chip tone={fit > 0 ? 'good' : 'bad'}>{t(fit > 0 ? 'personality.fit' : 'personality.clash', { percent: Math.abs(fit) })}</Chip> : null}
                   </span>
                   <HeroStatus save={save} hero={hero} presetId={preset.id} now={now} />

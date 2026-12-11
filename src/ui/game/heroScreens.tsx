@@ -465,6 +465,8 @@ function HeroLine({ hero, selected, status, onSelect, showMorale = true, party }
           {party}
           {status ? <Chip tone="info">{t(status === 'away' ? 'battle.onTrip' : status === 'drilling' ? 'hero.drilling' : 'hero.scouting')}</Chip>
             : hero.condition !== 'healthy' ? <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip> : null}
+          {/* Expecting a child: stays home until the birth, said so plainly (2026-12-12). */}
+          {hero.expecting ? <Chip tone="warn">{t('battle.expectingStays')}</Chip> : null}
           <KeyStats hero={hero} />
         </span>
         <span className="hero-line-meta">

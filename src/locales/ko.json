@@ -2488,6 +2488,7 @@
     "roster": "보낼 영웅",
     "time": "훈련 시간 {{time}} · 한 번에 피로 +{{fatigue}}",
     "tired": "피로 · 효과 -{{percent}}%",
+    "expecting": "출산 예정 · 훈련 불가",
     "caughtUp": "파티 수준 · 효과 미미"
   },
   "smith": {

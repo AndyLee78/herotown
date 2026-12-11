@@ -2488,6 +2488,7 @@
     "roster": "Send a hero",
     "time": "Session {{time}} · +{{fatigue}} fatigue each",
     "tired": "Tired · -{{percent}}% gain",
+    "expecting": "Expecting · cannot train",
     "caughtUp": "At party level · little gain"
   },
   "smith": {
