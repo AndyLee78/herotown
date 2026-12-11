@@ -78,7 +78,14 @@ export function useCallouts(report: DungeonReport) {
     const name = (id?: string) => {
       if (!id) return ''
       const unit = reportRef.current.units.find((entry) => entry.id === id)
-      return unit ? (unit.nameKey ? t(unit.nameKey) : unit.name) : ''
+      if (unit) return unit.nameKey ? t(unit.nameKey) : unit.name
+      // report.units holds the heroes only: enemies are named from the floors,
+      // and summoned ones from the log (2026-12-11, "이(가) 부하를 부른다").
+      const foe = (reportRef.current.floors ?? []).flat().find((entry) => entry.id === id)
+      if (foe) return t(`enemy.${foe.refId}`)
+      const said = reportRef.current.log.find((entry) => entry.params.actorId === id && typeof entry.params.actorKey === 'string')
+      if (said) return t(String(said.params.actorKey))
+      return ''
     }
     // A status on an enemy is good news: green, not purple.
     const onEnemy = callout.key.startsWith('status.') && reportRef.current.units.find((entry) => entry.id === callout.targetId)?.side === 'enemy'
