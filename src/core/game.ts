@@ -2904,7 +2904,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
     return { ...state, notice: 'raidDone' }
   }
   const raidPlan = raid ? raidVariant(state, now) : null
-  const variant = abyssFrom != null ? { floors: abyssFloors(abyssFrom) } : raidPlan ?? nestVariant(state, state.dungeonId)
+  const variant = abyssFrom != null ? { floors: abyssFloors(abyssFrom), descentTicks: endgameRules.abyss.descentTicks } : raidPlan ?? nestVariant(state, state.dungeonId)
   const result = runDungeon(party, state.dungeonId, preset.tactics, battleSeed, carry.taken, variant)
   if (!result.ok) {
     return { ...state, notice: result.error }

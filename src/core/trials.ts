@@ -73,7 +73,8 @@ export function abyssFloors(from: number): DungeonFloor[] {
     const floor = from + index + 1
     const rng = createRng(hashString(`abyss:${floor}`))
     const band = [...rules.bands].reverse().find((entry) => floor >= entry.from) ?? rules.bands[0]!
-    const count = 2 + (floor % 3 === 0 ? 1 : 0)
+    // Floors as full as a dungeon's (2026-12-11; was 2, 3 every third floor).
+    const count = floor % 5 === 0 ? rules.bossFloorMonsters : rules.monstersPerFloor
     const monsters = Array.from({ length: count }, () => rng.pick(band.monsters))
     // Each floor is a share stronger than the one above: the abyss always has a bottom for a party.
     const scale = rules.baseScale * Math.pow(rules.scaleGrowth, floor - 1)

@@ -24,6 +24,8 @@ export function calloutFor(step: ReplayStep, seen?: Set<string>): Callout | null
     case 'clear':
       seen?.clear()
       return null
+    case 'descend':
+      return { key: 'descend', tone: 'status' }
     case 'dot':
       return first(step.targetId, 'poison') ? { key: 'status.poison', tone: 'status', targetId: step.targetId } : null
     case 'burn':

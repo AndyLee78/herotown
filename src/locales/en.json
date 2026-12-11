@@ -2761,6 +2761,7 @@
     "guardian": "{{actor}} revives the party.",
     "floor": "Floor {{floor}}",
     "floorClear": "Floor {{floor}} is clear.",
+    "descend": "The party heads down the stairs, deeper…",
     "attack": "{{actor}} hits {{target}} for {{amount}}.",
     "heal": "{{actor}} heals {{target}} for {{amount}}.",
     "taunt": "{{actor}} taunts the enemy.",
@@ -3847,6 +3848,7 @@
     "full": "All expedition slots are in use"
   },
   "callout": {
+    "descend": "Deeper down…",
     "trap": "Trap sprung!",
     "disarm": "{{actor}} disarms the trap!",
     "status": {

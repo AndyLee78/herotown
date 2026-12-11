@@ -38,6 +38,8 @@ export type ReplayStep =
   | (Base & { type: 'enrage' | 'purge' | 'undying' | 'guardian'; actorId: string })
   | (Base & { type: 'revive'; actorId: string; targetId: string })
   | (Base & { type: 'clear'; floor: number })
+  // The walk down to the next abyss floor (2026-12-11).
+  | (Base & { type: 'descend'; floor: number })
   | (Base & { type: 'retreat' })
   | (Base & { type: 'end'; victory: boolean })
 
@@ -222,6 +224,9 @@ export function buildSteps(report: DungeonReport): ReplayStep[] {
         break
       case 'log.cleanse':
         steps.push({ type: 'cleanse', targetId, log: index, downs: [] })
+        break
+      case 'log.descend':
+        steps.push({ type: 'descend', floor: number(entry, 'floor'), log: index, downs: [] })
         break
       case 'log.floorClear':
         steps.push({ type: 'clear', floor: number(entry, 'floor'), log: index, downs: [] })

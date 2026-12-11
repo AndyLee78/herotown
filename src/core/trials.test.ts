@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { endgameRules, specialDungeons, villageRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
+import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { abyssFloors, abyssShards, settleSpecial, specialBlock, todayElement, trialsLeft } from './trials'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
@@ -77,6 +78,19 @@ describe('the abyss', () => {
     expect(abyssFloors(0)).toEqual(floors)
     expect(endgameRules.abyss.bosses).toContain(floors[4]!.monsters[0])
     expect(abyssFloors(5)[0]!.scale!).toBeGreaterThan(floors[4]!.scale!)
+  })
+
+  it('fills its floors like a dungeon and takes time to walk down between them (2026-12-11)', () => {
+    const floors = abyssFloors(0)
+    expect(floors.slice(0, 4).every((floor) => floor.monsters.length === endgameRules.abyss.monstersPerFloor)).toBe(true)
+    expect(floors[4]!.monsters).toHaveLength(endgameRules.abyss.bossFloorMonsters)
+    const party = [hero('w', 'warrior', 'front'), hero('c', 'cleric', 'back'), hero('a', 'archer', 'back'), hero('m', 'mage', 'back')]
+    const plain = runDungeon(party, 'abyss', DEFAULT_TACTICS, 7, {}, { floors })
+    const walked = runDungeon(party, 'abyss', DEFAULT_TACTICS, 7, {}, { floors, descentTicks: endgameRules.abyss.descentTicks })
+    if (!plain.ok || !walked.ok) throw new Error('run failed')
+    const descents = walked.report.log.filter((entry) => entry.key === 'log.descend').length
+    expect(descents).toBe(Math.min(walked.report.floorsCleared, floors.length - 1))
+    expect(walked.report.ticks).toBe(plain.report.ticks + descents * endgameRules.abyss.descentTicks)
   })
 
   it('pays more for new floors, sets a checkpoint after five, and gives fame every tenth', () => {

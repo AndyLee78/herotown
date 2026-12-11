@@ -20,7 +20,11 @@
   "abyss": {
     "unlockTown": 7,
     "floorsPerRun": 5,
-    "baseScale": 3.1,
+    "_monsters": "Monsters on an abyss floor (2026-12-11, was 2, 3 every third floor; baseScale 3.1 then 2.8 to keep the same depth): monstersPerFloor, bossFloorMonsters on every fifth. descentTicks: battle ticks spent walking down between floors.",
+    "monstersPerFloor": 3,
+    "bossFloorMonsters": 3,
+    "descentTicks": 9,
+    "baseScale": 2.8,
     "shardsFirst": 3,
     "shardsPerFive": 1,
     "shardsRepeat": 1,

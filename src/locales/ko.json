@@ -2761,6 +2761,7 @@
     "guardian": "{{actor}}가 파티를 부활시킵니다.",
     "floor": "{{floor}}층",
     "floorClear": "{{floor}}층을 클리어했다.",
+    "descend": "계단을 따라 더 깊이 내려간다…",
     "attack": "{{actor}} → {{target}}, 피해 {{amount}}",
     "heal": "{{actor}} → {{target}}, 회복 {{amount}}",
     "taunt": "{{actor}}, 도발",
@@ -3847,6 +3848,7 @@
     "full": "출정 칸이 가득 찼다"
   },
   "callout": {
+    "descend": "더 깊이 내려간다…",
     "trap": "함정 발동!",
     "disarm": "{{actor}}, 함정 해제!",
     "status": {

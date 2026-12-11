@@ -158,6 +158,7 @@ const DURATION: Record<ReplayStep['type'], number> = {
   revive: 0.85,
   guardian: 1.0,
   clear: 0.8,
+  descend: 2.4,
   retreat: 1.4,
   end: 0,
 }
@@ -1143,6 +1144,12 @@ export class BattleScene {
         }
         break
       }
+      case 'descend':
+        // Heading down: the depth marker moves on before the next floor (2026-12-11).
+        if (this.themeKind === 'abyss') {
+          this.setFloorLabel(this.abyssFrom + step.floor)
+        }
+        break
       case 'clear':
         for (const fighter of this.fighters.values()) {
           if (fighter.side === 'hero' && fighter.alive && !instant) {

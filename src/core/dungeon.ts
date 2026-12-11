@@ -16,7 +16,8 @@ export const DEFAULT_TACTICS: Tactics = {
 
 // The nest passes this season's lineup and affixes (Docs/depth.md 3d).
 // `raid` carries a raid boss's health pool in and out of the fight (Docs/endgame.md 4c).
-export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool; stopAt?: number }
+// descentTicks: time spent walking down to each next floor (the abyss, 2026-12-11).
+export type DungeonVariant = { floors?: DungeonFloor[]; affixes?: AffixId[]; raid?: RaidPool; stopAt?: number; descentTicks?: number }
 
 // Docs/balance.md "긴장감": ordinary dungeons from tier 4 on bring more elites,
 // heal less between floors and grow tougher floor by floor.
@@ -108,6 +109,11 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
           hero.hp = Math.min(hero.maxHp, Math.round(hero.hp + hero.maxHp * dungeon.betweenHeal))
           hero.dot = 0
         }
+      }
+      // The walk down to the next floor takes a while on the clock (2026-12-11).
+      if (variant.descentTicks) {
+        log.push({ tick: 0, key: 'log.descend', params: { floor: floor + 2 } })
+        ticks += variant.descentTicks
       }
     }
   }
