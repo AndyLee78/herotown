@@ -30,7 +30,7 @@ describe('family bonus', () => {
   it('counts for more with the hall built, and counts retired legends too', () => {
     expect(legendBonus(town(0), 'Stone')).toBe(familyRules.legendPotential)
     expect(legendBonus(town(2), 'Stone')).toBe(legendsRules.legendPotential[1])
-    const veteran = hero('vet', { level: 20, family: 'Stone', age: 60 })
+    const veteran = hero('vet', { level: 30, family: 'Stone', age: 60 })
     const withRetiree = town(1, { retirees: [{ hero: veteran, retiredYear: 1, building: null }] })
     expect(livingLegends(withRetiree).map((entry) => entry.id)).toEqual(['vet'])
     expect(legendBonus(withRetiree, 'Stone')).toBe(2 * legendsRules.legendPotential[0]!)

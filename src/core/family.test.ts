@@ -347,7 +347,7 @@ describe('stage 2b: old age, graves and legends', () => {
   })
 
   it('takes the oldest to the graveyard with their family record, widows the spouse and frees their post', () => {
-    const elder = hero('m', 'male', { age: maxAge, spouseId: 'f', family: 'Aldon', level: 13 })
+    const elder = hero('m', 'male', { age: maxAge, spouseId: 'f', family: 'Aldon', level: familyRules.legendLevel })
     const wife = hero('f', 'female', { age: 60, spouseId: 'm' })
     const retired = hero('r', 'male', { age: maxAge })
     const state = town([elder, wife], {
@@ -448,7 +448,9 @@ describe('review f7fdf88 fixes', () => {
 
   it('ignores clears of dungeons that are no longer in the data when judging legends', () => {
     expect(isLegend(hero('m', 'male', { level: 1, clears: ['retired_dungeon'] }))).toBe(false)
-    expect(isLegend(hero('m', 'male', { level: 1, clears: ['retired_dungeon', 'barrow'] }))).toBe(true)
+    expect(isLegend(hero('m', 'male', { level: 1, clears: ['retired_dungeon', 'sky_ruins'] }))).toBe(true)
+    // Level 30 or a tier-10 clear since 2026-12-11; a barrow clear no longer will do.
+    expect(isLegend(hero('m', 'male', { level: 29, clears: ['barrow'] }))).toBe(false)
   })
 })
 
