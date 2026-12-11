@@ -2,27 +2,34 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Beer } from 'lucide-react'
-import { adRules, adsRemaining, affinityScale, bondOf, bondStage, courtBlock, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, affinityScale, bondOf, bondStage, cheerFor, cheerOf, combatRules, courtBlock, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, lowMorale, matchPicks, partyDrinkers, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel, Window } from './kit'
 import { gameNow } from '../clock'
 import { UiIcon } from './icons'
 
 // A night at the tavern as it was when the cups were raised: who came, and
 // each pair's affinity and stage before (2026-12-10).
-type Night = { ids: string[]; pairs: { a: string; b: string; before: number; stage: BondStage }[] }
+// `comforted`: who drank in low spirits; `party`: the preset fired up (2026-12-11).
+type Night = { ids: string[]; pairs: { a: string; b: string; before: number; stage: BondStage }[]; comforted: string[]; party?: number }
 
 // How long the short scene plays before the results (a tap skips it).
 const SCENE_MS = 2200
 
-export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => void; busy?: boolean; onWatch?: (heroIds: string[]) => void }) {
+export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => void; busy?: boolean; onWatch?: (heroIds: string[], presetId?: string) => void }) {
   const { t, i18n } = useTranslation()
   const [selected, setSelected] = useState<string[]>([])
+  // A whole party drinking together (2026-12-11): its members are picked for it.
+  const [presetId, setPresetId] = useState<string | null>(null)
   const [night, setNight] = useState<Night | null>(null)
   const now = useNow(save.expeditions.length > 0 || save.scout != null || save.drills.length > 0)
   const level = save.buildings.tavern
   const left = gatherLeft(save)
   const adults = save.roster.filter((hero) => !isChild(hero)).map((hero) => ({ hero, busy: heroBusy(save, hero.id) }))
-  const active = selected.filter((id) => adults.some(({ hero, busy }) => hero.id === id && !busy && hero.condition !== 'dead'))
+  const preset = presetId ? save.presets.find((entry) => entry.id === presetId) : undefined
+  const drinkers = preset ? partyDrinkers(save, preset.id) : []
+  const partyBusy = drinkers.some((id) => adults.some(({ hero, busy }) => hero.id === id && busy != null))
+  const active = preset ? drinkers : selected.filter((id) => adults.some(({ hero, busy }) => hero.id === id && !busy && hero.condition !== 'dead'))
+  const maxPeople = preset ? combatRules.maxParty : tavernRules.maxPeople
   const preview = gatherPreview(save, active)
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
   const cost = tavernCost(save)
@@ -35,21 +42,33 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
       setNight(waiting.current.night)
       waiting.current = null
       setSelected([])
+      setPresetId(null)
     }
   }, [lastAt])
   if (level < 1) return <p className="banner">{t('result.noTavern')}</p>
-  const snapshot = (): Night => ({ ids: active, pairs: preview.map(({ a, b }) => ({ a, b, before: bondOf(save, a, b), stage: bondStage(save, a, b) })) })
+  const snapshot = (): Night => ({
+    ids: active,
+    pairs: preview.map(({ a, b }) => ({ a, b, before: bondOf(save, a, b), stage: bondStage(save, a, b) })),
+    comforted: active.filter((id) => adults.some(({ hero }) => hero.id === id && lowMorale(hero))),
+    ...(preset ? { party: save.presets.indexOf(preset) + 1 } : {}),
+  })
   const gather = () => {
     setNight(snapshot())
-    onAction({ type: 'gather', heroIds: active })
+    onAction({ type: 'gather', heroIds: active, ...(preset ? { presetId: preset.id } : {}) })
     setSelected([])
+    setPresetId(null)
   }
   const adsLeft = adsRemaining(save, 'tavern', gameNow())
   const watch = () => {
     waiting.current = { night: snapshot(), at: lastAt }
-    onWatch?.(active)
+    onWatch?.(active, preset?.id)
   }
-  const enough = active.length >= tavernRules.minPeople && save.gold >= cost
+  const enough = active.length >= tavernRules.minPeople && active.length <= maxPeople && !partyBusy && save.gold >= cost
+  const cheer = cheerFor(save)
+  const now0 = gameNow()
+  const picks = matchPicks(save, now0)
+  const nameOf = (id: string) => save.roster.find((hero) => hero.id === id)?.name ?? '?'
+  const pickPair = (ids: string[]) => { setPresetId(null); setSelected(ids) }
   return (
     <div className="column">
       <div className="banner">
@@ -73,12 +92,54 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
         </table>
         <p className="muted">{t('tavern.beyondTrips', { cap: familyRules.tripAffinityCap })}</p>
       </details>
-      <p className="muted">{t('tavern.choose', { min: tavernRules.minPeople, max: tavernRules.maxPeople })} <b>{active.length}/{tavernRules.maxPeople}</b></p>
+      {/* A party round: the whole party drinks and fires up for its next trips (2026-12-11). */}
+      <div className="card tavern-party">
+        <h3>{t('tavern.party.title')}</h3>
+        <p className="muted small">{t('tavern.party.hint', { power: Math.round(cheer.power * 100), trips: cheer.trips })}</p>
+        <span className="chips">
+          {save.presets.map((entry, index) => {
+            const fired = cheerOf(save, entry.id)
+            const count = partyDrinkers(save, entry.id).length
+            // Empty or one-hero parties cannot drink together, so they are left out.
+            if (count < tavernRules.minPeople) return null
+            return <button type="button" key={entry.id} aria-pressed={presetId === entry.id}
+              className={presetId === entry.id ? 'btn small gold' : 'btn small'} onClick={() => { setPresetId(presetId === entry.id ? null : entry.id); setSelected([]) }}>
+              {t('battle.preset', { number: index + 1 })} · {count}{fired ? ` · ${t('tavern.party.fired', { trips: fired.trips })}` : ''}
+            </button>
+          })}
+        </span>
+        {preset && partyBusy ? <p className="muted small">{t('tavern.party.busy')}</p> : null}
+      </div>
+      {/* The pairs most likely to have a strong child (2026-12-11). */}
+      {picks.length ? (
+        <div className="card tavern-picks">
+          <h3>{t('tavern.match.title')}</h3>
+          <p className="muted small">{t('tavern.match.hint')}</p>
+          <ul className="plain column">
+            {picks.map((pick) => {
+              const busyPair = [pick.manId, pick.womanId].some((id) => adults.some(({ hero, busy }) => hero.id === id && (busy != null || hero.condition === 'dead')))
+              const { forecast } = pick
+              return <li key={`${pick.manId}|${pick.womanId}`} className="line wrap">
+                <strong>{nameOf(pick.manId)} ♥ {nameOf(pick.womanId)}</strong>
+                <span className="chips">
+                  <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>
+                  {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: Math.round(forecast.bloodClass.chance * 100) })}</Chip> : null}
+                  {forecast.gifts.slice(0, 1).map((entry) => <Chip key={entry.gift} tone="warn">{t('tavern.match.gift', { chance: Math.round(entry.chance * 100) })}</Chip>)}
+                  <Chip tone="info">{t('tavern.match.affinity', { value: Math.round(bondOf(save, pick.manId, pick.womanId)) })}</Chip>
+                </span>
+                <button type="button" className="btn small" disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{t('tavern.match.pick')}</button>
+              </li>
+            })}
+          </ul>
+        </div>
+      ) : null}
+      <p className="muted">{preset ? t('tavern.party.chosen', { number: save.presets.indexOf(preset) + 1 }) : t('tavern.choose', { min: tavernRules.minPeople, max: tavernRules.maxPeople })} <b>{active.length}/{maxPeople}</b></p>
       {/* Small cards in a grid instead of one wide row each (2026-12-10). */}
       <div className="tavern-list">
         {adults.map(({ hero, busy }) => {
-          const checked = active.includes(hero.id)
-          const unavailable = busy != null || hero.condition === 'dead'
+          const checked = active.includes(hero.id) || (preset != null && drinkers.includes(hero.id))
+          const unavailable = busy != null || hero.condition === 'dead' || preset != null
+          const sad = lowMorale(hero)
           const reason = busy ? t(`tavern.busy.${busy.kind}`, { time: waitLabel(busy.until - now) }) : unavailable ? t('condition.dead') : ''
           return <button key={hero.id} type="button" aria-pressed={checked} className={checked ? 'tavern-pick selected' : 'tavern-pick'}
             disabled={unavailable || (!checked && active.length >= tavernRules.maxPeople)} title={reason || undefined}
@@ -87,6 +148,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
             <span className="tavern-pick-body">
               <strong>{hero.name}</strong>
               <span className="muted">{reason || `${t(`gender.${hero.gender}`)} · ${t(`personality.names.${personalityOf(hero)}`)}`}</span>
+              {sad && !busy ? <span className="small tavern-sad">{t('tavern.comfort.mark')}</span> : null}
             </span>
           </button>
         })}
@@ -178,6 +240,8 @@ function NightWindow({ save, night, onClose }: { save: GameState; night: Night; 
               </li>
             ))}
           </ul>
+          {night.party ? <p className="tavern-fired">{t('tavern.nightFired', { number: night.party, power: Math.round(cheerFor(save).power * 100), trips: cheerFor(save).trips })}</p> : null}
+          {night.comforted.length ? <p>{t('tavern.nightComforted', { names: night.comforted.map(name).join(', '), value: tavernRules.comfort })}</p> : null}
           <p className="muted small">{t('tavern.night.mood', { fatigue: tavernRules.fatigue })}</p>
           <button type="button" className="btn primary" onClick={onClose}>{t('tavern.night.ok')}</button>
         </div>

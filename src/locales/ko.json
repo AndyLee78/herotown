@@ -168,6 +168,11 @@
     "withdraw": "꺼내기"
   },
   "tavern": {
+    "party": {"title": "파티 술자리 · 의기투합", "hint": "파티 하나가 함께 마시면 다음 원정 {{trips}}번 동안 공격·방어 +{{power}}%다. 새로 열면 다시 채워진다(겹치지 않음).", "fired": "의기투합 {{trips}}번", "busy": "바쁜 파티원이 있어 지금은 열 수 없다.", "chosen": "파티 {{number}} 모두 함께 마신다."},
+    "match": {"title": "좋은 짝 추천", "hint": "함께 자식을 두면 강한 아이가 나올 가능성이 높은 미혼 짝이다.", "gift": "재능 {{chance}}%", "affinity": "호감도 {{value}}", "pick": "이 둘로 술자리"},
+    "comfort": {"mark": "상심 · 위로주 효과"},
+    "nightFired": "파티 {{number}} 의기투합! 다음 원정 {{trips}}번 동안 공격·방어 +{{power}}%",
+    "nightComforted": "{{names}}: 술잔을 나누며 마음을 추슬렀다(사기 +{{value}}).",
     "left": "이번 계절 남은 술자리 {{left}}/{{total}}",
     "level": "레벨",
     "sessions": "술자리",

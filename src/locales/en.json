@@ -168,6 +168,11 @@
     "withdraw": "Take out"
   },
   "tavern": {
+    "party": {"title": "Party round · Fired up", "hint": "When a whole party drinks together, its next {{trips}} trips fight with attack and defense +{{power}}%. A new round refills it (no stacking).", "fired": "Fired up ×{{trips}}", "busy": "A member is busy, so not now.", "chosen": "All of party {{number}} drinks together."},
+    "match": {"title": "Promising matches", "hint": "Singles most likely to have a strong child together.", "gift": "Gift {{chance}}%", "affinity": "Affinity {{value}}", "pick": "Drink with these two"},
+    "comfort": {"mark": "Grieving · a drink will comfort"},
+    "nightFired": "Party {{number}} is fired up! Next {{trips}} trips: attack and defense +{{power}}%",
+    "nightComforted": "{{names}} found comfort over a drink (morale +{{value}}).",
     "left": "Rounds left this season {{left}}/{{total}}",
     "level": "Level",
     "sessions": "Rounds",

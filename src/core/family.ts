@@ -4,7 +4,7 @@ import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
 import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
 import { growthRules, POTENTIAL_MAX } from './growth'
-import { aptitudeFor, aptitudeOf, createHero, distinctNames, rollGift, roundAptitude, takenNames, withGiftPotentials } from './hero'
+import { aptitudeFor, aptitudeOf, createHero, distinctNames, isChild, rollGift, roundAptitude, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
 import { giftStageOf } from './skills'
 import { affinityScale, feel, inheritPersonality, partyFit } from './personality'
@@ -619,6 +619,29 @@ export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast
   const viaSide = !viaMain && blood.side && blood.side.level >= need ? bloodClassFor({ side: blood.side }, mother, father) : undefined
   const bloodClass = viaMain ? { classId: viaMain, chance: mainOdds * bloodRules.classChance } : viaSide ? { classId: viaSide, chance: blood.sideChance * bloodRules.classChance } : undefined
   return { blood, potential: [low, high], ...(bloodClass ? { bloodClass } : {}), gifts: forecastGift(mother, father) }
+}
+
+// The singles most likely to have a strong child (2026-12-11), for the
+// tavern: the child's likely potential, plus its chances at a bloodline class,
+// a gift and a stronger line. Only pairs who may court and still have children.
+export type MatchPick = { manId: string; womanId: string; score: number; forecast: ChildForecast }
+export function matchPicks(state: GameState, now: number, count = 3): MatchPick[] {
+  const singles = state.roster.filter((hero) => hero.condition !== 'dead' && !isChild(hero))
+  const women = singles.filter((hero) => hero.gender === 'female' && hero.age <= familyRules.maxMotherAge)
+  const men = singles.filter((hero) => hero.gender === 'male' && hero.age <= familyRules.maxFatherAge)
+  const picks: MatchPick[] = []
+  for (const woman of women) {
+    for (const man of men) {
+      if (!canCourt(man, woman, now)) continue
+      const forecast = forecastChild(state, woman, man)
+      const potential = (forecast.potential[0] + forecast.potential[1]) / 2
+      const line = forecast.blood.main ? forecast.blood.main.level + forecast.blood.raise : 0
+      const gifts = forecast.gifts.reduce((sum, entry) => sum + entry.chance * entry.stage, 0)
+      const score = potential + 20 * (forecast.bloodClass?.chance ?? 0) + 10 * gifts + 5 * line
+      picks.push({ manId: man.id, womanId: woman.id, score, forecast })
+    }
+  }
+  return picks.sort((a, b) => b.score - a.score || a.manId.localeCompare(b.manId) || a.womanId.localeCompare(b.womanId)).slice(0, count)
 }
 
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {

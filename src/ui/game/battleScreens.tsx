@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { PartyHousePerks } from './houseScreens'
 import { useTranslation } from 'react-i18next'
-import { autoStatus,
+import { cheerOf, autoStatus,
   POTION_IDS,
   alchemyRules,
   canDeploy,
@@ -692,6 +692,8 @@ export function Prep({
             >
               <span className="preset-top">
                 <strong>{t('battle.preset', { number: index + 1 })}</strong>
+                {/* Fired up at the tavern for its next trips (2026-12-11). */}
+                {cheerOf(save, entry.id) ? <span className="preset-cheer" title={t('tavern.party.title')}>🍺{cheerOf(save, entry.id)!.trips}</span> : null}
                 <span className="power">⚔ {power}</span>
               </span>
               <span className="preset-faces">

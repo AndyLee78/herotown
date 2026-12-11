@@ -611,7 +611,7 @@ export function App() {
     setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow() }) : current))
   }
 
-  const watchAd = (placement: AdPlacement, heroId?: string, heroIds?: string[]) => {
+  const watchAd = (placement: AdPlacement, heroId?: string, heroIds?: string[], presetId?: string) => {
     if (adBusy) {
       return
     }
@@ -619,7 +619,7 @@ export function App() {
     void rewardedAds.showRewarded(placement).then((result) => {
       setAdBusy(false)
       if (result === 'rewarded') {
-        apply({ type: 'adReward', placement, now: gameNow(), ...(heroId ? { heroId } : {}), ...(heroIds ? { heroIds } : {}) })
+        apply({ type: 'adReward', placement, now: gameNow(), ...(heroId ? { heroId } : {}), ...(heroIds ? { heroIds } : {}), ...(presetId ? { presetId } : {}) })
       }
     })
   }
@@ -917,7 +917,7 @@ export function App() {
           {screen === 'school' ? <School save={save} onAction={apply} /> : null}
           {screen === 'guild' ? <Guild save={save} onAction={apply} /> : null}
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}
-          {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={(heroIds) => watchAd('tavern', undefined, heroIds)} /> : null}
+          {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={(heroIds, presetId) => watchAd('tavern', undefined, heroIds, presetId)} /> : null}
           {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
           {screen === 'legends' ? <Legends save={save} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}

@@ -9,7 +9,8 @@ import { bequeathed, heirloomBonus, heirloomMods, isHeir } from './heirloom'
 import { createHero } from './hero'
 import { moraleOf } from './morale'
 import { affinityScale } from './personality'
-import { festivalScale, gatherLeft, gatherPreview } from './tavern'
+import { cheerFor, cheerOf, festivalScale, gatherLeft, gatherPreview, spendCheer, withCheer } from './tavern'
+import { matchPicks } from './family'
 import type { Hero, PersonalityId } from './types'
 import { openAll } from './unlocks'
 
@@ -227,5 +228,67 @@ describe('review 161d1d1 fixes', () => {
     const first = state.tavern!.last!.at
     state = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
     expect(state.tavern!.last!.at).toBeGreaterThan(first)
+  })
+})
+
+// 2026-12-11: comfort drinks, party rounds and promising matches.
+describe('the tavern as a reason to visit', () => {
+  it('comforts a hero in low spirits far more than a merry one', () => {
+    const state = town([hero('a', 'timid', { morale: moraleRules.low - 5 }), hero('b', 'timid', { morale: moraleRules.base })])
+    const next = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
+    const lift = (id: string) => moraleOf(next.roster.find((entry) => entry.id === id)!) - moraleOf(state.roster.find((entry) => entry.id === id)!)
+    expect(lift('a')).toBeGreaterThan(lift('b') * 3)
+    expect(lift('a')).toBeGreaterThanOrEqual(tavernRules.comfort * 0.5)
+  })
+
+  it('fires up a whole party for its next trips, refreshes without stacking and wears off', () => {
+    const roster = [hero('a'), hero('b'), hero('c'), hero('d')]
+    const base = town(roster, 2)
+    const presets = [{ ...base.presets[0]!, slots: roster.map((entry) => ({ id: entry.id, row: 'front' as const })) }, ...base.presets.slice(1)]
+    const state = { ...base, presets }
+    const id = presets[0]!.id
+    let next = reduce(state, { type: 'gather', heroIds: [], presetId: id })
+    expect(next.notice).toBeNull()
+    expect(cheerOf(next, id)).toEqual(cheerFor(next))
+    for (const entry of ['a', 'b', 'c', 'd']) expect(next.roster.find((h) => h.id === entry)!.fatigue).toBe(tavernRules.fatigue)
+    // Members fight harder while fired up.
+    const [member] = withCheer(next, id, [{ hero: roster[0]!, row: 'front' }])
+    const plain = createHeroUnit({ hero: roster[0]!, row: 'front' }, 0)
+    const fired = createHeroUnit(member!, 0)
+    expect(fired.attack).toBeCloseTo(plain.attack * (1 + cheerFor(next).power))
+    expect(fired.defense).toBeCloseTo(plain.defense * (1 + cheerFor(next).power))
+    // Each departure uses a trip; a new round refills, never stacks.
+    next = spendCheer(next, id)
+    expect(cheerOf(next, id)!.trips).toBe(cheerFor(next).trips - 1)
+    next = reduce(next, { type: 'gather', heroIds: [], presetId: id })
+    expect(cheerOf(next, id)!.trips).toBe(cheerFor(next).trips)
+    for (let trip = 0; trip < cheerFor(next).trips; trip += 1) next = spendCheer(next, id)
+    expect(cheerOf(next, id)).toBeNull()
+    // Busy members keep the party home.
+    expect(reduce({ ...state, drills: [{ heroId: 'a', endsAt: now + 1e7 } as never] }, { type: 'gather', heroIds: [], presetId: id }).notice).toBe('busyHero')
+  })
+
+  it('keeps cheers through a save', () => {
+    const roster = [hero('a'), hero('b')]
+    const base = town(roster)
+    const state = { ...base, presets: [{ ...base.presets[0]!, slots: roster.map((entry) => ({ id: entry.id, row: 'front' as const })) }] }
+    const next = reduce(state, { type: 'gather', heroIds: [], presetId: state.presets[0]!.id })
+    expect(migrate(JSON.parse(JSON.stringify(next)), now).tavern?.cheers).toEqual(next.tavern?.cheers)
+  })
+
+  it('recommends the singles most likely to have a strong child', () => {
+    const strong = { str: 30, agi: 30, vit: 30, int: 30, wil: 30, wis: 30 }
+    const roster = [
+      hero('m1', 'timid', { potential: 90, potentials: strong }),
+      hero('m2', 'timid', { potential: 40 }),
+      { ...hero('f1', 'timid', { potential: 85, potentials: strong }), gender: 'female' as const },
+      { ...hero('f2', 'timid', { potential: 30 }), gender: 'female' as const },
+    ]
+    const picks = matchPicks(town(roster), now, 4)
+    expect(picks[0]).toMatchObject({ manId: 'm1', womanId: 'f1' })
+    expect(picks.at(-1)).toMatchObject({ manId: 'm2', womanId: 'f2' })
+    // Married heroes are not suggested.
+    const wed = roster.map((entry) => (entry.id === 'm1' ? { ...entry, spouseId: 'x' } : entry))
+    expect(matchPicks(town(wed), now).some((pick) => pick.manId === 'm1')).toBe(false)
   })
 })

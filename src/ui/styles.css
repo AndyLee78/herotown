@@ -3555,6 +3555,9 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .tavern-pick .portrait { width: 32px; height: 32px; flex: none; }
 .tavern-pick.selected { border-color: var(--gold, #c99a2e); background: #fff3d1; }
 .tavern-pick:disabled { opacity: 0.5; cursor: default; }
+.tavern-pick.selected:disabled { opacity: 1; }
+.tavern-sad { display: block; color: #b35a2a; }
+.tavern-fired { color: var(--good, #2f8a4a); font-weight: 600; }
 .tavern-pick-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .tavern-pick-body strong, .tavern-pick-body .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tavern-pick-body .muted { font-size: 0.72rem; }

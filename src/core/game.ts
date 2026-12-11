@@ -17,7 +17,7 @@ import { cheer, driftMorale, lowMorale, moraleOf, mourn } from './morale'
 import { arrive, interview, type Interviews } from './scouting'
 import { enroll, graduate, teachSeason, unenroll } from './school'
 import { afterTrip, benchAtDeparture, feel } from './personality'
-import { festivalScale, gather, gatherLeft, type TavernState } from './tavern'
+import { festivalScale, gather, gatherLeft, spendCheer, withCheer, type Cheer, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
@@ -556,7 +556,7 @@ export type GameAction =
   | { type: 'lockSeed'; locked: boolean }
   | { type: 'setSeed'; seed: number }
   | { type: 'reset'; now: number }
-  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string; heroIds?: string[] }
+  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string; heroIds?: string[]; presetId?: string }
   | { type: 'cancelDrill'; heroId: string }
   | { type: 'repeatDrill'; heroId: string; on: boolean }
   | { type: 'claimGuide' }
@@ -598,7 +598,7 @@ export type GameAction =
   | { type: 'sellPotion'; potionId: PotionId; count: number }
   | { type: 'buyOffer'; offerId: string }
   | { type: 'specialOrder'; item: OrderItem }
-  | { type: 'gather'; heroIds: string[] }
+  | { type: 'gather'; heroIds: string[]; presetId?: string }
   | { type: 'bequeath'; retireeId: string; gearId: string; toId: string | null }
   | { type: 'promote' }
   | { type: 'defend'; presetIds: string[]; front?: 'a' | 'b' }
@@ -1179,7 +1179,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return unshrine(state, action.gearId)
   }
   if (action.type === 'gather') {
-    return gather(state, action.heroIds, busyHeroIds(state))
+    return gather(state, action.heroIds, busyHeroIds(state), false, action.presetId)
   }
   if (action.type === 'bequeath') {
     return bequeath(state, action.retireeId, action.gearId, action.toId, busyHeroIds(state))
@@ -1350,7 +1350,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return declineProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
   }
   if (action.type === 'adReward') {
-    return grantAdReward(state, action.placement, action.now, action.heroId, action.heroIds)
+    return grantAdReward(state, action.placement, action.now, action.heroId, action.heroIds, action.presetId)
   }
   return freshState(state.seed, action.now)
 }
@@ -1623,12 +1623,12 @@ function readAds(value: unknown, now: number): AdUses {
   }
 }
 
-function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[]): GameState {
+function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[], presetId?: string): GameState {
   const dated = state.ads.date === localDateKey(now) ? state : { ...state, ads: emptyAds(now) }
   if (dated.ads.counts[placement] >= adRules[placement].daily) {
     return { ...dated, notice: 'adLimit' }
   }
-  const rewarded = applyAdReward(dated, placement, now, heroId, heroIds)
+  const rewarded = applyAdReward(dated, placement, now, heroId, heroIds, presetId)
   if (rewarded.notice) {
     return rewarded
   }
@@ -1641,7 +1641,7 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number, he
   }
 }
 
-function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[]): GameState {
+function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[], presetId?: string): GameState {
   // An ad fills the hot spring's soaks for the day again once they are spent (2026-12-10).
   if (placement === 'spring') {
     if (state.buildings.spring < 1 || soaksLeft(state, now) > 0) {
@@ -1654,7 +1654,7 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     if (gatherLeft(state) > 0) {
       return { ...state, notice: 'missing' }
     }
-    return gather(state, heroIds ?? [], busyHeroIds(state), true)
+    return gather(state, heroIds ?? [], busyHeroIds(state), true, presetId)
   }
   // With a full roster, new visitors come only for an ad (Docs/growth.md).
   if (placement === 'inn') {
@@ -2124,7 +2124,7 @@ function autoMembers(state: GameState, presetId = state.presetId, details?: Abse
   if (members.length === 0 || front > combatRules.frontRowSize || members.length - front > combatRules.backRowSize) {
     return []
   }
-  return withCaptain(withBonds(state, members), presetById(state, presetId)?.captainId)
+  return withCheer(state, presetId, withCaptain(withBonds(state, members), presetById(state, presetId)?.captainId))
 }
 
 // The captain, if in the party, lifts everyone a little (Docs/growth.md).
@@ -2377,6 +2377,7 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
   if (!result.ok) {
     return next
   }
+  next = spendCheer(next, presetId)
   next = { ...next, potions: returnSupplies(carry.stock, carry.taken, result.report.potionsUsed) }
   // Auto runs only repeat cleared dungeons, so they earn a share of the
   // repeat reward and always less than sending the party by hand.
@@ -2874,7 +2875,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
     return { ...state, notice: 'slotsFull' }
   }
   // Heroes who cannot go (dead, too young) stay home; the rest of the party still leaves.
-  const party = withCaptain(
+  const party = withCheer(state, presetId, withCaptain(
     withBonds(
       state,
       preset.slots.flatMap((slot) => {
@@ -2883,7 +2884,7 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
       }),
     ),
     preset.captainId,
-  )
+  ))
   // A fallen hero still in the party is left behind: ask first, so a
   // party is never sent out short without the player knowing (2026-12-01).
   const fallen = preset.slots.some((slot) => state.roster.find((entry) => entry.id === slot.id)?.condition === 'dead')
@@ -2946,7 +2947,8 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   // Friends left at home notice who went without them (Docs/personality.md).
   const spent = dungeon.special === 'weekday' ? spendTrial(state, now) : dungeon.special === 'event' ? spendEvent(state) : raid ? { ...state, raid } : state
   const benched = benchAtDeparture(spent, expedition.heroIds, away)
-  return { ...benched, notice: null, potions: carry.stock, expeditionNonce: state.expeditionNonce + 1, expeditions: [...state.expeditions, expedition] }
+  // A fired-up party uses one of its cheered trips (2026-12-11).
+  return spendCheer({ ...benched, notice: null, potions: carry.stock, expeditionNonce: state.expeditionNonce + 1, expeditions: [...state.expeditions, expedition] }, presetId)
 }
 
 function returnExpeditions(state: GameState, now: number, returned: AbsenceReport['returned']): GameState {
@@ -4210,7 +4212,11 @@ function readTavern(value: unknown): TavernState | null {
     return null
   }
   const last = record.last && Array.isArray(record.last.heroIds) && typeof record.last.at === 'number' ? { heroIds: record.last.heroIds.filter((id): id is string => typeof id === 'string'), at: record.last.at } : undefined
-  return { season: record.season, used: record.used, ...(last ? { last } : {}) }
+  const cheers: Record<string, Cheer> = {}
+  for (const [id, cheer] of Object.entries(record.cheers && typeof record.cheers === 'object' ? record.cheers : {})) {
+    if (cheer && typeof cheer.trips === 'number' && cheer.trips > 0 && typeof cheer.power === 'number') cheers[id] = { trips: Math.floor(cheer.trips), power: cheer.power }
+  }
+  return { season: record.season, used: record.used, ...(last ? { last } : {}), ...(Object.keys(cheers).length ? { cheers } : {}) }
 }
 
 function readMarket(value: unknown, now: number): Market {
