@@ -51,7 +51,7 @@ import { charmRest, festivalCharm, neighbourBonus } from './charm'
 import { chooseTrail, rollTrail, settleTrail, type TripTrail } from './trail'
 import { advanceQuests, deliverQuest } from './quests'
 import { closeChapter, readChapter, type ChapterLog } from './chapters'
-import { finishBaths, readBaths, readSoaks, soak, soaksLeft, springRest, type Bath, type Soaks } from './spring'
+import { finishBaths, readBaths, readSoaks, rushSoak, soak, soaksLeft, springRest, type Bath, type Soaks } from './spring'
 import { forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
 import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
@@ -501,6 +501,7 @@ export type GameAction =
   | { type: 'learn'; id: string; skillId: string }
   | { type: 'treat'; id: string; now: number }
   | { type: 'soak'; id: string; now: number }
+  | { type: 'rushSoak'; id: string }
   | { type: 'revive'; id: string; now: number }
   | { type: 'dismiss'; id: string; heirId?: string }
   | { type: 'craft'; recipeId: string; gearType?: GearType; forHeroId?: string; now: number }
@@ -860,6 +861,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'soak') {
     return soak(state, action.id, action.now, busyHeroIds(state))
+  }
+  if (action.type === 'rushSoak') {
+    return rushSoak(state, action.id, busyHeroIds(state))
   }
   if (action.type === 'revive') {
     return startRevive(state, action.id, action.now)

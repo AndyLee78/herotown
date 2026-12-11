@@ -5,5 +5,7 @@
   "soakAmount": [40, 50, 60, 70],
   "soakMinutes": [15, 12, 8, 5],
   "soakCost": { "gold": 40, "herb": 3 },
+  "_rush": "A rush bath (2026-12-11): any free tired hero sheds all fatigue at once for rushCost, without a seat or a soak of the day.",
+  "rushCost": { "gold": 400, "herb": 20 },
   "capacity": 10
 }

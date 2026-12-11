@@ -85,6 +85,27 @@ export function soak(state: GameState, heroId: string, now: number, busy: Readon
   }
 }
 
+export function rushCost(): { gold: number; herb: number } {
+  return springRules.rushCost
+}
+
+// A rush bath (2026-12-11): very dear in gold and herbs, but all of a free
+// hero's fatigue goes at once, with no seat taken and no soak of the day used.
+export function rushSoak(state: GameState, heroId: string, busy: ReadonlySet<string> = new Set()): GameState {
+  if (state.buildings.spring < 1) return { ...state, notice: 'noSpring' }
+  if (!canSoak(state, heroId, busy)) return { ...state, notice: 'missing' }
+  const cost = rushCost()
+  if (state.gold < cost.gold || state.materials.herb < cost.herb) return { ...state, notice: 'resources' }
+  return {
+    ...state,
+    notice: null,
+    gold: state.gold - cost.gold,
+    materials: { ...state.materials, herb: state.materials.herb - cost.herb },
+    roster: state.roster.map((hero) =>
+      hero.id !== heroId ? hero : hero.condition === 'fatigued' ? { ...hero, fatigue: 0, condition: 'healthy', recoverAt: undefined } : { ...hero, fatigue: 0 }),
+  }
+}
+
 // Soaks over by `until` take their fatigue away; a hero who left town in the
 // meantime just leaves the water.
 export function finishBaths(state: GameState, until: number): GameState {

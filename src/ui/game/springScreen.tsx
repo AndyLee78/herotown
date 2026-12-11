@@ -1,7 +1,7 @@
 // The hot spring screen (Docs/spring.md): who is in the water now, who is
 // tired, and a soak for one of them at a time.
 import { useTranslation } from 'react-i18next'
-import { adRules, adsRemaining, busyHeroIds, canSoak, isChild, lifeRules, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springCapacity, springFull, springRest, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, busyHeroIds, canSoak, isChild, lifeRules, rushCost, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springCapacity, springFull, springRest, type GameAction, type GameState, type Hero } from '../../core'
 import { gameNow } from '../clock'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel } from './kit'
 import { heroParties, PartyChips } from './heroParty'
@@ -15,6 +15,9 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
   const full = springFull(save)
   const cost = soakCost()
   const poor = save.gold < cost.gold || save.materials.herb < cost.herb
+  // A rush bath clears all fatigue at once, very dear (2026-12-11).
+  const rush = rushCost()
+  const rushPoor = save.gold < rush.gold || save.materials.herb < rush.herb
   const amount = soakAmount(save)
   const away = new Set(save.expeditions.flatMap((trip) => trip.heroIds))
   if (save.scout) away.add(save.scout.heroId)
@@ -61,6 +64,9 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
       ) : null}
       {full ? <p className="banner">{t('spring.full')}</p> : null}
       <p className="muted">{t('spring.hint')}</p>
+      <p className="muted small spring-rush-hint">
+        {t('spring.rushHint')} <Res kind="gold" amount={rush.gold} light /> <Res kind="herb" amount={rush.herb} light />
+      </p>
       {baths.length ? (
         <section className="column">
           <h3>{t('spring.soakingTitle', { count: baths.length, total: springCapacity() })}</h3>
@@ -108,6 +114,10 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
                     <button type="button" className="btn primary small" disabled={!canSoak(save, hero.id, busy) || left < 1 || full || poor}
                       onClick={() => onAction({ type: 'soak', id: hero.id, now: gameNow() })}>
                       {t('spring.soak')}
+                    </button>
+                    <button type="button" className="btn gold small" disabled={!canSoak(save, hero.id, busy) || rushPoor}
+                      title={t('spring.rushHint')} onClick={() => onAction({ type: 'rushSoak', id: hero.id })}>
+                      {t('spring.rush')}
                     </button>
                   </div>
                 )

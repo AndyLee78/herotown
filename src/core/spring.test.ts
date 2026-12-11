@@ -39,6 +39,20 @@ describe('hot spring', () => {
     expect(soaksLeft(next, now)).toBe(springRules.soaksPerDay[0]! - 1)
   })
 
+  it('clears all fatigue at once with a dear rush bath, without a seat or a soak (2026-12-11)', () => {
+    const state = town(1, [hero('a', { fatigue: 90, condition: 'fatigued' })], { gold: 1000, soaks: { day: localDateKey(now), used: springRules.soaksPerDay[0]! } })
+    const next = reduce(state, { type: 'rushSoak', id: 'a' })
+    expect(next.notice).toBeNull()
+    expect(next.roster[0]!.fatigue).toBe(0)
+    expect(next.roster[0]!.condition).toBe('healthy')
+    expect(next.baths ?? []).toEqual([])
+    expect(next.gold).toBe(1000 - springRules.rushCost.gold)
+    expect(next.materials.herb).toBe(50 - springRules.rushCost.herb)
+    // Short of herbs, or with no spring, nothing happens.
+    expect(reduce({ ...state, materials: { ...state.materials, herb: springRules.rushCost.herb - 1 } }, { type: 'rushSoak', id: 'a' }).notice).toBe('resources')
+    expect(reduce({ ...state, buildings: { ...state.buildings, spring: 0 } }, { type: 'rushSoak', id: 'a' }).notice).toBe('noSpring')
+  })
+
   it('stops at the day\'s soaks and refills the next day', () => {
     expect(soaksPerDay(town(1, []))).toBe(7)
     expect(soaksPerDay(town(4, []))).toBe(10)
