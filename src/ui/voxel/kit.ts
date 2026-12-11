@@ -142,6 +142,7 @@ const BADGE_LOOK: Record<string, { fill: string; glyph: string; ink: string }> =
   deliver: { fill: '#7cc4f2', glyph: '✉', ink: '#103a57' },
   done: { fill: '#79c779', glyph: '✓', ink: '#123d12' },
   noRoad: { fill: '#e0533d', glyph: '✕', ink: '#ffffff' },
+  treat: { fill: '#fde2df', glyph: '✚', ink: '#d6453a' },
 }
 
 export function makeBadge(kind: string, count = 0, height = 1.35): THREE.Sprite {

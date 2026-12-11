@@ -682,6 +682,10 @@ export function App() {
   if (save.scout) {
     away.add(save.scout.heroId)
   }
+  // Heroes being treated at the temple stay inside (2026-12-11).
+  for (const hero of save.roster) {
+    if (hero.treatAt != null) away.add(hero.id)
+  }
   const readyAchievements = achievementProgress(save, townLevelOf(save).level).filter(({ ready }) => ready).length
   // What the town badge counts, said in words (2026-11-30).
   const townBadgeLabel = [

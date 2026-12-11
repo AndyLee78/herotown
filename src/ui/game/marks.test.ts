@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { freshState, type GameState } from '../../core/game'
 import { openAll } from '../../core/unlocks'
+import { createHero } from '../../core/hero'
 import { buildingMarks, finishedWork } from './marks'
 
 // Icons above buildings (Docs/layout.md 5C).
@@ -38,6 +39,15 @@ describe('building icons', () => {
     expect(marks.school).toBeUndefined()
     expect(marks.fountain?.kind).toBe('wish')
     expect(marks.fountain?.count).toBeGreaterThan(0)
+  })
+
+  it('shows a treatment sign over the temple while heroes are treated or raised (2026-12-11)', () => {
+    const base = town()
+    const state = { ...base, buildings: { ...base.buildings, temple: 1 } }
+    expect(buildingMarks(state, now, []).temple).toBeUndefined()
+    const hero = (id: string) => createHero({ id, name: id, gender: 'female', classId: 'warrior', age: 25, potentials: { str: 10, agi: 10, vit: 10, int: 10, wil: 10, wis: 10 }, personality: 'timid' })
+    const roster = [{ ...hero('a'), treatAt: now + 60_000 }, { ...hero('b'), condition: 'dead' as const, deaths: 1, resurrectAt: now + 60_000 }, hero('c')]
+    expect(buildingMarks({ ...state, roster }, now, []).temple).toEqual({ kind: 'treat', count: 2 })
   })
 
   it('shows nothing for a fountain the chain has not opened', () => {
