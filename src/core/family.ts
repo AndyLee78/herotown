@@ -309,6 +309,14 @@ export function turnSeason(state: GameState, now: number, events: FamilyEvents):
   return next
 }
 
+// Halfway through a season heroes may propose too: with a season a real day
+// long and offline time capped at half a day, proposals came too seldom
+// (2026-12-11). Only proposals: bonds and births stay with the season turn.
+export function midSeason(state: GameState, now: number, events: FamilyEvents): GameState {
+  const rng = familyRng(state)
+  return raiseProposals({ ...state, familyNonce: state.familyNonce + 1 }, rng, now, events)
+}
+
 function growTogether(state: GameState): GameState {
   // Neighbours mingle more with a tavern in town (Docs/tavern.md).
   const amount = familyRules.affinityPerSeason + state.buildings.house * familyRules.affinityPerHouseLevel + mingle(state)

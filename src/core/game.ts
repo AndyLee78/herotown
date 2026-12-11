@@ -40,7 +40,7 @@ import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type Lo
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
-import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, midSeason, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1425,6 +1425,9 @@ function advance(state: GameState, now: number, live = false): GameState {
       // A season of lessons at the school (Docs/school.md).
       next = teachSeason(next)
     }
+    for (let halves = midSeasonsBetween(before, next.calendar); halves > 0; halves -= 1) {
+      next = midSeason(next, until, family)
+    }
     // The old may pass away when a year turns, after everyone has aged.
     for (let years = next.calendar.year - before.year; years > 0; years -= 1) {
       next = passAway(next, family, until)
@@ -1739,6 +1742,17 @@ function stampVisitors(heroes: Hero[], now: number): Hero[] {
 
 function seasonsBetween(from: Calendar, to: Calendar): number {
   return to.year * timeRules.seasons.length + seasonIndex(to.season) - (from.year * timeRules.seasons.length + seasonIndex(from.season))
+}
+
+// How many season midpoints the calendar passed (2026-12-11).
+function midSeasonsBetween(from: Calendar, to: Calendar): number {
+  const half = timeRules.seasonMs / 2
+  const halves = (calendar: Calendar) => (calendar.year * timeRules.seasons.length + seasonIndex(calendar.season)) * 2 + (calendar.intoSeasonMs >= half ? 1 : 0)
+  let count = 0
+  for (let mark = halves(from) + 1; mark <= halves(to); mark += 1) {
+    if (mark % 2 === 1) count += 1
+  }
+  return count
 }
 
 function seasonIndex(season: SeasonId): number {

@@ -93,6 +93,21 @@ describe('bonds', () => {
 })
 
 describe('proposals and marriage', () => {
+  it('may raise a proposal halfway through a season too (2026-12-11)', () => {
+    // Half a season, never reaching the turn: only the midpoint can propose.
+    let midway = 0
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const start = { ...town([hero('a', 'male'), hero('b', 'female')], { bonds: [{ a: 'a', b: 'b', affinity: 95 }] }), seed }
+      const half = reduce(start, { type: 'catchUp', now: start.lastTickAt + timeRules.seasonMs / 2 - start.calendar.intoSeasonMs })
+      expect(half.calendar.season).toBe(start.calendar.season)
+      if (half.proposals.length > 0) midway += 1
+      // Short of the midpoint nothing comes.
+      const before = reduce(start, { type: 'catchUp', now: start.lastTickAt + timeRules.seasonMs / 2 - start.calendar.intoSeasonMs - 1000 })
+      expect(before.proposals).toEqual([])
+    }
+    expect(midway).toBeGreaterThan(0)
+  })
+
   it('raises a proposal for close lovers and marries them when the player accepts', () => {
     const start = town([hero('a', 'male'), hero('b', 'female')], { bonds: [{ a: 'a', b: 'b', affinity: 95 }] })
     let state = start
