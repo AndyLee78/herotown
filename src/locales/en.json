@@ -122,6 +122,11 @@
     "materialLoss": "Lost {{percent}}% of materials, rounded down per material"
   },
   "special": {
+    "resetShort": "Resets in {{time}}",
+    "resetDaily": "Runs refill at midnight each day · {{time}} left",
+    "resetSeason": "Runs and shop stock refill when the season turns · {{time}} left (tokens keep)",
+    "resetWeekly": "New operations every Monday at midnight · {{time}} left",
+    "days": "{{days}}d {{time}}",
     "title": "Special dungeons",
     "weekday": "Weekday trials",
     "today": "Today · {{element}}",

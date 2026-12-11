@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
+import type { TFunction } from 'i18next'
+import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, nextDayAt, nextWeekAt, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
 import { SquadBoard } from './squadScreens'
 import { EssenceUses } from './vaultSource'
+import { festivalLeftMs } from './festivalCard'
+
+// Time left until a reset, with days once it is a day or more (2026-12-11).
+export function resetLeft(t: TFunction, ms: number): string {
+  const days = Math.floor(Math.max(0, ms) / 86_400_000)
+  return days > 0 ? t('special.days', { days, time: waitLabel(ms - days * 86_400_000) }) : waitLabel(ms)
+}
 
 type SpecialReward = { key: VaultKey; amount: number; best?: number }
 type SpecialReport = DungeonReport & { specialReward?: SpecialReward }
@@ -75,6 +83,9 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   const eventLocked = !dungeonUnlocked(save, eventId)
   const squad = save.squad
   const squadOpen = Boolean(squad && (squad.joint || squad.challenges.length))
+  // When each kind fills up again (2026-12-11): trials at midnight, the
+  // event when the season turns, the week's operations on Monday.
+  const resets: Partial<Record<SpecialKind, number>> = { weekday: nextDayAt(now) - now, event: festivalLeftMs(save, now), squad: nextWeekAt(now) - now }
   const squadLeft = squad ? Number(Boolean(squad.joint && !squad.joint.done)) + squad.challenges.filter((entry) => !entry.done).length : 0
   const kinds: { id: SpecialKind; status: string; ready: boolean }[] = [
     { id: 'weekday', status: weekdayLocked ? t('special.unlock', { level: endgameRules.weekday.unlockTown }) : t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay }), ready: !weekdayLocked && trialsLeft(save, now) > 0 },
@@ -94,15 +105,20 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
           <strong>{t(`special.kind.${entry.id}.name`)}</strong>
           <span className="muted small">{t(`special.kind.${entry.id}.aim`)}</span>
           <Chip tone={entry.ready ? 'good' : undefined}>{entry.status}</Chip>
+          {resets[entry.id] != null ? <span className="muted small">{t('special.resetShort', { time: resetLeft(t, resets[entry.id]!) })}</span> : null}
         </button>
       ))}
     </div>
-    {kind === 'squad' ? <SquadBoard save={save} onAction={onAction} /> : null}
+    {kind === 'squad' ? <>
+      <p className="muted">{t('special.resetWeekly', { time: resetLeft(t, resets.squad!) })}</p>
+      <SquadBoard save={save} onAction={onAction} />
+    </> : null}
     {kind === 'weekday' ? <div className="card column">
       <strong>{t('special.weekday')}</strong>
       <span>{t('special.today', { element: element === 'choice' ? t('special.choice') : t(`vault.${element}`) })}</span>
       <EssenceUses save={save} elements={allowed} />
       <Chip>{t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay })}</Chip>
+      <span className="muted">{t('special.resetDaily', { time: resetLeft(t, resets.weekday!) })}</span>
       {weekdayLocked ? <p className="muted">{t('special.unlock', { level: endgameRules.weekday.unlockTown })}</p> : null}
       {!weekdayLocked && trialsLeft(save, now) === 0 ? <p className="muted">{t('result.trialsUsed')}</p> : null}
       {specialDungeons.filter((entry) => entry.element && allowed.includes(entry.element)).map((entry) => (
@@ -133,7 +149,7 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
         <button type="button" className="btn primary" onClick={() => onSelect(abyss.id)}>{t('battle.prepare')}</button>
       </>}
     </div> : null}
-    {kind === 'event' ? <EventCard save={save} onSelect={onSelect} onAction={onAction} /> : null}
+    {kind === 'event' ? <EventCard save={save} now={now} onSelect={onSelect} onAction={onAction} /> : null}
   </section>
 }
 
@@ -149,13 +165,11 @@ export function RaidCard({ save, now, onSelect }: { save: GameState; now: number
   const { t } = useTranslation()
   const raid = currentRaid(save, now)
   const boss = raidBoss(raid.week)
-  const date = new Date(now)
-  const daysUntilMonday = (8 - date.getDay()) % 7 || 7
-  const reset = new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysUntilMonday).getTime()
+  const reset = nextWeekAt(now)
   const locked = !dungeonUnlocked(save, 'raid')
   return <section className="card column">
     <strong>{t('dungeon.raid.name')} · {t(`enemy.${boss.boss}`)}</strong>
-    <span className="muted">{t('raid.reset', { time: waitLabel(reset - now) })}</span>
+    <span className="muted">{t('raid.reset', { time: resetLeft(t, reset - now) })}</span>
     <p className="muted">{t('raid.guard', { names: boss.minions.map((id) => t(`enemy.${id}`)).join(', ') })}</p>
     <div className="column">
       <span>{raid.max != null && raid.hp != null ? t('raid.hp', { hp: raid.hp, max: raid.max }) : t('raid.full')}</span>
@@ -180,7 +194,7 @@ export function RaidCard({ save, now, onSelect }: { save: GameState; now: number
   </section>
 }
 
-function EventCard({ save, onSelect, onAction }: { save: GameState; onSelect: (id: string) => void; onAction: (action: GameAction) => void }) {
+function EventCard({ save, now, onSelect, onAction }: { save: GameState; now: number; onSelect: (id: string) => void; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
   const id = eventDungeonId(save)
   const left = eventRunsLeft(save)
@@ -189,6 +203,7 @@ function EventCard({ save, onSelect, onAction }: { save: GameState; onSelect: (i
   return <section className="card column">
     <strong>{t('event.title')}</strong>
     <span>{t(`season.${save.calendar.season}`)} · {t(`dungeon.${id}.name`)}</span>
+    <span className="muted">{t('special.resetSeason', { time: resetLeft(t, festivalLeftMs(save, now)) })}</span>
     {!unlocked ? <span className="muted">{t('special.unlock', { level: rules.unlockTown })}</span> : <>
       <div className="chips">
         <Chip>{t('special.attempts', { left, total: rules.attemptsPerSeason })}</Chip>

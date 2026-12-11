@@ -29,6 +29,12 @@ export function todayElement(now: number): Essence | 'choice' {
   return endgameRules.weekday.schedule[new Date(now).getDay()] as Essence | 'choice'
 }
 
+// When the day's trials come back: the next local midnight (2026-12-11).
+export function nextDayAt(now: number): number {
+  const date = new Date(now)
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime()
+}
+
 export function trialsLeft(state: GameState, now: number): number {
   const today = localDateKey(now)
   // Setting the clock back to an earlier day does not refill it (review b80777c).

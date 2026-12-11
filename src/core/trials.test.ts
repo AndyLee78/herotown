@@ -3,7 +3,8 @@ import { endgameRules, specialDungeons, villageRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
-import { abyssFloors, abyssShards, settleSpecial, specialBlock, todayElement, trialsLeft } from './trials'
+import { nextWeekAt, raidWeek } from './raid'
+import { abyssFloors, abyssShards, nextDayAt, settleSpecial, specialBlock, todayElement, trialsLeft } from './trials'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
 
@@ -68,6 +69,17 @@ describe('weekday trials', () => {
 
   it('cannot be picked for auto runs', () => {
     expect(reduce(town(6), { type: 'autoDungeon', id: 'trial_flame_1' }).notice).toBe('autoLocked')
+  })
+})
+
+describe('reset times (2026-12-11)', () => {
+  it('names the next local midnight and the next Monday midnight', () => {
+    expect(nextDayAt(monday)).toBe(new Date(2026, 10, 24).getTime())
+    expect(nextWeekAt(monday)).toBe(new Date(2026, 10, 30).getTime())
+    expect(nextWeekAt(sunday)).toBe(new Date(2026, 10, 30).getTime())
+    // The raid week turns exactly then.
+    expect(raidWeek(nextWeekAt(sunday))).not.toBe(raidWeek(sunday))
+    expect(raidWeek(nextWeekAt(sunday) - 1)).toBe(raidWeek(sunday))
   })
 })
 

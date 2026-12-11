@@ -122,6 +122,11 @@
     "materialLoss": "재료 {{percent}}% 손실(재료별 내림)"
   },
   "special": {
+    "resetShort": "초기화까지 {{time}}",
+    "resetDaily": "매일 자정에 횟수가 다시 찬다 · {{time}} 남음",
+    "resetSeason": "계절이 바뀌면 횟수와 상점 재고가 다시 찬다 · {{time}} 남음 (증표는 그대로)",
+    "resetWeekly": "매주 월요일 자정에 새 작전으로 바뀐다 · {{time}} 남음",
+    "days": "{{days}}일 {{time}}",
     "title": "특수 던전",
     "weekday": "요일 던전",
     "today": "오늘 · {{element}}",

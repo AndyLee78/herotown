@@ -31,6 +31,14 @@ export function raidWeek(now: number): string {
   return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - back, 12).getTime())
 }
 
+// When this raid week (and the week's operations) ends: the coming Monday at
+// local midnight (2026-12-11).
+export function nextWeekAt(now: number): number {
+  const date = new Date(now)
+  const days = (8 - date.getDay()) % 7 || 7
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days).getTime()
+}
+
 export function raidBoss(week: string): RaidBoss {
   const [year, month, day] = week.split('-').map(Number)
   const weeks = Math.floor(new Date(year!, month! - 1, day!, 12).getTime() / (7 * DAY))
