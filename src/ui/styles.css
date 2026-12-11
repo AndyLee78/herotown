@@ -3647,3 +3647,5 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .bond-meter { display: flex; align-items: center; gap: 6px; }
 .bond-meter .bar { width: 72px; }
 .bond-meter .small { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+/* The spring list grouped by party (2026-12-11). */
+.spring-party .section-title { display: flex; align-items: baseline; gap: 8px; }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { adRules, adsRemaining, busyHeroIds, canSoak, isChild, lifeRules, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springCapacity, springFull, springRest, type GameAction, type GameState, type Hero } from '../../core'
 import { gameNow } from '../clock'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel } from './kit'
+import { heroParties, PartyChips } from './heroParty'
 
 export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => void; busy?: boolean; onWatch?: () => void }) {
   const { t } = useTranslation()
@@ -29,6 +30,15 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
       </span>
     )
   }
+  // Grouped by party, so a whole party can be soaked before it sets out
+  // together (2026-12-11). A hero in several parties sits under the first.
+  const firstParty = (hero: Hero) => heroParties(save, hero.id)[0]?.number ?? 0
+  const groups = new Map<number, Hero[]>()
+  for (const hero of heroes) {
+    const number = firstParty(hero)
+    groups.set(number, [...(groups.get(number) ?? []), hero])
+  }
+  const order = [...groups.keys()].sort((a, b) => (a === 0 ? 1 : b === 0 ? -1 : a - b))
   return (
     <div className="column">
       <div className="banner spring-facts">
@@ -63,6 +73,7 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
                   <Portrait hero={hero} />
                   <span className="hero-row-body">
                     <strong>{hero.name}</strong>
+                    {heroParties(save, hero.id).length ? <PartyChips save={save} heroId={hero.id} /> : null}
                     {meter(hero)}
                     <span className="muted small">{t('spring.soakingEffect', { value: Math.round(Math.min(hero.fatigue, bath.amount)) })}</span>
                   </span>
@@ -73,25 +84,38 @@ export function Spring({ save, onAction, busy: adBusy = false, onWatch }: { save
           </div>
         </section>
       ) : null}
-      <div className="hero-list">
-        {heroes.map((hero) => {
-          const out = away.has(hero.id)
-          return (
-            <div key={hero.id} className="hero-row spring-row">
-              <Portrait hero={hero} />
-              <span className="hero-row-body">
-                <strong>{hero.name}</strong>
-                {meter(hero)}
-                {out ? <Chip tone="info">{t('spring.away')}</Chip> : busy.has(hero.id) ? <Chip tone="info">{t('spring.busy')}</Chip> : null}
-              </span>
-              <button type="button" className="btn primary small" disabled={!canSoak(save, hero.id, busy) || left < 1 || full || poor}
-                onClick={() => onAction({ type: 'soak', id: hero.id, now: gameNow() })}>
-                {t('spring.soak')}
-              </button>
+      {order.map((number) => {
+        const members = groups.get(number)!
+        const average = Math.round(members.reduce((sum, hero) => sum + hero.fatigue, 0) / members.length)
+        return (
+          <section key={number} className="column spring-party">
+            <h3 className="section-title">
+              {number ? t('battle.preset', { number }) : t('hero.party.none')}
+              <span className="muted small">{t('spring.partyFatigue', { value: average })}</span>
+            </h3>
+            <div className="hero-list">
+              {members.map((hero) => {
+                const out = away.has(hero.id)
+                return (
+                  <div key={hero.id} className="hero-row spring-row">
+                    <Portrait hero={hero} />
+                    <span className="hero-row-body">
+                      <strong>{hero.name}</strong>
+                      {heroParties(save, hero.id).length ? <PartyChips save={save} heroId={hero.id} /> : null}
+                      {meter(hero)}
+                      {out ? <Chip tone="info">{t('spring.away')}</Chip> : busy.has(hero.id) ? <Chip tone="info">{t('spring.busy')}</Chip> : null}
+                    </span>
+                    <button type="button" className="btn primary small" disabled={!canSoak(save, hero.id, busy) || left < 1 || full || poor}
+                      onClick={() => onAction({ type: 'soak', id: hero.id, now: gameNow() })}>
+                      {t('spring.soak')}
+                    </button>
+                  </div>
+                )
+              })}
             </div>
-          )
-        })}
-      </div>
+          </section>
+        )
+      })}
     </div>
   )
 }
