@@ -195,7 +195,11 @@ function EventCard({ save, onSelect, onAction }: { save: GameState; onSelect: (i
         <VaultAmount kind="token" amount={`+${rules.tokens}`} />
       </div>
       <button type="button" className="btn primary" disabled={!left} onClick={() => onSelect(id)}>{t('battle.prepare')}</button>
-      <strong>{t('event.shop')}</strong>
+      {/* What the village holds, so the prices below read at a glance (2026-12-11). */}
+      <div className="row event-shop-head">
+        <strong>{t('event.shop')}</strong>
+        <Chip tone="info">{t('event.owned')} <VaultAmount kind="token" amount={save.vault.token} /></Chip>
+      </div>
       <div className="grid">{eventShop(save).map((item) => <article className="card column" key={item.id}>
         <div className="chips">
           {item.gear ? <strong>{t(`item.${item.gear}`)}</strong> : null}

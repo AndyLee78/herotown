@@ -59,7 +59,8 @@
   "event": {
     "title": "Seasonal event",
     "shop": "Event shop",
-    "stock": "Stock {{left}}/{{stock}}"
+    "stock": "Stock {{left}}/{{stock}}",
+    "owned": "Held"
   },
   "monument": {
     "title": "Monuments",

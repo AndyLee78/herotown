@@ -59,7 +59,8 @@
   "event": {
     "title": "계절 이벤트",
     "shop": "이벤트 상점",
-    "stock": "남은 재고 {{left}}/{{stock}}"
+    "stock": "남은 재고 {{left}}/{{stock}}",
+    "owned": "보유"
   },
   "monument": {
     "title": "기념물",
