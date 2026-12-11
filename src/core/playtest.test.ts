@@ -124,6 +124,20 @@ describe('auto runs per party', () => {
     expect(xp(later, 'w1')).toBe(xp(state, 'w1'))
   })
 
+  it('keeps the whole party home while one member is in the spring (2026-12-11)', () => {
+    let state = guildTown()
+    const second = state.presets[1]!.id
+    state = reduce(state, { type: 'autoPreset', presetId: second, enabled: true })
+    state = { ...state, baths: [{ heroId: 'c2', finishAt: now + 10 * 3_600_000, amount: 40 }] }
+    expect(autoStatus(state).statuses[0]).toMatchObject({ state: 'away', waiting: ['c2'] })
+    const xp = (target: GameState, id: string) => {
+      const entry = target.roster.find((member) => member.id === id)!
+      return entry.level * 1000 + entry.xp
+    }
+    const later = reduce(state, { type: 'catchUp', now: now + 3 * 1_200_000 })
+    expect(xp(later, 'w2')).toBe(xp(state, 'w2'))
+  })
+
   it('rests the auto runs while the player is at the game', () => {
     const state = guildTown()
     const xp = (target: GameState) => target.roster.reduce((sum, entry) => sum + entry.level * 1000 + entry.xp, 0)

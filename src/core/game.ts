@@ -2086,26 +2086,40 @@ function autoMembers(state: GameState, presetId = state.presetId, details?: Abse
   // The fixed policy's own party stands in for the selected preset only.
   const slots = state.auto.policy === 'fixed' && presetId === state.presetId ? state.auto.party : (presetById(state, presetId)?.slots ?? [])
   const away = busyHeroIds(state)
+  // The party goes whole or not at all (2026-12-11): one member away (a trip,
+  // the spring, training), hurt, tired or low keeps everyone home. A hero no
+  // longer there (gone, fallen) is simply not counted.
+  let short = false
   const members = slots.flatMap((slot) => {
     const hero = state.roster.find((entry) => entry.id === slot.id)
-    if (!hero || !canDeploy(hero) || away.has(hero.id)) {
+    if (!hero || hero.condition === 'dead') {
+      return []
+    }
+    if (!canDeploy(hero) || away.has(hero.id)) {
+      short = true
       return []
     }
     if (hero.condition === 'critical' || (state.auto.policy === 'safe' && hero.condition === 'injured')) {
       if (details && !details.injured.some(({ id }) => id === hero.id)) details.injured.push({ id: hero.id, name: hero.name })
+      short = true
       return []
     }
     // Grieving or dispirited heroes stay home from auto runs (Docs/morale.md).
     if (lowMorale(hero)) {
+      short = true
       return []
     }
     // So do tired heroes: they rest until fit, so the player comes back to a
     // fresh party (Docs/fatigue.md).
     if (hero.fatigue >= lifeRules.fatigue.tiredAt) {
+      short = true
       return []
     }
     return [{ hero, row: slot.row }]
   })
+  if (short) {
+    return []
+  }
   const front = members.filter((member) => member.row === 'front').length
   if (members.length === 0 || front > combatRules.frontRowSize || members.length - front > combatRules.backRowSize) {
     return []
