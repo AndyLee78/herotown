@@ -135,6 +135,15 @@
     "kind": {"weekday": {"name": "Weekday trials", "aim": "A new element each day · essences for buildings and gear"}, "abyss": {"name": "Abyss", "aim": "Floors without end · abyss stones for building and promotion"}, "event": {"name": "Seasonal event", "aim": "A dungeon each season · tokens for the event shop"}, "squad": {"name": "This week's operations", "aim": "Joint trips and challenges · valor medals"}, "todo": "{{count}} left", "locked": "Not yet"}
   },
   "legends": {
+    "about": "A hall honouring heroes who became legends. Each legend raises the potential of children born into their family, and a hero with a legend among their forebears hits harder in battle (ancestral blessing). Heirlooms on display lift the whole village's spirits.",
+    "howTitle": "How a hero becomes a legend",
+    "howQualify": "A hero who reaches level {{level}}, or clears a high dungeon such as {{dungeons}}, qualifies as a legend.",
+    "howEnter": "When a qualified hero passes away (in battle or of old age), their name goes up in the hall.",
+    "howRetire": "With the hall built, a qualified hero who retires joins it too, as a living legend. No need to lose them.",
+    "howGains": "The ancestral blessing goes to a hero with a legend among their parents, grandparents or great-grandparents, so it grows with the family line.",
+    "howHeirloom": "Heirlooms are gear left behind by a hero who passed away, or handed in to storage by a retiree.",
+    "qualified": "Qualified as legends now: {{names}}",
+    "noneQualified": "No hero has qualified as a legend yet.",
     "level": "Hall level",
     "potential": "Potential per legend",
     "cap": "Potential cap",

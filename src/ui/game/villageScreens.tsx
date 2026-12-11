@@ -50,6 +50,7 @@ import {
   guildLevel,
   guildRules,
   hallOfFame,
+  isLegend,
   familyRules,
   legendBonus,
   legendsRules,
@@ -769,8 +770,24 @@ export function Legends({ save, onAction }: { save: GameState; onAction: Act }) 
   const onDisplay = save.shrine?.gear ?? []
   const slots = shrineSlots(save)
   const stash = save.stash.filter((gear) => gear.heirloom)
+  // What the hall is for and how a hero becomes a legend (2026-12-11): the
+  // screen opened on the table with no word on either.
+  const firstLegendDungeons = dungeons.filter((dungeon) => dungeon.tier === familyRules.legendTier && !('special' in dungeon && dungeon.special))
+  const qualified = save.roster.filter((hero) => hero.condition !== 'dead' && isLegend(hero))
   return (
     <div className="column">
+      <p className="banner">{t('legends.about')}</p>
+      <details className="fold" open={groups.size === 0}>
+        <summary>{t('legends.howTitle')}</summary>
+        <ul className="plain legends-how">
+          <li>{t('legends.howQualify', { level: familyRules.legendLevel, dungeons: firstLegendDungeons.map((dungeon) => t(`dungeon.${dungeon.id}.name`)).join(', ') })}</li>
+          <li>{t('legends.howEnter')}</li>
+          <li>{t('legends.howRetire')}</li>
+          <li>{t('legends.howGains')}</li>
+          <li>{t('legends.howHeirloom')}</li>
+        </ul>
+        <p className="muted">{qualified.length ? t('legends.qualified', { names: qualified.map((hero) => hero.name).join(', ') }) : t('legends.noneQualified')}</p>
+      </details>
       <table className="school-effects legends-effects">
         <thead><tr>{(['level', 'potential', 'cap', 'attack', 'slots'] as const).map((key) => <th scope="col" key={key}>{t(`legends.${key}`)}</th>)}</tr></thead>
         <tbody>{[familyRules.legendPotential, ...legendsRules.legendPotential].map((gain, level) => (
