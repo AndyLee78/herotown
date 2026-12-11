@@ -1080,7 +1080,15 @@ export function Training({ save, onAction, busy: adBusy = false, onWatch }: { sa
                 <button type="button" className="btn small" onClick={() => onAction({ type: 'cancelDrill', heroId: drill.heroId })}>
                   {t('action.cancelDrill')} <Res kind="gold" amount={drill.ultimate ? (drill.gold ?? 0) : hero ? drillGold(hero) : 0} light />
                 </button>
+                {/* Train this hero again and again (2026-12-11). */}
+                {drill.ultimate ? null : (
+                  <button type="button" className={drill.repeat ? 'btn small primary' : 'btn small'} aria-pressed={Boolean(drill.repeat)}
+                    title={t('training.repeatHint')} onClick={() => onAction({ type: 'repeatDrill', heroId: drill.heroId, on: !drill.repeat })}>
+                    {t(drill.repeat ? 'action.repeatDrillOn' : 'action.repeatDrill')}
+                  </button>
+                )}
               </div>
+              {drill.repeat ? <span className="muted small">{t('training.repeatHint')}</span> : null}
             </div>
           )
         })}

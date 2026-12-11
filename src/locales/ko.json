@@ -467,6 +467,8 @@
     "adConstruction": "광고 보고 공사 단축 (남은 횟수 {{left}}/{{cap}})",
     "adTraining": "광고 보고 훈련 단축 (남은 횟수 {{left}}/{{cap}})",
     "cancelDrill": "훈련 취소 · 환불",
+    "repeatDrill": "계속 반복",
+    "repeatDrillOn": "반복 중 · 끄기",
     "adTemple": "광고 보고 치료 완료 (남은 횟수 {{left}}/{{cap}})"
   },
   "label": {
@@ -2461,6 +2463,7 @@
     "stashHint": "창고에 장신구 {{count}}개 · 창고 탭에서 착용하거나 팔 수 있다"
   },
   "training": {
+    "repeatHint": "훈련이 끝나면 이 영웅이 곧바로 다시 훈련한다. 골드가 모자라거나, 다치거나, 최고 레벨이 되면 멈춘다.",
     "open": "훈련소 열기",
     "level": "훈련소 레벨 {{level}}",
     "unbuilt": "훈련소가 아직 없다.",

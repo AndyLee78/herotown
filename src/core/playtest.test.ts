@@ -26,6 +26,27 @@ function village(extra: Partial<GameState> = {}): GameState {
 }
 
 describe('training', () => {
+  it('repeats a hero training until gold runs short, and stops when asked (2026-12-11)', () => {
+    const state = village()
+    const started = reduce(state, { type: 'drill', heroId: 'a', now })
+    const cost = drillGold(state.roster[0]!)
+    const repeating = reduce(started, { type: 'repeatDrill', heroId: 'a', on: true })
+    expect(repeating.drills[0]?.repeat).toBe(true)
+    const session = repeating.drills[0]!.finishAt - now
+    // Three sessions pass: the hero is still training, paid for each new one.
+    const later = reduce(repeating, { type: 'catchUp', now: now + session * 3 + 1000 })
+    expect(later.drills.find((drill) => drill.heroId === 'a')?.repeat).toBe(true)
+    expect(later.roster.find((hero) => hero.id === 'a')!.xp + later.roster.find((hero) => hero.id === 'a')!.level * 1000).toBeGreaterThan(state.roster[0]!.xp + state.roster[0]!.level * 1000)
+    expect(later.gold).toBeLessThan(started.gold - cost)
+    // Short of gold the repeat ends with the session.
+    const poor = reduce({ ...repeating, gold: 0 }, { type: 'catchUp', now: now + session + 1000 })
+    expect(poor.drills.some((drill) => drill.heroId === 'a')).toBe(false)
+    // Turned off, the session ends as before.
+    const off = reduce(repeating, { type: 'repeatDrill', heroId: 'a', on: false })
+    expect(off.drills[0]?.repeat).toBeUndefined()
+    expect(reduce(off, { type: 'catchUp', now: now + session + 1000 }).drills).toHaveLength(0)
+  })
+
   it('can be cancelled for a full refund', () => {
     const state = village()
     const started = reduce(state, { type: 'drill', heroId: 'a', now })

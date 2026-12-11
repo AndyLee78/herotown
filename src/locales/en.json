@@ -467,6 +467,8 @@
     "adConstruction": "Ad: Speed up building ({{left}}/{{cap}} left)",
     "adTraining": "Ad: Speed up training ({{left}}/{{cap}} left)",
     "cancelDrill": "Cancel training · refund",
+    "repeatDrill": "Keep repeating",
+    "repeatDrillOn": "Repeating · stop",
     "adTemple": "Ad: Finish treatment ({{left}}/{{cap}} left)"
   },
   "label": {
@@ -2461,6 +2463,7 @@
     "stashHint": "{{count}} trinkets in storage · wear or sell them on the storage tab"
   },
   "training": {
+    "repeatHint": "When the session ends this hero trains again at once. It stops when gold runs short, the hero is hurt or reaches the level cap.",
     "open": "Open training ground",
     "level": "Training ground level {{level}}",
     "unbuilt": "No training ground yet.",

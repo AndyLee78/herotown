@@ -15,7 +15,9 @@ import type { Hero } from './types'
 
 // A drill trains experience; a lesson (`ultimate` set) teaches an ultimate
 // instead, and `gold` is what it cost, given back if it is called off.
-export type Drill = { heroId: string; finishAt: number; xp: number; ultimate?: string; gold?: number }
+// `repeat`: the hero trains again as soon as a session ends, while gold lasts
+// and the hero can (2026-12-11).
+export type Drill = { heroId: string; finishAt: number; xp: number; ultimate?: string; gold?: number; repeat?: true }
 
 // The level the village fights at: the average of its five best heroes.
 export function partyLevel(state: GameState): number {
@@ -59,6 +61,16 @@ export function cancelDrill(state: GameState, heroId: string): GameState {
   }
   const refund = drill.ultimate ? (drill.gold ?? 0) : hero ? drillGold(hero) : 0
   return { ...state, notice: null, gold: state.gold + refund, drills: state.drills.filter((entry) => entry !== drill) }
+}
+
+// Keeps a hero's training going session after session, or stops that (2026-12-11).
+export function setDrillRepeat(state: GameState, heroId: string, on: boolean): GameState {
+  const drill = state.drills.find((entry) => entry.heroId === heroId)
+  if (!drill || drill.ultimate) {
+    return { ...state, notice: 'missing' }
+  }
+  const next: Drill = on ? { ...drill, repeat: true } : { heroId: drill.heroId, finishAt: drill.finishAt, xp: drill.xp, ...(drill.gold != null ? { gold: drill.gold } : {}) }
+  return { ...state, notice: null, drills: state.drills.map((entry) => (entry === drill ? next : entry)) }
 }
 
 // Why a hero cannot take a training slot now, or null.
@@ -112,15 +124,15 @@ export function startDrill(state: GameState, heroId: string, now: number, busy: 
 // order, and each freed slot goes to the hero furthest behind.
 export function runDrills(state: GameState, from: number, until: number, busy: (state: GameState) => Set<string>, reservedFor: (state: GameState) => Set<string>): GameState {
   if (!state.automation?.drill) {
-    return finishDrills(state, until)
+    return finishDrills(state, until, busy)
   }
-  let next = fillDrills(finishDrills(state, from), from, busy, reservedFor)
+  let next = fillDrills(finishDrills(state, from, busy), from, busy, reservedFor)
   for (let guard = 0; guard < 200; guard += 1) {
     const due = next.drills.filter((drill) => drill.finishAt <= until).sort((a, b) => a.finishAt - b.finishAt)[0]
     if (!due) {
       break
     }
-    next = finishDrills(next, due.finishAt)
+    next = finishDrills(next, due.finishAt, busy)
     next = fillDrills(next, due.finishAt, busy, reservedFor)
   }
   return next
@@ -150,7 +162,37 @@ function fillDrills(state: GameState, at: number, busy: (state: GameState) => Se
   return next
 }
 
-export function finishDrills(state: GameState, until: number): GameState {
+// Away heroes when no list is given: out on a trip, scouting or soaking.
+function awayOf(state: GameState): Set<string> {
+  const away = new Set(state.expeditions.flatMap((trip) => trip.heroIds))
+  if (state.scout) away.add(state.scout.heroId)
+  for (const bath of state.baths ?? []) away.add(bath.heroId)
+  for (const drill of state.drills) away.add(drill.heroId)
+  return away
+}
+
+// Sessions end in time order; a repeating one starts again for the same hero
+// the moment it ends, while gold lasts and the hero can train (2026-12-11).
+export function finishDrills(state: GameState, until: number, busy: (state: GameState) => Set<string> = awayOf): GameState {
+  let next = state
+  for (let guard = 0; guard < 500; guard += 1) {
+    const due = next.drills.filter((drill) => drill.finishAt <= until).sort((a, b) => a.finishAt - b.finishAt)[0]
+    if (!due) return guard === 0 ? finishDue(next, until) : next
+    const at = due.finishAt
+    const again = next.drills.filter((drill) => drill.finishAt <= at && drill.repeat && !drill.ultimate).map((drill) => drill.heroId)
+    next = finishDue(next, at)
+    for (const heroId of again) {
+      const hero = next.roster.find((entry) => entry.id === heroId)
+      if (!hero || atLevelCap(hero)) continue
+      const started = startDrill(next, heroId, at, busy(next))
+      if (started.notice) continue
+      next = { ...started, drills: started.drills.map((drill) => (drill.heroId === heroId ? { ...drill, repeat: true } : drill)) }
+    }
+  }
+  return next
+}
+
+function finishDue(state: GameState, until: number): GameState {
   // A hero who left the roster (old age, dismissal) frees the slot at once (review 8e25753).
   const present = new Set(state.roster.filter((hero) => hero.condition !== 'dead').map((hero) => hero.id))
   const kept = state.drills.filter((drill) => present.has(drill.heroId))
@@ -231,6 +273,6 @@ export function readDrills(value: unknown): Drill[] {
     const drill = entry as Drill
     if (entry == null || typeof drill.heroId !== 'string' || typeof drill.finishAt !== 'number' || typeof drill.xp !== 'number') return []
     const lesson = typeof drill.ultimate === 'string' ? { ultimate: drill.ultimate, gold: typeof drill.gold === 'number' ? drill.gold : 0 } : {}
-    return [{ heroId: drill.heroId, finishAt: drill.finishAt, xp: drill.xp, ...lesson }]
+    return [{ heroId: drill.heroId, finishAt: drill.finishAt, xp: drill.xp, ...lesson, ...(drill.repeat === true && !lesson.ultimate ? { repeat: true as const } : {}) }]
   })
 }

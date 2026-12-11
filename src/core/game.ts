@@ -28,7 +28,7 @@ import { lighthousePotential, monumentStage, raiseMonument, statueXp, type Monum
 import { prosper } from './prosperity'
 import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder, trade, updateMerchant, type Market, type MerchantOffer, type OrderItem } from './market'
 import { autoFormation } from './formation'
-import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills } from './drill'
+import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills, setDrillRepeat } from './drill'
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { enchantTime, finishEnchant, readMagicJob, splitTrinketOrder, startEnchant, trinketOrder, validTrinketOrder, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
@@ -557,6 +557,7 @@ export type GameAction =
   | { type: 'reset'; now: number }
   | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string; heroIds?: string[] }
   | { type: 'cancelDrill'; heroId: string }
+  | { type: 'repeatDrill'; heroId: string; on: boolean }
   | { type: 'claimGuide' }
   | { type: 'resolveIncident'; choice: string }
   | { type: 'claimAchievement'; id: string }
@@ -1224,6 +1225,9 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'cancelDrill') {
     return cancelDrill(state, action.heroId)
   }
+  if (action.type === 'repeatDrill') {
+    return setDrillRepeat(state, action.heroId, action.on)
+  }
   if (action.type === 'resetSkills') {
     return resetSkills(state, action.heroId)
   }
@@ -1663,7 +1667,7 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     const cut = Math.round(Math.max(remaining * adRules.training.shortenRatio, adRules.training.shortenMinMs))
     const finishAt = Math.max(now, drill.finishAt - cut)
     const shortened = { ...state, notice: null, drills: state.drills.map((entry) => (entry === drill ? { ...entry, finishAt } : entry)) }
-    return finishAt <= now ? finishDrills(shortened, now) : shortened
+    return finishAt <= now ? finishDrills(shortened, now, busyHeroIds) : shortened
   }
   if (placement === 'absence') {
     if (!state.absence) {
