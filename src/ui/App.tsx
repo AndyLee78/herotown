@@ -521,25 +521,6 @@ export function App() {
     if (messages.length) pushToast(messages.join('\n'))
   }, [save, t])
 
-  const birthMark = useRef<string | null>(null)
-  const born = save?.absence?.births ?? []
-  const bornKey = born.length > 0 ? `${save?.lastTickAt ?? 0}|${born.join(',')}` : ''
-  useEffect(() => {
-    if (!save) {
-      return
-    }
-    if (birthMark.current === null) {
-      birthMark.current = bornKey
-      return
-    }
-    if (bornKey && bornKey !== birthMark.current) {
-      pushToast(t('family.born', { names: born.join(', ') }))
-    }
-    birthMark.current = bornKey
-    // The toast follows a new absence report. pushToast changes every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bornKey])
-
   const merchantArrival = save ? merchantHere(save)?.arriveAt : undefined
   useEffect(() => {
     if (merchantArrival != null) pushToast(t('market.arrived'))
@@ -834,6 +815,7 @@ export function App() {
           onLater={(key) => setProposalLater((keys) => (keys.includes(key) ? keys : [...keys, key]))}
           onAction={apply}
         />
+        <BirthCard save={save} onAction={apply} />
         <ExpectingCards save={save} onAction={apply} />
       </div>
 
@@ -1230,6 +1212,33 @@ function GuideCard({ save, onOpen, onClaim }: { save: GameState; onOpen: (screen
           </button>
         ) : null}
       </span>
+    </aside>
+  )
+}
+
+// Babies born since the player last looked, all on one card, up until read
+// (Docs/generations.md, 2026-12-12).
+function BirthCard({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const babies = save.roster.filter((hero) => hero.bornNews)
+  if (babies.length === 0) return null
+  const people = residents(save)
+  return (
+    <aside className="proposal">
+      <strong>{t('family.birthTitle')}</strong>
+      <div className="birth-list">{babies.map((baby) => {
+        const [mother, father] = (baby.parents ?? []).map((id) => people.find((hero) => hero.id === id))
+        return (
+          <div key={baby.id}>
+            <div className="proposal-people"><span><Portrait hero={baby} />{baby.name}</span></div>
+            <p>{mother && father ? t('family.birthText', { a: mother.name, b: father.name, name: baby.name }) : t('family.birthAlone', { name: baby.name })}</p>
+            {father?.nursing ? <p className="muted">{t('family.birthNursing', { name: father.name })} {t('family.nursingLeft', { time: waitLabel(Math.max(0, father.nursing.untilAt - gameNow())) })}</p> : null}
+          </div>
+        )
+      })}</div>
+      <div className="actions">
+        <button type="button" className="btn primary small" onClick={() => onAction({ type: 'heardBirths' })}>{t('family.birthOk')}</button>
+      </div>
     </aside>
   )
 }

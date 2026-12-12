@@ -76,6 +76,8 @@ export type HeroDraft = import('./types').TitleHistory & {
   widowedAt?: number
   // 'news': the player has not been told yet (2026-12-12).
   expecting?: { dueAt: number; child: Hero; news?: boolean }
+  // A newborn the player has not been told of yet (2026-12-12).
+  bornNews?: boolean
   // A new father stays home caring for the baby as long as the mother carried it (2026-12-12).
   nursing?: { untilAt: number }
   genes?: Genes
@@ -276,6 +278,9 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   }
   if (typeof draft.widowedAt === 'number') {
     fields.widowedAt = draft.widowedAt
+  }
+  if (draft.bornNews === true) {
+    fields.bornNews = true
   }
   if (draft.expecting && typeof draft.expecting.dueAt === 'number' && draft.expecting.child) {
     fields.expecting = { dueAt: draft.expecting.dueAt, child: createHero(draft.expecting.child), ...(draft.expecting.news === true ? { news: true } : {}) }

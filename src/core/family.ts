@@ -453,7 +453,7 @@ export function deliverBirths(state: GameState, now: number, events: FamilyEvent
   // New parents are glad (Docs/morale.md).
   const parents = born.flatMap((child) => child.parents ?? [])
   // Both enter the chronicle: the child's first line, and the parents' (2026-11-30).
-  const babies = born.map((child) => chronicle(child, 'born', now))
+  const babies = born.map((child): Hero => ({ ...chronicle(child, 'born', now), bornNews: true }))
   const marked = roster.map((hero) => born.filter((child) => child.parents?.includes(hero.id)).reduce((entry, child) => chronicle(entry, 'child', now, { name: child.name }), hero))
   return { ...state, roster: cheer([...marked, ...babies], parents, moraleRules.joy.birth), retirees }
 }
@@ -710,6 +710,11 @@ export function heardExpecting(state: GameState, heroId: string): GameState {
     ...state,
     roster: state.roster.map((hero) => (hero.id === heroId && hero.expecting?.news ? { ...hero, expecting: { ...hero.expecting, news: undefined } } : hero)),
   }
+}
+
+// The player has met the newborns.
+export function heardBirths(state: GameState): GameState {
+  return { ...state, roster: state.roster.map((hero) => (hero.bornNews ? { ...hero, bornNews: undefined } : hero)) }
 }
 
 export function declineProposal(state: GameState, a: string, b: string, now: number): GameState {

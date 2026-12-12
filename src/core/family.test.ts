@@ -132,6 +132,16 @@ describe('proposals and marriage', () => {
     expect(heard.expecting!.dueAt).toBe(mother.expecting!.dueAt)
   })
 
+  it('tells the player of newborns until they have met them (2026-12-12)', () => {
+    const due = couple()
+    const child = makeChild(createRng(3), 'baby', due.roster[1]!, due.roster[0]!)
+    const state = { ...due, roster: due.roster.map((entry) => (entry.id === 'f' ? { ...entry, expecting: { dueAt: due.lastTickAt + 1000, child } } : entry)) }
+    const after = reduce(state, { type: 'catchUp', now: state.lastTickAt + 2000, live: true })
+    const loaded = migrate(JSON.parse(JSON.stringify(after)), after.lastTickAt)
+    expect(loaded.roster.filter((entry) => entry.bornNews).map(({ id }) => id)).toEqual(['baby'])
+    expect(reduce(loaded, { type: 'heardBirths' }).roster.some((entry) => entry.bornNews)).toBe(false)
+  })
+
   it('lets one at most happen while the player is away, however the time is cut (2026-12-12)', () => {
     let happened = 0
     for (let seed = 1; seed <= 8; seed += 1) {

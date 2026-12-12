@@ -40,7 +40,7 @@ import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type Lo
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
-import { acceptProposal, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -614,6 +614,7 @@ export type GameAction =
   | { type: 'unshrine'; gearId: string }
   | { type: 'declineProposal'; a: string; b: string; now?: number }
   | { type: 'heardExpecting'; heroId: string }
+  | { type: 'heardBirths' }
   | { type: 'wish'; now: number }
   | { type: 'brew'; potionId: PotionId; now: number }
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
@@ -1349,6 +1350,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'acceptProposal') {
     return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
+  }
+  if (action.type === 'heardBirths') {
+    return heardBirths(state)
   }
   if (action.type === 'heardExpecting') {
     return heardExpecting(state, action.heroId)

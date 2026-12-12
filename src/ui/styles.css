@@ -1901,6 +1901,14 @@ input[type='range'] {
   font-weight: 800;
 }
 
+/* Many babies at once scroll, so the button stays in view. */
+.birth-list {
+  display: grid;
+  gap: 8px;
+  max-height: 36vh;
+  overflow-y: auto;
+}
+
 .proposal .actions {
   flex-wrap: wrap;
 }

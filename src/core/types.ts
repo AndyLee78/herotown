@@ -452,6 +452,8 @@ export type Hero = TitleHistory & {
   // A child on the way: decided at conception, born at dueAt.
   // 'news': the player has not been told yet (2026-12-12).
   expecting?: { dueAt: number; child: Hero; news?: boolean }
+  // A newborn the player has not been told of yet (2026-12-12).
+  bornNews?: boolean
   // A new father stays home caring for the baby as long as the mother carried it (2026-12-12).
   nursing?: { untilAt: number }
   genes?: Genes
