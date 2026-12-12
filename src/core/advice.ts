@@ -5,7 +5,7 @@ import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
 import { craftableRecipes, recipeById } from './gear'
 import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, type BuildingId, type GameState } from './game'
-import { canFound, districtOpen, foundHouse, foundingLines, houseRules } from './houses'
+import { canFound, districtOpen, foundHouse, foundingLines, houseRules, startEstate } from './houses'
 import { isOrdeal, ordealLines } from './ordeals'
 import { canLearn } from './skills'
 import { canDeploy, isChild } from './hero'
@@ -77,7 +77,7 @@ function canBuild(state: GameState, id: BuildingId, now: number): boolean {
 
 // The first house can be founded now: children carry a bloodline only from a
 // house, and the late dungeons cannot be won without one (2026-12-12).
-function canFoundFirst(state: GameState, now: number): boolean {
+export function canFoundFirst(state: GameState, now: number): boolean {
   if ((state.houses ?? []).length > 0 || !isOpen(state, 'houses') || !districtOpen(state)) return false
   const founder = state.roster.find((hero) => canFound(state, hero))
   return founder != null && foundHouse(state, founder.id, { color: 0, pattern: houseRules.crest.patterns[0]! }, foundingLines(founder)[0]!, now).notice == null
@@ -117,6 +117,9 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
   }
 
   if (canFoundFirst(state, now)) out.push({ id: 'house', screen: 'houses' })
+  // A house without an estate gives no beds and no crest stage.
+  const bare = (state.houses ?? []).find((house) => house.estate === 0)
+  if (bare && !state.estateWork && startEstate(state, bare.id, now).notice == null) out.push({ id: 'estate', screen: 'houses', params: { name: bare.name } })
 
   const student = adults(state).find(learnable)
   if (student) out.push({ id: 'skill', screen: 'roster', heroId: student.id, params: { name: student.name } })

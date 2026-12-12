@@ -10,6 +10,7 @@ import {
   exportSave,
   housingFree,
   crestColor,
+  canFoundFirst,
   districtOpen,
   plotCount,
   hallOfFame,
@@ -667,18 +668,20 @@ export function App() {
   for (const hero of save.roster) {
     if (hero.treatAt != null) away.add(hero.id)
   }
+  const firstHouse = canFoundFirst(save, gameNow())
   const readyAchievements = achievementProgress(save, townLevelOf(save).level).filter(({ ready }) => ready).length
   // What the town badge counts, said in words (2026-11-30).
   const townBadgeLabel = [
     save.loot.length ? t('townBadge.loot', { count: save.loot.length }) : '',
     readyAchievements && isOpen(save, 'achievements') ? t('townBadge.achievements', { count: readyAchievements }) : '',
     save.incident ? t('townBadge.incident') : '',
+    firstHouse ? t('townBadge.house') : '',
   ]
     .filter(Boolean)
     .join(' · ')
   // Numbers only for what waits to be taken; new gear and notable visitors
   // get a dot (2026-12-02: '37' on the town meant nothing to act on).
-  const claimable = (isOpen(save, 'achievements') ? readyAchievements : 0) + Number(!!save.incident)
+  const claimable = (isOpen(save, 'achievements') ? readyAchievements : 0) + Number(!!save.incident) + Number(firstHouse)
   // Special dungeons opened but never entered (2026-12-08: one opened unnoticed).
   const freshViews = ([['special', 'trials'], ['special', 'abyss'], ['raid', 'raid']] as const)
     .filter(([, step]) => isOpen(save, step) && !isTried(save, step)).map(([view]) => view as BattleView)
@@ -875,7 +878,7 @@ export function App() {
           {screen === 'town' ? (
             <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
-              {districtOpen(save) && isOpen(save, 'houses') ? <button type="button" className="btn" onClick={() => open('houses')}>{t('screen.houses')}</button> : null}
+              {districtOpen(save) && isOpen(save, 'houses') ? <button type="button" className={firstHouse ? 'btn gold' : 'btn'} onClick={() => open('houses')}>{t('screen.houses')}{firstHouse ? ` · ${t('houses.ready')}` : ''}</button> : null}
               {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button> : null}
               {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
               {isOpen(save, 'chapter') ? <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button> : null}

@@ -390,7 +390,7 @@ export function readEstateWork(value: unknown): EstateWork | null {
 }
 
 
-function withMain(hero: Hero, id: BloodlineId): Hero['blood'] {
+export function withMain(hero: Hero, id: BloodlineId): Hero['blood'] {
   const blood = hero.blood ?? {}
   if (blood.main?.id === id) return blood
   // A side line of the same kind becomes the main one.

@@ -5,9 +5,13 @@ import {
   MAX_STAGE,
   awakened,
   bloodRules,
+  bestLine,
   bondOf,
   canCourt,
-  canFound,
+  canHaveChild,
+  firstChildLevel,
+  FIRST_TRIAL,
+  foundersByPromise,
   forecastChild,
   giftMatches,
   giftStageOf,
@@ -18,6 +22,7 @@ import {
   estateCost,
   freePlots,
   houseFame,
+  houseGuide,
   houseMembers,
   houseRules,
   houseStage,
@@ -25,7 +30,9 @@ import {
   nextStageFame,
   partyHouses,
   perkOf,
+  playUntilGrown,
   plotCount,
+  trialsOf,
   type AnnexId,
   type Blood,
   type Crest,
@@ -66,14 +73,15 @@ export function CrestBadge({ crest, size = 40 }: { crest: Crest; size?: number }
 export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAction: (action: GameAction) => void; onSelectHero: (id: string) => void }) {
   const { t } = useTranslation()
   const now = useNow(save.estateWork != null)
-  const [founding, setFounding] = useState<string | null>(null)
+  // The first house opens its form at once: players did not see that a name has to be tapped (2026-12-12).
+  const [founding, setFounding] = useState<string | null>(() => ((save.houses ?? []).length === 0 ? foundersByPromise(save)[0]?.id ?? null : null))
   if (!districtOpen(save)) {
-    return <p className="banner">{t('houses.locked', { level: houseRules.unlockTown })}</p>
+    return <div className="column"><p className="banner">{t('houses.locked', { level: houseRules.unlockTown })}</p><HouseGuideCard save={save} /></div>
   }
   const houses = save.houses ?? []
   const plots = plotCount(save)
   const open = freePlots(save).length
-  const founders = save.roster.filter((hero) => canFound(save, hero))
+  const founders = foundersByPromise(save)
   const work = save.estateWork
   const beds = housing(save)
   return (
@@ -84,6 +92,7 @@ export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAc
           <Chip tone="info">{t('houses.building', { name: houses.find((house) => house.id === work.houseId)?.name ?? '', time: waitLabel(work.finishAt - now) })}</Chip>
         ) : null}
       </div>
+      <HouseGuideCard save={save} />
       <p className="muted">{t('houses.intro')}</p>
       {houses.map((house) => (
         <HouseCard key={house.id} save={save} house={house} beds={beds.estates[house.id] ?? { used: 0, total: 0 }} busy={work != null} onAction={onAction} onSelectHero={onSelectHero} />
@@ -91,6 +100,7 @@ export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAc
       <div className="card">
         <h3>{t('houses.foundTitle')}</h3>
         {open === 0 ? <p className="muted">{t('houses.noPlot')}</p> : founders.length === 0 ? <p className="muted">{t('houses.noFounder')}</p> : null}
+        {open > 0 && founders.length > 0 ? <p className="muted">{t('houses.pickFounder')}</p> : null}
         {open > 0 && founders.length > 0 ? (
           <div className="hero-list">
             {founders.map((hero) => (
@@ -98,16 +108,47 @@ export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAc
                 <Portrait hero={hero} />
                 <span className="hero-row-body">
                   <strong>{t('houses.houseOf', { name: hero.family ?? hero.name })}</strong>
-                  <span className="muted">{t('houses.founderLine', { name: hero.name })}</span>
+                  <span className="muted">{t('houses.couple', { name: hero.name, wife: save.roster.find((entry) => entry.id === hero.spouseId)?.name ?? '' })}</span>
+                  {canHaveChild(save, hero) ? null : <Chip tone="warn">{t('houses.noChild')}</Chip>}
                 </span>
               </button>
             ))}
           </div>
         ) : null}
-        {founding && open > 0 ? <FoundForm save={save} hero={founders.find((hero) => hero.id === founding)} onAction={onAction} onDone={() => setFounding(null)} /> : null}
+        {founding && open > 0 ? <FoundForm key={founding} save={save} hero={founders.find((hero) => hero.id === founding)} onAction={onAction} onDone={() => setFounding(null)} /> : null}
       </div>
       <Matchmaking save={save} onAction={onAction} />
     </div>
+  )
+}
+
+// How to get from a wedding to a won trial: what is done, and what to do now (2026-12-12).
+function HouseGuideCard({ save }: { save: GameState }) {
+  const { t } = useTranslation()
+  const { steps, current, heir, expecting } = houseGuide(save)
+  const how = (id: string) => {
+    if (id === 'child' && expecting) return t('houseGuide.expecting', { name: expecting.name })
+    if (id === 'estate' && save.estateWork) return t('houseGuide.building')
+    if (id === 'grow' && heir) return t('houseGuide.growing', { name: heir.name, hours: Math.ceil(playUntilGrown(save, heir.age) / 3_600_000) })
+    const estate = estateCost(1)
+    return t(`houseGuide.how.${id}`, { level: houseRules.unlockTown, gold: houseRules.found.gold, estateGold: estate?.gold ?? 0, dungeon: t(`dungeon.${FIRST_TRIAL.id}.name`), tier: FIRST_TRIAL.tier })
+  }
+  return (
+    <details className="card house-guide" open={current != null}>
+      <summary>{t('houseGuide.title')} <Chip tone={current ? 'info' : 'good'}>{steps.filter((step) => step.done).length}/{steps.length}</Chip></summary>
+      <p className="muted">{t('houseGuide.why', { tier: FIRST_TRIAL.tier })}</p>
+      <ol>
+        {steps.map((step, index) => (
+          <li key={step.id} className={step.done ? 'done' : step.id === current ? 'now' : undefined} aria-current={step.id === current ? 'step' : undefined}>
+            <span className="step-mark" aria-hidden="true">{step.done ? '✓' : index + 1}</span>
+            <span>
+              <strong>{t(`houseGuide.step.${step.id}`)}</strong>
+              {step.id === current ? <span className="step-how">{how(step.id)}</span> : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   )
 }
 
@@ -168,7 +209,8 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
   const [color, setColor] = useState(0)
   const [pattern, setPattern] = useState(houseRules.crest.patterns[0]!)
   const lines = hero ? foundingLines(hero) : []
-  const [picked, setBloodline] = useState<BloodlineId>(lines[0] ?? 'steel')
+  const best = bestLine(save, lines)
+  const [picked, setBloodline] = useState<BloodlineId>(best?.line ?? lines[0] ?? 'steel')
   if (!hero) return null
   const bloodline = lines.includes(picked) ? picked : lines[0]!
   const poor = save.gold < houseRules.found.gold
@@ -178,6 +220,21 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
         <CrestBadge crest={{ color, pattern }} size={56} />
         <strong>{t('houses.houseOf', { name: hero.family ?? hero.name })}</strong>
       </div>
+      <p className="muted">{t('houses.pickBloodline')}</p>
+      <div className="column">
+        {lines.map((id) => (
+          <button key={id} type="button" className={bloodline === id ? 'hero-row selected' : 'hero-row'} aria-pressed={bloodline === id} onClick={() => setBloodline(id)}>
+            <span className="hero-row-body">
+              <strong>{t(`bloodline.${id}.name`)} {best?.line === id ? <Chip tone="good">{t('houses.best')}</Chip> : null}</strong>
+              <span className="muted">{t(`bloodline.${id}.about`)}</span>
+              <span className="small">{t('houses.answers', { trials: trialsOf(id).map((trial) => t(`ordeal.${trial}.name`)).join(', ') })}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {best ? <p className="muted">{t('houses.bestWhy', { line: t(`bloodline.${best.line}.name`), dungeon: t(`dungeon.${best.dungeonId}.name`), trials: best.ids.map((trial) => t(`ordeal.${trial}.name`)).join(', ') })}</p> : null}
+      <p className="banner">{t('houses.firstChild', { level: firstChildLevel(save, hero, bloodline) })}</p>
+      <p className="muted">{t(lines.length === 1 ? 'houses.ownLine' : 'houses.bloodlineSoon')}</p>
       <p className="muted">{t('houses.pickColor')}</p>
       <div className="chips">
         {houseRules.crest.colors.map((swatch, index) => (
@@ -193,18 +250,6 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
           </button>
         ))}
       </div>
-      <p className="muted">{t('houses.pickBloodline')}</p>
-      <div className="column">
-        {lines.map((id) => (
-          <button key={id} type="button" className={bloodline === id ? 'hero-row selected' : 'hero-row'} aria-pressed={bloodline === id} onClick={() => setBloodline(id)}>
-            <span className="hero-row-body">
-              <strong>{t(`bloodline.${id}.name`)}</strong>
-              <span className="muted">{t(`bloodline.${id}.about`)}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="muted">{t(lines.length === 1 ? 'houses.ownLine' : 'houses.bloodlineSoon')}</p>
       <button type="button" className="btn primary" disabled={poor} onClick={() => { onAction({ type: 'foundHouse', heroId: hero.id, crest: { color, pattern }, bloodline, now: gameNow() }); onDone() }}>
         {t('houses.found', { gold: houseRules.found.gold })}
       </button>
@@ -265,7 +310,7 @@ function Matchmaking({ save, onAction }: { save: GameState; onAction: (action: G
               </span>
             </div>
           ) : null}
-          <div className="line">
+          <div className="line match-pair">
             <select aria-label={t('match.man')} value={man.id} onChange={(event) => setMan(event.target.value)}>
               {men.map((hero) => <option key={hero.id} value={hero.id}>{label(hero)}</option>)}
             </select>

@@ -116,6 +116,11 @@ describe('the first house', () => {
     const founded = reduce(ready, { type: 'foundHouse', heroId: 'a', crest: { color: 0, pattern: houseRules.crest.patterns[0]! }, bloodline: 'steel', now })
     expect(founded.houses).toHaveLength(1)
     expect(ids(founded)).not.toContain('house')
+    // Then its estate, until it stands or is going up.
+    expect(ids(founded)).not.toContain('estate')
+    const stocked = { ...founded, materials: { ...founded.materials, wood: 999, stone: 999 } }
+    expect(ids(stocked)).toContain('estate')
+    expect(ids({ ...stocked, estateWork: { houseId: founded.houses[0]!.id, finishAt: now + 1 } })).not.toContain('estate')
   })
 })
 
