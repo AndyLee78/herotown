@@ -92,7 +92,7 @@ export type {
   TraitId,
 } from './types'
 export { rewardRules, type RewardChoice, type RewardOption } from './rewards'
-export { MAX_ESTATE, MAX_STAGE, canFound, crestPotential, foundingLines, perkOf, type AnnexId, type HousePerk, crestColor, districtOpen, estateBeds, estateCost, freePlots, homeOf, houseFame, houseMembers, houseRules, houseStage, housing, nextStageFame, partyHouses, plotCount, type PartyHouse, type Crest, type House } from './houses'
+export { MAX_ESTATE, MAX_STAGE, canFound, crestPotential, foundingLines, perkOf, type AnnexId, type HousePerk, crestColor, dissolveTerms, districtOpen, estateBeds, estateCost, freePlots, homeOf, houseFame, houseMembers, houseRules, houseStage, housing, nextStageFame, partyHouses, plotCount, type PartyHouse, type Crest, type House } from './houses'
 export { upgradePreview, type UpgradeLine, type UpgradePreview, type UpgradeUnlock } from './upgradePreview'
 export { canSoak, rushCost, rushSoak, soak, soakAmount, soakCost, soakTime, soaksLeft, soaksPerDay, springCapacity, springFull, springRest, type Bath } from './spring'
 export { canLearnUltimate, forgetUltimateCost, heroUltimate, ultimateLevel, ultimatesOf } from './ultimates'

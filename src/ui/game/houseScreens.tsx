@@ -21,6 +21,7 @@ import {
   giftStageOf,
   foundingLines,
   crestColor,
+  dissolveTerms,
   districtOpen,
   estateBeds,
   estateCost,
@@ -51,7 +52,8 @@ import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
 import { play } from '../sound'
 import { GiftBadge, giftName } from './identity'
-import { Bar, Chip, CostList, Portrait, Window, affordable, useNow, waitLabel } from './kit'
+import type { ResourceKind } from './icons'
+import { Bar, Chip, CostList, Portrait, Res, Window, affordable, useNow, waitLabel } from './kit'
 
 // The family district: houses, their estates and founding a new one
 // (Docs/bloodline.md 5, stage G2).
@@ -211,6 +213,35 @@ function HouseCard({ save, house, beds, busy, onAction, onSelectHero }: { save: 
           </button>
         </div>
       ) : <Chip tone="good">{t('houses.estateMax')}</Chip>}
+      <Dissolve save={save} house={house} stage={stage} building={building} onAction={onAction} />
+    </div>
+  )
+}
+
+// Giving up a house for its plot: what goes, what stays, then a second button.
+function Dissolve({ save, house, stage, building, onAction }: { save: GameState; house: House; stage: number; building: boolean; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return <button type="button" className="btn small dissolve-open" onClick={() => setAsking(true)}>{t('dissolve.open')}</button>
+  }
+  const { refund, short } = dissolveTerms(save, house)
+  const back = Object.entries(refund).some(([, amount]) => amount > 0)
+  return (
+    <div className="banner warn dissolve" role="group" aria-label={t('dissolve.ask', { name: house.name })}>
+      <strong>{t('dissolve.ask', { name: house.name })}</strong>
+      <ul>
+        <li>{house.estate > 0 ? t('dissolve.lose', { estate: house.estate, stage }) : t('dissolve.loseBare')}</li>
+        <li>{t('dissolve.keep')}</li>
+        <li>{t('dissolve.line', { line: t(`bloodline.${house.bloodline}.name`) })}</li>
+      </ul>
+      {back ? <div className="line"><span>{t('dissolve.back')}</span><span className="cost">{Object.entries(refund).filter(([, amount]) => amount > 0).map(([kind, amount]) => <Res key={kind} kind={kind as ResourceKind} amount={amount} light />)}</span></div> : null}
+      {building ? <p>{t('dissolve.building')}</p> : short > 0 ? <p>{t('dissolve.beds', { count: short })}</p> : null}
+      <p>{t('dissolve.final')}</p>
+      <div className="chips">
+        <button type="button" className="btn" onClick={() => setAsking(false)}>{t('dissolve.cancel')}</button>
+        <button type="button" className="btn danger" disabled={building || short > 0} onClick={() => onAction({ type: 'dissolveHouse', houseId: house.id })}>{t('dissolve.do')}</button>
+      </div>
     </div>
   )
 }

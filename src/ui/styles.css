@@ -3732,3 +3732,10 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
   .board-side { display: contents; }
   .board-go { position: sticky; bottom: -16px; z-index: 3; padding: 14px 0 16px; background: linear-gradient(to bottom, transparent, var(--paper) 14px); }
 }
+
+/* Giving up a house (Docs/bloodline.md, 2026-12-12). */
+.dissolve-open { align-self: flex-end; }
+.dissolve { display: flex; flex-direction: column; align-items: stretch; gap: 8px; font-weight: 500; }
+.dissolve ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.dissolve p { margin: 0; }
+.dissolve .line { flex-wrap: wrap; }

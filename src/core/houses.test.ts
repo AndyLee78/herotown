@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { familyRules } from './data'
 import { freshState, reduce, type GameState } from './game'
 import { createHero } from './hero'
-import { estateCost, hasBed, houseFame, houseRules, housing, houseStage, plotCount } from './houses'
+import { dissolveTerms, estateCost, hasBed, houseFame, houseRules, housing, houseStage, plotCount } from './houses'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
 import { villageRules } from './data'
@@ -76,6 +76,34 @@ describe('houses', () => {
     expect(beds.common.used).toBe(6 - estateCost(1)!.beds)
     const crowded = { ...state, roster: [...state.roster, ...Array.from({ length: 10 }, (_, index) => person(`v${index}`, 'male'))] }
     expect(hasBed(crowded)).toBe(beds.common.used + 10 < beds.common.total)
+  })
+
+  it('dissolve to free the plot, keep people and line, and pay half the estate back', () => {
+    let state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
+    const id = state.houses[0]!.id
+    const working = reduce(state, { type: 'buildEstate', houseId: id, now: 0 })
+    expect(reduce(working, { type: 'dissolveHouse', houseId: id })).toMatchObject({ notice: 'building', houses: working.houses })
+    state = { ...state, houses: state.houses.map((house) => ({ ...house, estate: 2 })) }
+    const gone = reduce(state, { type: 'dissolveHouse', houseId: id })
+    expect(gone.notice).toBeNull()
+    expect(gone.houses).toEqual([])
+    expect(gone.layout.estates).toEqual([])
+    expect(gone.gold - state.gold).toBe(Math.floor((estateCost(1)!.gold + estateCost(2)!.gold) / 2))
+    expect(gone.materials.wood - state.materials.wood).toBe(Math.floor((estateCost(1)!.wood + estateCost(2)!.wood) / 2))
+    expect(gone.roster.find((hero) => hero.id === 'arn')).toMatchObject({ family: 'arn', spouseId: 'bea', blood: { main: { id: 'steel' } } })
+    const found = (bloodline: 'steel' | 'grove') => reduce(gone, { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline, now: 9 })
+    expect(found('grove').notice).toBe('missing')
+    expect(found('steel').houses).toHaveLength(1)
+    expect(found('steel').houses[0]!.estate).toBe(0)
+  })
+
+  it('cannot dissolve while its people would have no bed', () => {
+    let state = reduce(village(fameFor(4), couple()), { type: 'foundHouse', heroId: 'arn', crest: { color: 1, pattern: 'sun' }, bloodline: 'steel', now: 0 })
+    state = { ...state, houses: state.houses.map((house) => ({ ...house, estate: 1 })) }
+    const { total } = housing(state).common
+    state = { ...state, roster: [...state.roster, ...Array.from({ length: total - 1 }, (_, index) => person(`v${index}`, 'male'))] }
+    expect(dissolveTerms(state, state.houses[0]!).short).toBe(1)
+    expect(reduce(state, { type: 'dissolveHouse', houseId: state.houses[0]!.id })).toMatchObject({ notice: 'beds', houses: state.houses })
   })
 
   it('grow the crest stage from fame, capped by the estate', () => {

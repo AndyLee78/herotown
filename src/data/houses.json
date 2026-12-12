@@ -25,6 +25,9 @@
   "found": {
     "gold": 100
   },
+  "dissolve": {
+    "refund": 0.5
+  },
   "estate": [
     {
       "level": 1,

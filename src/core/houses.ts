@@ -17,6 +17,8 @@ export const houseRules = data as {
   unlockTown: number
   plots: { town: number; count: number }[]
   found: { gold: number }
+  // The share of what the estate cost that comes back when a house is dissolved.
+  dissolve: { refund: number }
   estate: (Cost & { level: number; ms: number; beds: number })[]
   fame: { birth: number; adult: number; perTier: number; legend: number }
   stages: number[]
@@ -190,6 +192,33 @@ export function startEstate(state: GameState, houseId: string, now: number): Gam
     return { ...state, notice: 'resources' }
   }
   return { ...pay(state, cost), estateWork: { houseId, finishAt: now + cost.ms } }
+}
+
+// What dissolving a house gives back, and how many more village beds its people
+// would need (Docs/bloodline.md, 2026-12-12).
+export function dissolveTerms(state: GameState, house: House): { refund: Cost; short: number } {
+  const refund: Cost = { gold: 0, wood: 0, stone: 0, iron: 0 }
+  for (const { level, ms: _ms, beds: _beds, ...cost } of houseRules.estate) {
+    if (level > house.estate) continue
+    for (const [key, amount] of Object.entries(cost) as [keyof Cost, number][]) refund[key] = (refund[key] ?? 0) + amount
+  }
+  for (const key of Object.keys(refund) as (keyof Cost)[]) refund[key] = Math.floor((refund[key] ?? 0) * houseRules.dissolve.refund)
+  const before = housing(state).common
+  const after = housing({ ...state, houses: (state.houses ?? []).filter((entry) => entry.id !== house.id) }).common
+  // A village already short of beds is only asked for what this adds.
+  return { refund, short: Math.max(0, after.used - Math.max(after.total, before.used)) }
+}
+
+// Takes a house off its plot. Its estate, annex and crest go; its people keep
+// their name, marriage and bloodline, and may found again on that line.
+export function dissolveHouse(state: GameState, houseId: string): GameState {
+  const house = (state.houses ?? []).find((entry) => entry.id === houseId)
+  if (!house) return { ...state, notice: 'missing' }
+  if (state.estateWork?.houseId === houseId) return { ...state, notice: 'building' }
+  const { refund, short } = dissolveTerms(state, house)
+  if (short > 0) return { ...state, notice: 'beds' }
+  const back = Object.fromEntries(Object.entries(refund).map(([key, amount]) => [key, -amount])) as Cost
+  return { ...pay(state, back), houses: state.houses.filter((entry) => entry !== house) }
 }
 
 export function finishEstate(state: GameState, now: number): GameState {

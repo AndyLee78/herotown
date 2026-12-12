@@ -41,7 +41,7 @@ import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
 import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
-import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
+import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, dissolveHouse, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
@@ -529,6 +529,7 @@ export type GameAction =
   | { type: 'foundHouse'; heroId: string; crest: Crest; bloodline: BloodlineId; now: number }
   | { type: 'buildEstate'; houseId: string; now: number }
   | { type: 'chooseAnnex'; houseId: string; annex: AnnexId }
+  | { type: 'dissolveHouse'; houseId: string }
   | { type: 'finishBuild'; now: number }
   // Move or turn a building on the village grid (Docs/layout.md L1).
   | { type: 'moveBuilding'; id: BuildingId; x: number; z: number; rot: Rot }
@@ -1256,6 +1257,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'chooseAnnex') {
     return chooseAnnex(state, action.houseId, action.annex)
+  }
+  if (action.type === 'dissolveHouse') {
+    return dissolveHouse(state, action.houseId)
   }
   if (action.type === 'buildEstate') {
     return startEstate(state, action.houseId, action.now)
