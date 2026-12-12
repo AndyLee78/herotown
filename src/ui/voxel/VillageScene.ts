@@ -190,6 +190,9 @@ const SOAK_SCALE = 0.8
 // How close two people on the square may stand, and the slack a follower
 // keeps before setting off again or stopping (2026-12-10).
 const PERSONAL_SPACE = 0.56
+// Of the plain strolls a hero takes, the share that go out along the roads
+// instead of round the square.
+const TOWN_STROLL = 0.6
 const FOLLOW_START = 0.32
 const FOLLOW_STOP = 0.1
 const SPOUSE_SOLO_CHANCE = 0.6
@@ -1898,10 +1901,16 @@ export class VillageScene {
       const front = marketFront()
       const clear = pickClearInArea(front, this.obstacleList, walker.random, avoid)
       walker.target.set(clear.x, 0, clear.z)
-    } else if (walker.kind === 'roster' && walker.random() < 0.12) {
+    } else if (walker.kind === 'roster' && walker.random() < 0.07) {
       // Sightseeing the fountain from its rim, never into the basin.
       const rim = fountainRimSpot(walker.random() * Math.PI * 2, FOUNTAIN_CLEAR + 0.4 + walker.random() * 0.3)
       walker.target.set(rim.x, 0, rim.z)
+    } else if (walker.kind === 'roster' && this.walkGrid && walker.random() < TOWN_STROLL) {
+      // A walk along the roads somewhere in town, so heroes do not all
+      // crowd the square (2026-12-12).
+      const cells = [...this.walkGrid]
+      const [x, z] = cells[Math.floor(walker.random() * cells.length)]!.split(',').map(Number) as [number, number]
+      walker.target.set(x + 0.2 + walker.random() * 0.6, 0, z + 0.2 + walker.random() * 0.6)
     } else {
       const area = walker.kind === 'visitor' ? YARD_AREA : plazaArea()
       const clear = pickClearInArea(area, this.obstacleList, walker.random, avoid)
@@ -1919,7 +1928,7 @@ export class VillageScene {
 
   private rollPersonalityTarget(walker: Walker, personality: PersonalityId): boolean {
     const roll = walker.random()
-    if (personality === 'social' && roll < 0.6) {
+    if (personality === 'social' && roll < 0.4) {
       const buddies = [...this.walkers.values()].filter(
         (other) => other.id !== walker.id && other.kind === 'roster' && this.canStroll(other) && other.root.visible,
       )
