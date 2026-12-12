@@ -312,13 +312,21 @@ function hourly(chance: number, perSeason: number): number {
 
 // Every hour one couple at most proposes or conceives (2026-12-12). They all
 // rolled at once when a season turned, so weddings and babies came a day's
-// worth at a time; now they come along through the day, one by one.
-export function familyHour(state: GameState, at: number, events: FamilyEvents): GameState {
+// worth at a time; now they come along one by one. They are there to be seen:
+// with the game open ('live') every hour rolls the full odds; away, the odds
+// are thin and only 'awayEvents' happen until the player is back.
+export function familyHour(state: GameState, at: number, events: FamilyEvents, live: boolean): GameState {
+  const away = state.familyAway ?? 0
+  if (!live && away >= familyRules.awayEvents) {
+    return state
+  }
   const rng = familyRng(state)
   const next: GameState = { ...state, familyNonce: state.familyNonce + 1 }
   const asked = events.proposals
-  const proposed = raiseProposals(next, rng, at, events, hourly(familyRules.proposeChance, 2))
-  return events.proposals > asked ? proposed : conceive(next, rng, at, hourly(familyRules.birthChance, 1))
+  const proposed = raiseProposals(next, rng, at, events, live ? familyRules.proposeChance : hourly(familyRules.proposeChance, 2))
+  const after = events.proposals > asked ? proposed : conceive(next, rng, at, live ? familyRules.birthChance : hourly(familyRules.birthChance, 1))
+  const happened = events.proposals > asked || after.familyNonce > next.familyNonce
+  return happened && !live ? { ...after, familyAway: away + 1 } : after
 }
 
 function growTogether(state: GameState): GameState {
@@ -375,7 +383,7 @@ function conceive(state: GameState, rng: Rng, now: number, chance: number): Game
   let nonce = state.familyNonce
   const named = new Set<string>()
   let done = false
-  const roster = state.roster.map((mother) => {
+  const attempt = (mother: Hero): Hero => {
     if (done || mother.gender !== 'female' || !mother.spouseId || mother.expecting || mother.condition === 'dead' || away.has(mother.id)) {
       return mother
     }
@@ -402,7 +410,15 @@ function conceive(state: GameState, rng: Rng, now: number, chance: number): Game
     const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)
     named.add(child!.name)
     return { ...mother, expecting: { dueAt: now + timeRules.seasonMs, child } }
-  })
+  }
+  // Only one couple an hour: ask from a random place in the roster, so those
+  // who joined first do not always go first.
+  const roster = [...state.roster]
+  const first = Math.floor(rng.next() * roster.length)
+  for (let step = 0; step < roster.length && !done; step += 1) {
+    const index = (first + step) % roster.length
+    roster[index] = attempt(roster[index]!)
+  }
   return { ...state, roster, familyNonce: nonce }
 }
 

@@ -233,7 +233,7 @@ for (let year = 1; year <= years; year += 1) {
     const nextBirth = Math.min(...residents(state).map((hero) => hero.expecting?.dueAt ?? Infinity))
     now = Math.min(now + stepMs, yearEnd, seasonEnd, nextBirth, state.expeditions[0]?.returnAt ?? Infinity)
     const before = state
-    state = reduce(state, { type: 'catchUp', now })
+    state = reduce({ ...state, familyAway: 0 }, { type: 'catchUp', now })
     recordConceptions(before)
     observe()
   }

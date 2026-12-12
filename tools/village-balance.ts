@@ -932,6 +932,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       offlineMs += step
       for (const kind of blockedTypes) streaks[kind] = 0
     }
+    // The simulated player is at the game at every check (family.ts familyHour).
+    state = { ...state, familyAway: 0 }
     const nonce = state.auto.nonce ?? 0
     const due = state.invasion?.nextAt
     const end = now + step

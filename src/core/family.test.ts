@@ -93,25 +93,50 @@ describe('bonds', () => {
 })
 
 describe('proposals and marriage', () => {
-  it('raises proposals and babies on the hour, one couple an hour (2026-12-12)', () => {
-    // Six couples ready to marry and three married couples, over two seasons.
+  // Six couples ready to marry and three married ones.
+  function fullTown(seed: number): GameState {
     const singles = Array.from({ length: 6 }, (_, index) => [hero(`m${index}`, 'male'), hero(`f${index}`, 'female')]).flat()
     const wed = Array.from({ length: 3 }, (_, index) => [hero(`h${index}`, 'male', { spouseId: `w${index}` }), hero(`w${index}`, 'female', { spouseId: `h${index}` })]).flat()
     const bonds = [
       ...Array.from({ length: 6 }, (_, index) => ({ a: `f${index}`, b: `m${index}`, affinity: 95 })),
       ...Array.from({ length: 3 }, (_, index) => ({ a: `h${index}`, b: `w${index}`, affinity: 100 })),
     ]
-    let state = town([...singles, ...wed], { bonds, buildings: { ...town([]).buildings, house: 5 } })
-    const hour = familyRules.eventEveryMs
-    for (let step = 0; step < 2 * timeRules.seasonMs / (timeRules.seasonMs / 2); step += 1) {
-      state = reduce(state, { type: 'catchUp', now: state.lastTickAt + timeRules.seasonMs / 2 })
+    return { ...town([...singles, ...wed], { bonds, buildings: { ...town([]).buildings, house: 5 } }), seed }
+  }
+  const familyTimes = (state: GameState) => [...state.proposals.map(({ at }) => at), ...state.roster.flatMap(({ expecting }) => (expecting ? [expecting.dueAt - timeRules.seasonMs] : []))]
+  const play = (state: GameState, ms: number) => {
+    let next = state
+    for (const end = state.lastTickAt + ms; next.lastTickAt < end; ) {
+      next = reduce(next, { type: 'catchUp', now: Math.min(end, next.lastTickAt + 10 * 60_000), live: true })
     }
-    const times = [...state.proposals.map((proposal) => proposal.at), ...state.roster.flatMap((entry) => (entry.expecting ? [entry.expecting.dueAt - timeRules.seasonMs] : []))]
-    expect(times.length).toBeGreaterThan(1)
-    // Each on an hour mark, and never two in the same hour.
+    return next
+  }
+
+  it('brings a proposal or a baby on the way most hours of play, one couple an hour (2026-12-12)', () => {
+    const start = fullTown(5)
+    const times = familyTimes(play(start, 6 * familyRules.eventEveryMs))
+    expect(times.length).toBeGreaterThanOrEqual(4)
     expect(new Set(times).size).toBe(times.length)
-    const start = town([]).lastTickAt - town([]).calendar.intoSeasonMs
-    for (const at of times) expect((at - start) % hour).toBe(0)
+    const origin = start.lastTickAt - start.calendar.intoSeasonMs
+    for (const at of times) expect((at - origin) % familyRules.eventEveryMs).toBe(0)
+  })
+
+  it('lets one at most happen while the player is away, however the time is cut (2026-12-12)', () => {
+    let happened = 0
+    for (let seed = 1; seed <= 8; seed += 1) {
+      const start = fullTown(seed)
+      const once = reduce(start, { type: 'catchUp', now: start.lastTickAt + timeRules.maxOfflineMs })
+      expect(familyTimes(once).length).toBeLessThanOrEqual(familyRules.awayEvents)
+      happened += familyTimes(once).length
+      // A tab left in the background ticks on without the player.
+      let hidden = start
+      for (let step = 0; step < 72; step += 1) hidden = reduce(hidden, { type: 'catchUp', now: hidden.lastTickAt + 10 * 60_000, live: false })
+      expect(familyTimes(hidden)).toEqual(familyTimes(once))
+      // A save keeps the count; coming back to play starts it over.
+      expect(migrate(JSON.parse(JSON.stringify(once)), once.lastTickAt).familyAway).toBe(once.familyAway)
+      expect(play(once, 60_000).familyAway).toBe(0)
+    }
+    expect(happened).toBeGreaterThan(0)
   })
 
   it('raises a proposal for close lovers and marries them when the player accepts', () => {
@@ -327,7 +352,7 @@ describe('review 443bde5 fixes', () => {
     expect(reduce(state, { type: 'hire', id: visitor.id, now }).notice).toBe('beds')
   })
 
-  it('rolls family events at the season turn, the same in one catch-up or two', () => {
+  it('rolls family events on the hour, the same in one catch-up or two', () => {
     const toTurn = 2 * 60 * 60 * 1000
     let checked = 0
     for (let seed = 1; seed < 80 && checked === 0; seed += 1) {
@@ -339,7 +364,7 @@ describe('review 443bde5 fixes', () => {
         continue
       }
       checked += 1
-      expect(mother.expecting.dueAt).toBe(now + toTurn + timeRules.seasonMs)
+      expect((mother.expecting.dueAt - now) % familyRules.eventEveryMs).toBe(0)
       const half = reduce(start, { type: 'catchUp', now: now + toTurn - 1000 })
       const twice = reduce(half, { type: 'catchUp', now: end })
       expect(twice.roster.find((entry) => entry.id === 'f')?.expecting?.dueAt).toBe(mother.expecting.dueAt)

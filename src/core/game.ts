@@ -409,6 +409,8 @@ export type GameState = {
   bonds: Bond[]
   proposals: Proposal[]
   familyNonce: number
+  // Proposals and conceptions since the player was last here (familyHour).
+  familyAway?: number
   // Children who have just come of age, for the welcome notice (cleared by 'seenAdults').
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
@@ -681,6 +683,7 @@ export function freshState(seed: number, now: number): GameState {
     bonds: [],
     proposals: [],
     familyNonce: 0,
+    familyAway: 0,
     comingOfAge: [],
     fountain: freshFountain(now),
     alchemy: null,
@@ -1377,7 +1380,8 @@ function advance(state: GameState, now: number, live = false): GameState {
   // before a turn (returns, births) is settled before the season's family
   // rolls, and those rolls happen at the turn itself.
   const autoTally: AutoTally = { runs: 0, gold: 0, ...(rawElapsed >= timeRules.reportAfterMs ? { details: { dungeons: [], gear: [], injured: [] } } : {}) }
-  let next = state
+  // autoPaused is the player at the game: what happens now is seen.
+  let next = autoPaused && state.familyAway ? { ...state, familyAway: 0 } : state
   while (next.lastTickAt < effectiveNow) {
     const turnAt = next.lastTickAt + (timeRules.seasonMs - next.calendar.intoSeasonMs)
     // A finished building also ends a piece, so work before it runs at the
@@ -1440,7 +1444,7 @@ function advance(state: GameState, now: number, live = false): GameState {
     // Proposals and conceptions, one couple at most each hour (2026-12-12).
     const hour = familyRules.eventEveryMs
     for (let at = from - before.intoSeasonMs + (Math.floor(before.intoSeasonMs / hour) + 1) * hour; at <= until; at += hour) {
-      next = familyHour(next, at, family)
+      next = familyHour(next, at, family, autoPaused)
     }
     // The old may pass away when a year turns, after everyone has aged.
     for (let years = next.calendar.year - before.year; years > 0; years -= 1) {
@@ -3675,6 +3679,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     bonds: readBonds(record.bonds),
     proposals: readProposals(record.proposals),
     familyNonce: numberOr(record.familyNonce, 0),
+    familyAway: numberOr(record.familyAway, 0),
     comingOfAge: Array.isArray(record.comingOfAge) ? (record.comingOfAge as unknown[]).filter((id): id is string => typeof id === 'string') : [],
     fountain: readFountain(record.fountain, numberOr(record.lastTickAt, now)),
     alchemy: readAlchemyJob(record.alchemy),
