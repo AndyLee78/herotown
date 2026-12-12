@@ -3712,14 +3712,17 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .board-go .btn { width: 100%; }
 .board-switch { display: none; }
 .dungeon-fold { display: flex; flex: none; align-items: center; gap: 6px; padding: 8px 10px; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-align: left; background: var(--paper-2); border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; }
+.dungeon-fold b { display: block; color: var(--ink); }
 .dungeon-fold:hover { border-color: var(--gold-dark); }
 @media (min-width: 901px) {
   /* The list scrolls on its own; the rewards and the button stay beside it. */
   .board-list { position: sticky; top: 0; max-height: max(200px, calc(100vh - 395px)); overflow-y: auto; padding-right: 4px; }
   .board-list > * { flex: none; }
-  .board-side { position: sticky; top: 0; }
-  /* First in its column, so a low window never cuts it off. */
-  .board-go { order: -1; }
+  /* In a low window the rewards scroll, so the button under them is never cut off. */
+  .board-side { position: sticky; top: 0; max-height: max(200px, calc(100vh - 385px)); }
+  .board-rewards { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .board-rewards > * { flex: none; }
+  .board-go { flex: none; }
 }
 @media (max-width: 900px) {
   .board { display: flex; flex-direction: column; align-items: stretch; }

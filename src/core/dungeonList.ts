@@ -7,8 +7,8 @@ import { dungeonUnlocked, type GameState } from './game'
 export type ListedDungeon = (typeof dungeons)[number]
 export type DungeonGroups = { done: ListedDungeon[]; now: ListedDungeon[]; far: ListedDungeon[] }
 
-// Cleared places this many tiers below the highest open one fold away.
-const KEEP_TIERS = 2
+// The highest open tier and the ones just before it stay; cleared places below fold away.
+const KEEP_TIERS = 3
 // A fold is worth its own row only from this many.
 const FOLD_MIN = 3
 

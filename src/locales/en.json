@@ -2667,6 +2667,7 @@
     "backToDungeon": "Back to the dungeon",
     "doneFold": "Tiers {{from}}–{{to}} · {{count}} cleared",
     "farFold": "Show {{count}} more locked",
+    "foldPicked": "Chosen: {{name}}",
     "farHide": "Hide {{count}} locked",
     "label": "Battle replay",
     "play": "Play",

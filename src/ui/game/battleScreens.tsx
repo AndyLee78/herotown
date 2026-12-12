@@ -203,7 +203,9 @@ function PrepChip({ save, dungeonId, heroes, preset }: { save: GameState; dungeo
 function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction: Act; onPrepare: () => void }) {
   const { t } = useTranslation()
   const selected = dungeonById(save.dungeonId)
-  const dungeon = selected.special ? dungeons[0]! : selected
+  const groups = useMemo(() => dungeonGroups(save), [save])
+  // Coming from a special fight, the hardest open place, not the first cave.
+  const dungeon = selected.special ? groups.now.filter((entry) => dungeonUnlocked(save, entry.id)).at(-1) ?? dungeons[0]! : selected
   const open = dungeonUnlocked(save, dungeon.id)
   const drop = villageRules.drops[dungeon.id as keyof typeof villageRules.drops]
   const season = isNest(dungeon.id) ? nestSeason(save.seed, save.calendar) : null
@@ -216,7 +218,6 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
   const repeat = villageRules.repeatReward
   const auto = repeat * villageRules.auto.rewardScale
   const material = drop?.material as ResourceKind | undefined
-  const groups = useMemo(() => dungeonGroups(save), [save])
   const [showDone, setShowDone] = useState(false)
   const [showFar, setShowFar] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -274,12 +275,12 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
         {groups.done.length ? (
           <button type="button" className="dungeon-fold" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
             {showDone ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
-            <span>{t('battle.doneFold', { from: groups.done[0]!.tier, to: groups.done.at(-1)!.tier, count: groups.done.length })}</span>
+            <span>{t('battle.doneFold', { from: groups.done[0]!.tier, to: groups.done.at(-1)!.tier, count: groups.done.length })}{!showDone && groups.done.some((entry) => entry.id === dungeon.id) ? <b>{t('battle.foldPicked', { name: t(`dungeon.${dungeon.id}.name`) })}</b> : null}</span>
           </button>
         ) : null}
-        {groups.done.filter((entry) => showDone || entry.id === save.dungeonId).map(row)}
+        {showDone ? groups.done.map(row) : null}
         {groups.now.map(row)}
-        {groups.far.filter((entry) => showFar || entry.id === save.dungeonId).map(row)}
+        {showFar ? groups.far.map(row) : null}
         {groups.far.length ? (
           <button type="button" className="dungeon-fold" aria-expanded={showFar} onClick={() => setShowFar(!showFar)}>
             {showFar ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
