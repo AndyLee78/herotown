@@ -370,7 +370,7 @@ export function readLayout(raw: unknown): Layout {
   const decorSeen = new Set<string>()
   for (const entry of Array.isArray(record.decor) ? record.decor : []) {
     const item = readDecor(entry)
-    if (!item || decorSeen.has(item.id) || decorProblem(layout, item.x, item.z) != null) continue
+    if (!item || decorSeen.has(item.id) || decorProblem(layout, item.x, item.z, '', true) != null) continue
     decorSeen.add(item.id)
     layout = { ...layout, decor: [...layout.decor, item] }
   }
@@ -464,15 +464,48 @@ function parkKept(park: Rect, x: number, z: number): boolean {
   return corner || inside(middleOf(park), x, z)
 }
 
+// Whether any building, lodge, estate or the park reaches within r of a point.
+export function groundTaken(layout: Ground, x: number, z: number, r: number): boolean {
+  return solids(layout).some(({ rect }) => x + r > rect.x && x - r < rect.x + rect.w && z + r > rect.z && z - r < rect.z + rect.d)
+}
+
+// A spot with the room round it that old trees and the like must leave: a
+// step on every side and one more before the door.
+function elbowRoom(rect: Rect, rot: Rot): Rect {
+  const { side, door } = layoutFile.sceneryRoom
+  const [south, west, north, east] = [0, 1, 2, 3].map((face) => side + (face === rot ? door : 0)) as [number, number, number, number]
+  return { x: rect.x - west, z: rect.z - north, w: rect.w + west + east, d: rect.d + north + south }
+}
+
+export type Scenery = (typeof layoutFile.scenery)[number]
+
+// The village's own trees, lamps, well and table that still stand: a piece goes
+// when something is built, paved or set down on its ground (2026-12-12).
+export function standingScenery(layout: Ground & Partial<Pick<Layout, 'roads'>>): Scenery[] {
+  const used = new Set([...(layout.roads ?? []).map(([x, z]) => key(x, z)), ...(layout.decor ?? []).map((item) => key(item.x, item.z))])
+  // The scenery was set round the starting spots, so only what came or moved later asks for room.
+  const first = defaultLayout().buildings
+  const moved = (id: BuildingId) => JSON.stringify(rectOf(id, layout.buildings[id])) !== JSON.stringify(rectOf(id, first[id])) || layout.buildings[id].rot !== first[id].rot
+  const rooms = [
+    ...LAYOUT_BUILDINGS.filter((id) => id !== PARK && moved(id)).map((id) => elbowRoom(rectOf(id, layout.buildings[id]), layout.buildings[id].rot)),
+    ...layout.lodges.map((lodge) => elbowRoom(lodgeRect(lodge), lodge.rot)),
+    ...(layout.estates ?? []).map((estate) => elbowRoom(estateRect(estate), estate.rot)),
+  ]
+  // A lamp is slim and lights a door well; the rest needs the room.
+  const crowded = (item: Scenery) => item.kind !== 'lamp' && rooms.some((rect) => item.x + item.r > rect.x && item.x - item.r < rect.x + rect.w && item.z + item.r > rect.z && item.z - item.r < rect.z + rect.d)
+  return layoutFile.scenery.filter((item) => !groundTaken(layout, item.x, item.z, item.r) && !crowded(item) && !item.cells.some(([x, z]) => used.has(key(x!, z!))))
+}
+
 // Why a piece of decor cannot go on a cell, or null if it can: on open ground
 // off the roads, or on the park floor away from the fountain (L5).
-export function decorProblem(layout: Layout, x: number, z: number, decorId = ''): SpotProblem | null {
+export function decorProblem(layout: Layout, x: number, z: number, decorId = '', saved = false): SpotProblem | null {
   const cell = { x, z, w: 1, d: 1 }
   if (!onLand(layout, cell)) return 'outside'
   if (layoutFile.reserved.some((area) => overlaps(cell, area))) return 'reserved'
   if (layout.decor.some((item) => item.id !== decorId && item.x === x && item.z === z)) return 'taken'
   if (layout.roads.some(([rx, rz]) => rx === x && rz === z)) return 'taken'
-  if (layoutFile.scenery.some(([sx, sz]) => sx === x && sz === z)) return 'taken'
+  // A saved piece may stand where a tree once did.
+  if (!saved && standingScenery({ ...layout, decor: layout.decor.filter((item) => item.id !== decorId) }).some((item) => item.cells.some(([sx, sz]) => sx === x && sz === z))) return 'taken'
   const park = rectOf(PARK, layout.buildings[PARK])
   if (inside(park, x, z)) return parkKept(park, x, z) ? 'taken' : null
   if (solids(layout).some((other) => inside(other.rect, x, z))) return 'taken'

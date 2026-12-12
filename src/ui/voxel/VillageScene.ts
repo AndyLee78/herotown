@@ -72,7 +72,7 @@ import {
   type MonumentStages,
 } from './world'
 import { buildEnemy } from './enemies'
-import type { Cell, Layout } from '../../core/layout'
+import { standingScenery, type Cell, type Layout } from '../../core/layout'
 import { PlacementLayer, type PlacementInput, type PlacementView } from './placement'
 
 type LegendProp = { id: string; name: string; classId: string; gender?: string; genes?: unknown }
@@ -470,12 +470,16 @@ export class VillageScene {
   // where the grid says, redraw them and let walkers know.
   private syncLayout(layout: Layout | undefined) {
     if (!layout) return
-    const key = JSON.stringify([layout.buildings, layout.lodges, layout.land, layout.estates])
+    const key = JSON.stringify([layout.buildings, layout.lodges, layout.land, layout.estates, standingScenery(layout).map((item) => [item.x, item.z])])
     if (key === this.layoutKey) return
     this.layoutKey = key
     applyLayout(layout)
     this.syncLand()
     this.obstacleList = villageObstacles({ festival: this.festivalKind })
+    // What the town put up by itself makes way for the buildings.
+    this.setTownDecor(this.townLevel)
+    this.monumentsKey = ''
+    this.prosperityKey = -1
     // Festival props stand on the plaza, which may have moved (Docs/layout.md L10).
     if (this.festivalKind) this.setFestivalDecor(this.festivalKind, this.festivalWithYard)
     const seen = new Set<string>()

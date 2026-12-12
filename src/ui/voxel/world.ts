@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, estateRect, landRect, layoutRules, lodgeRect, rectOf, splitPorch, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, estateRect, groundTaken, landRect, layoutRules, lodgeRect, rectOf, splitPorch, standingScenery, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot, type Scenery } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -63,6 +63,15 @@ export const LODGE_VIEWS: LodgeView[] = []
 export type EstateSpot = { houseId: string; rot: Rot; body: Rect; lot: Lot }
 export const ESTATE_SPOTS: EstateSpot[] = []
 
+// The village's own trees, lamps, well and table still standing (src/data/layout.json
+// 'scenery'), and the ground that is built on, as applyLayout last saw them.
+export const SCENERY: Scenery[] = []
+let ground: Parameters<typeof groundTaken>[0] | null = null
+// Free of buildings within r: for props the town puts up by itself.
+function openGround(x: number, z: number, r = 0.3): boolean {
+  return !ground || !groundTaken(ground, x, z, r)
+}
+
 // Lots that come and go with the layout: lodges and estates.
 function placedLots(): Lot[] {
   return [...LODGE_VIEWS.map((view) => view.lot), ...ESTATE_SPOTS.map((spot) => spot.lot)]
@@ -95,7 +104,9 @@ export function landEdge(inset: number): { minX: number; maxX: number; minZ: num
   return { minX: LAND.minX + inset, maxX: LAND.maxX - inset, minZ: LAND.minZ + inset, maxZ: LAND.maxZ - inset }
 }
 
-export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges' | 'land' | 'estates'>>): void {
+export function applyLayout(layout: Pick<Layout, 'buildings'> & Partial<Pick<Layout, 'lodges' | 'land' | 'estates' | 'roads' | 'decor'>>): void {
+  ground = { ...layout, lodges: layout.lodges ?? [] }
+  SCENERY.splice(0, SCENERY.length, ...standingScenery(ground))
   Object.assign(LAND, landRect(layout.land))
   for (const id of Object.keys(LOTS) as BuildingId[]) {
     const spot = layout.buildings[id]
@@ -316,30 +327,7 @@ export const INN_YARD = { minX: 2.4, maxX: 5.6, minZ: -5.9, maxZ: -5.1 }
 // The starting town, until a save says otherwise (after INN_YARD, which it moves).
 applyLayout(defaultLayout())
 
-// Terrain props shared with walk obstacles (src/ui/voxel/obstacles.ts).
-export const TREE_SPOTS: readonly (readonly [number, number, number])[] = [
-  [-13.5, -2, 1],
-  [-13.6, 3.6, 0.8],
-  [-13.5, 10, 1.1],
-  [-4.5, -13.5, 0.9],
-  [4.5, -13.5, 1],
-  [14, 4.5, 1],
-  [13.5, 8.5, 0.9],
-  [13, 13, 1.1],
-  [-13.4, 13.2, 0.9],
-  [14.8, -13.2, 1],
-  [-14.2, -14, 1.1],
-  [3.2, 14, 0.8],
-  [-13.4, -7, 0.7],
-  [15.2, -11.2, 0.8],
-  [-4.6, 14, 1],
-]
-// One lamp by the inn yard and one on the south road; and a lamp on each
-// corner of the park, which go where the park goes (Docs/layout.md L10).
-const FIXED_LAMPS: readonly (readonly [number, number])[] = [
-  [4.4, -4.6],
-  [2.2, 10],
-]
+// A lamp on each corner of the park, which go where the park goes (Docs/layout.md L10).
 const PARK_LAMPS: readonly (readonly [number, number])[] = [
   [-3.6, -3.6],
   [3.6, -3.6],
@@ -347,13 +335,8 @@ const PARK_LAMPS: readonly (readonly [number, number])[] = [
   [3.6, 3.6],
 ]
 export function lampSpots(): [number, number][] {
-  return [...PARK_LAMPS.map(([x, z]): [number, number] => [PARK.x + x, PARK.z + z]), ...FIXED_LAMPS.map(([x, z]): [number, number] => [x, z])]
+  return [...PARK_LAMPS.map(([x, z]): [number, number] => [PARK.x + x, PARK.z + z]), ...SCENERY.filter((item) => item.kind === 'lamp').map((item): [number, number] => [item.x, item.z])]
 }
-// The well stands in the open ground between the hall and the temple; the
-// picnic table in the south-east meadow (Docs/layout.md L4b).
-export const WELL_SPOT = { x: -5.5, z: -11 }
-export const PICNIC_SPOT = { x: 11, z: 9.5 }
-
 const GRASS = ['#a5d46a', '#9acb5e', '#b0da78', '#94c55a']
 const DIRT = ['#e2cfa6', '#dcc79b', '#e6d5b0', '#d8c294']
 const WOOD = '#6b4a33'
@@ -378,9 +361,10 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
     }
   }
 
-  for (const [x, z, s] of TREE_SPOTS) {
+  for (const { x, z, size: s } of SCENERY.filter((item) => item.kind === 'tree')) {
     const y = groundTop(x, z)
-    const leaf = pick(['#7cb342', '#6fa83a', '#86bd4a'])
+    // By its own spot, so a felled tree does not recolour the rest.
+    const leaf = ['#7cb342', '#6fa83a', '#86bd4a'][Math.floor(cellNoise(x, z, 23) * 3)]!
     const light = mixHex(leaf, '#ffffff', 0.12)
     b.box(0.3, 0.7, 0.3, '#6d4c33', x, y + 0.35, z)
       .box(1.3 * s, 0.8 * s, 1.3 * s, leaf, x, y + 0.7 + 0.4 * s, z)
@@ -397,7 +381,8 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
   }
 
   // Well and picnic table.
-  b.within(WELL_SPOT.x, 0, WELL_SPOT.z, 0, 0, 0, () => {
+  const well = SCENERY.find((item) => item.kind === 'well')
+  if (well) b.within(well.x, 0, well.z, 0, 0, 0, () => {
     for (const [px, pz, sx, sz] of [[0, -0.45, 1.1, 0.2], [0, 0.45, 1.1, 0.2], [-0.45, 0, 0.2, 0.7], [0.45, 0, 0.2, 0.7]] as const) {
       b.box(sx, 0.5, sz, '#9e9a92', px, 0.25, pz)
     }
@@ -406,7 +391,8 @@ export function buildTerrain(layout: Layout = defaultLayout()): THREE.Group {
       .box(0.1, 1.2, 0.1, WOOD, 0.5, 0.6, 0)
       .box(1.4, 0.12, 0.9, '#b8443a', 0, 1.25, 0)
   })
-  b.within(PICNIC_SPOT.x, 0, PICNIC_SPOT.z, 0, 0, 0, () => {
+  const picnic = SCENERY.find((item) => item.kind === 'picnic')
+  if (picnic) b.within(picnic.x, 0, picnic.z, 0, 0, 0, () => {
     b.box(1.4, 0.1, 0.8, '#7a5a40', 0, 0.6, 0)
       .box(0.1, 0.55, 0.1, '#5d4433', -0.55, 0.28, 0)
       .box(0.1, 0.55, 0.1, '#5d4433', 0.55, 0.28, 0)
@@ -1528,27 +1514,33 @@ export function buildTownDecor(townLevel: number): THREE.Group {
     // North, east, west stretches; south leaves a gap at the gate. The
     // wall follows the land as it grows (Docs/layout.md L6).
     const edge = landEdge(1.6)
+    // A building on the edge stands in for its stretch of wall.
     for (let x = edge.minX + 0.4; x <= edge.maxX - 0.4; x += 1.2) {
+      if (!openGround(x, edge.minZ)) continue
       b.box(1.05, h, 0.28, wall, x, y, edge.minZ)
       b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.minZ)
     }
     for (let z = edge.minZ + 0.9; z <= edge.maxZ - 0.9; z += 1.2) {
-      b.box(0.28, h, 1.05, wall, edge.minX, y, z)
-      b.box(0.36, 0.12, 1.05, cap, edge.minX, y + h / 2 + 0.04, z)
-      b.box(0.28, h, 1.05, wall, edge.maxX, y, z)
-      b.box(0.36, 0.12, 1.05, cap, edge.maxX, y + h / 2 + 0.04, z)
+      for (const x of [edge.minX, edge.maxX]) {
+        if (!openGround(x, z)) continue
+        b.box(0.28, h, 1.05, wall, x, y, z)
+        b.box(0.36, 0.12, 1.05, cap, x, y + h / 2 + 0.04, z)
+      }
     }
     for (let x = edge.minX + 0.4; x <= -2.6; x += 1.2) {
+      if (!openGround(x, edge.maxZ)) continue
       b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
       b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
     }
     for (let x = 2.6; x <= edge.maxX - 0.4; x += 1.2) {
+      if (!openGround(x, edge.maxZ)) continue
       b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
       b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
     }
     // Lantern posts along the south road toward the gate.
     for (const z of [3.5, 6.2, 9.0, 11.2]) {
       for (const side of [-1.35, 1.35] as const) {
+        if (!openGround(side, z, 0.1)) continue
         b.box(0.1, 1.35, 0.1, WOOD, side, 0.7, z)
         b.box(0.22, 0.22, 0.22, '#ffe27a', side, 1.45, z, { glow: true })
       }
@@ -1615,6 +1607,29 @@ export function buildDecor(decor: readonly Decor[]): THREE.Group {
   return root
 }
 
+// A bought monument never goes: it steps aside to the nearest open ground.
+function nearestOpen(x: number, z: number, r: number): { x: number; z: number } {
+  for (let reach = 0; reach <= 12; reach += 1) {
+    for (let i = 0; i < Math.max(1, reach * 8); i += 1) {
+      const angle = (i / Math.max(1, reach * 8)) * Math.PI * 2
+      const px = x + Math.cos(angle) * reach
+      const pz = z + Math.sin(angle) * reach
+      // Off the gate road too, which nothing may block.
+      if (px > LAND.minX + 1 && px < LAND.maxX - 1 && pz > LAND.minZ + 1 && pz < LAND.maxZ - 1 && (reach === 0 || Math.abs(px) > 2) && openGround(px, pz, r)) return { x: px, z: pz }
+    }
+  }
+  return { x, z }
+}
+
+// On the east rim, at the first open place along it.
+function lighthouseSpot(): { x: number; z: number } {
+  const { maxX: x, minZ, maxZ } = landEdge(0.8)
+  for (let step = 0; step < maxZ - minZ; step += 1) {
+    for (const z of [1.2 + step, 1.2 - step]) if (z > minZ + 1 && z < maxZ - 1 && openGround(x, z, 0.55)) return { x, z }
+  }
+  return { x, z: 1.2 }
+}
+
 export type MonumentStages = { statue?: number; lighthouse?: number; walls?: number; arch?: number }
 
 // Late monuments (Docs/endgame.md 4d). Stage 0 is absent; 1–3 grow in place.
@@ -1629,9 +1644,8 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
   const walls = Math.max(0, Math.min(3, stages.walls ?? 0))
   const arch = Math.max(0, Math.min(3, stages.arch ?? 0))
   if (statue > 0) {
-    // Beside the inn yard, east of it (moved with the inn 2026-12-01).
-    const x = 6.6
-    const z = -4.4
+    // Beside the inn yard, or the nearest open ground if something is built there.
+    const { x, z } = nearestOpen(6.6, -4.4, 0.6)
     const scale = 0.85 + statue * 0.2
     const trim = statue >= 3 ? '#d9b54a' : statue >= 2 ? '#c9a36b' : '#c9c5bb'
     b.box(0.9 * scale, 0.2, 0.9 * scale, '#8a8580', x, 0.12, z)
@@ -1647,8 +1661,7 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
     }
   }
   if (lighthouse > 0) {
-    const x = landEdge(0.8).maxX
-    const z = 1.2
+    const { x, z } = lighthouseSpot()
     const h = 2.4 + lighthouse * 0.85
     b.box(1.1, 0.25, 1.1, '#8a8580', x, 0.14, z)
     b.box(0.85, h, 0.85, '#c9c5bb', x, h / 2 + 0.2, z)
@@ -1682,6 +1695,7 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
               [e, 0],
             ]
     for (const [x, z] of towers) {
+      if (!openGround(x, z, 0.45)) continue
       const th = 1.6 + walls * 0.25
       b.box(0.85, th, 0.85, '#8d8680', x, th / 2, z)
       b.box(1.05, 0.18, 1.05, '#6e675f', x, th + 0.05, z)
@@ -1720,7 +1734,8 @@ export function buildMonuments(stages: MonumentStages): THREE.Group {
       new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.55 }),
     )
     beam.name = 'lighthouseBeam'
-    beam.position.set(landEdge(0.8).maxX, 2.4 + lighthouse * 0.85 + 0.65, 1.2)
+    const spot = lighthouseSpot()
+    beam.position.set(spot.x, 2.4 + lighthouse * 0.85 + 0.65, spot.z)
     root.add(beam)
   }
   return root
@@ -1738,20 +1753,23 @@ export function buildProsperityDecor(rank: number): THREE.Group {
   const lanterns = level === 1 ? [5.0, 8.5] : level === 2 ? [4.0, 6.5, 9.0, 11.0] : [3.2, 5.2, 7.2, 9.2, 11.0]
   for (const z of lanterns) {
     for (const side of [-1.55, 1.55] as const) {
+      if (!openGround(side, z, 0.1)) continue
       b.box(0.08, 1.15, 0.08, WOOD, side, 0.6, z)
       b.box(0.18, 0.18, 0.18, '#ffe27a', side, 1.25, z, { glow: true })
     }
   }
   if (level >= 2) {
     for (const z of [4.5, 7.5, 10.5]) {
-      b.box(0.08, 1.2, 0.08, WOOD, -2.4, 0.7, z)
-      b.box(0.4, 0.45, 0.05, '#c0392b', -2.1, 1.15, z)
-      b.box(0.08, 1.2, 0.08, WOOD, 2.4, 0.7, z)
-      b.box(0.4, 0.45, 0.05, '#3f6fa8', 2.1, 1.15, z)
+      for (const side of [-1, 1] as const) {
+        if (!openGround(side * 2.2, z)) continue
+        b.box(0.08, 1.2, 0.08, WOOD, side * 2.4, 0.7, z)
+        b.box(0.4, 0.45, 0.05, side < 0 ? '#c0392b' : '#3f6fa8', side * 2.1, 1.15, z)
+      }
     }
   }
   if (level >= 3) {
-    for (const [x, z] of [
+    // Flower pots on the park floor, wherever the park is.
+    for (const [px, pz] of [
       [-3.6, -3.2],
       [3.6, -3.2],
       [-3.4, 3.4],
@@ -1759,6 +1777,8 @@ export function buildProsperityDecor(rank: number): THREE.Group {
       [-2.0, 0],
       [2.0, 0],
     ] as const) {
+      const x = PARK.x + px
+      const z = PARK.z + pz
       b.box(0.28, 0.12, 0.28, '#c9a36b', x, 0.1, z)
       b.box(0.12, 0.12, 0.12, '#f278a8', x - 0.06, 0.2, z)
       b.box(0.12, 0.12, 0.12, '#ffe08a', x + 0.06, 0.2, z)

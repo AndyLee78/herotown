@@ -5,9 +5,7 @@ import {
   ESTATE_SPOTS,
   LODGE_VIEWS,
   LOTS,
-  PICNIC_SPOT,
-  TREE_SPOTS,
-  WELL_SPOT,
+  SCENERY,
   festivalDecorAnchors,
   lotFront,
   lotSpan,
@@ -110,14 +108,14 @@ export function villageObstacles(options: ObstacleOptions = {}): Obstacle[] {
     const { hx, hz } = lotSpan(spot.lot)
     list.push({ id: `estate:${spot.houseId}`, kind: 'box', x: spot.lot.x, z: spot.lot.z, hx: hx + pad, hz: hz + pad })
   }
-  TREE_SPOTS.forEach(([x, z, s], index) => {
-    list.push({ id: `tree:${index}`, kind: 'circle', x, z, r: 0.35 + s * 0.25 })
+  SCENERY.forEach(({ kind, x, z, size }, index) => {
+    if (kind === 'tree') list.push({ id: `tree:${index}`, kind: 'circle', x, z, r: 0.35 + size * 0.25 })
+    if (kind === 'well') list.push({ id: 'well', kind: 'circle', x, z, r: 0.7 })
+    if (kind === 'picnic') list.push({ id: 'picnic', kind: 'box', x, z, hx: 0.85, hz: 0.55 })
   })
   lampSpots().forEach(([x, z], index) => {
     list.push({ id: `lamp:${index}`, kind: 'circle', x, z, r: 0.32 })
   })
-  list.push({ id: 'well', kind: 'circle', x: WELL_SPOT.x, z: WELL_SPOT.z, r: 0.7 })
-  list.push({ id: 'picnic', kind: 'box', x: PICNIC_SPOT.x, z: PICNIC_SPOT.z, hx: 0.85, hz: 0.55 })
   for (const side of [-1, 1] as const) {
     list.push({ id: `gate:${side}`, kind: 'circle', x: GATE.x + side * 1.7, z: GATE.z, r: 0.55 })
   }
