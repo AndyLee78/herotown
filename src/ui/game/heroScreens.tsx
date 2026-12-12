@@ -317,7 +317,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
             {refresh.gold > 0 ? t('interview.refresh', { gold: refresh.gold }) : t('inn.refreshFree')} · {t('inn.refreshLeft', { left: Math.max(0, refresh.daily - refresh.used), cap: refresh.daily })}
           </button>
         )}
-        <span className="muted">{t('inn.refreshRule')}</span>
+        <span className="muted">{t('inn.refreshRule', { cap: adRules.inn.daily })}</span>
       </div>
       <PostPicker save={save} post="talent" onAction={onAction} />
     </section>
