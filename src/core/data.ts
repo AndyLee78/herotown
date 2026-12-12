@@ -307,6 +307,10 @@ if (!Number.isInteger(familyRules.childYearsPerYear) || familyRules.childYearsPe
   throw new Error('Children must age at least one year per year')
 }
 
+if (!Number.isInteger(familyRules.adultAgeSeasons) || familyRules.adultAgeSeasons < 1 || timeRules.seasons.length % familyRules.adultAgeSeasons !== 0) {
+  throw new Error('Adult birthdays must divide the year into whole seasons')
+}
+
 if (retirementRules.minAge > retirementRules.adviseAge) {
   throw new Error('Retirement must be allowed before it is advised')
 }

@@ -142,9 +142,12 @@ console.table([
   return { dungeon, level, plain: rates[0], '+6%': rates[1], '+9%': rates[2], '+12%': rates[3] }
 }))
 
+// Calendar years: children have one birthday a year, adults one every adultAgeSeasons.
 function yearsToRetire(age: number) {
   let years = 0
-  for (let current = age; current < retirementRules.minAge; current = nextAge(current)) years += 1
+  for (let current = age; current < retirementRules.minAge; current = nextAge(current)) {
+    years += current < familyRules.adultAge ? 1 : familyRules.adultAgeSeasons / timeRules.seasons.length
+  }
   return years
 }
 

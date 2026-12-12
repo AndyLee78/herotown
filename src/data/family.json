@@ -25,6 +25,8 @@
   "childWage": 0,
   "adultAge": 14,
   "childYearsPerYear": 3,
+  "_adultAgeComment": "Adults age a year every this many seasons (2026-12-12): 1 = every season, four years a calendar year. Children still grow childYearsPerYear when the year turns.",
+  "adultAgeSeasons": 1,
   "mourningSeasons": 1,
   "statSpread": 0.1,
   "geniusChance": 0.03,

@@ -441,6 +441,18 @@ describe('stage 2b: old age, graves and legends', () => {
     expect(hallOfFame(after).map((entry) => entry.id)).toEqual(['m'])
   })
 
+  it('gives adults a birthday each season and children one a year (2026-12-12)', () => {
+    let state = town([hero('m', 'male', { age: 20 }), hero('k', 'female', { age: 2 })], { calendar: { year: 1, season: 'spring', intoSeasonMs: 0 } })
+    const ages: number[][] = []
+    for (let season = 1; season <= 4; season += 1) {
+      const end = now + season * timeRules.seasonMs
+      state = reduce(state, { type: 'catchUp', now: end - timeRules.seasonMs / 2 })
+      state = reduce(state, { type: 'catchUp', now: end })
+      ages.push(state.roster.map(({ age }) => age))
+    }
+    expect(ages).toEqual([[21, 2], [22, 2], [23, 2], [24, 2 + familyRules.childYearsPerYear]])
+  })
+
   it('lets an elder on an expedition come home before old age can take them', () => {
     const elder = hero('m', 'male', { age: maxAge })
     const state = town([elder], { expeditions: [{ heroIds: ['m'] } as GameState['expeditions'][number]] })

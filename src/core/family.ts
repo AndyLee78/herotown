@@ -245,9 +245,15 @@ export function femaleChance(state: GameState): number {
   return 0.5
 }
 
-// Children age faster until they can go out (Docs/generations.md 3).
+// One birthday. Children grow faster until they can go out (Docs/generations.md
+// 3), but only as the year turns; adults have one each season (2026-12-12).
 export function nextAge(age: number): number {
   return age < familyRules.adultAge ? Math.min(familyRules.adultAge, age + familyRules.childYearsPerYear) : age + 1
+}
+
+// Whether the season that has just begun brings the adults a birthday.
+export function adultBirthday(season: number): boolean {
+  return season % familyRules.adultAgeSeasons === 0
 }
 
 export function wageCount(state: GameState): number {
@@ -796,7 +802,7 @@ export function recordGraveFriends(state: GameState, grave: Grave, diedAt: numbe
   return { ...grave, diedAt, ...(friends.length ? { friends } : {}) }
 }
 
-// Chance that a hero of this age passes away when the year turns.
+// Chance that a hero of this age passes away on that year's birthday.
 export function oldAgeChance(age: number): number {
   if (age >= maxAge) {
     return 1
@@ -804,9 +810,9 @@ export function oldAgeChance(age: number): number {
   return age < familyRules.oldAgeFrom ? 0 : Math.min(1, (age - familyRules.oldAgeFrom + 1) * familyRules.oldAgeChancePerYear)
 }
 
-// Run when a year turns: the old at home (not on an expedition) may pass away.
+// Run after each round of adult birthdays: the old at home (not on an expedition) may pass away.
 export function passAway(state: GameState, events: FamilyEvents, now = state.lastTickAt): GameState {
-  const rng = createRng(state.seed + 9_100_019 + state.calendar.year * 7907)
+  const rng = createRng(state.seed + 9_100_019 + (state.calendar.year * timeRules.seasons.length + timeRules.seasons.indexOf(state.calendar.season)) * 7907)
   const away = awayIds(state)
   const graves: Grave[] = []
   const dies = (hero: Hero) => {
@@ -832,7 +838,7 @@ export function passAway(state: GameState, events: FamilyEvents, now = state.las
   const gone = new Set(graves.map((grave) => grave.id))
   const presets = state.presets.map((preset) => ({ ...preset, slots: preset.slots.filter((slot) => !gone.has(slot.id)) }))
   const auto = { ...state.auto, party: state.auto.party.filter((slot) => !gone.has(slot.id)) }
-  // The family grieves as the year turns (Docs/morale.md).
+  // The family grieves as the season turns (Docs/morale.md).
   return { ...state, roster: mourn(roster, graves, state.bonds), retirees, presets, auto, graveyard: [...state.graveyard, ...graves], stash: [...state.stash, ...heirlooms] }
 }
 

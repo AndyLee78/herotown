@@ -755,7 +755,7 @@ describe('economy fixes', () => {
     expect(loaded.roster[0]?.recoverAt).toBe(now + 50 + lifeRules.injury.recoverMs)
   })
 
-  it('ages the roster and visitors once per new year and recalculates the age band', () => {
+  it('ages the roster and visitors every season (2026-12-12) and recalculates the age band', () => {
     const start = freshState(1, now)
     const visitor = start.visitors[0]
     const hired = reduce(start, { type: 'hire', id: visitor?.id ?? '' })
@@ -770,18 +770,18 @@ describe('economy fixes', () => {
       roster: [at(49)],
       visitors: [{ ...withAge(staying, 49), arrivedAt: now + timeRules.seasonMs * 8 }],
     }
+    const oneSeason = seasons(prepared, 1)
+    expect(oneSeason.calendar).toMatchObject({ year: 1, season: 'summer' })
+    expect(oneSeason.roster[0]?.age).toBe(50)
+    expect(oneSeason.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
+    expect(oneSeason.roster[0]?.stats).not.toEqual(withAge(hero, 49).stats)
+    expect(oneSeason.absence?.aged).toContainEqual({ name: hero.name, age: 50 })
     const oneYear = seasons(prepared, 4)
-    expect(oneYear.calendar).toMatchObject({ year: 2, season: 'spring' })
-    expect(oneYear.roster[0]?.age).toBe(50)
-    expect(oneYear.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
-    expect(oneYear.roster[0]?.stats).not.toEqual(withAge(hero, 49).stats)
-    expect(oneYear.absence?.aged).toContainEqual({ name: hero.name, age: 50 })
-    const twoYears = seasons(prepared, 8)
-    expect(twoYears.roster[0]?.age).toBe(51)
-    expect(twoYears.absence?.aged).toContainEqual({ name: hero.name, age: 51 })
+    expect(oneYear.roster[0]?.age).toBe(53)
+    expect(oneYear.absence?.aged.filter(({ name }) => name === hero.name)).toEqual([{ name: hero.name, age: 53 }])
     const elder = { ...prepared, roster: [at(80)], visitors: [{ ...withAge(staying, 80), arrivedAt: now + timeRules.seasonMs * 8 }] }
     const capped = seasons(elder, 4)
-    // At the oldest age a hero passes away when the year turns (Docs/generations.md 10).
+    // At the oldest age a hero passes away when the season turns (Docs/generations.md 10).
     expect(capped.roster).toHaveLength(0)
     expect(capped.graveyard.at(-1)).toMatchObject({ id: hero.id, cause: 'oldAge', age: 80 })
   })

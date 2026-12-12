@@ -3014,7 +3014,7 @@
     "action": "Retire",
     "confirm": "Retire {{name}}?",
     "title": "Retired heroes",
-    "hint": "Retirees stay in the village without wages. Each can run one building.",
+    "hint": "Retirees stay in the village without wages. Each can run one building. Adults age a year every season and can retire from {{min}}.",
     "since": "Retired in year {{year}}",
     "post": "Runs",
     "noPost": "Unassigned",

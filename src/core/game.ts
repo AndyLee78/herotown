@@ -40,7 +40,7 @@ import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type Lo
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
-import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, adultBirthday, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1454,8 +1454,8 @@ function advance(state: GameState, now: number, live = false): GameState {
     for (let at = from - before.intoSeasonMs + (Math.floor(before.intoSeasonMs / hour) + 1) * hour; at <= until; at += hour) {
       next = familyHour(next, at, family, autoPaused)
     }
-    // The old may pass away when a year turns, after everyone has aged.
-    for (let years = next.calendar.year - before.year; years > 0; years -= 1) {
+    // The old may pass away as a season turns, after the adults have aged.
+    if (seasonsBetween(before, next.calendar) > 0 && adultBirthday(seasonIndex(next.calendar.season))) {
       next = passAway(next, family, until)
     }
     // Widow and unbond at the moment someone left, not when the catch-up ends.
@@ -1547,7 +1547,8 @@ export function mergeAbsence(before: AbsenceReport, after: AbsenceReport): Absen
     autoGold: before.autoGold + after.autoGold,
     ...(details ? { autoDetails: details } : {}),
     adClaimed: before.adClaimed,
-    aged: [...before.aged, ...after.aged],
+    // With a birthday each season, only the latest age of each hero is told.
+    aged: [...before.aged.filter(({ name }) => !after.aged.some((entry) => entry.name === name)), ...after.aged],
     returned: [...before.returned, ...after.returned],
     births: [...before.births, ...after.births],
     proposals: before.proposals + after.proposals,
@@ -1779,14 +1780,14 @@ function moveCalendar(state: GameState, elapsed: number, wages: { paid: number }
   let year = state.calendar.year
   let gold = state.gold
   let warning = state.warning
-  let years = 0
+  const turns: number[] = []
   while (intoSeasonMs >= timeRules.seasonMs) {
     intoSeasonMs -= timeRules.seasonMs
     index = (index + 1) % timeRules.seasons.length
     if (index === 0) {
       year += 1
-      years += 1
     }
+    turns.push(index)
     // Children under the adult age live free.
     const due = progression.wage * wageCount(state)
     const paid = Math.min(gold, due)
@@ -1795,7 +1796,7 @@ function moveCalendar(state: GameState, elapsed: number, wages: { paid: number }
     warning = paid < due ? 'wages' : null
   }
   // Aging may charge a pupil's last tuition (Docs/school.md), on top of the wages.
-  const lived = years > 0 ? growOlder({ ...state, gold }, years, aged) : { ...state, gold }
+  const lived = turns.length > 0 ? growOlder({ ...state, gold }, turns, aged) : { ...state, gold }
   return {
     ...lived,
     warning,
@@ -1803,8 +1804,8 @@ function moveCalendar(state: GameState, elapsed: number, wages: { paid: number }
   }
 }
 
-function growOlder(state: GameState, years: number, aged: { name: string; age: number }[]): GameState {
-  let roster = state.roster.map((hero) => older(hero, years, aged))
+function growOlder(state: GameState, turns: number[], aged: { name: string; age: number }[]): GameState {
+  let roster = state.roster.map((hero) => older(hero, turns, aged))
   // A child who reaches deploy age joins the hero lists with a welcome.
   const grownUp = roster.filter((hero, index) => isChild(state.roster[index]!) && !isChild(hero)).map((hero) => hero.id)
   // Pupils coming of age get the lesson of the season just ended, then leave
@@ -1817,15 +1818,17 @@ function growOlder(state: GameState, years: number, aged: { name: string; age: n
     ...state,
     comingOfAge: [...(state.comingOfAge ?? []), ...grownUp],
     roster: cheer(roster, proud, moraleRules.joy.comingOfAge),
-    visitors: state.visitors.map((hero) => older(hero, years, aged)),
-    retirees: state.retirees.map((retiree) => ({ ...retiree, hero: older(retiree.hero, years, aged) })),
+    // The report tells of the village's own people only, not guests at the inn.
+    visitors: state.visitors.map((hero) => older(hero, turns, [])),
+    retirees: state.retirees.map((retiree) => ({ ...retiree, hero: older(retiree.hero, turns, aged) })),
   }
 }
 
-function older(hero: Hero, years: number, aged: { name: string; age: number }[]): Hero {
+// Adults have a birthday each season, children only as the year turns (2026-12-12).
+function older(hero: Hero, turns: number[], aged: { name: string; age: number }[]): Hero {
   let next = hero
-  for (let year = 0; year < years; year += 1) {
-    next = withAge(next, nextAge(next.age))
+  for (const season of turns) {
+    if (isChild(next) ? season === 0 : adultBirthday(season)) next = withAge(next, nextAge(next.age))
   }
   if (next.age !== hero.age) {
     aged.push({ name: next.name, age: next.age })

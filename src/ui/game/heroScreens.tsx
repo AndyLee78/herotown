@@ -1181,7 +1181,7 @@ function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act
   return (
     <>
       <h3 className="section-title">{t('retire.title')}</h3>
-      <p className="muted">{t('retire.hint')}</p>
+      <p className="muted">{t('retire.hint', { min: retirementRules.minAge })}</p>
       <div className="hero-list">
         {save.retirees.map((retiree) => {
           const hero = retiree.hero
