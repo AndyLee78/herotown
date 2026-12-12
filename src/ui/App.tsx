@@ -685,7 +685,7 @@ export function App() {
   const badges: Partial<Record<Screen, number | boolean>> = {
     town: claimable > 0 ? claimable : save.loot.length > 0,
     inn: save.visitors.some((hero) => hero.gift != null || hero.prospect || hero.story != null),
-    roster: save.roster.some((hero) => needsWarning(hero) || hero.skillPoints > 0 || (isOpen(save, 'morale') && !isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
+    roster: save.roster.some((hero) => needsWarning(hero) || (hero.skillPoints > 0 && !isChild(hero)) || (isOpen(save, 'morale') && !isChild(hero) && hero.condition !== 'dead' && lowMorale(hero))),
     battle: reportUnseen || save.expeditions.length > 0 || freshViews.length > 0,
   }
 

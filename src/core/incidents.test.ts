@@ -28,6 +28,15 @@ function waiting(id: string, actors: string[] = [], patch: Partial<GameState> = 
 }
 
 describe('village incidents', () => {
+  it('gives experience to grown heroes only, never to children (2026-12-12)', () => {
+    const base = staffedVillage(3)
+    const state = { ...base, roster: [base.roster[0]!, { ...base.roster[1]!, age: 0, level: 1, xp: 0 }] }
+    const { state: after, changes } = applyIncidentEffects(state, [], [{ kind: 'xp', amount: 150, target: 'home' }], createRng(1), now)
+    expect(after.roster[0]!.level).toBeGreaterThan(state.roster[0]!.level)
+    expect(after.roster[1]).toMatchObject({ level: 1, xp: 0 })
+    expect(changes.map(({ refId }) => refId)).toEqual([state.roster[0]!.name])
+  })
+
   it('schedules one or two per season if answered promptly, across multiple seeds', () => {
     for (let seed = 1; seed <= 12; seed += 1) {
       const base = staffedVillage(seed)

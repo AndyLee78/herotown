@@ -162,6 +162,8 @@ export function applyIncidentEffects(state: GameState, actors: string[], effects
         : target === 'family' ? [actors[0], ...(child?.parents ?? [])] : actors
       next = { ...next, roster: next.roster.map((hero) => {
         if (hero.condition === 'dead' || busy?.has(hero.id) || (target !== 'town' && target !== 'home' && !ids.includes(hero.id))) return hero
+        // Children learn at school, not from a feast or the drill yard (2026-12-12).
+        if (kind === 'xp' && isChild(hero)) return hero
         let changed: Hero
         if (kind === 'morale') {
           changed = feel(hero, emotion ?? 'joy', amount)
