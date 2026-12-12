@@ -2,7 +2,7 @@ import { VISITOR_POTENTIAL_MAX } from './growth'
 import { masteryRules } from './mastery'
 import { describe, expect, it } from 'vitest'
 import { openAll } from './unlocks'
-import { adRules, lifeRules, progression, smithRules, timeRules, villageRules } from './data'
+import { adRules, familyRules, lifeRules, progression, smithRules, timeRules, villageRules } from './data'
 import { createHeroUnit } from './combat'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { SAVE_VERSION, applyCasualty, exportSave, freshState, importSave, innRefreshCost, migrate, reduce, townLevel, visitorStay } from './game'
@@ -755,35 +755,26 @@ describe('economy fixes', () => {
     expect(loaded.roster[0]?.recoverAt).toBe(now + 50 + lifeRules.injury.recoverMs)
   })
 
-  it('ages the roster and visitors every season (2026-12-12) and recalculates the age band', () => {
+  it('ages people only while the player is at the game (2026-12-12)', () => {
     const start = freshState(1, now)
-    const visitor = start.visitors[0]
-    const hired = reduce(start, { type: 'hire', id: visitor?.id ?? '' })
-    const hero = hired.roster[0]
-    const staying = hired.visitors[0]
-    if (!hero || !staying) {
-      throw new Error('expected a hero and a visitor')
-    }
-    const at = (age: number) => ({ ...withAge(hero, age), arrivedAt: now })
-    const prepared = {
-      ...hired,
-      roster: [at(49)],
-      visitors: [{ ...withAge(staying, 49), arrivedAt: now + timeRules.seasonMs * 8 }],
-    }
-    const oneSeason = seasons(prepared, 1)
-    expect(oneSeason.calendar).toMatchObject({ year: 1, season: 'summer' })
-    expect(oneSeason.roster[0]?.age).toBe(50)
-    expect(oneSeason.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
-    expect(oneSeason.roster[0]?.stats).not.toEqual(withAge(hero, 49).stats)
-    expect(oneSeason.absence?.aged).toContainEqual({ name: hero.name, age: 50 })
-    const oneYear = seasons(prepared, 4)
-    expect(oneYear.roster[0]?.age).toBe(53)
-    expect(oneYear.absence?.aged.filter(({ name }) => name === hero.name)).toEqual([{ name: hero.name, age: 53 }])
-    const elder = { ...prepared, roster: [at(80)], visitors: [{ ...withAge(staying, 80), arrivedAt: now + timeRules.seasonMs * 8 }] }
-    const capped = seasons(elder, 4)
-    // At the oldest age a hero passes away when the season turns (Docs/generations.md 10).
-    expect(capped.roster).toHaveLength(0)
-    expect(capped.graveyard.at(-1)).toMatchObject({ id: hero.id, cause: 'oldAge', age: 80 })
+    const hired = reduce(start, { type: 'hire', id: start.visitors[0]?.id ?? '' })
+    const hero = hired.roster[0]!
+    const prepared: GameState = { ...hired, roster: [{ ...withAge(hero, 49), arrivedAt: now }, { ...withAge(hero, 2), id: 'kid', arrivedAt: now }] }
+    const ages = (state: GameState) => state.roster.map(({ age }) => age)
+    const away = seasons(prepared, 8)
+    expect(away.calendar).toMatchObject({ year: 3, season: 'spring' })
+    expect(ages(away)).toEqual([49, 2])
+    expect(away.aging).toEqual(prepared.aging)
+    const once = played(prepared, familyRules.ageEveryMs)
+    expect(ages(once)).toEqual([50, 2])
+    expect(once.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
+    expect(ages(played(once, familyRules.ageEveryMs - 60_000))).toEqual([50, 2])
+    // Play before and after a break adds up, and is kept in the save.
+    const half = played(once, familyRules.ageEveryMs / 2)
+    const loaded = migrate(JSON.parse(JSON.stringify(seasons(half, 1))), now)
+    expect(loaded.aging).toEqual({ ms: familyRules.ageEveryMs / 2, turns: 1 })
+    expect(ages(played(loaded, familyRules.ageEveryMs / 2))).toEqual([51, 2])
+    expect(ages(played(prepared, familyRules.ageEveryMs * familyRules.childAgeTurns))).toEqual([53, 2 + familyRules.childYearsPerYear])
   })
 
   it('fills the aged list when an older absence report has none', () => {
@@ -811,6 +802,13 @@ describe('economy fixes', () => {
     expect(migrate(saved, now).absence?.aged).toEqual([])
   })
 })
+
+// Ten-minute ticks with the game open.
+function played(state: GameState, ms: number): GameState {
+  let next = state
+  for (let left = ms; left > 0; left -= 600_000) next = reduce(next, { type: 'catchUp', now: next.lastTickAt + Math.min(600_000, left), live: true })
+  return next
+}
 
 function seasons(state: GameState, count: number): GameState {
   let next = state

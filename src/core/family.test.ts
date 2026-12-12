@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createHeroUnit } from './combat'
 import { familyRules, maxAge, progression, timeRules, villageRules } from './data'
-import { isKin, isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, courtBlock, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
+import { isKin, isLegend, ancestorsOf, bedsTaken, bondOf, bondParty, bondStage, canCourt, courtBlock, familyLegends, familyOf, graveFor, hallOfFame, legendBonus, playUntilGrown, oldAgeChance, passAway, femaleChance, makeChild, nextAge, partyBonus, population, topBonds } from './family'
 import { canDeploy, createHero, generateHero, isChild, potentialBand, type HeroDraft } from './hero'
 import { beforeReset, exportSave, freshState, importSave, migrate, reduce, RESET_VERSION, SAVE_VERSION, type GameState } from './game'
 import { POTENTIAL_MAX, VISITOR_POTENTIAL_MAX } from './growth'
@@ -280,7 +280,6 @@ describe('children', () => {
     expect(nextAge(familyRules.adultAge)).toBe(familyRules.adultAge + 1)
     const state = town([hero('kid', 'male', { age: 2 })], { gold: 100 })
     const later = passSeasons(state, 4)
-    expect(later.roster[0]?.age).toBe(2 + familyRules.childYearsPerYear)
     expect(later.gold).toBe(100)
     expect(progression.wage).toBeGreaterThan(0)
   })
@@ -441,18 +440,6 @@ describe('stage 2b: old age, graves and legends', () => {
     expect(hallOfFame(after).map((entry) => entry.id)).toEqual(['m'])
   })
 
-  it('gives adults a birthday each season and children one a year (2026-12-12)', () => {
-    let state = town([hero('m', 'male', { age: 20 }), hero('k', 'female', { age: 2 })], { calendar: { year: 1, season: 'spring', intoSeasonMs: 0 } })
-    const ages: number[][] = []
-    for (let season = 1; season <= 4; season += 1) {
-      const end = now + season * timeRules.seasonMs
-      state = reduce(state, { type: 'catchUp', now: end - timeRules.seasonMs / 2 })
-      state = reduce(state, { type: 'catchUp', now: end })
-      ages.push(state.roster.map(({ age }) => age))
-    }
-    expect(ages).toEqual([[21, 2], [22, 2], [23, 2], [24, 2 + familyRules.childYearsPerYear]])
-  })
-
   it('lets an elder on an expedition come home before old age can take them', () => {
     const elder = hero('m', 'male', { age: maxAge })
     const state = town([elder], { expeditions: [{ heroIds: ['m'] } as GameState['expeditions'][number]] })
@@ -516,18 +503,21 @@ describe('review f7fdf88 fixes', () => {
     }
   })
 
-  it('starts mourning when the spouse passed away, even when the catch-up hits the offline cap', () => {
+  it('starts mourning when the spouse passed away', () => {
     const elder = hero('m', 'male', { age: maxAge - 1, spouseId: 'f' })
     const wife = hero('f', 'female', { age: 50, spouseId: 'm' })
-    const start = lateWinter(town([elder, wife]))
-    const after = reduce(start, { type: 'catchUp', now: now + 24 * 60 * 60 * 1000 })
+    // One second of play before the next birthdays.
+    const start = { ...town([elder, wife]), aging: { ms: familyRules.ageEveryMs - 1000, turns: 0 } }
+    const after = reduce(start, { type: 'catchUp', now: now + 1000, live: true })
     expect(after.graveyard.some((grave) => grave.id === 'm' && grave.cause === 'oldAge')).toBe(true)
-    expect(after.roster.find((entry) => entry.id === 'f')?.widowedAt).toBe(yearTurn)
+    expect(after.roster.find((entry) => entry.id === 'f')?.widowedAt).toBe(now + 1000)
   })
 
   it('leaves a hero fallen in battle to be revived rather than taken by old age', () => {
     const fallen = hero('m', 'male', { age: maxAge - 1, condition: 'dead', deaths: 1 })
-    const after = reduce(lateWinter(town([fallen])), { type: 'catchUp', now: now + 60_000 })
+    const start = { ...town([fallen]), aging: { ms: familyRules.ageEveryMs - 1000, turns: 0 } }
+    const after = reduce(start, { type: 'catchUp', now: now + 60_000, live: true })
+    expect(after.roster[0]?.age).toBe(maxAge)
     expect(after.roster.map((entry) => entry.id)).toEqual(['m'])
     expect(after.graveyard).toEqual([])
   })
@@ -541,16 +531,16 @@ describe('review f7fdf88 fixes', () => {
 })
 
 describe('children in the hero lists', () => {
-  const lateWinter = (state: GameState): GameState => ({ ...state, calendar: { year: 1, season: 'winter', intoSeasonMs: timeRules.seasonMs - 2000 } })
-
   it('keeps a child out of parties and welcomes them once they come of age', () => {
     const child = hero('kid', 'female', { age: familyRules.adultAge - 1 })
     const grown = hero('adult', 'male', { age: 30 })
     expect(isChild(child)).toBe(true)
     expect(isChild(grown)).toBe(false)
-    const state = lateWinter(town([child, grown]))
+    const state = { ...town([child, grown]), aging: { ms: familyRules.ageEveryMs - 2000, turns: familyRules.childAgeTurns - 1 } }
+    expect(playUntilGrown(state, child.age)).toBe(2000)
+    expect(playUntilGrown(state, 0)).toBe(4 * familyRules.childAgeTurns * familyRules.ageEveryMs + 2000)
     expect(reduce(state, { type: 'add', id: 'kid' }).presets[0]?.slots.some((slot) => slot.id === 'kid')).toBe(false)
-    const next = reduce(state, { type: 'catchUp', now: now + 3000 })
+    const next = reduce(state, { type: 'catchUp', now: now + 3000, live: true })
     expect(next.roster.find((entry) => entry.id === 'kid')?.age).toBe(familyRules.adultAge)
     expect(next.comingOfAge).toEqual(['kid'])
     expect(reduce(next, { type: 'add', id: 'kid' }).presets[0]?.slots.some((slot) => slot.id === 'kid')).toBe(true)

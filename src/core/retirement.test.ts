@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
+import { familyRules, lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
 import { freshState, migrate, reduce, retireeBonus, retirementAdvised, type GameState } from './game'
 import { withAge } from './hero'
 
@@ -37,7 +37,7 @@ describe('retirement', () => {
     expect(retired.retirees.map((retiree) => retiree.hero.id)).toEqual([id])
     expect(retired.retirees[0]?.retiredYear).toBe(retired.calendar.year)
     const nearSpring = { ...retired, calendar: { year: 1, season: 'winter' as const, intoSeasonMs: timeRules.seasonMs - 1000 } }
-    const nextYear = reduce(nearSpring, { type: 'catchUp', now: nearSpring.lastTickAt + 2000 })
+    const nextYear = reduce({ ...nearSpring, aging: { ms: familyRules.ageEveryMs - 1000, turns: 0 } }, { type: 'catchUp', now: nearSpring.lastTickAt + 2000, live: true })
     expect(nextYear.gold).toBe(nearSpring.gold)
     expect(nextYear.retirees[0]?.hero.age).toBe(53)
   })

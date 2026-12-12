@@ -1,6 +1,6 @@
 import { dungeons, familyRules, lifeRules, timeRules, villageRules } from '../src/core/data'
 import { bedsTaken, coupleCount, hallOfFame, housingFree, legendBonus, population, residents } from '../src/core/family'
-import { busyHeroIds, dungeonUnlocked, freshState, presetById, reduce, townLevel, type BuildingId, type GameState } from '../src/core/game'
+import { busyHeroIds, dungeonUnlocked, freshState, liveOn, presetById, reduce, townLevel, type BuildingId, type GameState } from '../src/core/game'
 import { guideStatus } from '../src/core/guide'
 import { canDeploy } from '../src/core/hero'
 import { STAT_KEYS, type Hero } from '../src/core/types'
@@ -234,6 +234,8 @@ for (let year = 1; year <= years; year += 1) {
     now = Math.min(now + stepMs, yearEnd, seasonEnd, nextBirth, state.expeditions[0]?.returnAt ?? Infinity)
     const before = state
     state = reduce({ ...state, familyAway: 0 }, { type: 'catchUp', now })
+    // People age with play (2026-12-12): two hours of it a day.
+    state = liveOn(state, (now - before.lastTickAt) / 12, now, { births: [], proposals: 0, deaths: [] })
     recordConceptions(before)
     observe()
   }

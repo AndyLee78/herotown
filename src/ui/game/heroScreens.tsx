@@ -25,6 +25,7 @@ import { housing,
   ancestorsOf,
   canDeploy,
   deployAge,
+  familyRules,
   isChild,
   familyLegends,
   familyOf,
@@ -1181,7 +1182,7 @@ function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act
   return (
     <>
       <h3 className="section-title">{t('retire.title')}</h3>
-      <p className="muted">{t('retire.hint', { min: retirementRules.minAge })}</p>
+      <p className="muted">{t('retire.hint', { min: retirementRules.minAge, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
       <div className="hero-list">
         {save.retirees.map((retiree) => {
           const hero = retiree.hero

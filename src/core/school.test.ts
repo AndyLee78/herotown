@@ -1,7 +1,7 @@
 import { POTENTIAL_MAX } from './growth'
 import { describe, expect, it } from 'vitest'
 import { FEATURES } from './firstTry'
-import { familyRules, schoolRules, timeRules } from './data'
+import { familyRules, schoolRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { graduate, schoolSeats, teachSeason, tuition } from './school'
@@ -59,10 +59,11 @@ describe('lessons', () => {
     expect(after.roster[0]?.school?.seasons).toBe(0)
   })
 
-  it('teaches as seasons turn in the catch-up', () => {
+  it('teaches with each round of birthdays, only while the game is played', () => {
     const base = reduce(town([child('a', 6)]), { type: 'enroll', heroId: 'a', focus: null, career: null })
-    const late = { ...base, calendar: { ...base.calendar, intoSeasonMs: timeRules.seasonMs - 1000 } }
-    expect(reduce(late, { type: 'catchUp', now: now + 2000 }).roster[0]?.school?.seasons).toBe(1)
+    const late = { ...base, aging: { ms: familyRules.ageEveryMs - 1000, turns: 0 } }
+    expect(reduce(late, { type: 'catchUp', now: now + 2000 }).roster[0]?.school?.seasons).toBe(0)
+    expect(reduce(late, { type: 'catchUp', now: now + 2000, live: true }).roster[0]?.school?.seasons).toBe(1)
   })
 })
 
@@ -76,11 +77,11 @@ describe('coming of age', () => {
     expect(brief.classId).toBe('warrior')
   })
 
-  it('graduates a pupil who comes of age as the year turns', () => {
+  it('graduates a pupil who comes of age on that birthday', () => {
     const pupil = { ...child('a', familyRules.adultAge - 1), school: { career: 'archer' as const, seasons: 5, carry: 0 } }
     const base = town([pupil])
-    const late = { ...base, calendar: { year: 1, season: 'winter' as const, intoSeasonMs: timeRules.seasonMs - 1000 } }
-    const grown = reduce(late, { type: 'catchUp', now: now + 2000 }).roster[0]!
+    const late = { ...base, aging: { ms: familyRules.ageEveryMs - 1000, turns: familyRules.childAgeTurns - 1 } }
+    const grown = reduce(late, { type: 'catchUp', now: now + 2000, live: true }).roster[0]!
     expect(grown.classId).toBe('archer')
     expect(grown.school).toBeUndefined()
   })
@@ -109,11 +110,11 @@ describe('review 62e7837 fixes', () => {
     expect(teachSeason(state).roster[0]?.potentials.agi).toBe(12)
   })
 
-  it('gives a winter pupil the last lesson before graduating', () => {
+  it('gives a pupil the last lesson before graduating', () => {
     const pupil = { ...child('a', familyRules.adultAge - 1), school: { career: 'rogue' as const, seasons: 2, carry: 0 } }
     const base = town([pupil])
-    const late = { ...base, calendar: { year: 1, season: 'winter' as const, intoSeasonMs: timeRules.seasonMs - 1000 } }
-    const after = reduce(late, { type: 'catchUp', now: now + 2000 })
+    const late = { ...base, aging: { ms: familyRules.ageEveryMs - 1000, turns: familyRules.childAgeTurns - 1 } }
+    const after = reduce(late, { type: 'catchUp', now: now + 2000, live: true })
     expect(after.roster[0]?.classId).toBe('rogue')
     expect(after.gold).toBeLessThan(base.gold)
   })

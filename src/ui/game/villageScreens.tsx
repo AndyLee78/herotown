@@ -29,9 +29,8 @@ import { potionsOwned,
   busyHeroIds,
   canDeploy,
   classList,
-  deployAge,
   isChild,
-  nextAge,
+  playUntilGrown,
   drillCaughtUp,
   drillFatigueCut,
   drillGold,
@@ -481,7 +480,7 @@ export function Town({
                       <GiftBadge hero={kid} compact />
                       <span className="chips">
                         <Chip>{t('family.kidAge', { age: kid.age })}</Chip>
-                        <Chip tone="info">{t('family.kidYears', { years: yearsUntilGrown(kid.age) })}</Chip>
+                        <Chip tone="info">{t('family.kidYears', { hours: hoursUntilGrown(save, kid.age) })}</Chip>
                       </span>
                       {parentNames(save, kid) ? <span className="muted">{t('family.kidParents', { names: parentNames(save, kid) })}</span> : null}
                       <SchoolInfo hero={kid} />
@@ -518,7 +517,7 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
     <>
       <div className="banner">
         <Chip>{t('school.seats', { used: students.length, total: schoolSeats(save) })}</Chip>
-        <span>{t('school.tuition')}</span>
+        <span>{t('school.tuition', { hours: familyRules.ageEveryMs / 3_600_000 })}</span>
         <Res kind="gold" amount={tuition(save)} />
       </div>
       {level === 0 ? <p className="muted">{t('result.noSchool')}</p> : null}
@@ -548,7 +547,7 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
                     <strong>{hero.name}</strong>
                     <div className="chips">
                       <Chip>{t('hero.age', { age: hero.age })}</Chip>
-                      <Chip>{t('family.kidYears', { years: yearsUntilGrown(hero.age) })}</Chip>
+                      <Chip>{t('family.kidYears', { hours: hoursUntilGrown(save, hero.age) })}</Chip>
                       {hero.school ? <Chip>{t('school.attended', { count: seasons })}</Chip> : null}
                     </div>
                     {hero.school ? <SchoolInfo hero={hero} /> : null}
@@ -640,13 +639,9 @@ function FestivalLeft({ save }: { save: GameState }) {
   return <p className="banner">{t('morale.festival.badge.left', { time: waitLabel(festivalLeftMs(save, gameNow())) })}</p>
 }
 
-// Game years until a child may go out (children age faster, Docs/generations.md).
-function yearsUntilGrown(age: number): number {
-  let years = 0
-  for (let next = age; next < deployAge() && years < 50; next = nextAge(next)) {
-    years += 1
-  }
-  return years
+// Hours of play until a child may go out (people age only while playing, Docs/generations.md).
+function hoursUntilGrown(save: GameState, age: number): number {
+  return Math.ceil(playUntilGrown(save, age) / 3_600_000)
 }
 
 function parentNames(save: GameState, hero: Hero): string {

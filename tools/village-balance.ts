@@ -14,7 +14,7 @@ import { canFound, districtOpen, estateCost, foundingLines, freePlots, homeOf, h
 import { hasLine } from '../src/core/blood'
 import { floorsOrdeal, pickAnswerers, solvedOrdeals, type Answerer } from '../src/core/ordeals'
 import { fountainWishes } from '../src/core/fountain'
-import { bedCount, busyHeroIds, promotionMaterials, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
+import { bedCount, busyHeroIds, promotionMaterials, dungeonUnlocked, enhanceCostFor, enhanceLimit, festivalCost, freshState, innRefreshInfo, liveOn, presetById, reduce, retireeBonus, townLevelOf, type BuildingId, type GameAction, type GameState, type MaterialName } from '../src/core/game'
 import { gearMods, optionRange } from '../src/core/gear'
 import { canPromote, hireCost, levelLimit, growthRules } from '../src/core/growth'
 import { meetsRule } from '../src/core/squad'
@@ -960,7 +960,9 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
     now = end
     const next = reduce(state, { type: 'catchUp', now })
     trackSettlement(next)
-    state = next
+    // People age with play (2026-12-12). Being there 16 hours a day stands for
+    // two hours of real play, so an eighth of it counts.
+    state = !offline ? liveOn(next, step / 8, now, { births: [], proposals: 0, deaths: [] }) : next
     autoRuns += (state.auto.nonce ?? 0) - nonce
   }
   // SIM_LAYOUT=1 (Docs/layout.md L8): a simple player who lays the town out
