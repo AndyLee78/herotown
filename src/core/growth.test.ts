@@ -73,10 +73,10 @@ describe('visitor potential and level', () => {
     expect(veteran.training).toBe(veteran.level - 1)
   })
 
-  it('lets a full village call new visitors by ad three times a day', () => {
+  it('lets a full village call new visitors by ad five times a day', () => {
     const day = new Date(2026, 11, 7, 15).getTime()
     let state = { ...freshState(5, day), lastTickAt: day }
-    for (let index = 0; index < 3; index += 1) {
+    for (let index = 0; index < 5; index += 1) {
       const before = state.visitorNonce
       state = reduce(state, { type: 'adReward', placement: 'inn', now: day })
       expect(state.notice).toBeNull()
@@ -182,7 +182,7 @@ describe('calling new visitors', () => {
     expect(refreshPrice(3).gold).toBe(20)
     expect(refreshPrice(5).gold).toBe(80)
     expect(refreshPrice(7).gold).toBe(160)
-    expect(refreshPrice(8)).toMatchObject({ ad: true, daily: 3 })
+    expect(refreshPrice(8)).toMatchObject({ ad: true, daily: 5 })
   })
 })
 
