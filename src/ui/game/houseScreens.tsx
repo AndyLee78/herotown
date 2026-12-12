@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { Heart } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
   MAX_ESTATE,
@@ -7,7 +9,9 @@ import {
   bloodRules,
   bestLine,
   bondOf,
+  bondStage,
   canCourt,
+  canFound,
   canHaveChild,
   firstChildLevel,
   FIRST_TRIAL,
@@ -21,12 +25,14 @@ import {
   estateBeds,
   estateCost,
   freePlots,
+  familyRules,
   houseFame,
   houseGuide,
   houseMembers,
   houseRules,
   houseStage,
   housing,
+  housingFree,
   nextStageFame,
   partyHouses,
   perkOf,
@@ -43,8 +49,9 @@ import {
 import type { BloodlineId, Hero } from '../../core/types'
 import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
+import { play } from '../sound'
 import { GiftBadge, giftName } from './identity'
-import { Bar, Chip, CostList, Portrait, affordable, useNow, waitLabel } from './kit'
+import { Bar, Chip, CostList, Portrait, Window, affordable, useNow, waitLabel } from './kit'
 
 // The family district: houses, their estates and founding a new one
 // (Docs/bloodline.md 5, stage G2).
@@ -70,7 +77,7 @@ export function CrestBadge({ crest, size = 40 }: { crest: Crest; size?: number }
   )
 }
 
-export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAction: (action: GameAction) => void; onSelectHero: (id: string) => void }) {
+export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAction: Act; onSelectHero: (id: string) => void }) {
   const { t } = useTranslation()
   const now = useNow(save.estateWork != null)
   // The first house opens its form at once: players did not see that a name has to be tapped (2026-12-12).
@@ -276,8 +283,21 @@ export function BloodChips({ blood, noble = false }: { blood: Blood | undefined;
 const percent = (value: number) => Math.round(value * 100)
 
 // Matchmaking (Docs/bloodline.md 10): only by hand, so only while the player is here.
-function Matchmaking({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+// The state after an action, so the match can tell how it went.
+type Act = (action: GameAction) => GameState | undefined
+
+function Matchmaking({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
+  const [meeting, setMeeting] = useState<Meeting | null>(null)
+  // Pays for a meeting; the window opens only when it really took place.
+  const meet = (man: string, woman: string) => {
+    const before = { affinity: bondOf(save, man, woman), stage: bondStage(save, man, woman) }
+    const next = onAction({ type: 'matchmake', a: man, b: woman, now: gameNow() })
+    if (!next || next.notice) return
+    play('open')
+    // A couple about to marry leaves the lists behind the window, but stays in it.
+    setMeeting((last) => ({ key: (last?.key ?? 0) + 1, man, woman, ...before }))
+  }
   const now = gameNow()
   const living = save.roster.filter((hero) => hero.condition !== 'dead')
   const free = (hero: Hero) => !save.proposals.some((proposal) => proposal.a === hero.id || proposal.b === hero.id) && living.some((other) => canCourt(hero, other, now))
@@ -318,14 +338,88 @@ function Matchmaking({ save, onAction }: { save: GameState; onAction: (action: G
               {women.map((hero) => <option key={hero.id} value={hero.id}>{label(hero)}</option>)}
             </select>
           </div>
-          <MatchPreview save={save} man={man} woman={woman} onAction={onAction} />
+          <MatchPreview save={save} man={man} woman={woman} onMeet={() => { setMan(man.id); setWoman(woman.id); meet(man.id, woman.id) }} />
         </>
       )}
+      {meeting ? createPortal(<MeetingWindow key={meeting.key} save={save} meeting={meeting} onAction={onAction} onAgain={() => meet(meeting.man, meeting.woman)} onClose={() => { play('close'); setMeeting(null) }} />, document.body) : null}
     </div>
   )
 }
 
-function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: Hero; woman: Hero; onAction: (action: GameAction) => void }) {
+type Meeting = { key: number; man: string; woman: string; affinity: number; stage: ReturnType<typeof bondStage> }
+const MEETING_MS = 2600
+
+// The two are brought together, then how it went (Docs/bloodline.md, 2026-12-12).
+function MeetingWindow({ save, meeting, onAction, onAgain, onClose }: { save: GameState; meeting: Meeting; onAction: Act; onAgain: () => void; onClose: () => void }) {
+  const { t } = useTranslation()
+  const [scene, setScene] = useState(true)
+  // The bar starts where it was and fills once the result shows.
+  const [filled, setFilled] = useState(false)
+  const man = save.roster.find((hero) => hero.id === meeting.man)
+  const woman = save.roster.find((hero) => hero.id === meeting.woman)
+  const proposal = save.proposals.find((entry) => [entry.a, entry.b].includes(meeting.man) && [entry.a, entry.b].includes(meeting.woman))
+  const wed = man != null && man.spouseId === meeting.woman
+  useEffect(() => {
+    const timer = window.setTimeout(() => setScene(false), MEETING_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+  useEffect(() => {
+    if (scene) return
+    play(proposal ? 'jackpot' : 'heal')
+    const timer = window.setTimeout(() => setFilled(true), 80)
+    return () => window.clearTimeout(timer)
+    // Said once, as the result opens.
+  }, [scene]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!man || !woman) return null
+  const names = { man: man.name, woman: woman.name }
+  const after = bondOf(save, man.id, woman.id)
+  const stage = bondStage(save, man.id, woman.id)
+  const more = Math.ceil((familyRules.proposeAt - after) / bloodRules.match.affinity)
+  const room = housingFree(save) > 0
+  const pairOf = (className: string) => (
+    <span className={className}>
+      <span className="meeting-man"><Portrait hero={man} large /><b>{man.name}</b></span>
+      <span className="meeting-heart"><Heart size={34} fill="currentColor" aria-hidden="true" /></span>
+      <span className="meeting-woman"><Portrait hero={woman} large /><b>{woman.name}</b></span>
+    </span>
+  )
+  return (
+    <Window title={t('match.title')} onClose={onClose} small>
+      {scene ? (
+        <button type="button" className="meeting-scene" onClick={() => setScene(false)} aria-label={t('match.skip')}>
+          {pairOf('meeting-pair')}
+          <span className="meeting-text">{t('match.scene')}</span>
+        </button>
+      ) : (
+        <div className="column meeting-result" aria-live="polite">
+          {pairOf(proposal || wed ? 'meeting-pair still love' : 'meeting-pair still')}
+          <strong className="meeting-headline">{t(wed ? 'match.wed' : proposal ? 'match.proposed' : 'match.closer', names)}</strong>
+          {wed ? <p>{t(canFound(save, man) ? 'match.wedHouse' : 'match.wedNext')}</p> : (
+            <>
+              <div className="line"><span>{t('match.affinity', { value: `${Math.round(meeting.affinity)} → ${Math.round(after)}` })}</span><Bar value={filled ? after : meeting.affinity} max={100} tone="good" /></div>
+              {stage !== meeting.stage ? <span className="chips"><Chip tone="good">{t(`family.stage.${meeting.stage}`)} → {t(`family.stage.${stage}`)}</Chip></span> : null}
+              <p className="muted">{proposal ? t(room ? 'match.askWed' : 'family.needHouse') : t('match.more', { count: Math.max(1, more) })}</p>
+            </>
+          )}
+          <div className="actions">
+            {proposal && !wed ? (
+              <button type="button" className="btn gold" disabled={!room} onClick={() => {
+                const next = onAction({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now: gameNow() })
+                if (next && !next.notice) play('victory')
+              }}>{t('match.accept')}</button>
+            ) : null}
+            {!proposal && !wed ? (
+              <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={onAgain}>{t('match.again', { gold: bloodRules.match.gold })}</button>
+            ) : null}
+            <button type="button" className="btn" onClick={onClose}>{t(proposal && !wed ? 'family.later' : 'match.ok')}</button>
+          </div>
+        </div>
+      )}
+    </Window>
+  )
+}
+
+function MatchPreview({ save, man, woman, onMeet }: { save: GameState; man: Hero; woman: Hero; onMeet: () => void }) {
   const { t } = useTranslation()
   const now = gameNow()
   if (!canCourt(man, woman, now)) {
@@ -348,7 +442,7 @@ function MatchPreview({ save, man, woman, onAction }: { save: GameState; man: He
         {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
         {forecast.gifts.map((entry) => <Chip key={entry.gift} tone="warn">{t('match.gift', { name: giftName(t, entry.gift, entry.stage), chance: percent(entry.chance) })}</Chip>)}
       </span>
-      <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={() => onAction({ type: 'matchmake', a: man.id, b: woman.id, now: gameNow() })}>
+      <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={onMeet}>
         {t('match.go', { gold: bloodRules.match.gold })}
       </button>
     </div>

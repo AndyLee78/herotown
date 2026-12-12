@@ -3674,3 +3674,27 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .house-guide .step-how { display: block; margin-top: 2px; line-height: 1.4; }
 /* Two names side by side fit a phone. */
 .match-pair select { flex: 1 1 120px; min-width: 0; max-width: 100%; }
+
+/* Matchmaking: the two meet, then how it went (Docs/bloodline.md, 2026-12-12). */
+.meeting-scene { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 14px 0 8px; border: 0; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #ffe9d6, transparent 70%); font: inherit; color: inherit; cursor: pointer; }
+.meeting-pair { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.meeting-man, .meeting-woman { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.meeting-heart { color: #d9566b; line-height: 0; }
+.meeting-scene .meeting-man { animation: meeting-left 1s ease-out both; }
+.meeting-scene .meeting-woman { animation: meeting-right 1s ease-out both; }
+.meeting-scene .meeting-heart { animation: meeting-beat 0.55s ease-in-out 1s infinite alternate both; }
+.meeting-text { font-size: 1.05rem; font-weight: 800; color: #6b4a2b; animation: tavern-pop 0.5s ease-out 1s both; }
+.meeting-result { align-items: stretch; text-align: center; }
+.meeting-result p { margin: 0; }
+.meeting-result .chips, .meeting-result .actions { justify-content: center; }
+.meeting-headline { font-size: 1.1rem; }
+.still .meeting-heart { animation: tavern-pop 0.4s ease-out both; }
+.love .meeting-heart { animation: meeting-beat 0.55s ease-in-out infinite alternate; }
+@keyframes meeting-left { from { opacity: 0; transform: translateX(-70px); } }
+@keyframes meeting-right { from { opacity: 0; transform: translateX(70px); } }
+@keyframes meeting-beat { from { opacity: 0.4; transform: scale(0.75); } to { opacity: 1; transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .meeting-pair *, .meeting-text { animation: none !important; } }
+.meeting-result .bar { flex: 1; }
+.meeting-result .bar > span { transition: width 0.9s ease-out; }
+/* The proposal card waits until the scene has told it. */
+body:has(.meeting-scene) .proposal { visibility: hidden; }
