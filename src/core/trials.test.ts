@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { endgameRules, specialDungeons, villageRules } from './data'
-import { freshState, migrate, reduce, type GameState } from './game'
+import { freshState, localDateKey, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { DEFAULT_TACTICS, runDungeon } from './dungeon'
 import { nextWeekAt, raidWeek } from './raid'
-import { abyssFloors, abyssShards, nextDayAt, settleSpecial, specialBlock, todayElement, trialsLeft } from './trials'
+import { abyssFloors, abyssShards, nextDayAt, settleSpecial, specialBlock, todayElement, trialBank, trialsLeft } from './trials'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
 
@@ -54,9 +54,29 @@ describe('weekday trials', () => {
     state = reduce(state, { type: 'depart', presetId: 'p1', confirm: true, now: monday })
     expect(state.expeditions).toHaveLength(1)
     expect(trialsLeft(state, monday)).toBe(endgameRules.weekday.attemptsPerDay - 1)
-    expect(trialsLeft(state, monday + 86_400_000)).toBe(endgameRules.weekday.attemptsPerDay)
+    // The two runs left on Monday carry over to Tuesday (2026-12-12).
+    expect(trialsLeft(state, monday + 86_400_000)).toBe(endgameRules.weekday.attemptsPerDay * 2 - 1)
     const used = { ...state, expeditions: [], trials: { date: state.trials!.date, used: endgameRules.weekday.attemptsPerDay } }
     expect(reduce(used, { type: 'depart', presetId: 'p1', confirm: true, now: monday }).notice).toBe('trialsUsed')
+  })
+
+  it('carry unused runs into later days, up to the cap (2026-12-12)', () => {
+    const { attemptsPerDay: daily, maxCarry } = endgameRules.weekday
+    const day = 86_400_000
+    const state = { ...town(6), trials: { date: localDateKey(monday), used: daily } }
+    expect(trialBank(state, monday)).toBe(0)
+    expect(trialsLeft(state, monday + day)).toBe(daily)
+    expect(trialBank(state, monday + 2 * day)).toBe(daily)
+    expect(trialBank(state, monday + 9 * day)).toBe(maxCarry)
+    expect(trialsLeft(state, monday + 9 * day)).toBe(daily + maxCarry)
+    // Spending keeps the day's bank, and what is left of it carries on.
+    let spent: GameState = { ...state, dungeonId: 'trial_flame_1' }
+    spent = reduce(spent, { type: 'depart', presetId: 'p1', confirm: true, now: monday + 7 * day })
+    expect(spent.trials).toEqual({ date: localDateKey(monday + 7 * day), used: 1, bank: maxCarry })
+    expect(trialsLeft(spent, monday + 7 * day)).toBe(daily + maxCarry - 1)
+    expect(trialBank(spent, monday + 8 * day)).toBe(maxCarry)
+    // A save keeps its bank, never above the cap.
+    expect(migrate(JSON.parse(JSON.stringify({ ...spent, trials: { ...spent.trials, bank: 99 } })), monday + 7 * day).trials?.bank).toBe(maxCarry)
   })
 
   it('give essence by difficulty on a win and stay off the regular ladder', () => {

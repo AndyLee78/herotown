@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, nextDayAt, nextWeekAt, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
+import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, nextDayAt, nextWeekAt, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialBank, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
@@ -88,7 +88,7 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   const resets: Partial<Record<SpecialKind, number>> = { weekday: nextDayAt(now) - now, event: festivalLeftMs(save, now), squad: nextWeekAt(now) - now }
   const squadLeft = squad ? Number(Boolean(squad.joint && !squad.joint.done)) + squad.challenges.filter((entry) => !entry.done).length : 0
   const kinds: { id: SpecialKind; status: string; ready: boolean }[] = [
-    { id: 'weekday', status: weekdayLocked ? t('special.unlock', { level: endgameRules.weekday.unlockTown }) : t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay }), ready: !weekdayLocked && trialsLeft(save, now) > 0 },
+    { id: 'weekday', status: weekdayLocked ? t('special.unlock', { level: endgameRules.weekday.unlockTown }) : t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay + trialBank(save, now) }), ready: !weekdayLocked && trialsLeft(save, now) > 0 },
     { id: 'abyss', status: abyssLocked ? t('special.unlock', { level: endgameRules.abyss.unlockTown }) : t('special.best', { floor: save.abyss.best }), ready: !abyssLocked },
     { id: 'event', status: eventLocked ? t('special.unlock', { level: endgameRules.event.unlockTown }) : t('special.attempts', { left: eventRunsLeft(save), total: endgameRules.event.attemptsPerSeason }), ready: !eventLocked && eventRunsLeft(save) > 0 },
     { id: 'squad', status: squadOpen ? t('special.kind.todo', { count: squadLeft }) : t('special.kind.locked'), ready: squadLeft > 0 },
@@ -117,8 +117,12 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
       <strong>{t('special.weekday')}</strong>
       <span>{t('special.today', { element: element === 'choice' ? t('special.choice') : t(`vault.${element}`) })}</span>
       <EssenceUses save={save} elements={allowed} />
-      <Chip>{t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay })}</Chip>
+      <div className="chips">
+        <Chip>{t('special.attempts', { left: trialsLeft(save, now), total: endgameRules.weekday.attemptsPerDay + trialBank(save, now) })}</Chip>
+        {trialBank(save, now) > 0 ? <Chip tone="good">{t('special.carried', { count: trialBank(save, now) })}</Chip> : null}
+      </div>
       <span className="muted">{t('special.resetDaily', { time: resetLeft(t, resets.weekday!) })}</span>
+      <span className="muted">{t('special.carryHint', { max: endgameRules.weekday.maxCarry })}</span>
       {weekdayLocked ? <p className="muted">{t('special.unlock', { level: endgameRules.weekday.unlockTown })}</p> : null}
       {!weekdayLocked && trialsLeft(save, now) === 0 ? <p className="muted">{t('result.trialsUsed')}</p> : null}
       {specialDungeons.filter((entry) => entry.element && allowed.includes(entry.element)).map((entry) => (
@@ -218,6 +222,7 @@ function EventCard({ save, now, onSelect, onAction }: { save: GameState; now: nu
       <div className="grid">{eventShop(save).map((item) => <article className="card column" key={item.id}>
         <div className="chips">
           {item.gear ? <strong>{t(`item.${item.gear}`)}</strong> : null}
+          {item.pick ? <strong>{t('event.pick', { count: item.pick })}</strong> : null}
           {item.gold ? <Res kind="gold" amount={item.gold} /> : null}
           {vaultKinds.map((kind) => item.vault?.[kind] ? <VaultAmount key={kind} kind={kind} amount={item.vault[kind]} /> : null)}
           {MARKET_MATERIALS.map((kind) => item.materials?.[kind] ? <span className="chips" key={kind}>{t(`material.${kind}`)} <Res kind={kind} amount={item.materials[kind]} light /></span> : null)}
@@ -227,7 +232,10 @@ function EventCard({ save, now, onSelect, onAction }: { save: GameState; now: nu
           <VaultAmount kind="token" amount={item.cost} />
           <Chip tone={item.left > 0 ? undefined : 'bad'}>{t('event.stock', { left: Math.max(0, item.left), stock: item.stock })}</Chip>
         </div>
-        <button type="button" className="btn small" disabled={item.left <= 0 || save.vault.token < item.cost} onClick={() => onAction({ type: 'buyEvent', itemId: item.id })}>{t('market.buy')}</button>
+        {/* The essence of the buyer's choosing: one button an element (2026-12-12). */}
+        {item.pick ? <div className="chips">{ESSENCES.map((element) => (
+          <button key={element} type="button" className="btn small" disabled={item.left <= 0 || save.vault.token < item.cost} onClick={() => onAction({ type: 'buyEvent', itemId: item.id, element })}>{t(`vault.${element}`)}</button>
+        ))}</div> : <button type="button" className="btn small" disabled={item.left <= 0 || save.vault.token < item.cost} onClick={() => onAction({ type: 'buyEvent', itemId: item.id })}>{t('market.buy')}</button>}
       </article>)}</div>
     </>}
   </section>

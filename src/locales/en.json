@@ -60,7 +60,8 @@
     "title": "Seasonal event",
     "shop": "Event shop",
     "stock": "Stock {{left}}/{{stock}}",
-    "owned": "Held"
+    "owned": "Held",
+    "pick": "Essence of your choice ×{{count}}"
   },
   "monument": {
     "title": "Monuments",
@@ -132,6 +133,8 @@
     "today": "Today · {{element}}",
     "choice": "Choose any essence",
     "attempts": "Attempts left {{left}}/{{total}}",
+    "carried": "Carried +{{count}}",
+    "carryHint": "Unused runs carry over to the next day (up to {{max}} stored).",
     "unlock": "Unlocks at town Lv{{level}}",
     "best": "Best floor {{floor}}",
     "checkpoint": "Checkpoint {{floor}}",

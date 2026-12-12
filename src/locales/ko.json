@@ -60,7 +60,8 @@
     "title": "계절 이벤트",
     "shop": "이벤트 상점",
     "stock": "남은 재고 {{left}}/{{stock}}",
-    "owned": "보유"
+    "owned": "보유",
+    "pick": "원하는 속성 정수 {{count}}개"
   },
   "monument": {
     "title": "기념물",
@@ -132,6 +133,8 @@
     "today": "오늘 · {{element}}",
     "choice": "세 정수 중 선택",
     "attempts": "남은 횟수 {{left}}/{{total}}",
+    "carried": "이월 +{{count}}",
+    "carryHint": "쓰지 않은 횟수는 다음 날로 넘어간다(최대 {{max}}번까지 쌓인다).",
     "unlock": "마을 Lv{{level}}에 열림",
     "best": "최고 {{floor}}층",
     "checkpoint": "체크포인트 {{floor}}층",

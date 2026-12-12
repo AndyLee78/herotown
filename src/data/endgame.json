@@ -2,6 +2,7 @@
   "weekday": {
     "unlockTown": 6,
     "attemptsPerDay": 3,
+    "maxCarry": 6,
     "schedule": [
       "choice",
       "flame",
@@ -324,6 +325,12 @@
     "shop": {
       "spring": [
         {
+          "id": "spring.pick",
+          "cost": 15,
+          "stock": 3,
+          "pick": 10
+        },
+        {
           "id": "spring.flame",
           "cost": 15,
           "stock": 3,
@@ -358,6 +365,12 @@
       ],
       "summer": [
         {
+          "id": "summer.pick",
+          "cost": 15,
+          "stock": 3,
+          "pick": 10
+        },
+        {
           "id": "summer.abyss",
           "cost": 20,
           "stock": 3,
@@ -390,6 +403,12 @@
       ],
       "autumn": [
         {
+          "id": "autumn.pick",
+          "cost": 15,
+          "stock": 3,
+          "pick": 10
+        },
+        {
           "id": "autumn.wood",
           "cost": 8,
           "stock": 3,
@@ -421,6 +440,12 @@
         }
       ],
       "winter": [
+        {
+          "id": "winter.pick",
+          "cost": 15,
+          "stock": 3,
+          "pick": 10
+        },
         {
           "id": "winter.valor",
           "cost": 25,

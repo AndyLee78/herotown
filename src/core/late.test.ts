@@ -31,7 +31,7 @@ describe('seasonal events', () => {
 
   it('sell the season’s wares for tokens, each a few times', () => {
     const state = town(6)
-    const item = eventShop(state)[0]!
+    const item = eventShop(state).find((entry) => !entry.pick)!
     let next = state
     for (let bought = 0; bought < item.stock; bought += 1) {
       next = reduce(next, { type: 'buyEvent', itemId: item.id })
@@ -39,6 +39,21 @@ describe('seasonal events', () => {
     expect(next.vault.token).toBe(rich.token - item.cost * item.stock)
     expect(reduce(next, { type: 'buyEvent', itemId: item.id }).notice).toBe('soldOut')
     expect(reduce({ ...state, vault: { ...rich, token: 0 } }, { type: 'buyEvent', itemId: item.id }).notice).toBe('poor')
+  })
+})
+
+describe('the essence of your choice (2026-12-12)', () => {
+  it('sells in every season for the element the buyer picks', () => {
+    for (const season of ['spring', 'summer', 'autumn', 'winter'] as const) {
+      const state = town(6, { calendar: { ...town(6).calendar, season } })
+      const item = eventShop(state).find((entry) => entry.pick)!
+      expect(item).toBeDefined()
+      expect(reduce(state, { type: 'buyEvent', itemId: item.id }).notice).toBe('missing')
+      const bought = reduce(state, { type: 'buyEvent', itemId: item.id, element: 'light' })
+      expect(bought.vault.light).toBe(rich.light + item.pick!)
+      expect(bought.vault.flame).toBe(rich.flame)
+      expect(bought.vault.token).toBe(rich.token - item.cost)
+    }
   })
 })
 

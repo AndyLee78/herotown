@@ -54,7 +54,7 @@ import { closeChapter, readChapter, type ChapterLog } from './chapters'
 import { finishBaths, readBaths, readSoaks, rushSoak, soak, soaksLeft, springRest, type Bath, type Soaks } from './spring'
 import { forgetUltimateCost } from './ultimates'
 import type { Genes } from './genes'
-import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
+import type { BloodlineId, Bond, ClassId, CombatError, DungeonReport, Essence, HeroGrowth, Gear, GearSlot, GearType, Gender, GiftId, Hero, PartyMember, PotionId, Proposal, Role, Row, Supplies, Tactics, TrinketId , StatKey } from './types'
 
 export const SAVE_VERSION = 41
 // Saves older than this start over (Docs/bloodline.md, 2026-12-04): families
@@ -602,7 +602,7 @@ export type GameAction =
   | { type: 'bequeath'; retireeId: string; gearId: string; toId: string | null }
   | { type: 'promote' }
   | { type: 'defend'; presetIds: string[]; front?: 'a' | 'b' }
-  | { type: 'buyEvent'; itemId: string }
+  | { type: 'buyEvent'; itemId: string; element?: Essence }
   | { type: 'raiseMonument'; id: MonumentId }
   | { type: 'prosper' }
   | { type: 'reroll'; gearId: string; index: number }
@@ -1149,7 +1149,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return buyIntel(state)
   }
   if (action.type === 'buyEvent') {
-    return buyEvent(state, action.itemId)
+    return buyEvent(state, action.itemId, action.element)
   }
   if (action.type === 'raiseMonument') {
     return raiseMonument(state, action.id)
@@ -3700,7 +3700,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     tavern: readTavern(record.tavern),
     shrine: readShrine(record.shrine),
     vault: readVault(record.vault),
-    trials: record.trials && typeof (record.trials as Trials).date === 'string' && typeof (record.trials as Trials).used === 'number' ? { date: (record.trials as Trials).date, used: (record.trials as Trials).used } : null,
+    trials: record.trials && typeof (record.trials as Trials).date === 'string' && typeof (record.trials as Trials).used === 'number' ? { date: (record.trials as Trials).date, used: (record.trials as Trials).used, ...(typeof (record.trials as Trials).bank === 'number' && (record.trials as Trials).bank! > 0 ? { bank: Math.min(endgameRules.weekday.maxCarry, (record.trials as Trials).bank!) } : {}) } : null,
     abyss: readAbyss(record.abyss),
     raid: readRaid(record.raid),
     raidKills: numberOr(record.raidKills, 0),

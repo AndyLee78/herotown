@@ -17,7 +17,7 @@ export { archBonus, lighthouseOffers, lighthousePotential, monumentCost, monumen
 export { nextRankFame, prosperityBonus, prosperityRank, rankMaterials, rankOffering } from './prosperity'
 export { enhanceCostFor, enhanceLimit, potionsOwned } from './game'
 export { warned, type Invasion, type InvasionResult } from './invasion'
-export { ESSENCES, abyssFloors, abyssShards, nextDayAt, specialBlock, todayElement, trialsLeft, type Vault, type VaultKey } from './trials'
+export { ESSENCES, abyssFloors, abyssShards, nextDayAt, specialBlock, todayElement, trialBank, trialsLeft, type Vault, type VaultKey } from './trials'
 export { blessing, isLegendId, livingLegends, shrineMorale, shrineSlots } from './legends'
 export { PERSONALITY_IDS, affinityScale, emotionScale, partyFit, personalityOf } from './personality'
 export { MARKET_MATERIALS, ORDER_ITEMS, buyQuote, gearValue, merchantHere, orderPrice, ordersBought, ordersOpen, potionValue, pressureOf, seasonDeal, sellQuote, type Merchant, type MerchantOffer, type OrderItem } from './market'

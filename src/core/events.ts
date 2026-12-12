@@ -3,16 +3,18 @@ import type { GameState } from './game'
 import { townLevelOf } from './game'
 import { forgeGear } from './gear'
 import { seasonKey } from './nest'
-import { freshVault, type VaultKey } from './trials'
-import type { PotionId } from './types'
+import { ESSENCES, freshVault, type VaultKey } from './trials'
+import type { Essence, PotionId } from './types'
 
 // Seasonal events (Docs/endgame.md 4d): each game season opens its own
 // dungeon, a few runs a season, paying event tokens. The season's shop
 // trades tokens for essences, shards, materials and rare finds; tokens keep
-// across seasons, the shop's stock does not.
+// across seasons, the shop's stock does not. Every season also sells an
+// essence of the buyer's choosing ('pick', 2026-12-12), so no season leaves
+// the token earner without a way to the essence they lack.
 
 export type EventState = { season: string; used: number; bought: Record<string, number> }
-export type ShopItem = { id: string; cost: number; stock: number; vault?: Partial<Record<VaultKey, number>>; materials?: Partial<GameState['materials']>; potions?: Partial<Record<PotionId, number>>; gear?: string; gold?: number }
+export type ShopItem = { id: string; cost: number; stock: number; vault?: Partial<Record<VaultKey, number>>; materials?: Partial<GameState['materials']>; potions?: Partial<Record<PotionId, number>>; gear?: string; gold?: number; pick?: number }
 
 function current(state: GameState): EventState {
   const season = seasonKey(state.calendar)
@@ -57,7 +59,7 @@ export function settleEvent(state: GameState, victory: boolean): GameState {
   return { ...state, vault }
 }
 
-export function buyEvent(state: GameState, itemId: string): GameState {
+export function buyEvent(state: GameState, itemId: string, element?: Essence): GameState {
   if (townLevelOf(state).level < endgameRules.event.unlockTown) {
     return { ...state, notice: 'lockedDungeon' }
   }
@@ -71,10 +73,16 @@ export function buyEvent(state: GameState, itemId: string): GameState {
   if ((state.vault?.token ?? 0) < item.cost) {
     return { ...state, notice: 'poor' }
   }
+  if (item.pick && !(element && ESSENCES.includes(element))) {
+    return { ...state, notice: 'missing' }
+  }
   const event = current(state)
   const vault = { ...state.vault, token: state.vault.token - item.cost }
   for (const [key, amount] of Object.entries((item as { vault?: Partial<Record<VaultKey, number>> }).vault ?? {})) {
     vault[key as VaultKey] += amount ?? 0
+  }
+  if (item.pick && element) {
+    vault[element] += item.pick
   }
   const materials = { ...state.materials }
   for (const [key, amount] of Object.entries((item as { materials?: Partial<GameState['materials']> }).materials ?? {})) {

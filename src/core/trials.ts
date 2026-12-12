@@ -15,7 +15,9 @@ import { ORDEALS, ordealRules, type Ordeal } from './ordeals'
 // spent to unlearn a hero's skills.
 export type VaultKey = Essence | 'abyss' | 'scale' | 'crown' | 'core' | 'valor' | 'token' | 'lethe'
 export type Vault = Record<VaultKey, number>
-export type Trials = { date: string; used: number }
+// 'bank' is the attempts carried over from earlier days into 'date', on top of
+// the day's own (2026-12-12).
+export type Trials = { date: string; used: number; bank?: number }
 export type Abyss = { best: number; checkpoint: number }
 
 export const ESSENCES: Essence[] = ['flame', 'frost', 'light']
@@ -35,6 +37,33 @@ export function nextDayAt(now: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime()
 }
 
+// Whole days from one date key to a later one.
+function daysBetween(from: string, to: string): number {
+  const at = (key: string) => {
+    const [year, month, day] = key.split('-').map(Number) as [number, number, number]
+    return Date.UTC(year, month - 1, day)
+  }
+  return Math.round((at(to) - at(from)) / 86_400_000)
+}
+
+// The attempts carried into today: what was left the last day the trials were
+// used, plus every day since that went unused, up to the cap (2026-12-12).
+// Missing the one light day of the week no longer costs the week's light.
+export function trialBank(state: GameState, now: number): number {
+  const today = localDateKey(now)
+  const trials = state.trials
+  if (!trials || today < trials.date) {
+    return 0
+  }
+  const rules = endgameRules.weekday
+  const bank = trials.bank ?? 0
+  if (trials.date === today) {
+    return bank
+  }
+  const left = Math.max(0, rules.attemptsPerDay + bank - trials.used)
+  return Math.min(rules.maxCarry, left + rules.attemptsPerDay * (daysBetween(trials.date, today) - 1))
+}
+
 export function trialsLeft(state: GameState, now: number): number {
   const today = localDateKey(now)
   // Setting the clock back to an earlier day does not refill it (review b80777c).
@@ -42,7 +71,7 @@ export function trialsLeft(state: GameState, now: number): number {
     return 0
   }
   const used = state.trials && state.trials.date === today ? state.trials.used : 0
-  return Math.max(0, endgameRules.weekday.attemptsPerDay - used)
+  return Math.max(0, endgameRules.weekday.attemptsPerDay + trialBank(state, now) - used)
 }
 
 // Why a special dungeon cannot be entered now, or null when it can.
@@ -68,7 +97,8 @@ export function specialBlock(state: GameState, dungeonId: string, now: number): 
 export function spendTrial(state: GameState, now: number): GameState {
   const date = localDateKey(now)
   const used = state.trials && state.trials.date === date ? state.trials.used + 1 : 1
-  return { ...state, trials: { date, used } }
+  const bank = trialBank(state, now)
+  return { ...state, trials: { date, used, ...(bank > 0 ? { bank } : {}) } }
 }
 
 // The abyss floors below the checkpoint: the same floor always has the same
