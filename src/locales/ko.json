@@ -986,6 +986,11 @@
       "spouse": "부부"
     },
     "due": "출산 예정",
+    "expecting": "임신 소식",
+    "expectingText": "{{a}}와 {{b}}에게 아이가 생겼습니다!",
+    "expectingAlone": "{{a}}에게 아이가 생겼습니다!",
+    "expectingStays": "{{name}}는 그때까지 원정을 쉽니다.",
+    "expectingOk": "축하해요",
     "nursing": "육아 중",
     "dueIn": "출산까지 {{time}}",
     "nursingLeft": "육아 끝까지 {{time}}",

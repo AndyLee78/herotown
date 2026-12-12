@@ -121,6 +121,17 @@ describe('proposals and marriage', () => {
     for (const at of times) expect((at - origin) % familyRules.eventEveryMs).toBe(0)
   })
 
+  it('tells the player of each baby on the way until they have read it (2026-12-12)', () => {
+    const told = play(couple(), 20 * familyRules.eventEveryMs)
+    const mother = told.roster.find((entry) => entry.expecting)!
+    expect(mother.expecting!.news).toBe(true)
+    const loaded = migrate(JSON.parse(JSON.stringify(told)), told.lastTickAt)
+    expect(loaded.roster.find(({ id }) => id === mother.id)!.expecting!.news).toBe(true)
+    const heard = reduce(loaded, { type: 'heardExpecting', heroId: mother.id }).roster.find(({ id }) => id === mother.id)!
+    expect(heard.expecting!.news).toBeUndefined()
+    expect(heard.expecting!.dueAt).toBe(mother.expecting!.dueAt)
+  })
+
   it('lets one at most happen while the player is away, however the time is cut (2026-12-12)', () => {
     let happened = 0
     for (let seed = 1; seed <= 8; seed += 1) {

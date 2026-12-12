@@ -409,7 +409,7 @@ function conceive(state: GameState, rng: Rng, now: number, chance: number): Game
     // A baby never takes a name already in the village (2026-12-02).
     const [child] = distinctNames([born], new Set([...takenNames(state), ...named]), state.seed + nonce * 13 + 401)
     named.add(child!.name)
-    return { ...mother, expecting: { dueAt: now + timeRules.seasonMs, child } }
+    return { ...mother, expecting: { dueAt: now + timeRules.seasonMs, child: child!, news: true } }
   }
   // Only one couple an hour: ask from a random place in the roster, so those
   // who joined first do not always go first.
@@ -701,6 +701,14 @@ export function acceptProposal(state: GameState, a: string, b: string, now: numb
     roster: state.roster.map(wed),
     retirees: state.retirees.map((retiree) => ({ ...retiree, hero: wed(retiree.hero) })),
     proposals: state.proposals.filter((entry) => ![entry.a, entry.b].some((id) => id === first.id || id === second.id)),
+  }
+}
+
+// The player has read that this couple expects a child.
+export function heardExpecting(state: GameState, heroId: string): GameState {
+  return {
+    ...state,
+    roster: state.roster.map((hero) => (hero.id === heroId && hero.expecting?.news ? { ...hero, expecting: { ...hero.expecting, news: undefined } } : hero)),
   }
 }
 

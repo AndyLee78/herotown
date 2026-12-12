@@ -986,6 +986,11 @@
       "spouse": "Married"
     },
     "due": "Expecting",
+    "expecting": "A baby is on the way",
+    "expectingText": "{{a}} and {{b}} are expecting a child!",
+    "expectingAlone": "{{a}} is expecting a child!",
+    "expectingStays": "{{name}} stays home until then.",
+    "expectingOk": "Congratulations",
     "nursing": "Caring for a baby",
     "dueIn": "Due in {{time}}",
     "nursingLeft": "Baby care ends in {{time}}",

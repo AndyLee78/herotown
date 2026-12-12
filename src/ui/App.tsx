@@ -834,6 +834,7 @@ export function App() {
           onLater={(key) => setProposalLater((keys) => (keys.includes(key) ? keys : [...keys, key]))}
           onAction={apply}
         />
+        <ExpectingCards save={save} onAction={apply} />
       </div>
 
       {save.expeditions.length > 0 ? (
@@ -1230,6 +1231,33 @@ function GuideCard({ save, onOpen, onClaim }: { save: GameState; onOpen: (screen
         ) : null}
       </span>
     </aside>
+  )
+}
+
+// A couple who learned a baby is on the way: stays up until read, also after
+// coming back to the game (Docs/generations.md, 2026-12-12).
+function ExpectingCards({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const people = residents(save)
+  return (
+    <>
+      {save.roster.filter((hero) => hero.expecting?.news && hero.condition !== 'dead').map((mother) => {
+        const father = people.find((hero) => hero.id === mother.spouseId)
+        return (
+          <aside key={mother.id} className="proposal">
+            <strong>{t('family.expecting')}</strong>
+            <div className="proposal-people">
+              {[mother, father].map((hero) => (hero ? <span key={hero.id}><Portrait hero={hero} />{hero.name}</span> : null))}
+            </div>
+            <p>{father ? t('family.expectingText', { a: mother.name, b: father.name }) : t('family.expectingAlone', { a: mother.name })}</p>
+            <p className="muted">{t('family.dueIn', { time: waitLabel(Math.max(0, mother.expecting!.dueAt - gameNow())) })} · {t('family.expectingStays', { name: mother.name })}</p>
+            <div className="actions">
+              <button type="button" className="btn primary small" onClick={() => onAction({ type: 'heardExpecting', heroId: mother.id })}>{t('family.expectingOk')}</button>
+            </div>
+          </aside>
+        )
+      })}
+    </>
   )
 }
 
