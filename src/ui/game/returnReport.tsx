@@ -71,6 +71,7 @@ function GearShort({ save, record, onGo }: { save: GameState; record: DungeonRep
 export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: { save: GameState; record: DungeonReport; left: number; onRewards: (() => void) | null; onClose: () => void; onGo: GoTo }) {
   const { t } = useTranslation()
   const gained = record.gained
+  const trial = record.defeatReason === 'ordeal'
   const materials = Object.entries(gained?.materials ?? {}).filter(([, amount]) => (amount ?? 0) > 0) as [keyof GameState['materials'], number][]
   return (
     <Window title={t('returnReport.title', { dungeon: t(`dungeon.${record.dungeonId}.name`) })} onClose={onClose} small>
@@ -90,12 +91,14 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
       </ul>
       {record.stars?.length ? <p className="stars-earned">{record.stars.map((star) => <span key={star}><span className="stars">{'★'.repeat(star)}</span> {t(`mastery.short${star}`)}</span>)}</p> : null}
       {record.tests?.length ? <p className="muted small">{t('mastery.testsMet', { tests: record.tests.map((id) => t(`intel.threat.${id}.name`)).join(', ') })}</p> : null}
-      {!record.victory ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
-      {!record.victory ? <GearShort save={save} record={record} onGo={onGo} /> : null}
+      {/* A bloodline trial lost the trip: gear and tactics would not have helped, so only its answer is named (2026-12-12). */}
+      {trial ? <p>{t('defeat.ordeal', { ordeals: (record.openOrdeals?.ids ?? []).map((id) => t(`ordeal.${id}.name`)).join(', ') })}</p> : null}
+      {!record.victory && !trial ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
+      {!record.victory && !trial ? <GearShort save={save} record={record} onGo={onGo} /> : null}
       {record.trail ? <TrailResult outcome={record.trail} /> : null}
       {record.quests?.length ? <QuestReport events={record.quests} /> : null}
       {/* A hero lost or badly hurt: how to grow from it; otherwise what the haul is for (2026-12-02). */}
-      {(record.growth ?? []).some((entry) => entry.lost || entry.condition === 'dead' || entry.condition === 'critical')
+      {trial || (record.growth ?? []).some((entry) => entry.lost || entry.condition === 'dead' || entry.condition === 'critical')
         ? <GrowthAdvice save={save} report={record} onGo={onGo} />
         : <MissedChance save={save} now={gameNow()} onGo={onGo} />}
       <div className="actions">

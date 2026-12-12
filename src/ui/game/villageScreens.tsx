@@ -1469,7 +1469,7 @@ export function Report({ report, save }: { report: DungeonReport | null; save?: 
         <TitleAwards awards={report.titlesEarned} names={report.units} />
         <span className="chips"><SpecialRewardChips report={report} /></span>
         {report.defeatReason ? (
-          <span>{report.defeatReason === 'tooWeak' ? t('defeat.tooWeak', { level: recommended }) : t(`defeat.${report.defeatReason}`)}</span>
+          <span>{report.defeatReason === 'ordeal' ? t('defeat.ordeal', { ordeals: (report.openOrdeals?.ids ?? []).map((id) => t(`ordeal.${id}.name`)).join(', ') }) : report.defeatReason === 'tooWeak' ? t('defeat.tooWeak', { level: recommended }) : t(`defeat.${report.defeatReason}`)}</span>
         ) : null}
         {POTION_IDS.some((id) => (report.potionsUsed?.[id] ?? 0) > 0) ? (
           <span className="chips">

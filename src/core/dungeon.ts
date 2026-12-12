@@ -70,6 +70,7 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
   const floors: NonNullable<DungeonReport['floors']> = []
   let ticks = 0
   let floorsCleared = 0
+  let openOrdeals: DungeonReport['openOrdeals']
   let elites = 0
   let outcome: 'victory' | 'wipe' | 'retreat' | 'timeout' = 'victory'
   const hasTraps = dungeon.floors.some((entry) => (entry.trapChance ?? 0) > 0)
@@ -100,6 +101,8 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
     }
     if (result.outcome !== 'victory') {
       outcome = result.outcome
+      // An unanswered trial cannot be beaten, whatever the levels or the party's make-up.
+      if (ordeal?.unsolved.length && outcome !== 'retreat') openOrdeals = { ids: ordeal.unsolved, grade: floorDef.ordeals!.grade }
       break
     }
     floorsCleared += 1
@@ -150,7 +153,8 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
     victory,
     defeatReason: victory
       ? null
-      : defeatReason(outcome, dungeon.tier, hadTank, hadHealer, averageLevel(party), dungeon.recommendedLevel, statusToll(heroes)),
+      : openOrdeals ? 'ordeal' : defeatReason(outcome, dungeon.tier, hadTank, hadHealer, averageLevel(party), dungeon.recommendedLevel, statusToll(heroes)),
+    ...(openOrdeals ? { openOrdeals } : {}),
     ticks,
     floorsCleared,
     ...(elites ? { elites } : {}),

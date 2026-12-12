@@ -66,7 +66,11 @@ describe('bloodline trials', () => {
     expect(open.victory).toBe(false)
     expect(open.log.some((entry) => entry.key === 'log.ordealOpen' && entry.params.ordeal === 'ironwall')).toBe(true)
     expect(open.log.some((entry) => entry.key === 'log.ordealOpen')).toBe(true)
+    // The defeat names the trial, not the level (2026-12-12).
+    expect(open.defeatReason).toBe('ordeal')
+    expect(open.openOrdeals).toEqual({ ids: ['ironwall'], grade: 2 })
     const answered = fight(party({ 2: { main: strand('steel', 2) } }), ['ironwall'])
+    expect(answered.openOrdeals).toBeUndefined()
     expect(answered.victory).toBe(true)
     expect(answered.log.some((entry) => entry.key === 'log.ordealAnswered')).toBe(true)
   })

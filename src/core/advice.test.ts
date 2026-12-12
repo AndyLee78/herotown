@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { allSuggestions, growthAdvice, missedChance, suggestions } from './advice'
-import { classById } from './data'
+import { classById, villageRules } from './data'
 import { untriedFeatures } from './firstTry'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
+import { houseRules } from './houses'
 import type { ClassId, DungeonReport, Hero } from './types'
 import { openAll } from './unlocks'
 
@@ -102,6 +103,22 @@ describe('first tries', () => {
   })
 })
 
+describe('the first house', () => {
+  const fame = villageRules.levels.find((entry) => entry.level === houseRules.unlockTown)!.fame
+  const couple = [hero('a', 'warrior', 5, { gender: 'male', spouseId: 'b' }), hero('b', 'cleric', 5, { spouseId: 'a' })]
+  const ready = village({ roster: couple, fame, gold: 100_000 })
+
+  it('is suggested once a couple can found it, and not after', () => {
+    expect(ids(ready)).toContain('house')
+    expect(ids({ ...ready, fame: 0 })).not.toContain('house')
+    expect(ids({ ...ready, gold: 0 })).not.toContain('house')
+    expect(ids({ ...ready, roster: [hero('a', 'warrior', 5, { gender: 'male' })] })).not.toContain('house')
+    const founded = reduce(ready, { type: 'foundHouse', heroId: 'a', crest: { color: 0, pattern: houseRules.crest.patterns[0]! }, bloodline: 'steel', now })
+    expect(founded.houses).toHaveLength(1)
+    expect(ids(founded)).not.toContain('house')
+  })
+})
+
 describe('growth advice after a bad trip', () => {
   const report = (extra: Partial<DungeonReport>): DungeonReport => ({ victory: false, defeatReason: null, ticks: 0, floorsCleared: 0, gold: 0, xp: 0, units: [], log: [], conditions: [], ...extra })
 
@@ -115,5 +132,13 @@ describe('growth advice after a bad trip', () => {
     const poisoned = growthAdvice(state, report({ dungeonId: 'abandoned_mine', units, defeatReason: 'poisoned' })).map((entry) => entry.id)
     expect(poisoned[0]).toBe('defeat.poisoned')
     expect(advice.length).toBeLessThanOrEqual(3)
+  })
+
+  it('names only the answering lines after a bloodline trial', () => {
+    const lost = report({ dungeonId: 'sunken_capital', defeatReason: 'ordeal', openOrdeals: { ids: ['undying', 'deepCurse'], grade: 2 } })
+    expect(growthAdvice(village(), lost)).toEqual([
+      { id: 'ordeal', screen: 'houses', params: { ordeal: 'undying', lines: 'hawk,grove', grade: 2 } },
+      { id: 'ordeal', screen: 'houses', params: { ordeal: 'deepCurse', lines: 'radiance,grove', grade: 2 } },
+    ])
   })
 })

@@ -5,6 +5,8 @@ import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
 import { craftableRecipes, recipeById } from './gear'
 import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, type BuildingId, type GameState } from './game'
+import { canFound, districtOpen, foundHouse, foundingLines, houseRules } from './houses'
+import { isOrdeal, ordealLines } from './ordeals'
 import { canLearn } from './skills'
 import { canDeploy, isChild } from './hero'
 import { lowMorale } from './morale'
@@ -18,7 +20,7 @@ import { villageRules } from './data'
 // the screen where it is done. Real actions are tried on a copy of the state,
 // so a suggestion is never something the game would refuse.
 
-export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn'
+export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn' | 'houses'
 export type Suggestion = { id: string; screen: AdviceScreen; heroId?: string; params?: Record<string, string | number> }
 
 const GRADE_RANK: Record<GearGrade, number> = { common: 0, fine: 1, rare: 2, epic: 3, legend: 4 }
@@ -73,6 +75,14 @@ function canBuild(state: GameState, id: BuildingId, now: number): boolean {
   return !state.construction && startBuild(state, id, now).notice == null
 }
 
+// The first house can be founded now: children carry a bloodline only from a
+// house, and the late dungeons cannot be won without one (2026-12-12).
+function canFoundFirst(state: GameState, now: number): boolean {
+  if ((state.houses ?? []).length > 0 || !isOpen(state, 'houses') || !districtOpen(state)) return false
+  const founder = state.roster.find((hero) => canFound(state, hero))
+  return founder != null && foundHouse(state, founder.id, { color: 0, pattern: houseRules.crest.patterns[0]! }, foundingLines(founder)[0]!, now).notice == null
+}
+
 function deliverable(state: GameState) {
   const board = state.guild
   if (!board) return null
@@ -105,6 +115,8 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
     const fallen = state.roster.find((hero) => hero.condition === 'dead' && hero.deaths === 1 && hero.resurrectAt == null)
     if (fallen && state.gold >= lifeRules.reviveCost) out.push({ id: 'revive', screen: 'temple', heroId: fallen.id, params: { name: fallen.name } })
   }
+
+  if (canFoundFirst(state, now)) out.push({ id: 'house', screen: 'houses' })
 
   const student = adults(state).find(learnable)
   if (student) out.push({ id: 'skill', screen: 'roster', heroId: student.id, params: { name: student.name } })
@@ -174,6 +186,11 @@ const TELLING = new Set(['noTank', 'noHealer', 'poisoned', 'paralyzed', 'silence
 
 export function growthAdvice(state: GameState, report: DungeonReport): Advice[] {
   const out: Advice[] = []
+  // Lost to a bloodline trial: levels, gear and potions would not have helped.
+  if (report.defeatReason === 'ordeal') {
+    return (report.openOrdeals?.ids ?? []).filter(isOrdeal).slice(0, 3)
+      .map((id) => ({ id: 'ordeal', screen: isOpen(state, 'houses') ? 'houses' : null, params: { ordeal: id, lines: ordealLines(id).join(','), grade: report.openOrdeals!.grade } }))
+  }
   const ids = new Set((report.growth ?? []).map((entry) => entry.id).concat(report.units.filter((unit) => unit.side === 'hero').map((unit) => unit.id)))
   const party = state.roster.filter((hero) => ids.has(hero.id))
   const dungeon = dungeons.find((entry) => entry.id === report.dungeonId)

@@ -2,7 +2,7 @@
   {
     "id": "veteran",
     "deed": "wins",
-    "threshold": 2500,
+    "threshold": 600,
     "effect": {
       "guard": 0.04
     }
@@ -10,7 +10,7 @@
   {
     "id": "resilient",
     "deed": "losses",
-    "threshold": 1500,
+    "threshold": 30,
     "effect": {
       "xpGain": 0.05
     }
@@ -18,7 +18,7 @@
   {
     "id": "bossHunter",
     "deed": "bossKills",
-    "threshold": 2400,
+    "threshold": 750,
     "effect": {
       "bossDamage": 0.06
     }
@@ -26,7 +26,7 @@
   {
     "id": "dragonslayer",
     "deed": "dragonKills",
-    "threshold": 165,
+    "threshold": 100,
     "effect": {
       "bossDamage": 0.04,
       "blastGuard": 0.05
@@ -35,7 +35,7 @@
   {
     "id": "undeadBane",
     "deed": "undeadKills",
-    "threshold": 4500,
+    "threshold": 800,
     "effect": {
       "holy": 0.08
     }
@@ -51,7 +51,7 @@
   {
     "id": "raider",
     "deed": "raidKills",
-    "threshold": 19,
+    "threshold": 5,
     "effect": {
       "partyAttack": 0.02
     }
@@ -59,7 +59,7 @@
   {
     "id": "deathKnown",
     "deed": "downed",
-    "threshold": 45,
+    "threshold": 15,
     "effect": {
       "lastStand": 0.1
     }
@@ -67,7 +67,7 @@
   {
     "id": "healerSaint",
     "deed": "healed",
-    "threshold": 300000,
+    "threshold": 120000,
     "effect": {
       "heal": 0.05
     }

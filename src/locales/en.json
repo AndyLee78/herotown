@@ -726,6 +726,7 @@
     "noTank": "Bring a tank to protect the back row.",
     "outmatched": "Time ran out.",
     "retreated": "The party turned back.",
+    "ordeal": "Nobody could answer the boss's bloodline trial ({{ordeals}}). Levels and gear cannot beat it: bring a hero of an answering line.",
     "wiped": "The party was wiped out.",
     "tooWeak": "Train in an easier dungeon and try again (recommended Lv {{level}}).",
     "poisoned": "Poison brought the party down. Pack antidotes.",
@@ -3922,6 +3923,8 @@
     "tag": "Worth doing",
     "growthTitle": "How to grow from this",
     "suggest": {
+      "house": "You can found the first house → the couple's next children carry a bloodline (a must from tier 12)",
+      "ordeal": "Answer to the {{ordeal}} trial: {{lines}} at grade {{grade}} or more → raise it through a house",
       "quest": "What {{name}}'s story needs is ready → hand it over on the hero screen",
       "treat": "{{name}} is hurt → treat them at the temple",
       "revive": "{{name}} can be brought back at the temple",

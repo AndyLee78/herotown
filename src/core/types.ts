@@ -17,7 +17,7 @@ export type TraitId = 'tough' | 'coward' | 'nocturnal' | 'treasure' | 'ironWill'
 export type PersonalityId = 'social' | 'loner' | 'ambitious' | 'gentle' | 'hotheaded' | 'timid'
 export type Condition = 'healthy' | 'fatigued' | 'injured' | 'critical' | 'dead'
 export type TargetPriority = 'lowestHp' | 'backRow' | 'boss'
-export type DefeatReason = 'noTank' | 'noHealer' | 'retreated' | 'wiped' | 'outmatched' | 'tooWeak' | 'poisoned' | 'paralyzed' | 'silenced' | 'trapped' | 'ambushed' | 'blasted'
+export type DefeatReason = 'ordeal' | 'noTank' | 'noHealer' | 'retreated' | 'wiped' | 'outmatched' | 'tooWeak' | 'poisoned' | 'paralyzed' | 'silenced' | 'trapped' | 'ambushed' | 'blasted'
 export type PotionId = 'heal' | 'antidote' | 'tonic' | 'clarity' | 'might' | 'ward' | 'firebomb' | 'holy' | 'corrosive' | 'acid'
 // Trinkets from the magic workshop (Docs/depth.md 3b).
 // Seasonal dungeon modifiers in the dragon's nest (Docs/depth.md 3d).
@@ -580,6 +580,8 @@ export type DungeonReport = {
   luck?: number
   victory: boolean
   defeatReason: DefeatReason | null
+  // The bloodline trials nobody could answer, when they lost the trip (2026-12-12).
+  openOrdeals?: { ids: string[]; grade: number }
   ticks: number
   floorsCleared: number
   // Elite enemies defeated, including on an uncleared floor.

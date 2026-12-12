@@ -21,6 +21,8 @@ export function suggestionText(t: TFunction, entry: Suggestion | Advice): string
     building: typeof params.building === 'string' ? t(`building.${params.building}`) : '',
     dungeon: typeof params.dungeon === 'string' ? t(`dungeon.${params.dungeon}.name`) : '',
     material: typeof params.material === 'string' ? t(`material.${params.material}`) : '',
+    ordeal: typeof params.ordeal === 'string' ? t(`ordeal.${params.ordeal}.name`) : '',
+    lines: typeof params.lines === 'string' ? params.lines.split(',').map((line) => t(`bloodline.${line}.name`)).join(' / ') : '',
   })
 }
 
@@ -101,10 +103,10 @@ export function GrowthAdvice({ save, report, onGo }: { save: GameState; report: 
     <section className="growth-advice">
       <strong>{t('advice.growthTitle')}</strong>
       <ul>
-        {list.map((entry) => {
+        {list.map((entry, index) => {
           const text = entry.id.startsWith('defeat.') ? t(entry.id, { level: '' }) : suggestionText(t, entry)
           return (
-            <li key={entry.id}>
+            <li key={`${entry.id}:${index}`}>
               {entry.screen ? (
                 <button type="button" className="advice-row" onClick={() => onGo(entry.screen!)}>
                   <span>{text}</span>
