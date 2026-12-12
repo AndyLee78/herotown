@@ -4,9 +4,10 @@ import { startBrew } from './alchemy'
 import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
 import { craftableRecipes, recipeById } from './gear'
-import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, type BuildingId, type GameState } from './game'
+import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
 import { canFound, districtOpen, foundHouse, foundingLines, houseRules, startEstate } from './houses'
 import { isOrdeal, ordealLines } from './ordeals'
+import { achievementProgress } from './codex'
 import { canLearn } from './skills'
 import { canDeploy, isChild } from './hero'
 import { lowMorale } from './morale'
@@ -20,7 +21,7 @@ import { villageRules } from './data'
 // the screen where it is done. Real actions are tried on a copy of the state,
 // so a suggestion is never something the game would refuse.
 
-export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn' | 'houses'
+export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn' | 'houses' | 'achievements'
 export type Suggestion = { id: string; screen: AdviceScreen; heroId?: string; params?: Record<string, string | number> }
 
 const GRADE_RANK: Record<GearGrade, number> = { common: 0, fine: 1, rare: 2, epic: 3, legend: 4 }
@@ -120,6 +121,12 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
   // A house without an estate gives no beds and no crest stage.
   const bare = (state.houses ?? []).find((house) => house.estate === 0)
   if (bare && !state.estateWork && startEstate(state, bare.id, now).notice == null) out.push({ id: 'estate', screen: 'houses', params: { name: bare.name } })
+
+  // Rewards already earned (2026-12-12): players forgot the achievements were there.
+  if (isOpen(state, 'achievements')) {
+    const ready = achievementProgress(state, townLevelOf(state).level).filter((entry) => entry.ready).length
+    if (ready > 0) out.push({ id: 'achievements', screen: 'achievements', params: { count: ready } })
+  }
 
   const student = adults(state).find(learnable)
   if (student) out.push({ id: 'skill', screen: 'roster', heroId: student.id, params: { name: student.name } })

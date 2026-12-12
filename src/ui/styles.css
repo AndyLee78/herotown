@@ -3698,3 +3698,10 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .meeting-result .bar > span { transition: width 0.9s ease-out; }
 /* The proposal card waits until the scene has told it. */
 body:has(.meeting-scene) .proposal { visibility: hidden; }
+
+/* Achievements speak up (Docs/onboarding.md, 2026-12-12). */
+.achievement-pop { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-color: var(--gold-dark); pointer-events: auto; }
+.achievement-pop-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.achievement-pop .guide-tag, .first-try .guide-tag { display: inline-flex; align-items: center; gap: 3px; }
+.first-achievement-how { font-size: 0.8rem; line-height: 1.4; }
+.achievement-claims .line > span:first-child { flex: 1; min-width: 0; }

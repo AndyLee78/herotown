@@ -124,6 +124,13 @@ export function achievementProgress(state: GameState, townLevel: number) {
   })
 }
 
+// Several rewards added up, for one notice or one button.
+export function sumRewards(entries: readonly { reward: object }[]): Partial<Record<string, number>> {
+  const total: Partial<Record<string, number>> = {}
+  for (const { reward } of entries) for (const [key, amount] of Object.entries(reward)) total[key] = (total[key] ?? 0) + Number(amount)
+  return total
+}
+
 export function claimAchievement(state: GameState, id: string, townLevel: number): GameState {
   const entry = achievementProgress(state, townLevel).find((rule) => rule.id === id)
   if (!entry || entry.claimed) return { ...state, notice: 'missing' }

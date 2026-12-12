@@ -1,7 +1,7 @@
 import { Clock, Hammer, Menu, MessageCircle, Moon, PictureInPicture2, X } from 'lucide-react'
 import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   fountainLevel,
@@ -42,6 +42,7 @@ import { addGameOffset, gameNow, offsetSteps, resetGameOffset } from './clock'
 import { josa } from './josa'
 import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens'
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
+import { AchievementPop, FirstAchievementCard, useAchievementNews } from './game/achievementNews'
 import { achievementProgress } from '../core/codex'
 import { useGameNotifications } from './notifications'
 import { applyWithVaultHistory, openSpecialOn } from './game/specialDungeons'
@@ -522,6 +523,17 @@ export function App() {
     if (messages.length) pushToast(messages.join('\n'))
   }, [save, t])
 
+  // Achievements reached while playing or away are told as they come (2026-12-12).
+  const achievements = useMemo(() => (save ? achievementProgress(save, townLevelOf(save).level) : []), [save])
+  const achievementNews = useAchievementNews(save && isOpen(save, 'achievements') ? achievements : null)
+  const resetAchievementNews = useRef(achievementNews.reset)
+  resetAchievementNews.current = achievementNews.reset
+  const [firstAchievementLater, setFirstAchievementLater] = useState(false)
+  // The achievements screen already shows what is new.
+  useEffect(() => {
+    if (screen === 'achievements' && achievementNews.fresh.length) achievementNews.clear()
+  }, [screen, achievementNews])
+
   const merchantArrival = save ? merchantHere(save)?.arriveAt : undefined
   useEffect(() => {
     if (merchantArrival != null) pushToast(t('market.arrived'))
@@ -553,6 +565,7 @@ export function App() {
   // Cloud save (Docs/cloud-save.md): a save brought down from the cloud replaces this one.
   const cloud = useCloudSync(save, useCallback((loaded: GameState) => {
     knownGraves.current = new Set(loaded.graveyard.map(({ id }) => id))
+    resetAchievementNews.current()
     setSave(loaded)
   }, []))
   const graveyard = save?.graveyard
@@ -669,7 +682,10 @@ export function App() {
     if (hero.treatAt != null) away.add(hero.id)
   }
   const firstHouse = canFoundFirst(save, gameNow())
-  const readyAchievements = achievementProgress(save, townLevelOf(save).level).filter(({ ready }) => ready).length
+  const ready = achievements.filter((entry) => entry.ready)
+  const readyAchievements = ready.length
+  const firstReward = save.achievements.length === 0 && isOpen(save, 'achievements') && !firstAchievementLater ? ready[0] : undefined
+  const told = ready.filter((entry) => achievementNews.fresh.includes(entry.id))
   // What the town badge counts, said in words (2026-11-30).
   const townBadgeLabel = [
     save.loot.length ? t('townBadge.loot', { count: save.loot.length }) : '',
@@ -777,12 +793,14 @@ export function App() {
       ) : null}
       <div className="corner-cards">
         {/* One card on the left at a time: a newly opened step, else the guide (Docs/unlock.md). */}
-        {newStep ? (
+        {firstReward ? (
+          <FirstAchievementCard entry={firstReward} onGo={() => open('achievements')} onLater={() => setFirstAchievementLater(true)} />
+        ) : newStep ? (
           <UnlockCard save={save} step={newStep} onGo={(target) => { if (target === 'place') { setScreen(null); placing.open(); setPlaceTip('opened') } else if (target) open(target as Screen) }} onLater={() => setUnlockLater((ids) => [...ids, newStep.id])} />
         ) : (
           <GuideCard save={save} onOpen={open} onClaim={() => apply({ type: 'claimGuide' })} />
         )}
-        {isTried(save, 'chapter') ? <SuggestionCard save={save} now={gameNow()} count={newStep ? 2 : 3} onGo={goTo} /> : null}
+        {isTried(save, 'chapter') ? <SuggestionCard save={save} now={gameNow()} count={newStep || firstReward ? 2 : 3} onGo={goTo} /> : null}
       </div>
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">
@@ -880,7 +898,7 @@ export function App() {
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}
               {districtOpen(save) && isOpen(save, 'houses') ? <button type="button" className={firstHouse ? 'btn gold' : 'btn'} onClick={() => open('houses')}>{t('screen.houses')}{firstHouse ? ` · ${t('houses.ready')}` : ''}</button> : null}
               {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('codex')}>{t('screen.codex')}</button> : null}
-              {isOpen(save, 'achievements') ? <button type="button" className="btn" onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
+              {isOpen(save, 'achievements') ? <button type="button" className={readyAchievements ? 'btn gold' : 'btn'} onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
               {isOpen(save, 'chapter') ? <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button> : null}
             </div>
             <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onSpring={() => open('spring')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} onSpecial={goSpecial} />
@@ -1038,6 +1056,12 @@ export function App() {
               {t('app.reload')}
             </button>
           </div>
+        ) : null}
+        {/* Waits for the return report and other questions to be read first. */}
+        {save.absence == null && confirm == null && screen !== 'achievements' ? (
+          <AchievementPop entries={told} onClose={achievementNews.clear}
+            onOpen={() => { achievementNews.clear(); open('achievements') }}
+            onClaim={() => { achievementNews.clear(); told.forEach((entry) => apply({ type: 'claimAchievement', id: entry.id })) }} />
         ) : null}
         {toasts.map((toast) => (
           <div key={toast.id} className="toast">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { allSuggestions, growthAdvice, missedChance, suggestions } from './advice'
+import { achievementProgress, sumRewards } from './codex'
 import { classById, villageRules } from './data'
 import { untriedFeatures } from './firstTry'
 import { freshState, migrate, reduce, type GameState } from './game'
@@ -100,6 +101,20 @@ describe('first tries', () => {
     const old = { ...base, version: 36, buildings: { ...base.buildings, smith: 1, alchemy: 1 } }
     const state = migrate(JSON.parse(JSON.stringify(old)), now)
     expect(untriedFeatures(state)).toEqual([])
+  })
+})
+
+describe('unclaimed achievements', () => {
+  it('are suggested with their count until every reward is taken', () => {
+    const state = village()
+    const ready = achievementProgress(state, 1).filter((entry) => entry.ready)
+    expect(ready.length).toBeGreaterThan(0)
+    expect(allSuggestions(state, now).find((entry) => entry.id === 'achievements')).toMatchObject({ screen: 'achievements', params: { count: ready.length } })
+    const total = sumRewards(ready)
+    const claimed = ready.reduce((next, entry) => reduce(next, { type: 'claimAchievement', id: entry.id }), state)
+    expect(claimed.gold - state.gold).toBe(total.gold ?? 0)
+    expect(claimed.fame - state.fame).toBe(total.fame ?? 0)
+    expect(ids(claimed)).not.toContain('achievements')
   })
 })
 

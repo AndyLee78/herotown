@@ -2248,6 +2248,7 @@
       "raid": "A new raid week has begun."
     }
   },
+  "achievementNews": {"one": "Achievement reached", "many": "{{count}} achievements reached", "rest": "and {{count}} more", "claimAll": "Claim all", "waiting": "Rewards to claim: {{count}}", "none": "Nothing to claim now. Goals you reach show up here at the top.", "firstTag": "First achievement!", "firstHow": "Rewards are yours to take: open Town below, press Achievements at the top, then Claim.", "go": "Take me there"},
   "codex": {
     "kind": {
       "monsters": "Monsters",
@@ -3924,6 +3925,7 @@
     "tag": "Worth doing",
     "growthTitle": "How to grow from this",
     "suggest": {
+      "achievements": "Achievement rewards to claim: {{count}} → Achievements at the top of Town",
       "house": "You can found the first house → tap here, or the Houses button at the top of Town",
       "estate": "House {{name}} has no estate → build one on the Houses screen",
       "ordeal": "Answer to the {{ordeal}} trial: {{lines}} at grade {{grade}} or more → raise it through a house",
