@@ -155,6 +155,11 @@ describe('alchemy workshop and potion stock', () => {
     expect(home.potions.antidote).toBe(4 - used)
   })
 
+  it('keeps the stock of potions the automation order does not list (2026-12-12)', () => {
+    const state = reduce(workshop({ buildings: { ...workshop().buildings, alchemy: 2 } }), { type: 'potionTarget', potionId: 'might', count: 4 })
+    expect(reduce(state, { type: 'catchUp', now: now + 1000 }).alchemy?.potionId).toBe('might')
+  })
+
   it('opens the marsh only after every tier 3 dungeon is cleared', () => {
     const base = freshState(5, now)
     const won = (cleared: string[]) => ({ ...base, cleared, clears: Object.fromEntries(cleared.map((id) => [id, 3])) })

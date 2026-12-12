@@ -4001,7 +4001,10 @@ function startNext(state: GameState, building: QueueBuilding, at: number): GameS
     return { ...state, automation, magic: { trinketId, finishAt: at + enchantTime(state, trinketId), ...(heroId ? { forHeroId: heroId } : {}) } }
   }
   if (building === 'alchemy') {
-    for (const potionId of automationRules.potionOrder as PotionId[]) {
+    // The listed potions come first; any potion the list leaves out still
+    // brews after them, so a new potion never silently ignores its stock (2026-12-12).
+    const order = automationRules.potionOrder as PotionId[]
+    for (const potionId of [...order, ...POTION_IDS.filter((id) => !order.includes(id))]) {
       const want = state.automation.potions[potionId] ?? 0
       if (want > 0 && potionsOwned(state, potionId) < want) {
         const started = startBrew(state, potionId, at)
