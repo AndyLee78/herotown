@@ -2380,8 +2380,11 @@ function autoRun(state: GameState, members: PartyMember[], presetId: string, dun
   // Auto runs only repeat cleared dungeons, so they earn a share of the
   // repeat reward and always less than sending the party by hand.
   const scale = villageRules.repeatReward * villageRules.auto.rewardScale * (1 + retireeBonus(next, 'guild'))
+  // Auto runs teach less than a trip sent by hand (2026-12-12): the party
+  // that is watched over learns, the one left to itself mostly earns.
   const report = {
     ...result.report,
+    xp: Math.round(result.report.xp * villageRules.auto.xpScale),
     conditions: result.report.conditions.map((entry) =>
       entry.condition === 'dead' ? { ...entry, condition: 'critical' as const } : entry,
     ),
@@ -2987,7 +2990,8 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
       : expedition.report
   // An idle-mode trip earns what an auto run does (Docs/idle.md).
   const idleScale = expedition.idle ? villageRules.repeatReward * villageRules.auto.rewardScale * (1 + retireeBonus(state, 'guild')) : undefined
-  const settled = settleParty(state, report, expedition.seed, expedition.returnAt, expedition.heroIds, dungeonId, true)
+  // An idle trip learns as little as an auto run (2026-12-12).
+  const settled = settleParty(state, expedition.idle ? { ...report, xp: Math.round(report.xp * villageRules.auto.xpScale) } : report, expedition.seed, expedition.returnAt, expedition.heroIds, dungeonId, true)
   const repeat = !dungeonById(dungeonId).special && state.cleared.includes(dungeonId)
   // The arch and prosperity add to what comes home (Docs/endgame.md 4d).
   const goldGain = Math.floor((idleScale != null ? report.gold * idleScale : repeat ? report.gold * villageRules.repeatReward : report.gold) * (1 + rewardBonus(state)))

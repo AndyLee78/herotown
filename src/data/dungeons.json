@@ -177,8 +177,8 @@
       "recommendedLevel": 12,
       "monsterScale": 2.09,
       "betweenHeal": 0.25,
-      "gold": 110,
-      "xp": 110,
+      "gold": 120,
+      "xp": 120,
       "floors": [
         {
           "monsters": [
@@ -211,8 +211,8 @@
       "recommendedLevel": 12,
       "monsterScale": 4.7,
       "betweenHeal": 0.25,
-      "gold": 110,
-      "xp": 110,
+      "gold": 120,
+      "xp": 120,
       "floors": [
         {
           "monsters": [
@@ -244,8 +244,8 @@
       "recommendedLevel": 14,
       "monsterScale": 3.35,
       "betweenHeal": 0.25,
-      "gold": 140,
-      "xp": 140,
+      "gold": 170,
+      "xp": 170,
       "floors": [
         {
           "monsters": [
@@ -280,8 +280,8 @@
       "recommendedLevel": 14,
       "monsterScale": 3.55,
       "betweenHeal": 0.25,
-      "gold": 140,
-      "xp": 140,
+      "gold": 170,
+      "xp": 170,
       "floors": [
         {
           "monsters": [
@@ -313,8 +313,8 @@
       "recommendedLevel": 16,
       "monsterScale": 3.25,
       "betweenHeal": 0.25,
-      "gold": 170,
-      "xp": 170,
+      "gold": 220,
+      "xp": 220,
       "floors": [
         {
           "monsters": [
@@ -346,8 +346,8 @@
       "recommendedLevel": 16,
       "monsterScale": 2.88,
       "betweenHeal": 0.25,
-      "gold": 170,
-      "xp": 170,
+      "gold": 220,
+      "xp": 220,
       "floors": [
         {
           "monsters": [
@@ -378,8 +378,8 @@
       "recommendedLevel": 20,
       "monsterScale": 5.6,
       "betweenHeal": 0.25,
-      "gold": 200,
-      "xp": 200,
+      "gold": 280,
+      "xp": 280,
       "floors": [
         {
           "monsters": [
@@ -411,8 +411,8 @@
       "recommendedLevel": 20,
       "monsterScale": 3.71,
       "betweenHeal": 0.25,
-      "gold": 200,
-      "xp": 200,
+      "gold": 280,
+      "xp": 280,
       "floors": [
         {
           "monsters": [
@@ -446,8 +446,8 @@
       "recommendedLevel": 24,
       "monsterScale": 6.09,
       "betweenHeal": 0.25,
-      "gold": 240,
-      "xp": 250,
+      "gold": 360,
+      "xp": 375,
       "floors": [
         {
           "monsters": [
@@ -480,8 +480,8 @@
       "recommendedLevel": 24,
       "monsterScale": 4.15,
       "betweenHeal": 0.25,
-      "gold": 240,
-      "xp": 250,
+      "gold": 360,
+      "xp": 375,
       "floors": [
         {
           "monsters": [
@@ -513,8 +513,8 @@
       "recommendedLevel": 28,
       "monsterScale": 4.1,
       "betweenHeal": 0.25,
-      "gold": 280,
-      "xp": 300,
+      "gold": 450,
+      "xp": 480,
       "floors": [
         {
           "monsters": [
@@ -549,8 +549,8 @@
       "recommendedLevel": 28,
       "monsterScale": 4.84,
       "betweenHeal": 0.25,
-      "gold": 280,
-      "xp": 300,
+      "gold": 450,
+      "xp": 480,
       "floors": [
         {
           "monsters": [
@@ -582,8 +582,8 @@
       "recommendedLevel": 33,
       "monsterScale": 4.6,
       "betweenHeal": 0.25,
-      "gold": 330,
-      "xp": 360,
+      "gold": 560,
+      "xp": 610,
       "floors": [
         {
           "monsters": [
@@ -616,8 +616,8 @@
       "recommendedLevel": 33,
       "monsterScale": 5.45,
       "betweenHeal": 0.25,
-      "gold": 330,
-      "xp": 360,
+      "gold": 560,
+      "xp": 610,
       "floors": [
         {
           "monsters": [
@@ -649,8 +649,8 @@
       "recommendedLevel": 40,
       "monsterScale": 7.37,
       "betweenHeal": 0.25,
-      "gold": 400,
-      "xp": 440,
+      "gold": 720,
+      "xp": 790,
       "floors": [
         {
           "monsters": [
@@ -685,8 +685,8 @@
       "recommendedLevel": 40,
       "monsterScale": 7.49,
       "betweenHeal": 0.25,
-      "gold": 400,
-      "xp": 440,
+      "gold": 720,
+      "xp": 790,
       "floors": [
         {
           "monsters": [
@@ -720,8 +720,8 @@
       "recommendedLevel": 44,
       "monsterScale": 6.81,
       "betweenHeal": 0.25,
-      "gold": 480,
-      "xp": 520,
+      "gold": 910,
+      "xp": 990,
       "floors": [
         {
           "monsters": [
@@ -763,8 +763,8 @@
       "recommendedLevel": 44,
       "monsterScale": 6.83,
       "betweenHeal": 0.25,
-      "gold": 480,
-      "xp": 520,
+      "gold": 910,
+      "xp": 990,
       "floors": [
         {
           "monsters": [
@@ -805,8 +805,8 @@
       "recommendedLevel": 47,
       "monsterScale": 5.12,
       "betweenHeal": 0.25,
-      "gold": 560,
-      "xp": 600,
+      "gold": 1120,
+      "xp": 1200,
       "floors": [
         {
           "monsters": [
@@ -849,8 +849,8 @@
       "recommendedLevel": 47,
       "monsterScale": 6.51,
       "betweenHeal": 0.25,
-      "gold": 560,
-      "xp": 600,
+      "gold": 1120,
+      "xp": 1200,
       "floors": [
         {
           "monsters": [
@@ -892,8 +892,8 @@
       "recommendedLevel": 50,
       "monsterScale": 6.32,
       "betweenHeal": 0.25,
-      "gold": 650,
-      "xp": 690,
+      "gold": 1365,
+      "xp": 1450,
       "floors": [
         {
           "monsters": [
@@ -936,8 +936,8 @@
       "recommendedLevel": 50,
       "monsterScale": 4.15,
       "betweenHeal": 0.25,
-      "gold": 650,
-      "xp": 690,
+      "gold": 1365,
+      "xp": 1450,
       "floors": [
         {
           "monsters": [
@@ -979,8 +979,8 @@
       "recommendedLevel": 53,
       "monsterScale": 11,
       "betweenHeal": 0.25,
-      "gold": 730,
-      "xp": 770,
+      "gold": 1605,
+      "xp": 1695,
       "floors": [
         {
           "monsters": [
@@ -1024,8 +1024,8 @@
       "recommendedLevel": 53,
       "monsterScale": 13.5,
       "betweenHeal": 0.25,
-      "gold": 730,
-      "xp": 770,
+      "gold": 1605,
+      "xp": 1695,
       "floors": [
         {
           "monsters": [
@@ -1068,8 +1068,8 @@
       "recommendedLevel": 55,
       "monsterScale": 7.5,
       "betweenHeal": 0.25,
-      "gold": 810,
-      "xp": 850,
+      "gold": 1865,
+      "xp": 1955,
       "floors": [
         {
           "monsters": [
@@ -1114,8 +1114,8 @@
       "recommendedLevel": 55,
       "monsterScale": 10.2,
       "betweenHeal": 0.25,
-      "gold": 810,
-      "xp": 850,
+      "gold": 1865,
+      "xp": 1955,
       "floors": [
         {
           "monsters": [
@@ -1159,8 +1159,8 @@
       "recommendedLevel": 57,
       "monsterScale": 11,
       "betweenHeal": 0.25,
-      "gold": 890,
-      "xp": 930,
+      "gold": 2135,
+      "xp": 2230,
       "floors": [
         {
           "monsters": [
@@ -1210,8 +1210,8 @@
       "recommendedLevel": 57,
       "monsterScale": 13,
       "betweenHeal": 0.25,
-      "gold": 890,
-      "xp": 930,
+      "gold": 2135,
+      "xp": 2230,
       "floors": [
         {
           "monsters": [
@@ -1260,8 +1260,8 @@
       "recommendedLevel": 59,
       "monsterScale": 10.5,
       "betweenHeal": 0.25,
-      "gold": 970,
-      "xp": 1010,
+      "gold": 2425,
+      "xp": 2525,
       "floors": [
         {
           "monsters": [
@@ -1311,8 +1311,8 @@
       "recommendedLevel": 59,
       "monsterScale": 10.3,
       "betweenHeal": 0.25,
-      "gold": 970,
-      "xp": 1010,
+      "gold": 2425,
+      "xp": 2525,
       "floors": [
         {
           "monsters": [
@@ -1361,8 +1361,8 @@
       "recommendedLevel": 62,
       "monsterScale": 7.5,
       "betweenHeal": 0.25,
-      "gold": 1050,
-      "xp": 1090,
+      "gold": 2730,
+      "xp": 2835,
       "floors": [
         {
           "monsters": [
@@ -1412,8 +1412,8 @@
       "recommendedLevel": 62,
       "monsterScale": 14,
       "betweenHeal": 0.25,
-      "gold": 1050,
-      "xp": 1090,
+      "gold": 2730,
+      "xp": 2835,
       "floors": [
         {
           "monsters": [
@@ -1462,8 +1462,8 @@
       "recommendedLevel": 65,
       "monsterScale": 7.2,
       "betweenHeal": 0.25,
-      "gold": 1130,
-      "xp": 1170,
+      "gold": 3050,
+      "xp": 3160,
       "floors": [
         {
           "monsters": [
@@ -1508,8 +1508,8 @@
       "recommendedLevel": 65,
       "monsterScale": 11.5,
       "betweenHeal": 0.25,
-      "gold": 1130,
-      "xp": 1170,
+      "gold": 3050,
+      "xp": 3160,
       "floors": [
         {
           "monsters": [

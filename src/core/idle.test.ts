@@ -46,4 +46,14 @@ describe('idle mode', () => {
     expect(home.history[0]?.gained?.gold).toBeLessThan(Math.floor(trip.report.gold * villageRules.repeatReward))
     expect(home.roster.every((member) => member.condition !== 'dead')).toBe(true)
   })
+
+  it('teaches less than a trip sent by hand (2026-12-12)', () => {
+    const state = village()
+    const trip = reduce(state, { type: 'idleDepart', presetId: state.presetId, now }).expeditions[0]!
+    const idle = reduce(reduce(state, { type: 'idleDepart', presetId: state.presetId, now }), { type: 'catchUp', now: trip.returnAt + 1 })
+    const byHand = reduce({ ...state, expeditions: [{ ...trip, idle: undefined }] }, { type: 'catchUp', now: trip.returnAt + 1 })
+    const learned = (after: typeof state) => after.roster.reduce((sum, hero) => sum + hero.xp + hero.level * 10_000, 0)
+    expect(villageRules.auto.xpScale).toBeLessThan(1)
+    expect(learned(idle)).toBeLessThan(learned(byHand))
+  })
 })
