@@ -116,7 +116,11 @@ export function Houses({ save, onAction, onSelectHero }: { save: GameState; onAc
                 <span className="hero-row-body">
                   <strong>{t('houses.houseOf', { name: hero.family ?? hero.name })}</strong>
                   <span className="muted">{t('houses.couple', { name: hero.name, wife: save.roster.find((entry) => entry.id === hero.spouseId)?.name ?? '' })}</span>
-                  {canHaveChild(save, hero) ? null : <Chip tone="warn">{t('houses.noChild')}</Chip>}
+                  <span className="chips">
+                    {/* A man who carries a line founds on it alone; say so before he is picked (2026-12-12). */}
+                    {hero.blood?.main ? <Chip tone="warn">{t('houses.lineFixed', { line: t(`bloodline.${hero.blood.main.id}.name`), level: hero.blood.main.level })}</Chip> : <Chip tone="good">{t('houses.lineFree')}</Chip>}
+                    {canHaveChild(save, hero) ? null : <Chip tone="warn">{t('houses.noChild')}</Chip>}
+                  </span>
                 </span>
               </button>
             ))}
@@ -228,20 +232,21 @@ function FoundForm({ save, hero, onAction, onDone }: { save: GameState; hero: He
         <strong>{t('houses.houseOf', { name: hero.family ?? hero.name })}</strong>
       </div>
       <p className="muted">{t('houses.pickBloodline')}</p>
+      {hero.blood?.main ? <p className="banner">{t('houses.ownLine', { name: hero.name, line: t(`bloodline.${hero.blood.main.id}.name`) })}</p> : null}
       <div className="column">
         {lines.map((id) => (
           <button key={id} type="button" className={bloodline === id ? 'hero-row selected' : 'hero-row'} aria-pressed={bloodline === id} onClick={() => setBloodline(id)}>
             <span className="hero-row-body">
-              <strong>{t(`bloodline.${id}.name`)} {best?.line === id ? <Chip tone="good">{t('houses.best')}</Chip> : null}</strong>
+              <strong>{t(`bloodline.${id}.name`)} {best?.line === id && lines.length > 1 ? <Chip tone="good">{t('houses.best')}</Chip> : null}</strong>
               <span className="muted">{t(`bloodline.${id}.about`)}</span>
               <span className="small">{t('houses.answers', { trials: trialsOf(id).map((trial) => t(`ordeal.${trial}.name`)).join(', ') })}</span>
             </span>
           </button>
         ))}
       </div>
-      {best ? <p className="muted">{t('houses.bestWhy', { line: t(`bloodline.${best.line}.name`), dungeon: t(`dungeon.${best.dungeonId}.name`), trials: best.ids.map((trial) => t(`ordeal.${trial}.name`)).join(', ') })}</p> : null}
+      {best && lines.length > 1 ? <p className="muted">{t('houses.bestWhy', { line: t(`bloodline.${best.line}.name`), dungeon: t(`dungeon.${best.dungeonId}.name`), trials: best.ids.map((trial) => t(`ordeal.${trial}.name`)).join(', ') })}</p> : null}
       <p className="banner">{t('houses.firstChild', { level: firstChildLevel(save, hero, bloodline) })}</p>
-      <p className="muted">{t(lines.length === 1 ? 'houses.ownLine' : 'houses.bloodlineSoon')}</p>
+      {hero.blood?.main ? null : <p className="muted">{t('houses.bloodlineSoon')}</p>}
       <p className="muted">{t('houses.pickColor')}</p>
       <div className="chips">
         {houseRules.crest.colors.map((swatch, index) => (
