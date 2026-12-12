@@ -6,7 +6,8 @@ import { DungeonRumor } from './storyScreens'
 import { potionDetail } from './potionInfo'
 import { CaptainPicker } from './posts'
 import { TitleAwards } from './titleBadges'
-import { ChevronLeft, Clock, Lock } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, List, Lock } from 'lucide-react'
+import { dungeonGroups, type ListedDungeon } from '../../core/dungeonList'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { PartyHousePerks } from './houseScreens'
@@ -215,38 +216,76 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
   const repeat = villageRules.repeatReward
   const auto = repeat * villageRules.auto.rewardScale
   const material = drop?.material as ResourceKind | undefined
+  const groups = useMemo(() => dungeonGroups(save), [save])
+  const [showDone, setShowDone] = useState(false)
+  const [showFar, setShowFar] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  // The list opens on the chosen dungeon: in its own scroller on a wide
+  // screen, in the window on a narrow one.
+  useEffect(() => {
+    const list = listRef.current
+    const row = list?.querySelector<HTMLElement>('.dungeon.selected')
+    if (!list || !row) return
+    if (list.scrollHeight > list.clientHeight + 1) list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2
+    else if (picking) row.scrollIntoView({ block: 'center' })
+  }, [picking])
+  // Another dungeon's details start at their top.
+  useEffect(() => {
+    if (!picking) listRef.current?.closest('.window-body')?.scrollTo({ top: 0 })
+  }, [save.dungeonId, picking])
+  const row = (entry: ListedDungeon) => {
+    const unlocked = dungeonUnlocked(save, entry.id)
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        aria-pressed={save.dungeonId === entry.id}
+        className={save.dungeonId === entry.id ? 'dungeon selected' : 'dungeon'}
+        onClick={() => { onAction({ type: 'dungeon', id: entry.id }); setPicking(false) }}
+      >
+        <TierBadge tier={entry.tier} />
+        <span className="dungeon-body">
+          <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
+          <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
+          {/* The marks go under the name: in the narrow list column four of
+              them beside it squeezed the name to a letter a line (2026-12-09). */}
+          {unlocked ? (
+            <span className="dungeon-tags">
+              {entry.side ? <Chip>{t('dungeon.side')}</Chip> : null}
+              <PrepChip save={save} dungeonId={entry.id} heroes={boardHeroes} preset={boardPreset} />
+              {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
+              {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
+            </span>
+          ) : null}
+        </span>
+        {!unlocked ? <Lock size={16} /> : null}
+      </button>
+    )
+  }
   return (
     <div className="column">
-    <div className="board">
-      <div className="board-list">
-        {[...dungeons].sort((a, b) => a.tier - b.tier || a.recommendedLevel - b.recommendedLevel).map((entry) => {
-          const unlocked = dungeonUnlocked(save, entry.id)
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              className={save.dungeonId === entry.id ? 'dungeon selected' : 'dungeon'}
-              onClick={() => onAction({ type: 'dungeon', id: entry.id })}
-            >
-              <TierBadge tier={entry.tier} />
-              <span className="dungeon-body">
-                <strong>{unlocked ? t(`dungeon.${entry.id}.name`) : '???'}</strong>
-                <span className="muted">{unlocked ? t('dungeon.recommended', { level: entry.recommendedLevel }) : lockedText(t, save, entry)}</span>
-                {/* The marks go under the name: in the narrow list column four of
-                    them beside it squeezed the name to a letter a line (2026-12-09). */}
-                {unlocked ? (
-                  <span className="dungeon-tags">
-                    {entry.side ? <Chip>{t('dungeon.side')}</Chip> : null}
-                    <PrepChip save={save} dungeonId={entry.id} heroes={boardHeroes} preset={boardPreset} />
-                    {save.cleared.includes(entry.id) ? <Chip tone="good">{t('dungeon.cleared')}</Chip> : null}
-                    {save.mastery?.[entry.id]?.length ? <span className="stars small" aria-label={t('mastery.count', { count: save.mastery[entry.id]!.length })}>{'★'.repeat(save.mastery[entry.id]!.length)}</span> : null}
-                  </span>
-                ) : null}
-              </span>
-              {!unlocked ? <Lock size={16} /> : null}
-            </button>
-          )
-        })}
+    <div className={picking ? 'board picking' : 'board'}>
+      {/* On a narrow screen the list and the details take turns (2026-12-12). */}
+      <button type="button" className="btn board-switch" onClick={() => setPicking(!picking)}>
+        {picking ? <><ChevronLeft size={16} aria-hidden="true" /> {t('battle.backToDungeon')}</> : <><List size={16} aria-hidden="true" /> {t('battle.changeDungeon')}</>}
+      </button>
+      <div className="board-list" ref={listRef}>
+        {groups.done.length ? (
+          <button type="button" className="dungeon-fold" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
+            {showDone ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
+            <span>{t('battle.doneFold', { from: groups.done[0]!.tier, to: groups.done.at(-1)!.tier, count: groups.done.length })}</span>
+          </button>
+        ) : null}
+        {groups.done.filter((entry) => showDone || entry.id === save.dungeonId).map(row)}
+        {groups.now.map(row)}
+        {groups.far.filter((entry) => showFar || entry.id === save.dungeonId).map(row)}
+        {groups.far.length ? (
+          <button type="button" className="dungeon-fold" aria-expanded={showFar} onClick={() => setShowFar(!showFar)}>
+            {showFar ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
+            <span>{t(showFar ? 'battle.farHide' : 'battle.farFold', { count: groups.far.length })}</span>
+          </button>
+        ) : null}
       </div>
 
       <div className="card board-detail">
@@ -302,6 +341,7 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
         )}
       </div>
 
+      <div className="board-side">
       <div className="card board-rewards">
         <h3 className="section-title">{t('battle.rewards')}</h3>
         {open && drop && material ? (
@@ -314,12 +354,15 @@ function DungeonBoard({ save, onAction, onPrepare }: { save: GameState; onAction
         ) : (
           <p className="muted">???</p>
         )}
+      </div>
+      <div className="board-go">
         <button type="button" className="btn primary big" disabled={!open} onClick={() => {
           if (selected.special) onAction({ type: 'dungeon', id: dungeon.id })
           onPrepare()
         }}>
           {t('battle.prepare')}
         </button>
+      </div>
       </div>
     </div>
     </div>

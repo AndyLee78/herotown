@@ -2664,6 +2664,10 @@
     "demon_king": "Demon King"
   },
   "battle": {
+    "backToDungeon": "Back to the dungeon",
+    "doneFold": "Tiers {{from}}–{{to}} · {{count}} cleared",
+    "farFold": "Show {{count}} more locked",
+    "farHide": "Hide {{count}} locked",
     "label": "Battle replay",
     "play": "Play",
     "pause": "Pause",

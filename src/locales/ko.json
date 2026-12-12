@@ -2664,6 +2664,10 @@
     "demon_king": "마왕"
   },
   "battle": {
+    "backToDungeon": "던전 정보로 돌아가기",
+    "doneFold": "난이도 {{from}}~{{to}} · 깬 던전 {{count}}개",
+    "farFold": "잠긴 던전 {{count}}개 더 보기",
+    "farHide": "잠긴 던전 {{count}}개 접기",
     "label": "전투 다시 보기",
     "play": "재생",
     "pause": "일시정지",
