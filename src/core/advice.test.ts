@@ -6,7 +6,8 @@ import { untriedFeatures } from './firstTry'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { houseRules } from './houses'
-import type { ClassId, DungeonReport, Hero } from './types'
+import { fitNeeds } from './smithFit'
+import type { ClassId, DungeonReport, Gear, Hero } from './types'
 import { openAll } from './unlocks'
 
 // Feature tests start with the whole unlock chain open (Docs/unlock.md).
@@ -40,6 +41,24 @@ describe('suggestions', () => {
   it('names a hero with a skill to learn', () => {
     const state = village({ roster: [hero('w', 'warrior', 5, { skillPoints: 1 }), hero('c', 'cleric'), hero('m', 'mage')] })
     expect(ids(state)).toContain('skill')
+  })
+
+  it('agrees with the smith about who needs gear', () => {
+    const base = village()
+    const plenty = { ...base.materials, wood: 999, stone: 999, iron: 999, bone: 999, herb: 999, crystal: 999 }
+    const dress = (gear: Partial<Gear>) => (entry: Hero): Hero => ({ ...entry, gear: (['weapon', 'armor'] as const).map((slot) => ({ id: `${entry.id}-${slot}`, recipeId: slot === 'weapon' ? 'fine.blade' : 'fine.mail', slot, grade: 'fine', enhance: 0, ...gear }) as Gear) })
+    const at = (smith: number, gear: Partial<Gear>) => ({ ...base, gold: 99_999, materials: plenty, buildings: { ...base.buildings, smith }, roster: base.roster.map(dress(gear)) })
+    // Options and enhancing count: the rare blade's 20 is no gain over 18 with +4 power.
+    const rolled = at(3, { options: [{ id: 'power', value: 4 }] as Gear['options'] })
+    expect(fitNeeds(rolled).filter((need) => need.slot === 'weapon')).toEqual([])
+    expect(ids(rolled)).not.toContain('smith')
+    // Pieces made with raid spoils show on both sides once the spoils are there, and on neither before.
+    const before = { ...at(4, {}), roster: rolled.roster }
+    expect(fitNeeds(before)).toEqual([])
+    expect(ids(before)).not.toContain('smith')
+    const rich = { ...before, vault: { ...before.vault, flame: 16, frost: 16 } }
+    expect(fitNeeds(rich).length).toBeGreaterThan(0)
+    expect(ids(rich)).toContain('smith')
   })
 
   it('suggests the smith when it can make something better than what a party hero wears', () => {

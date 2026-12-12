@@ -3,7 +3,7 @@ import { isOpen } from './unlocks'
 import { startBrew } from './alchemy'
 import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
-import { craftableRecipes, recipeById } from './gear'
+import { fitNeeds, wornPower } from './smithFit'
 import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
 import { canFound, districtOpen, foundHouse, foundingLines, houseRules, startEstate } from './houses'
 import { isOrdeal, ordealLines } from './ordeals'
@@ -45,29 +45,19 @@ function worstGrade(hero: Hero, slot: 'weapon' | 'armor'): number {
   return item ? GRADE_RANK[item.grade] : -1
 }
 
-// What a worn piece gives in its slot: attack for a weapon, defence for armour.
-// Uniques and heirlooms are kept: never suggest replacing them.
-function wornValue(hero: Hero, slot: 'weapon' | 'armor'): number {
-  const item = hero.gear.find((gear) => gear.slot === slot)
-  if (!item) return 0
-  if (item.unique || item.heirloom) return Number.POSITIVE_INFINITY
-  const recipe = recipeById(item.recipeId)
-  return (recipe ? (slot === 'weapon' ? recipe.attack : recipe.defense) : 0) + item.enhance
-}
-
-// A piece the smith could make now that beats what some party hero wears.
+// A piece on the smith's made-to-fit list that can be started now for a party
+// hero. It reads the same list as the smith's card: two separate sums sent
+// players to a smith with nothing to show (2026-12-12). Uniques and heirlooms
+// are kept: never suggest replacing them.
 function smithUpgrade(state: GameState, now: number): { hero: Hero; recipeId: string } | null {
   if (state.buildings.smith < 1 || state.smith || state.automation.queues.smith.length > 0) return null
-  const recipes = craftableRecipes()
-    .filter((recipe) => recipe.slot === 'weapon' || recipe.slot === 'armor')
-    .filter((recipe) => startCraft(state, recipe.id, now).notice == null)
-    .map((recipe) => ({ slot: recipe.slot as 'weapon' | 'armor', recipe }))
+  const party = new Set(partyHeroes(state).map((hero) => hero.id))
   let best: { hero: Hero; recipeId: string; gain: number } | null = null
-  for (const hero of partyHeroes(state)) {
-    for (const { slot, recipe } of recipes) {
-      const gain = (slot === 'weapon' ? recipe.attack : recipe.defense) - wornValue(hero, slot)
-      if (gain > 0 && (!best || gain > best.gain)) best = { hero, recipeId: recipe.id, gain }
-    }
+  for (const { hero, slot, recipe } of fitNeeds(state)) {
+    if (!recipe || !party.has(hero.id) || startCraft(state, recipe.id, now).notice != null) continue
+    if (hero.gear.some((item) => item.slot === slot && (item.unique || item.heirloom))) continue
+    const gain = (slot === 'weapon' ? recipe.attack : recipe.defense) - wornPower(hero, slot)
+    if (!best || gain > best.gain) best = { hero, recipeId: recipe.id, gain }
   }
   return best ? { hero: best.hero, recipeId: best.recipeId } : null
 }

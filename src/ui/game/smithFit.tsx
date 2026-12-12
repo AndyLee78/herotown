@@ -1,54 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import type { GameAction, GameState } from '../../core/game'
 import { busyHeroIds } from '../../core/game'
-import { classById, smithRules } from '../../core/data'
-import { canWield, fitType, gearMods, recipeById, salvageYield, splitOrder, type SmithRecipe } from '../../core/gear'
+import { classById } from '../../core/data'
+import { canWield, fitType, recipeById, salvageYield, splitOrder } from '../../core/gear'
+import { fitNeeds, piecePower, wornPower } from '../../core/smithFit'
 import { isChild } from '../../core/hero'
-import type { Gear, Hero } from '../../core/types'
+import type { Gear } from '../../core/types'
 import { gameNow } from '../clock'
 import { Chip, CostList, affordable, recipeLabel } from './kit'
 
 // The early smith's job (Docs/smith.md): gear made for a hero who lacks it,
 // put on them as soon as it is done, and melting down what nobody needs.
-
-type Need = { hero: Hero; slot: 'weapon' | 'armor'; recipe?: SmithRecipe; stored?: Gear }
-
-const MAX_ROWS = 6
-const VAULT_KEYS = ['flame', 'frost', 'light', 'abyss', 'scale', 'crown', 'core', 'valor'] as const
-
-function piecePower(item: Gear): number {
-  const mods = gearMods(item)
-  return item.slot === 'weapon' ? mods.attack : mods.defense
-}
-
-function wornPower(hero: Hero, slot: 'weapon' | 'armor'): number {
-  const worn = hero.gear.find((item) => item.slot === slot)
-  if (!worn || (slot === 'weapon' && !canWield(hero.classId, worn))) return 0
-  return piecePower(worn)
-}
-
-// Heroes who would gain from a piece the smith can make now, party first.
-export function fitNeeds(save: GameState): Need[] {
-  const recipes = (smithRules.recipes as SmithRecipe[]).filter((recipe) => recipe.smithLevel <= save.buildings.smith
-    && !VAULT_KEYS.some((key) => (((recipe as Record<string, unknown>)[key] as number | undefined) ?? 0) > 0))
-  const party = new Set(save.presets.flatMap((preset) => preset.slots.map((slot) => slot.id)))
-  const heroes = save.roster.filter((hero) => !isChild(hero) && hero.condition !== 'dead')
-    .sort((a, b) => Number(party.has(b.id)) - Number(party.has(a.id)) || b.level - a.level)
-  const needs: Need[] = []
-  for (const hero of heroes) {
-    for (const slot of ['weapon', 'armor'] as const) {
-      const stat = slot === 'weapon' ? 'attack' : 'defense'
-      const now = wornPower(hero, slot)
-      const best = recipes.filter((recipe) => recipe.slot === slot && recipe[stat] > now).sort((a, b) => b[stat] - a[stat])[0]
-      // Something already in storage comes first when it is as good.
-      const stored = save.stash.filter((item) => item.slot === slot && canWield(hero.classId, item) && piecePower(item) > now
-        && !needs.some((need) => need.stored?.id === item.id)).sort((a, b) => piecePower(b) - piecePower(a))[0]
-      if (stored && (!best || piecePower(stored) >= best[stat])) needs.push({ hero, slot, stored })
-      else if (best) needs.push({ hero, slot, recipe: best })
-    }
-  }
-  return needs.slice(0, MAX_ROWS)
-}
 
 // Whether a piece for this hero and slot is already being made or waiting.
 function ordered(save: GameState, heroId: string, slot: 'weapon' | 'armor'): boolean {
