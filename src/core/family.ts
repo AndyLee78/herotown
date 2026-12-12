@@ -299,22 +299,26 @@ function familyRng(state: GameState): Rng {
   return createRng(state.seed + 7_000_003 + state.familyNonce * 7919)
 }
 
-// Everything that happens to families when a season turns.
-export function turnSeason(state: GameState, now: number, events: FamilyEvents): GameState {
-  const rng = familyRng(state)
-  let next: GameState = { ...state, familyNonce: state.familyNonce + 1 }
-  next = growTogether(next)
-  next = raiseProposals(next, rng, now, events)
-  next = conceive(next, rng, now)
-  return next
+// When a season turns, neighbours grow closer.
+export function turnSeason(state: GameState, _now: number, _events: FamilyEvents): GameState {
+  return growTogether(state)
 }
 
-// Halfway through a season heroes may propose too: with a season a real day
-// long and offline time capped at half a day, proposals came too seldom
-// (2026-12-11). Only proposals: bonds and births stay with the season turn.
-export function midSeason(state: GameState, now: number, events: FamilyEvents): GameState {
+// The odds an hour that add up to 'chance' rolled 'perSeason' times a season.
+function hourly(chance: number, perSeason: number): number {
+  const hours = timeRules.seasonMs / familyRules.eventEveryMs
+  return 1 - Math.pow(1 - chance, perSeason / hours)
+}
+
+// Every hour one couple at most proposes or conceives (2026-12-12). They all
+// rolled at once when a season turned, so weddings and babies came a day's
+// worth at a time; now they come along through the day, one by one.
+export function familyHour(state: GameState, at: number, events: FamilyEvents): GameState {
   const rng = familyRng(state)
-  return raiseProposals({ ...state, familyNonce: state.familyNonce + 1 }, rng, now, events)
+  const next: GameState = { ...state, familyNonce: state.familyNonce + 1 }
+  const asked = events.proposals
+  const proposed = raiseProposals(next, rng, at, events, hourly(familyRules.proposeChance, 2))
+  return events.proposals > asked ? proposed : conceive(next, rng, at, hourly(familyRules.birthChance, 1))
 }
 
 function growTogether(state: GameState): GameState {
@@ -330,7 +334,7 @@ function growTogether(state: GameState): GameState {
   return { ...state, bonds }
 }
 
-function raiseProposals(state: GameState, rng: Rng, now: number, events: FamilyEvents): GameState {
+function raiseProposals(state: GameState, rng: Rng, now: number, events: FamilyEvents, chance: number): GameState {
   const proposals = [...state.proposals]
   const taken = new Set(proposals.flatMap((proposal) => [proposal.a, proposal.b]))
   const ordered = [...state.bonds].sort((x, y) => y.affinity - x.affinity || (x.a + x.b).localeCompare(y.a + y.b))
@@ -340,13 +344,12 @@ function raiseProposals(state: GameState, rng: Rng, now: number, events: FamilyE
     }
     const a = heroById(state, bond.a)
     const b = heroById(state, bond.b)
-    if (!a || !b || !canCourt(a, b, now) || rng.next() >= familyRules.proposeChance) {
+    if (!a || !b || !canCourt(a, b, now) || rng.next() >= chance) {
       continue
     }
     proposals.push({ a: bond.a, b: bond.b, at: now })
-    taken.add(bond.a)
-    taken.add(bond.b)
     events.proposals += 1
+    break
   }
   return { ...state, proposals }
 }
@@ -365,14 +368,15 @@ function awayIds(state: GameState): Set<string> {
   return away
 }
 
-function conceive(state: GameState, rng: Rng, now: number): GameState {
+function conceive(state: GameState, rng: Rng, now: number, chance: number): GameState {
   const away = awayIds(state)
   // A baby sleeps in its father's estate if there is room, else in the village houses (Docs/bloodline.md 5.1).
   const plan = housing(state)
   let nonce = state.familyNonce
   const named = new Set<string>()
+  let done = false
   const roster = state.roster.map((mother) => {
-    if (mother.gender !== 'female' || !mother.spouseId || mother.expecting || mother.condition === 'dead' || away.has(mother.id)) {
+    if (done || mother.gender !== 'female' || !mother.spouseId || mother.expecting || mother.condition === 'dead' || away.has(mother.id)) {
       return mother
     }
     const father = state.roster.find((hero) => hero.id === mother.spouseId)
@@ -387,9 +391,10 @@ function conceive(state: GameState, rng: Rng, now: number): GameState {
     if (children >= familyRules.maxChildren || !hasBed(state, home, plan)) {
       return mother
     }
-    if (rng.next() >= familyRules.birthChance) {
+    if (rng.next() >= chance) {
       return mother
     }
+    done = true
     nonce += 1
     takeBed(plan, home)
     const born = makeChild(rng, `${state.seed}-c${nonce}`, mother, father, houseBonus(state, home, father), libraryExtra(home))

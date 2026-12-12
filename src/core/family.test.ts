@@ -93,19 +93,25 @@ describe('bonds', () => {
 })
 
 describe('proposals and marriage', () => {
-  it('may raise a proposal halfway through a season too (2026-12-11)', () => {
-    // Half a season, never reaching the turn: only the midpoint can propose.
-    let midway = 0
-    for (let seed = 1; seed <= 12; seed += 1) {
-      const start = { ...town([hero('a', 'male'), hero('b', 'female')], { bonds: [{ a: 'a', b: 'b', affinity: 95 }] }), seed }
-      const half = reduce(start, { type: 'catchUp', now: start.lastTickAt + timeRules.seasonMs / 2 - start.calendar.intoSeasonMs })
-      expect(half.calendar.season).toBe(start.calendar.season)
-      if (half.proposals.length > 0) midway += 1
-      // Short of the midpoint nothing comes.
-      const before = reduce(start, { type: 'catchUp', now: start.lastTickAt + timeRules.seasonMs / 2 - start.calendar.intoSeasonMs - 1000 })
-      expect(before.proposals).toEqual([])
+  it('raises proposals and babies on the hour, one couple an hour (2026-12-12)', () => {
+    // Six couples ready to marry and three married couples, over two seasons.
+    const singles = Array.from({ length: 6 }, (_, index) => [hero(`m${index}`, 'male'), hero(`f${index}`, 'female')]).flat()
+    const wed = Array.from({ length: 3 }, (_, index) => [hero(`h${index}`, 'male', { spouseId: `w${index}` }), hero(`w${index}`, 'female', { spouseId: `h${index}` })]).flat()
+    const bonds = [
+      ...Array.from({ length: 6 }, (_, index) => ({ a: `f${index}`, b: `m${index}`, affinity: 95 })),
+      ...Array.from({ length: 3 }, (_, index) => ({ a: `h${index}`, b: `w${index}`, affinity: 100 })),
+    ]
+    let state = town([...singles, ...wed], { bonds, buildings: { ...town([]).buildings, house: 5 } })
+    const hour = familyRules.eventEveryMs
+    for (let step = 0; step < 2 * timeRules.seasonMs / (timeRules.seasonMs / 2); step += 1) {
+      state = reduce(state, { type: 'catchUp', now: state.lastTickAt + timeRules.seasonMs / 2 })
     }
-    expect(midway).toBeGreaterThan(0)
+    const times = [...state.proposals.map((proposal) => proposal.at), ...state.roster.flatMap((entry) => (entry.expecting ? [entry.expecting.dueAt - timeRules.seasonMs] : []))]
+    expect(times.length).toBeGreaterThan(1)
+    // Each on an hour mark, and never two in the same hour.
+    expect(new Set(times).size).toBe(times.length)
+    const start = town([]).lastTickAt - town([]).calendar.intoSeasonMs
+    for (const at of times) expect((at - start) % hour).toBe(0)
   })
 
   it('raises a proposal for close lovers and marries them when the player accepts', () => {

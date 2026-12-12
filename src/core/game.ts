@@ -32,7 +32,7 @@ import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson,
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { enchantTime, finishEnchant, readMagicJob, splitTrinketOrder, startEnchant, trinketOrder, validTrinketOrder, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
-import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById } from './data'
+import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById, familyRules } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
@@ -40,7 +40,7 @@ import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type Lo
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
-import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, midSeason, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1437,8 +1437,10 @@ function advance(state: GameState, now: number, live = false): GameState {
       // A season of lessons at the school (Docs/school.md).
       next = teachSeason(next)
     }
-    for (let halves = midSeasonsBetween(before, next.calendar); halves > 0; halves -= 1) {
-      next = midSeason(next, until, family)
+    // Proposals and conceptions, one couple at most each hour (2026-12-12).
+    const hour = familyRules.eventEveryMs
+    for (let at = from - before.intoSeasonMs + (Math.floor(before.intoSeasonMs / hour) + 1) * hour; at <= until; at += hour) {
+      next = familyHour(next, at, family)
     }
     // The old may pass away when a year turns, after everyone has aged.
     for (let years = next.calendar.year - before.year; years > 0; years -= 1) {
@@ -1752,17 +1754,6 @@ function stampVisitors(heroes: Hero[], now: number): Hero[] {
 
 function seasonsBetween(from: Calendar, to: Calendar): number {
   return to.year * timeRules.seasons.length + seasonIndex(to.season) - (from.year * timeRules.seasons.length + seasonIndex(from.season))
-}
-
-// How many season midpoints the calendar passed (2026-12-11).
-function midSeasonsBetween(from: Calendar, to: Calendar): number {
-  const half = timeRules.seasonMs / 2
-  const halves = (calendar: Calendar) => (calendar.year * timeRules.seasons.length + seasonIndex(calendar.season)) * 2 + (calendar.intoSeasonMs >= half ? 1 : 0)
-  let count = 0
-  for (let mark = halves(from) + 1; mark <= halves(to); mark += 1) {
-    if (mark % 2 === 1) count += 1
-  }
-  return count
 }
 
 function seasonIndex(season: SeasonId): number {
