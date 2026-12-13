@@ -42,6 +42,10 @@ describe('interviews', () => {
     const once = reduce({ ...base, buildings: { ...base.buildings, inn: scoutingRules.deepInnLevel } }, { type: 'interview', id: 'v1' })
     expect(knowledge(once.visitors[0]!)).toBe(1)
     const state = reduce(once, { type: 'interview', id: 'v1' })
+    // With no free interviews left, going deeper costs its own price.
+    const out = { ...once, interviews: { ...once.interviews!, used: 99 }, gold: scoutingRules.deepInterviewGold }
+    expect(reduce(out, { type: 'interview', id: 'v1' }).gold).toBe(0)
+    expect(reduce({ ...out, gold: out.gold - 1 }, { type: 'interview', id: 'v1' }).notice).toBe('poor')
     expect(knowledge(state.visitors[0]!)).toBe(2)
     const young = state.visitors[0]!
     expect(peakStats(young).str).toBeGreaterThan(young.stats.str)

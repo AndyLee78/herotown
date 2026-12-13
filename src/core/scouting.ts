@@ -27,6 +27,12 @@ export function interviewsLeft(state: GameState): number {
   return Math.max(0, freeInterviews(state) - used)
 }
 
+// What an interview costs once the season's free ones are gone; the deeper
+// one, which shows the stats at their prime, costs far more (2026-12-13).
+export function interviewCost(hero: Hero): number {
+  return knowledge(hero) > 0 ? scoutingRules.deepInterviewGold : scoutingRules.interviewGold
+}
+
 export function interview(state: GameState, id: string): GameState {
   const visitor = state.visitors.find((hero) => hero.id === id)
   if (!visitor) {
@@ -41,13 +47,14 @@ export function interview(state: GameState, id: string): GameState {
   const season = seasonKey(state.calendar)
   const used = state.interviews?.season === season ? state.interviews.used : 0
   const free = used < freeInterviews(state)
-  if (!free && state.gold < scoutingRules.interviewGold) {
+  const cost = interviewCost(visitor)
+  if (!free && state.gold < cost) {
     return { ...state, notice: 'poor' }
   }
   return {
     ...state,
     notice: null,
-    gold: free ? state.gold : state.gold - scoutingRules.interviewGold,
+    gold: free ? state.gold : state.gold - cost,
     // Only free interviews count against the allowance (review 8e1fa30).
     interviews: { season, used: free ? used + 1 : used },
     visitors: state.visitors.map((hero) => (hero.id === id ? { ...hero, interviewed: depth } : hero)),

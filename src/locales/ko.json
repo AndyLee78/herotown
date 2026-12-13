@@ -337,7 +337,6 @@
     "action": "면담",
     "deep": "더 깊이 면담",
     "free": "(무료 {{free}}/{{total}})",
-    "paid": "골드 {{gold}}",
     "hiddenPotential": "잠재력 ?",
     "hiddenTraits": "특성 ?",
     "prodigy": "숨은 인재!",

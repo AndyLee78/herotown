@@ -393,7 +393,6 @@
     "action": "面談",
     "deep": "さらに深く面談",
     "free": "(無料 {{free}}/{{total}})",
-    "paid": "ゴールド {{gold}}",
     "hiddenPotential": "潜在力 ?",
     "hiddenTraits": "特性 ?",
     "prodigy": "隠れた逸材！",

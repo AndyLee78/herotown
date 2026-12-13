@@ -696,6 +696,16 @@ button,
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
+.visitor-foot .btn {
+  /* The word over its price, so neither runs out of a narrow card. */
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  word-break: keep-all;
+  line-height: 1.2;
+}
 .visitor-foot .btn.primary {
   grid-column: 2;
 }
@@ -705,7 +715,7 @@ button,
   flex: 1 1 120px;
   min-width: 0;
   justify-content: center;
-  white-space: nowrap;
+  white-space: normal;
   padding-left: 8px;
   padding-right: 8px;
 }
@@ -3937,3 +3947,5 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
   padding-top: 8px;
   border-top: 1px dashed #e0cfa8;
 }
+
+.hero-card > dl.stats dd { text-align: right; }

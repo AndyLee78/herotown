@@ -59,6 +59,7 @@ import { housing,
   type BuildingId,
 } from '../../core'
 import { GiftBadge, SkillTree } from './identity'
+import { interviewCost } from '../../core/scouting'
 import { AgeChip, LifeStageCard } from './lifeStage'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
@@ -377,7 +378,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                   return (
                     <div key={key}>
                       <dt>{t(`stat.${key}`)}</dt>
-                      <dd>{t('hero.range', range)}{depth > 0 ? <GradeBadge value={aptitudeOf(hero)[key]} /> : null}{peak ? <small className="muted peak-stat">{t('interview.peak', { value: peak[key] })}</small> : null}</dd>
+                      <dd>{range.min === range.max ? range.min : t('hero.range', range)}{depth > 0 ? <GradeBadge value={aptitudeOf(hero)[key]} /> : null}{peak ? <small className="muted peak-stat">{t('interview.peak', { value: peak[key] })}</small> : null}</dd>
                     </div>
                   )
                 })}
@@ -385,13 +386,13 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
               {/* When the guests leave is in the inn's header (UX pass 2026-11-30). */}
               <div className="card-foot visitor-foot">
                 {(depth === 0 || deep) ? (
-                  <button type="button" className="btn" onClick={() => onAction({ type: 'interview', id: hero.id })} disabled={free === 0 && save.gold < scoutingRules.interviewGold}>
-                    {t(deep ? 'interview.deep' : 'interview.action')}{' '}
-                    {free > 0 ? t('interview.free', { free, total }) : t('interview.paid', { gold: scoutingRules.interviewGold })}
+                  <button type="button" className="btn interview-btn" onClick={() => onAction({ type: 'interview', id: hero.id })} disabled={free === 0 && save.gold < interviewCost(hero)}>
+                    <span>{t(deep ? 'interview.deep' : 'interview.action')}</span>
+                    {free > 0 ? <small>{t('interview.free', { free, total })}</small> : <Res kind="gold" amount={interviewCost(hero)} light />}
                   </button>
                 ) : null}
                 <button type="button" className="btn primary" onClick={() => onAction({ type: 'hire', id: hero.id, now: gameNow() })} disabled={save.gold < hireCost(hero)}>
-                  {t('ui.hire')} <Res kind="gold" amount={hireCost(hero)} light />
+                  <span>{t('ui.hire')}</span> <Res kind="gold" amount={hireCost(hero)} light />
                 </button>
               </div>
             </article>

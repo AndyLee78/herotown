@@ -1,6 +1,7 @@
 {
   "freePerInnLevel": 1,
   "interviewGold": 10,
+  "deepInterviewGold": 500,
   "deepInnLevel": 3,
   "primeAge": 27,
   "prodigyChance": 0.03,

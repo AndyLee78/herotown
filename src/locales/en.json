@@ -337,7 +337,6 @@
     "action": "Interview",
     "deep": "Interview in depth",
     "free": "(free {{free}}/{{total}})",
-    "paid": "{{gold}} gold",
     "hiddenPotential": "Potential ?",
     "hiddenTraits": "Traits ?",
     "prodigy": "Hidden prodigy!",
