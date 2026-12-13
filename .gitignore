@@ -6,3 +6,6 @@ tools/.icon-deps
 
 # Store files stay on this computer; only the version notes are kept in git.
 release/*.aab
+
+# Promo videos go to YouTube, not to git.
+Docs/store/*/promo.mp4

@@ -193,3 +193,9 @@ AdMob 항목은 [구글의 공개 안내](https://developers.google.com/admob/an
 
 - **계정 삭제**: 앱 안 기능과 웹 주소가 둘 다 있어야 한다([구글 안내](https://support.google.com/googleplay/android-developer/answer/13327111)). 만들었다(2026-12-13). 콘솔의 계정 삭제 URL: `https://andylee78.github.io/herotown/delete-account.html`. 세이브만 지우는 방법도 같은 페이지에 있다.
 - **비공개 테스트**: 2023년 11월 13일 뒤에 만든 개인 개발자 계정은 12명 이상이 14일 동안 계속 참여해야 정식 출시를 신청할 수 있다([구글 안내](https://support.google.com/googleplay/android-developer/answer/14151465)).
+
+## 파일로 가져오기와 동영상 (2026-12-13)
+
+- `translations.txt`: 콘솔의 "AI로 번역 가져오기"에 올리는 파일. 위의 세 언어 글과 같아야 하니, 글을 고치면 함께 고친다.
+- `en/promo.mp4`, `ko/promo.mp4`, `ja/promo.mp4`: 홍보 동영상(1920×1080, 29초). 게임 화면만 썼고, 음악은 이 게임용으로 직접 만든 것이다. git에는 넣지 않는다.
+- 스토어에는 파일이 아니라 YouTube 주소를 넣는다. 공개 또는 일부 공개, 연령 제한 없음, 퍼가기 허용, 수익 창출(광고) 끔.

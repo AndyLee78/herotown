@@ -1,0 +1,111 @@
+Language: en-US
+
+App name:
+Hero Town
+
+Short description:
+Build a town, raise heroes and lead their families through the generations.
+
+Full description:
+Become the lord of a small clearing. Build a town, hire the wanderers who visit and raise them into heroes.
+Heroes grow older, marry and have children. When one generation retires, the next carries the town on.
+
+■ Grow your town
+Put up an inn, a smithy, a temple, a training ground, a market and even a hot spring, one building at a time. Your heroes stroll and chat in a charming blocky 3D town.
+
+■ Find hidden talent
+Interview the guests at your inn to learn their potential and traits. Every hero has their own stats, aptitudes and personality.
+
+■ Take a party into the dungeon
+Choose from 17 classes, form a party of five and face 56 dungeons across 20 tiers. Scout each dungeon's dangers, such as traps, venom and curses, then pack the right gear and potions. Battles play out on their own, and you can watch them again afterwards.
+
+■ Learn from defeat
+The chronicle shows why a party fell. Change your line-up, gear or skills and try again.
+
+■ Families and generations
+Match couples and found houses. Children who inherit their parents' gifts grow up to open the way to deeper dungeons.
+
+■ Play at your own pace
+Set up automatic expeditions and the town keeps going for up to 12 hours while the game is closed. It is a single-player game that also works offline.
+
+■ About ads
+There is nothing to buy with real money. Ads play only when you tap to watch one for a reward.
+
+■ Saving
+The game saves on your device. If you like, sign in to keep a cloud save and continue on another device.
+
+========================================
+
+Language: ko-KR
+
+App name:
+영웅의 마을
+
+Short description:
+빈터에 마을을 세우고 영웅을 키워 던전으로. 세대를 이어 가는 마을 경영 RPG
+
+Full description:
+작은 빈터의 영주가 되어 마을을 세우고, 찾아온 방랑자를 영웅으로 키우세요.
+영웅은 나이를 먹고, 결혼하고, 아이를 낳습니다. 한 세대가 은퇴하면 다음 세대가 마을을 이어 갑니다.
+
+■ 마을 키우기
+여관, 대장간, 신전, 훈련소, 시장, 온천까지 건물을 하나씩 세우고 넓혀 갑니다. 귀여운 블록 모양의 3D 마을에서 영웅들이 걸어 다니며 이야기를 나눕니다.
+
+■ 숨은 원석 찾기
+여관에 찾아온 손님과 면담해 잠재력과 특성을 알아보세요. 영웅마다 능력치, 적성, 성격이 다릅니다.
+
+■ 파티를 꾸려 던전으로
+17가지 직업으로 5인 파티를 짜고 20단계 난이도, 56곳의 던전에 도전합니다. 함정, 독, 저주처럼 던전마다 다른 위험을 미리 살피고 장비와 물약을 준비하세요. 전투는 자동으로 진행되고, 끝난 뒤 다시 볼 수 있습니다.
+
+■ 패배에서 배우기
+왜 졌는지 원정 기록이 알려 줍니다. 편성, 장비, 기술을 바꿔 다시 도전하세요.
+
+■ 가문과 세대
+영웅을 맺어 주고 가문을 세우세요. 부모의 재능을 물려받은 아이가 자라 더 깊은 던전의 열쇠가 됩니다.
+
+■ 내 속도대로
+자동 출정을 맡겨 두면 게임을 닫아도 최대 12시간까지 마을이 돌아갑니다. 서버에 접속하지 않아도 즐길 수 있는 싱글 플레이 게임입니다.
+
+■ 광고 안내
+돈을 내고 사는 아이템이 없습니다. 광고는 보상을 받고 싶을 때 직접 눌러서 볼 때만 나옵니다.
+
+■ 저장
+게임은 기기에 저장됩니다. 원하면 로그인해서 클라우드에 저장하고 다른 기기에서 이어 할 수 있습니다.
+
+========================================
+
+Language: ja-JP
+
+App name:
+英雄の村
+
+Short description:
+更地に村を築き、英雄を育ててダンジョンへ。世代を受け継ぐ村づくりRPG
+
+Full description:
+小さな更地の領主となって村を築き、訪れる旅人を英雄に育てましょう。
+英雄は年を取り、結婚し、子を授かります。ひとつの世代が引退すると、次の世代が村を受け継ぎます。
+
+■ 村を育てる
+宿屋、鍛冶屋、神殿、訓練所、市場、温泉まで、建物をひとつずつ建てて広げていきます。かわいいブロック調の3Dの村で、英雄たちが歩き回り、おしゃべりをします。
+
+■ 隠れた原石を見つける
+宿屋を訪れた客と面談し、潜在力と特性を見抜きましょう。能力値、適性、性格は英雄ごとに違います。
+
+■ パーティを組んでダンジョンへ
+17の職業から5人パーティを組み、20段階の難易度、56か所のダンジョンに挑みます。罠、毒、呪いなど、ダンジョンごとに違う危険を調べ、装備と薬を準備しましょう。戦闘は自動で進み、終わったあとに見返せます。
+
+■ 敗北から学ぶ
+なぜ負けたのかを遠征記録が教えてくれます。編成、装備、スキルを変えて再挑戦しましょう。
+
+■ 家門と世代
+英雄の縁を結び、家門を興しましょう。親の才能を受け継いだ子が育ち、より深いダンジョンへの鍵となります。
+
+■ 自分のペースで
+自動出発を設定しておけば、ゲームを閉じていても最大12時間まで村が動き続けます。オフラインでも遊べる一人用ゲームです。
+
+■ 広告について
+お金で買うアイテムはありません。広告は、報酬がほしいときに自分で押した場合にだけ流れます。
+
+■ セーブ
+ゲームは端末に保存されます。ログインすればクラウドにも保存でき、ほかの端末で続きから遊べます。
