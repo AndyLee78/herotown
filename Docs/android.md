@@ -27,7 +27,7 @@
   - `npm run android:sync` — 웹 빌드를 앱에 복사
   - `android` 폴더에서 `JAVA_HOME`을 Android Studio의 `jbr`로 두고 `gradlew assembleDebug`(시험용 APK), `gradlew bundleRelease`(스토어용 AAB)
 - 앱 이름(패키지): `com.novelsoft.herotown`. **스토어에 한 번 올리면 바꿀 수 없다.**
-- 서명 키: 개발자가 직접 만들어 저장소 밖에 두고, `android/keystore.properties`(git 제외)에 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`를 적는다. 키를 잃으면 업데이트가 막히니 따로 백업한다.
+- 서명 키: 개발자가 직접 `powershell -ExecutionPolicy Bypass -File tools\make-upload-key.ps1`을 한 번 실행해 만든다. 키는 `D:\Dev\keys\herotown-upload.jks`, 빌드가 읽는 비밀번호는 `android/keystore.properties`(git 제외)에 들어간다. 이미 있으면 덮어쓰지 않는다. 키 파일과 비밀번호는 다른 곳에도 보관한다. 둘 다 저장소·대화에 넣지 않는다.
 - 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
 - 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`.
 
