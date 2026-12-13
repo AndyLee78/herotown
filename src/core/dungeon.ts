@@ -1,5 +1,5 @@
 import { awaken, levelLimit } from './growth'
-import { classById, combatRules, dungeonById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
+import { classById, combatRules, dungeonById, monsterById, giftRules, lifeRules, magicRules, nestRules, progression, trainingRules } from './data'
 import { giftStageOf, heroSkillEffects } from './skills'
 import { applyAuras, createHeroUnit, heroUnitsToReport, simulateFloor, type BattleUnit, type Kit, type RaidPool } from './combat'
 import { canDeploy, createHero, xpToNext } from './hero'
@@ -82,6 +82,7 @@ export function runDungeon(party: PartyMember[], dungeonId: string, tactics: Tac
       break
     }
     const logStart = log.length
+    kit.saveTonic = dungeon.floors.slice(floor + 1).some((entry) => entry.monsters.some((id) => (monsterById(id).shockEvery ?? 0) > 0)) ? combatRules.tests.tonicReserve : 0
     // Trials are answered by whoever still stands when the floor begins (Docs/bloodline.md 9).
     const ordeal = floorDef.ordeals ? { ids: floorDef.ordeals.ids, unsolved: unsolvedOrdeals(party.filter((_, index) => (heroes[index]?.hp ?? 0) > 0), floorDef.ordeals) } : undefined
     const result = simulateFloor(heroes, floorDef.monsters, tactics, rng, log, floor + 1, floors, (floorDef.scale ?? dungeon.monsterScale ?? 1) * (tense ? 1 + attrition.depthRamp * floor : 1), carried ? kit : undefined, floorDef.trapChance ?? 0, affixes, variant.raid, elite, variant.stopAt, floorDef.bossTests, ordeal, eliteAttack)

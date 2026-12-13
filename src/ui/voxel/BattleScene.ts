@@ -167,7 +167,7 @@ const BURN_COLOR = '#ff8a3d'
 const SHIELD_COLOR = '#7fe3ff'
 const ELITE_SCALE = 1.12
 const STATUS_COLOR: Record<StatusMark, string> = { poison: '#6fbf4a', paralyze: '#ffe14a', slow: '#c4a574', silence: '#e05a4a', burn: BURN_COLOR, weaken: '#c4a574' }
-const POTION_COLOR: Record<string, string> = { heal: '#8ef08a', antidote: '#7dff9a', tonic: '#ffe14a', clarity: '#d7c4ff' }
+const POTION_COLOR: Record<string, string> = { heal: '#8ef08a', holy: '#fff1a8', antidote: '#7dff9a', tonic: '#ffe14a', clarity: '#d7c4ff' }
 const THEMES = {
   1: { sky: '#2a2622', floor: ['#7a6a58', '#6f604f', '#84735f', '#756553'], wall: ['#5a4c40', '#524538', '#625244'], light: '#ffb85a', crystal: '#9fe8ff', kind: 'tier' as const, intensity: 1 },
   2: { sky: '#24262a', floor: ['#6a6660', '#625e58', '#726d66', '#5d5953'], wall: ['#4a4744', '#53504c', '#44413e'], light: '#ffa64d', crystal: '#ffcf5a', kind: 'tier' as const, intensity: 1 },
@@ -900,11 +900,11 @@ export class BattleScene {
       case 'revive': {
         const fallen = this.fighters.get(step.targetId)
         const saint = this.fighters.get(step.actorId)
-        if (saint && !instant) {
+        if (saint && saint !== fallen && !instant) {
           this.act(step.actorId, 'cast', instant, () => undefined)
         }
         if (fallen) {
-          this.raiseFighter(fallen, Math.max(1, Math.round(fallen.max * 0.3)), instant, '#fff6c8')
+          this.raiseFighter(fallen, step.amount ?? Math.max(1, Math.round(fallen.max * 0.3)), instant, '#fff6c8')
         }
         break
       }
@@ -943,8 +943,12 @@ export class BattleScene {
             this.setStatus(drinker, 'poison', false)
           }
           if (step.potion === 'tonic') {
-            this.setStatus(drinker, 'paralyze', false)
-            this.setStatus(drinker, 'slow', false)
+            // One tonic frees the whole party.
+            for (const fighter of this.fighters.values()) {
+              if (fighter.side !== 'hero') continue
+              this.setStatus(fighter, 'paralyze', false)
+              this.setStatus(fighter, 'slow', false)
+            }
           }
           if (step.potion === 'clarity') {
             this.setStatus(drinker, 'silence', false)

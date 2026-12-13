@@ -692,7 +692,7 @@
           "branch": 2,
           "tier": 3,
           "effect": {
-            "holy": 0.25
+            "holy": 0.25, "exorcist": true
           }
         }
       ],
@@ -1121,7 +1121,7 @@
           "branch": 2,
           "tier": 1,
           "effect": {
-            "holy": 0.2
+            "holy": 0.2, "exorcist": true
           }
         },
         {

@@ -96,7 +96,7 @@ const NUMBER_KEYS = [
   'dazzle', 'hpStrike', 'rescue', 'remedy', 'headStart', 'corrode', 'skyReach', 'highGround', 'emberSkin', 'runeStrike', 'arcSplash',
   'wardSteal', 'hunterMark', 'rhythm', 'stagger', 'lastFoe', 'bramble', 'overgrowth', 'deepRoots', 'radiant',
 ] as const
-const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian', 'intercept'] as const
+const FLAG_KEYS = ['cleanse', 'steadfast', 'alert', 'farsight', 'undying', 'vanguard', 'guardian', 'intercept', 'exorcist'] as const
 
 type NumberKey = (typeof NUMBER_KEYS)[number]
 type FlagKey = (typeof FLAG_KEYS)[number]

@@ -14,7 +14,7 @@ export type CauseId =
   | 'noTank' | 'noHealer' | 'underLevel' | 'poison' | 'burn' | 'stun' | 'silence' | 'trap' | 'ambush'
   | 'blast' | 'sweep' | 'thorns' | 'bossLeft' | 'stalled' | 'focused' | 'healing' | 'timeout' | 'retreat'
   // Boss tests (Docs/combat-depth.md 1)
-  | 'mark' | 'charm' | 'curse' | 'regen' | 'shell' | 'enrage'
+  | 'mark' | 'charm' | 'curse' | 'regen' | 'shell' | 'enrage' | 'grave'
 
 export type Answer =
   | { kind: 'potion'; id: PotionId }
@@ -49,6 +49,7 @@ export const ANSWERS: Record<CauseId, Answer[]> = {
   curse: [{ kind: 'potion', id: 'holy' }, { kind: 'trinket', id: 'curseWard' }, { kind: 'skill', id: 'cleric.purify' }, { kind: 'skill', id: 'bard.solace' }, { kind: 'skill', id: 'paladin.sanctity' }],
   regen: [{ kind: 'potion', id: 'corrosive' }, { kind: 'skill', id: 'rogue.toxin' }, { kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'alchemist.bomb' }],
   shell: [{ kind: 'potion', id: 'acid' }, { kind: 'class', id: 'mage' }, { kind: 'skill', id: 'archer.pierce' }, { kind: 'skill', id: 'alchemist.bomb' }],
+  grave: [{ kind: 'potion', id: 'holy' }, { kind: 'skill', id: 'paladin.smite' }, { kind: 'skill', id: 'cleric.exorcise' }],
   enrage: [{ kind: 'potion', id: 'might' }, { kind: 'skill', id: 'archer.beast' }, { kind: 'skill', id: 'rogue.execute' }],
 }
 
@@ -123,6 +124,9 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
   let silenced = 0
   let bossRegen = 0
   let curses = 0
+  let warded = false
+  let rises = 0
+  let hallowed = 0
   let charms = 0
   let enraged = false
   const acted = new Set<string>()
@@ -231,6 +235,18 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
       case 'log.curse':
         curses += 1
         break
+      case 'log.graveWard':
+        warded = true
+        break
+      case 'log.rise': {
+        const enemy = actor ? enemyHp.get(actor.id) : undefined
+        if (enemy) enemy.hp = num(entry, 'amount')
+        rises += 1
+        break
+      }
+      case 'log.hallow':
+        hallowed += 1
+        break
       case 'log.charm':
         charms += 1
         break
@@ -311,6 +327,8 @@ export function analyzeDefeat(report: DungeonReport): DefeatAnalysis | null {
   shareCause('charm', 'charm', 0.06)
   if (charms >= 2 && share('charm') < 0.06) add('charm', 0.25 + charms * 0.05, { count: charms })
   if (curses >= 2) add('curse', 0.3 + curses * 0.06, { count: curses })
+  // The grave's ward stood with little or nothing to lift it.
+  if (warded && hallowed < 2) add('grave', (hallowed ? 0.4 : 0.8) + Math.min(0.1, rises * 0.02), { count: rises })
   if (boss && bossEntry && boss.left > 0) {
     const bossMax = bossEntry[1].max
     const regenShare = bossMax > 0 ? bossRegen / bossMax : 0

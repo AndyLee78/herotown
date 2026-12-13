@@ -97,6 +97,15 @@
     "firebombAt": 3,
     "firebombShare": 0.5,
     "brewPower": 1.2,
-    "holyImmune": 6
+    "holyImmune": 6,
+    "holyReserve": 2,
+    "hallowActions": 8,
+    "hallowHurt": 0.25,
+    "graveRise": 0.6,
+    "shockChance": 0.9,
+    "shockTurns": 2,
+    "shockHurt": 0.6,
+    "tonicReserve": 2,
+    "tonicImmune": 10
   }
 }

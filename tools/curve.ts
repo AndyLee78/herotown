@@ -295,10 +295,10 @@ export function starterWinRates(parties: PartyMember[][], dungeonId: string, lev
 // trinkets on the heroes they protect, answer skills where the class is
 // there, and the blast tactic the party can use.
 const POTION_FOR: Partial<Record<ThreatId, [PotionId, number]>> = {
-  regen: ['corrosive', 2], shell: ['acid', 2], enrage: ['might', 1], mark: ['ward', 2], curse: ['holy', 2], charm: ['clarity', 2],
+  grave: ['holy', 2], regen: ['corrosive', 2], shell: ['acid', 2], enrage: ['might', 1], mark: ['ward', 2], curse: ['holy', 2], charm: ['clarity', 2],
   summon: ['firebomb', 1], poison: ['antidote', 2], stun: ['tonic', 2], silence: ['clarity', 2],
 }
-const POTION_ORDER: ThreatId[] = ['regen', 'shell', 'mark', 'curse', 'charm', 'enrage', 'poison', 'silence', 'stun', 'summon']
+const POTION_ORDER: ThreatId[] = ['grave', 'regen', 'shell', 'mark', 'curse', 'charm', 'enrage', 'poison', 'silence', 'stun', 'summon']
 const ANSWER_SKILLS: Partial<Record<ThreatId, string[]>> = {
   regen: ['rogue.poison', 'rogue.toxin', 'alchemist.flask', 'alchemist.bomb'], mark: ['warrior.guard', 'warrior.wall', 'paladin.oath', 'paladin.shelter'], curse: ['cleric.purify', 'bard.lullaby', 'bard.solace'],
   charm: ['dancer.veil', 'dancer.charm'], shell: ['archer.aim', 'archer.weakspot', 'archer.pierce', 'alchemist.flask', 'alchemist.bomb'], armor: ['archer.aim', 'archer.weakspot', 'archer.pierce'],

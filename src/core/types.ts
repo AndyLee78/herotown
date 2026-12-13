@@ -97,6 +97,7 @@ export type SkillEffect = {
   curseGuard?: number
   charmGuard?: number
   intercept?: boolean
+  exorcist?: boolean
   // New classes (Docs/combat-depth.md 7): a paladin mends the weakest ally
   // every few actions, an alchemist throws a free bomb every few and makes
   // the party's potions stronger.
@@ -258,6 +259,9 @@ export type MonsterDef = {
   resist?: number
   weakHoly?: boolean
   weakSilver?: boolean
+  // Late undead: minions rise once and a boss shrugs off this share of every
+  // blow, until hallowed (Docs/combat-depth.md).
+  graveWard?: number
   weakFlame?: boolean
   // Status chances on a hit (Docs/depth.md 3a). Poison is `dot`.
   paralyze?: number
@@ -279,6 +283,7 @@ export type MonsterDef = {
   markEvery?: number
   markPower?: number
   curseEvery?: number
+  shockEvery?: number
   charmEvery?: number
   // Harder versions of a test for late bosses (Docs/combat-depth.md 4).
   curseCut?: number

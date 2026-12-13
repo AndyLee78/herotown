@@ -745,26 +745,26 @@
     "pirate_cove": {"name": "Pirate Cove", "hint": "Traps and gunners wait. The captain calls his crew when hurt."},
     "crystal_depths": {"name": "Crystal Depths", "hint": "Hard crystal golems strike back with spikes; hidden crawlers ambush."},
     "ash_wastes": {"name": "Ash Wastes", "hint": "Everything here resists fire. The phoenix burns and strikes all at once."},
-    "thunder_peak": {"name": "Thunder Peak", "hint": "Lightning paralyses. Break the thunder titan's blast."},
+    "thunder_peak": {"name": "Thunder Peak", "hint": "The thunder titan's shockwave paralyses the whole party. Bring tonics and break its blast."},
     "void_rift": {"name": "Void Rift", "hint": "Void creatures fear holy power. The herald calls help twice."},
-    "sunken_capital": {"name": "Sunken Capital", "hint": "The drowned king mends a little every turn and calls help twice. Cut the healing and sweep the minions together."},
+    "sunken_capital": {"name": "Sunken Capital", "hint": "Wrapped in the grave's ward, the drowned king mends every turn and calls help. Lift the ward with holy water or a judgment paladin, and cut the healing."},
     "coral_prison": {"name": "Coral Prison", "hint": "The jailer's curse stops healing outright, and the siren's song charms heroes for long. Bring holy water, clarity and a steady mind."},
     "starfall_forest": {"name": "Starfall Forest", "hint": "The astral hart charms heroes into striking allies and grows furious in a long fight. Guard minds and finish fast."},
     "mirror_maze": {"name": "Mirror Maze", "hint": "The mirror queen's shell turns blows aside and she marks the frailest hero. Bring spells or acid, and a guard."},
     "world_root": {"name": "World Tree Roots", "hint": "The rotten heart changes its tests each phase: mending and curses, shell and marks, then charm. Spread your answers."},
-    "time_tomb": {"name": "Tomb of Time", "hint": "Poison, paralysis, slows and silence all at once, and the timekeeper rages in a long fight. Ward against every ailment."},
-    "oath_hall": {"name": "Hall of the Oath", "hint": "The Oathbreaker mends its wounds, marks the weak and gathers power for a crushing blow. Guard the marked and cut its mending."},
+    "time_tomb": {"name": "Tomb of Time", "hint": "Poison, slows and silence, and the timekeeper paralyses the whole party and rages in a long fight. Bring tonics and fast damage."},
+    "oath_hall": {"name": "Hall of the Oath", "hint": "Wrapped in the grave's ward, the Oathbreaker mends and marks the weak. Lift the ward with holy water or a judgment paladin, and cut its mending."},
     "blood_marsh": {"name": "Blood Marsh", "hint": "The Blood Queen mends her wounds, lays a curse that stops healing, and her poison runs thick. Bring antidotes and holy water."},
     "glass_desert": {"name": "Glass Desert", "hint": "The Sun Colossus's glass shell turns aside plain blows, and it breathes heat often. Break the shell with spells or acid."},
     "spore_hollow": {"name": "Spore Hollow", "hint": "The Spore Mother mends herself and showers the whole party with spores. She fears fire: press her with flame and carry antidotes."},
-    "ancestor_crypt": {"name": "Crypt of the Ancestors", "hint": "The First King's shadow marks and curses by turns, and rages if the fight runs long. The crypt lets only awakened blood through."},
+    "ancestor_crypt": {"name": "Crypt of the Ancestors", "hint": "Wrapped in the grave's ward, the First King marks and curses by turns, and rages if the fight runs long. Bring holy water or a judgment paladin."},
     "storm_sea": {"name": "Storm Sea", "hint": "The Lord of the Deep mends, charms heroes and strikes with waves. Bring a steady mind and fast damage."},
-    "dragon_grave": {"name": "Dragon Grave", "hint": "The Dracolich curses, sweeps the party and breathes a great blast. It is weak to holy power."},
+    "dragon_grave": {"name": "Dragon Grave", "hint": "Wrapped in the grave's ward, the Dracolich curses, breathes a great blast and rages if the fight runs long. Bring holy water or a judgment paladin."},
     "moon_temple": {"name": "Moon Temple", "hint": "The Eclipse Avatar hides behind a moonlit shell, charms heroes and marks them."},
     "hollow_gate": {"name": "Hollow Gate", "hint": "The Gatekeeper's shell is hard, and it rages if the fight runs long. Break the shell and finish fast."},
     "nightmare_garden": {"name": "Nightmare Garden", "hint": "The Nightmare Queen charms heroes for long, curses away healing and claws the whole party."},
     "hollow_throne": {"name": "Hollow Throne", "hint": "The Hollow King mends, curses and bursts the void often. Every answer of the five bloodlines is needed."},
-    "first_village": {"name": "Ruins of the First Village", "hint": "The Fallen Founder spreads paralysis and silence, marks the weak and rages if the fight runs long. Prepare for every ailment."},
+    "first_village": {"name": "Ruins of the First Village", "hint": "The Fallen Founder paralyses the whole party, marks the weak and rages if the fight runs long. Bring plenty of tonics."},
     "event_spring": {
       "name": "Spirits of spring",
       "hint": "Spirits of spring"
@@ -1360,7 +1360,7 @@
       "wound": "Struck enemies regenerate {{percent}}% less",
       "curseGuard": "Party curse effect −{{percent}}%",
       "charmGuard": "Party charm chance −{{percent}}%",
-      "intercept": "Takes the marked blow instead (−50%)",
+      "exorcist": "Lifts the grave's ward", "intercept": "Takes the marked blow instead (−50%)",
       "cleave": "Single blows carry on into another foe at {{percent}}%",
       "rage": "Damage +{{percent}}% each time hit (up to 5 a floor)",
       "poisonFeast": "Damage +{{percent}}% to poisoned, bleeding or burning foes",
@@ -2438,12 +2438,12 @@
       "might": "On a floor with an enraging boss one hero drinks it: party attack +{{might}}% for that floor.",
       "ward": "A hero the boss has marked drinks it: the marked blow hits {{markGuard}}% softer.",
       "firebomb": "With {{adds}} or more minions it is thrown: each takes {{bomb}}% of its health.",
-      "holy": "When cursed, it lifts the party's curse and keeps it off for {{immune}} actions.",
+      "holy": "Thrown at undead: strips the grave's ward for {{hallow}} of their actions and makes them take {{hallowHurt}}% more damage. Also lifts the party's curse and keeps it off for {{immune}} actions. The last 2 are kept for an undead boss.",
       "corrosive": "Thrown at a regenerating boss: {{corrodeCut}}% less regeneration for {{corrode}} of its actions.",
       "acid": "Thrown at a shelled boss: melts the shell for {{acid}} of its actions.",
       "heal": "Drunk when health falls below {{below}}%: restores {{heal}}% of maximum health.",
       "antidote": "Drunk at {{stacks}} or more poison stacks: clears the poison and wards it off for the next {{turns}} actions.",
-      "tonic": "Drunk when paralysed or slowed: cures it at once and wards it off for the next {{turns}} actions.",
+      "tonic": "Drunk when paralysed or slowed: frees the whole party at once and wards it off for the next {{turns}} actions. The drinker keeps the turn.",
       "clarity": "Drunk when a healer or support hero is silenced: lifts it so they can heal and help again."
     },
     "rules": "Heroes drink on their own, instead of acting that turn (cures before healing). A trip carries up to {{max}}; what is left comes back to storage.",
@@ -2461,12 +2461,12 @@
       "might": "Kill an enraging boss faster.",
       "ward": "Softens the marked blow.",
       "firebomb": "Hits all minions at once.",
-      "holy": "Lifts curses.",
+      "holy": "Weakens undead and lifts curses.",
       "corrosive": "Cuts a boss's regeneration.",
       "acid": "Melts a boss's shell.",
       "heal": "Restores some health.",
       "antidote": "Clears poison and grants a short immunity.",
-      "tonic": "Clears paralysis and slow.",
+      "tonic": "Clears the party's paralysis and slow.",
       "clarity": "Clears silence."
     }
   },
@@ -2771,7 +2771,7 @@
     "ordealVeil": "{{actor}} sets a shadow mark on {{target}}",
     "ordealVeilKill": "The shadow veil swallows {{target}}",
     "ordealFire": "{{actor}}'s dragon fire sweeps the party",
-    "ordealRevive": "{{actor}} rises again",
+    "graveWard": "The grave's ward wraps {{actor}}", "graveLift": "{{actor}}'s holy power lifts the grave's ward", "hallow": "Holy water sears the undead and strips the grave's ward", "rise": "{{actor}} rises again ({{amount}} HP)", "shock": "{{actor}}'s shockwave hits the whole party", "ordealRevive": "{{actor}} rises again",
     "regen": "{{actor}} regenerates {{amount}}",
     "mark": "{{actor}} marks {{target}}",
     "markHit": "{{actor}}'s marked blow → {{target}}",
@@ -2815,7 +2815,7 @@
     "slow": "{{target}} is slowed.",
     "silence": "{{target}} is silenced.",
     "sweep": "{{actor}} strikes everyone.",
-    "potion": "{{actor}} drinks a {{potion}}.",
+    "potion": "{{actor}} uses a {{potion}}.",
     "trap": "A trap goes off!",
     "trapHit": "{{actor}} takes {{amount}} from the trap",
     "disarm": "{{actor}} disarms a trap",
@@ -3910,7 +3910,7 @@
     "purge": "{{actor}} shakes off the weakness!",
     "twin": "{{actor}} strikes twice!",
     "ambush": "{{actor}} ambushes!",
-    "revive": "{{actor}} raises {{target}}!"
+    "rise": "{{actor}} rises again!", "revive": "{{actor}} raises {{target}}!"
   },
   "returnReport": {
     "gearShort": "{{count}} heroes wear less than {{grade}} grade → Smith",
@@ -4449,7 +4449,7 @@
       "charm": "Charm",
       "curse": "Curse",
       "regen": "Boss regen",
-      "shell": "Shell",
+      "grave": "Grave's ward", "shell": "Shell",
       "enrage": "Enrage"
     },
     "heading": "Why the party lost",
@@ -4491,7 +4491,7 @@
       "charm": "Charmed heroes struck their allies ({{share}}% of the damage).",
       "curse": "Cursed {{count}} times; healing was cut.",
       "regen": "The boss won back {{percent}}% of its health.",
-      "shell": "The shell turned aside {{percent}}% of plain blows.",
+      "grave": "Nothing lifted the grave's ward: undead rose {{count}} times and the boss shrugged off most damage.", "shell": "The shell turned aside {{percent}}% of plain blows.",
       "enrage": "The boss enraged with {{left}}% health left."
     },
     "damage": {
@@ -4574,7 +4574,7 @@
       },
       "stun": {
         "name": "Paralysis/slow",
-        "hint": "Heroes lose or slow their turns."
+        "hint": "Heroes lose turns or slow down. Some bosses paralyse the whole party."
       },
       "silence": {
         "name": "Silence",
@@ -4638,7 +4638,7 @@
       },
       "weakHoly": {
         "name": "Weak to holy",
-        "hint": "A cleric's blows hit hard."
+        "hint": "Clerics and paladins hit much harder."
       },
       "weakSilver": {
         "name": "Weak to silver",
@@ -4664,7 +4664,7 @@
         "name": "Charm",
         "hint": "Turns a hero against the party for a moment."
       },
-      "shell": {
+      "grave": {"name": "Grave's ward", "hint": "Minions rise once and the boss shrugs off most damage. Holy water, or a paladin or cleric trained in judgment, lifts it."}, "shell": {
         "name": "Shell",
         "hint": "Shrugs off plain blows. Acid, spells and piercing get through."
       }

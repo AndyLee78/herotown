@@ -58,6 +58,8 @@ export function calloutFor(step: ReplayStep, seen?: Set<string>): Callout | null
     case 'ambush':
       return { key: 'ambush', tone: 'danger', actorId: step.actorId }
     case 'revive':
+      // A warded undead gets up by itself.
+      if (step.actorId === step.targetId) return { key: 'rise', tone: 'danger', actorId: step.actorId }
       return { key: 'revive', tone: 'good', actorId: step.actorId, targetId: step.targetId }
     default:
       return null

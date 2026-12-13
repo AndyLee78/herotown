@@ -36,7 +36,7 @@ export type ReplayStep =
   | (Base & { type: 'thorns'; actorId: string; targetId: string; amount: number })
   | (Base & { type: 'twin'; actorId: string })
   | (Base & { type: 'enrage' | 'purge' | 'undying' | 'guardian'; actorId: string })
-  | (Base & { type: 'revive'; actorId: string; targetId: string })
+  | (Base & { type: 'revive'; actorId: string; targetId: string; amount?: number })
   | (Base & { type: 'clear'; floor: number })
   // The walk down to the next abyss floor (2026-12-11).
   | (Base & { type: 'descend'; floor: number })
@@ -130,6 +130,10 @@ export function buildSteps(report: DungeonReport): ReplayStep[] {
       case 'log.guardian':
         steps.push({ type: entry.key.slice(4) as 'enrage' | 'purge' | 'undying' | 'guardian', actorId, log: index, downs: [] })
         break
+      // A warded minion gets back up where it fell.
+      case 'log.rise':
+        steps.push({ type: 'revive', actorId, targetId: actorId, amount, log: index, downs: [] })
+        break
       case 'log.revive':
         steps.push({ type: 'revive', actorId, targetId, log: index, downs: [] })
         break
@@ -141,6 +145,9 @@ export function buildSteps(report: DungeonReport): ReplayStep[] {
       case 'log.debuff':
         steps.push({ type: entry.key.slice(4) as 'taunt' | 'buff' | 'debuff', actorId, log: index, downs: [] })
         break
+      case 'log.shock':
+        steps.push({ type: 'debuff', actorId, log: index, downs: [] })
+        break
       case 'log.dot':
         steps.push({ type: 'dot', targetId: actorId, amount, log: index, downs: [] })
         break
@@ -151,7 +158,7 @@ export function buildSteps(report: DungeonReport): ReplayStep[] {
         steps.push({ type: 'status', targetId, status: 'paralyze', on: true, log: index, downs: [] })
         break
       case 'log.paralyzed':
-        steps.push({ type: 'status', targetId: actorId, status: 'paralyze', on: false, log: index, downs: [] })
+        steps.push({ type: 'status', targetId: actorId, status: 'paralyze', on: Boolean(entry.params.held), log: index, downs: [] })
         break
       case 'log.slow':
         steps.push({ type: 'status', targetId, status: 'slow', on: true, log: index, downs: [] })

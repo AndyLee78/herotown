@@ -230,10 +230,21 @@ export type BattleUnit = {
   corroded: number
   shell: number
   acid: number
+  // The grave's ward (Docs/combat-depth.md): late undead minions rise once and
+  // their bosses shrug blows off, unless holy water or an exorcist lifts it.
+  graveWard: number
+  warded: boolean
+  risen: boolean
+  hallowed: number
+  exorcist: boolean
   markEvery: number
   markPower: number
   markTarget: string
   curseEvery: number
+  // Every n-th action, a shock through the whole party (2026-12-13).
+  shockEvery: number
+  // Turns a shocked hero still loses; until then every blow lands harder.
+  shocked: number
   charmEvery: number
   // Late bosses put harder tests (Docs/combat-depth.md 4); 0 keeps the rule.
   bossCurseCut: number
@@ -265,7 +276,8 @@ function signatureOf(learned: Record<string, unknown>): Signature | undefined {
 const PARTY_SIGNATURES = ['requiem', 'lastFoe', 'bramble', 'remedy', 'headStart'] as const
 
 // Potions a party carries into a fight and what it has drunk.
-export type Kit = { stock: Supplies; used: Supplies }
+// saveTonic: tonics held back for a boss further down that shocks the whole party.
+export type Kit = { stock: Supplies; used: Supplies; saveTonic?: number }
 
 const STATUS_FREE = {
   paralyzeOnHit: 0,
@@ -384,10 +396,17 @@ const STATUS_FREE = {
   corroded: 0,
   shell: 0,
   acid: 0,
+  graveWard: 0,
+  warded: false,
+  risen: false,
+  hallowed: 0,
+  exorcist: false,
   markEvery: 0,
   markPower: 0,
   markTarget: '',
   curseEvery: 0,
+  shockEvery: 0,
+  shocked: 0,
   charmEvery: 0,
   bossCurseCut: 0,
   bossCharmActions: 0,
@@ -492,6 +511,7 @@ export function createHeroUnit(member: PartyMember, index: number): BattleUnit {
     potionPower: learned.potionPower,
     weaken: learned.weaken * (1 + learned.weakenPower),
     cleanse: learned.cleanse,
+    exorcist: learned.exorcist,
     regen: learned.regen,
     partyGuard: learned.partyGuard + (member.captain ? postRules.captain.partyGuard : 0),
     partyAttack: learned.partyAttack + (member.captain ? postRules.captain.partyAttack : 0),
@@ -761,6 +781,7 @@ export function simulateFloor(
     }
     hero.barrier = hero.hp > 0 && hero.shieldShare > 0 ? Math.round(hero.maxHp * hero.shieldShare) : 0
     hero.might = 0
+    hero.shocked = 0
     hero.marked = false
     hero.markGuard = false
     hero.cursed = 0
@@ -775,6 +796,11 @@ export function simulateFloor(
       strongest.charmed = Number.MAX_SAFE_INTEGER
       push(log, 0, 'log.ordealBound', { ...actorParams(holder), ...targetParams(strongest) })
     }
+  }
+  const wardHolder = enemies.find((enemy) => enemy.boss && enemy.graveWard) ?? enemies.find((enemy) => enemy.graveWard)
+  if (wardHolder) {
+    const exorcist = living(heroes).find(canExorcise)
+    push(log, 0, exorcist ? 'log.graveLift' : 'log.graveWard', actorParams(exorcist ?? wardHolder))
   }
   const trap = springTrap(heroes, trapChance, rng, log)
   // Ambushers start ready to strike, unless a hero on watch spots them.
@@ -792,6 +818,7 @@ export function simulateFloor(
   }
   let tick = 0
   while (tick < combatRules.maxTicks) {
+    updateWards(heroes, enemies)
     reviveFallen(heroes, tick, log)
     // The guardian angel stands the whole party up once a trip.
     const angel = !living(heroes).length ? heroes.find((hero) => hero.guardian && !hero.guardianUsed) : undefined
@@ -860,23 +887,19 @@ export function simulateFloor(
           push(log, tick, 'log.retreat', { hp: Math.round(average * 100) })
           return done({ outcome: 'retreat' as const, ticks: tick, trap })
         }
-        // A paralysed hero with a tonic drinks it instead of losing the turn
-        // blankly: the turn still goes, but paralysis and slow wear off and
-        // the hero is guarded for a while (Docs/depth.md 3a).
-        if (actor.paralyzed && kit && (kit.stock.tonic ?? 0) > 0) {
-          actor.paralyzed = false
-          actor.paralyzeGuard = true
-          actor.stunned += 1
-          drinkTonic(actor, kit, tick, log)
-          endTurn(actor, true)
-          continue
+        // A tonic costs no turn: it clears paralysis and slow from the whole
+        // party, guards everyone for a while, and the hero acts (2026-12-13).
+        if ((actor.paralyzed || actor.slowed > 0) && kit && (kit.stock.tonic ?? 0) > (kit.saveTonic ?? 0)) {
+          drinkTonic(actor, heroes, kit, tick, log)
         }
         // Paralysis takes this turn; the next one cannot be paralysed again.
         if (actor.paralyzed) {
-          actor.paralyzed = false
+          // A shock holds for more than one turn.
+          actor.shocked = Math.max(0, actor.shocked - 1)
+          actor.paralyzed = actor.shocked > 0
           actor.paralyzeGuard = true
           actor.stunned += 1
-          push(log, tick, 'log.paralyzed', actorParams(actor))
+          push(log, tick, 'log.paralyzed', { ...actorParams(actor), ...(actor.paralyzed ? { held: 1 } : {}) })
           endTurn(actor, true)
           continue
         }
@@ -1308,10 +1331,6 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
     actor.immunePoison = combatRules.immuneActions + 1
     return true
   }
-  if (actor.slowed > 0 && has('tonic')) {
-    drinkTonic(actor, kit, tick, log)
-    return true
-  }
   if (actor.silenced > 0 && (actor.role === 'healer' || actor.role === 'support') && has('clarity')) {
     drink('clarity')
     actor.silenced = 0
@@ -1324,8 +1343,17 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
     actor.markGuard = true
     return true
   }
-  if (actor.cursed > 0 && has('holy')) {
+  // Holy water also strips the grave's ward from every undead and leaves them
+  // open to blows. The last flasks wait for an undead boss.
+  const graves = living(enemies).filter((enemy) => enemy.kind === 'undead' && enemy.hallowed <= 0)
+  const hallow = graves.some((enemy) => enemy.boss) || (graves.some((enemy) => enemy.warded) && (kit.stock.holy ?? 0) > tests.holyReserve)
+  if ((actor.cursed > 0 || hallow) && has('holy')) {
     drink('holy')
+    for (const enemy of graves) {
+      enemy.hallowed = Math.round(tests.hallowActions * power)
+      enemy.warded = false
+    }
+    if (graves.length) push(log, tick, 'log.hallow', actorParams(actor))
     for (const hero of living(heroes)) {
       hero.cursed = 0
       hero.immuneCurse = Math.round(tests.holyImmune * power) + 1
@@ -1383,12 +1411,27 @@ function drinkPotion(actor: BattleUnit, kit: Kit, tactics: Tactics, tick: number
   return false
 }
 
-function drinkTonic(actor: BattleUnit, kit: Kit, tick: number, log: LogEntry[]) {
+function drinkTonic(actor: BattleUnit, heroes: BattleUnit[], kit: Kit, tick: number, log: LogEntry[]) {
   kit.stock.tonic = (kit.stock.tonic ?? 0) - 1
   kit.used.tonic = (kit.used.tonic ?? 0) + 1
   push(log, tick, 'log.potion', { ...actorParams(actor), potion: 'tonic' })
-  actor.slowed = 0
-  actor.immuneStun = combatRules.immuneActions + 1
+  for (const hero of living(heroes)) {
+    hero.paralyzed = false
+    hero.shocked = 0
+    hero.slowed = 0
+    hero.immuneStun = tests.tonicImmune + 1
+  }
+}
+
+// Smite and exorcism keep the grave's ward down while their hero stands.
+function canExorcise(hero: BattleUnit): boolean {
+  return hero.hp > 0 && hero.exorcist && !hero.bound
+}
+
+function updateWards(heroes: BattleUnit[], enemies: BattleUnit[]) {
+  if (!enemies.some((enemy) => enemy.graveWard)) return
+  const lifted = heroes.some(canExorcise)
+  for (const enemy of enemies) enemy.warded = enemy.graveWard > 0 && !lifted && enemy.hallowed <= 0
 }
 
 // Counts down timed effects after each of the unit's turns.
@@ -1407,6 +1450,7 @@ function endTurn(actor: BattleUnit, skipped: boolean) {
   actor.wounded = Math.max(0, actor.wounded - 1)
   actor.corroded = Math.max(0, actor.corroded - 1)
   actor.acid = Math.max(0, actor.acid - 1)
+  actor.hallowed = Math.max(0, actor.hallowed - 1)
   // Radiant cleansing: an awakened radiance hero sheds a curse each turn.
   if (actor.purify) actor.cursed = 0
 }
@@ -1585,6 +1629,12 @@ function strike(actor: BattleUnit, target: BattleUnit, rng: Rng, tick: number, l
   // A shell turns blows aside until acid eats it; spells and piercing get through (Docs/combat-depth.md 1).
   if (target.shell > 0 && target.acid <= 0 && !actor.spell && !actor.shellPierce) {
     multiplier *= 1 - target.shell * (1 - Math.min(1, actor.pierce)) * (1 - (actor.seasoned.shell ?? 0))
+  }
+  if (target.shocked > 0) {
+    multiplier *= 1 + tests.shockHurt
+  }
+  if (target.hallowed > 0) {
+    multiplier *= 1 + tests.hallowHurt
   }
   if (actor.might > 0) {
     multiplier *= 1 + actor.might
@@ -1800,6 +1850,9 @@ function hurt(
   if (target.ordeals?.includes('ironwall')) {
     amount = Math.round(amount * (1 - ordealRules.wallCut))
   }
+  if (target.boss && target.warded) {
+    amount = Math.max(1, Math.round(amount * (1 - target.graveWard)))
+  }
   // A holy shield soaks blows first (Docs/identity.md 5a).
   const absorbed = target.barrier > 0 ? Math.min(target.barrier, amount) : 0
   if (absorbed > 0) {
@@ -1820,6 +1873,15 @@ function hurt(
   if (target.hp === 0 && target.ordeals?.includes('undying')) {
     target.hp = target.maxHp
     push(log, tick, 'log.ordealRevive', actorParams(target))
+    return
+  }
+  // The grave's ward: a fallen minion gets up once.
+  if (target.hp === 0 && target.warded && !target.boss && !target.risen) {
+    target.risen = true
+    target.hp = Math.max(1, Math.round(target.maxHp * tests.graveRise))
+    target.dot = 0
+    target.burn = 0
+    push(log, tick, 'log.rise', { ...actorParams(target), amount: target.hp })
     return
   }
   if (target.hp === 0) {
@@ -1942,6 +2004,17 @@ function bossTest(actor: BattleUnit, heroes: BattleUnit[], rng: Rng, tick: numbe
     }
   }
   const turn = actor.actions + 1
+  if (actor.shockEvery > 0 && turn % actor.shockEvery === 0) {
+    push(log, tick, 'log.shock', actorParams(actor))
+    for (const hero of living(heroes)) {
+      if (hero.paralyzed || hero.paralyzeGuard || hero.immuneStun > 0) continue
+      if (rng.next() < tests.shockChance * hero.steady) {
+        hero.paralyzed = true
+        hero.shocked = tests.shockTurns
+        push(log, tick, 'log.paralyze', targetParams(hero))
+      }
+    }
+  }
   if (actor.markEvery > 0 && turn % actor.markEvery === 0) {
     // An awakened shadow hero is never marked.
     const open = living(heroes).filter((hero) => !hero.unmarkable)
@@ -2048,9 +2121,11 @@ function enemyUnit(monster: MonsterDef, index: number, scale: number): BattleUni
     enragePower: monster.enrage?.power ?? combatRules.enrageAttack,
     regenShare: monster.regen ?? 0,
     shell: monster.shell ?? 0,
+    graveWard: monster.graveWard ?? 0,
     markEvery: monster.markEvery ?? 0,
     markPower: monster.markPower ?? 0,
     curseEvery: monster.curseEvery ?? 0,
+    shockEvery: monster.shockEvery ?? 0,
     charmEvery: monster.charmEvery ?? 0,
     bossCurseCut: monster.curseCut ?? 0,
     bossCharmActions: monster.charmActions ?? 0,

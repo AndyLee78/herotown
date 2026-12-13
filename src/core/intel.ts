@@ -120,13 +120,13 @@ export type ThreatId =
   | 'poison' | 'stun' | 'silence' | 'ambush' | 'trap' | 'blast' | 'sweep' | 'thorns' | 'summon' | 'armor' | 'enrage'
   | 'evasive' | 'healer' | 'purge' | 'nodot' | 'fireproof' | 'resist' | 'weakHoly' | 'weakSilver' | 'weakFlame'
   // Boss tests (Docs/combat-depth.md 1).
-  | 'regen' | 'mark' | 'curse' | 'charm' | 'shell'
+  | 'regen' | 'mark' | 'curse' | 'charm' | 'shell' | 'grave'
 export type Threat = { id: ThreatId; monsters: string[] }
 
 // Threats a party can prepare for, and the answers that count.
 const THREAT_CAUSE: Partial<Record<ThreatId, CauseId>> = {
   poison: 'poison', stun: 'stun', silence: 'silence', ambush: 'ambush', trap: 'trap', blast: 'blast', sweep: 'sweep', thorns: 'thorns',
-  enrage: 'enrage', regen: 'regen', mark: 'mark', curse: 'curse', charm: 'charm', shell: 'shell',
+  enrage: 'enrage', regen: 'regen', mark: 'mark', curse: 'curse', charm: 'charm', shell: 'shell', grave: 'grave',
 }
 export const THREAT_ANSWERS: Partial<Record<ThreatId, Answer[]>> = {
   ...Object.fromEntries(Object.entries(THREAT_CAUSE).map(([threat, cause]) => [threat, ANSWERS[cause]])),
@@ -138,14 +138,14 @@ export const THREAT_ANSWERS: Partial<Record<ThreatId, Answer[]>> = {
 
 
 
-  weakHoly: [{ kind: 'class', id: 'cleric' }],
+  weakHoly: [{ kind: 'class', id: 'cleric' }, { kind: 'class', id: 'paladin' }],
 }
 
 export function monsterThreats(monster: MonsterDef): ThreatId[] {
   const out: ThreatId[] = []
   const traits = new Set(monster.traits ?? [])
   if (monster.dot > 0) out.push('poison')
-  if ((monster.paralyze ?? 0) > 0 || (monster.slow ?? 0) > 0) out.push('stun')
+  if ((monster.paralyze ?? 0) > 0 || (monster.slow ?? 0) > 0 || (monster.shockEvery ?? 0) > 0) out.push('stun')
   if ((monster.silence ?? 0) > 0) out.push('silence')
   if (monster.ambush) out.push('ambush')
   if ((monster.blastEvery ?? 0) > 0 || (monster.phases ?? []).some((phase) => phase.blastEvery)) out.push('blast')
@@ -158,6 +158,7 @@ export function monsterThreats(monster: MonsterDef): ThreatId[] {
   if ((tests.curseEvery ?? 0) > 0) out.push('curse')
   if ((tests.charmEvery ?? 0) > 0) out.push('charm')
   if ((tests.shell ?? 0) > 0) out.push('shell')
+  if ((monster.graveWard ?? 0) > 0) out.push('grave')
   for (const trait of ['thorns', 'armor', 'evasive', 'healer', 'purge', 'nodot', 'fireproof'] as const) if (traits.has(trait)) out.push(trait)
   if ((monster.resist ?? 1) < 1) out.push('resist')
   if (monster.weakHoly) out.push('weakHoly')
