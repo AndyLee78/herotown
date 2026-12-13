@@ -595,6 +595,26 @@
     "locked": "마을 레벨 {{level}}에 열린다.",
     "contracts": "의뢰 {{done}}/{{count}}"
   },
+  "lifeStage": {
+    "title": "인생 시기",
+    "chip": "{{age}} · {{stage}}",
+    "ages": "{{min}}~{{max}}살",
+    "from": "{{min}}살부터",
+    "physical": "신체 {{percent}}%",
+    "mental": "정신 {{percent}}%",
+    "about": {
+      "child": "아직 어려서 원정에 나갈 수 없다.",
+      "apprentice": "막 원정에 나선 시기. 몸도 마음도 덜 여물었다.",
+      "rising": "나이가 들수록 강해지는 시기.",
+      "prime": "힘·민첩·체력이 가장 높은 시기.",
+      "mature": "몸은 조금씩 무뎌지지만 지능·의지·지혜가 가장 높은 시기.",
+      "veteran": "몸은 많이 약해졌지만 정신은 거의 그대로다. 은퇴할 수 있다.",
+      "elder": "몸과 마음이 모두 약해진다. 은퇴를 생각할 때다.",
+      "old": "생일마다 노환으로 세상을 떠날 수 있다."
+    },
+    "peak": "{{class}}의 주 능력치({{stat}})가 가장 높은 때: {{stage}} ({{ages}})",
+    "next": "다음은 {{stage}} ({{age}}살) · 플레이 약 {{hours}}시간 뒤"
+  },
   "guild": {
     "points": "길드 포인트 {{count}}",
     "pointsHint": "의뢰를 하나 끝낼 때마다 1점이 쌓인다. 포인트를 써도 의뢰 실적은 줄지 않는다.",
@@ -1073,13 +1093,14 @@
     "tree": "{{house}} 가계도",
     "emptyTree": "이 가문에 기록이 없습니다",
     "band": {
-      "child": "어린이",
-      "apprentice": "견습",
-      "rising": "청년",
+      "child": "유년기",
+      "apprentice": "견습기",
+      "rising": "성장기",
       "prime": "전성기",
-      "mature": "장년",
-      "veteran": "노련",
-      "elder": "원로"
+      "mature": "원숙기",
+      "veteran": "노련기",
+      "elder": "황혼기",
+      "old": "노년기"
     },
     "withChildren": "(아이 {{count}}명 포함)",
     "kids": "아이들",

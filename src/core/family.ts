@@ -1,5 +1,6 @@
 import { chronicle } from './chronicle'
-import { bandForAge, ageBands, classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
+import { lifeStages, stageAt } from './lifeStage'
+import { classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
 import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
@@ -174,12 +175,12 @@ export function housingFree(_state: GameState): number {
 
 export function population(state: GameState): Population {
   const bands: Population['bands'] = {}
-  for (const band of ageBands) {
+  for (const band of lifeStages) {
     bands[band.id] = { male: 0, female: 0 }
   }
   const all = residents(state)
   for (const hero of all) {
-    const band = bands[bandForAge(hero.age).id]
+    const band = bands[stageAt(hero.age).id]
     if (band) {
       band[hero.gender] += 1
     }

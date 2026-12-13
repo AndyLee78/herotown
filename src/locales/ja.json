@@ -872,6 +872,26 @@
     "locked": "村レベル{{level}}で解放。",
     "contracts": "依頼 {{done}}/{{count}}"
   },
+  "lifeStage": {
+    "title": "人生の時期",
+    "chip": "{{age}} · {{stage}}",
+    "ages": "{{min}}~{{max}}歳",
+    "from": "{{min}}歳から",
+    "physical": "身体 {{percent}}%",
+    "mental": "精神 {{percent}}%",
+    "about": {
+      "child": "まだ幼くて遠征に出られない。",
+      "apprentice": "遠征に出始めた時期。体も心もまだ育ちきっていない。",
+      "rising": "年を重ねるほど強くなる時期。",
+      "prime": "体の能力値がいちばん高い時期。",
+      "mature": "体は少しずつ鈍るが、心の能力値がいちばん高い時期。",
+      "veteran": "体はかなり弱ったが、心はほとんど変わらない。引退できる。",
+      "elder": "体も心も弱くなる。引退を考えるころだ。",
+      "old": "誕生日のたびに、老衰で世を去ることがある。"
+    },
+    "peak": "{{class}}の主な能力値({{stat}})がいちばん高い時期: {{stage}} ({{ages}})",
+    "next": "次は{{stage}} ({{age}}歳) · プレイ約{{hours}}時間後"
+  },
   "guild": {
     "points": "ギルドポイント {{count}}",
     "pointsHint": "依頼を一つ終えるたびに1ポイントたまる。使っても依頼の実績は減らない。",
@@ -1431,13 +1451,14 @@
     "tree": "{{house}}の家系図",
     "emptyTree": "この家門にはまだ記録がない",
     "band": {
-      "child": "子ども",
+      "child": "幼年期",
       "apprentice": "見習い",
-      "rising": "若手",
+      "rising": "成長期",
       "prime": "全盛期",
-      "mature": "壮年",
-      "veteran": "熟練",
-      "elder": "長老"
+      "mature": "成熟期",
+      "veteran": "老練期",
+      "elder": "黄昏期",
+      "old": "老年期"
     },
     "withChildren": "(子ども{{count}}人を含む)",
     "kids": "子どもたち",

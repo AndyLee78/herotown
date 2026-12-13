@@ -59,6 +59,7 @@ import { housing,
   type BuildingId,
 } from '../../core'
 import { GiftBadge, SkillTree } from './identity'
+import { AgeChip, LifeStageCard } from './lifeStage'
 import { GearOptions, GearSummary, SetProgress, Wielders } from './gearDetails'
 import { canWield } from '../../core/gear'
 import { classById, progression } from '../../core/data'
@@ -117,7 +118,7 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
       <LevelChip hero={hero} />
       <Chip>{t(`gender.${hero.gender}`)}</Chip>
-      <Chip>{t('hero.age', { age: hero.age })}</Chip>
+      <AgeChip age={hero.age} />
       <Chip tone={conditionTone(hero)}>{t(`condition.${hero.condition}`)}</Chip>
       {scouting ? <Chip tone="info">{t('hero.scouting')}</Chip> : null}
       {drilling ? <Chip tone="info">{t('hero.drilling')}</Chip> : null}
@@ -350,7 +351,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                   <span className="chips">
                     <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                     <Chip>{t(`gender.${hero.gender}`)}</Chip>
-                    <Chip>{t('hero.age', { age: hero.age })}</Chip>
+                    <AgeChip age={hero.age} />
                     {hero.prospect ? <Chip tone="good">{t('growth.prospect')}</Chip> : null}
                     {hero.story ? (
                       <Chip tone="warn">
@@ -696,6 +697,7 @@ function HeroDetail({
           ))}
         </dl>
         <p className="muted small stat-hint">{t('aptitude.hint')}</p>
+        <LifeStageCard hero={hero} save={save} inRoster={inRoster} />
 
         <SkillTree hero={hero} save={save} editable={inRoster} onAction={onAction} />
 

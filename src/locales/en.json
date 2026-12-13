@@ -595,6 +595,26 @@
     "locked": "Unlocks at village Lv {{level}}.",
     "contracts": "Contracts {{done}}/{{count}}"
   },
+  "lifeStage": {
+    "title": "Stage of life",
+    "chip": "{{age}} · {{stage}}",
+    "ages": "ages {{min}}–{{max}}",
+    "from": "age {{min}} and up",
+    "physical": "Body {{percent}}%",
+    "mental": "Mind {{percent}}%",
+    "about": {
+      "child": "Too young to go on expeditions.",
+      "apprentice": "New to expeditions, with body and mind still forming.",
+      "rising": "Getting stronger with age.",
+      "prime": "Strength, agility and vitality are at their highest.",
+      "mature": "The body slows a little, but intellect, will and wisdom are at their highest.",
+      "veteran": "The body is much weaker, the mind nearly as sharp as ever. May retire.",
+      "elder": "Body and mind both weaken. Time to think of retiring.",
+      "old": "Every birthday, old age may take them."
+    },
+    "peak": "{{class}}: main stat ({{stat}}) peaks in {{stage}} ({{ages}})",
+    "next": "Next: {{stage}} (age {{age}}) · in about {{hours}} h of play"
+  },
   "guild": {
     "points": "Guild points {{count}}",
     "pointsHint": "Every finished contract earns 1 point. Spending points never lowers your contract record.",
@@ -1074,12 +1094,13 @@
     "emptyTree": "This house has no records yet",
     "band": {
       "child": "Child",
-      "apprentice": "Apprentice",
-      "rising": "Youth",
+      "apprentice": "Novice",
+      "rising": "Growing",
       "prime": "Prime",
       "mature": "Mature",
       "veteran": "Veteran",
-      "elder": "Elder"
+      "elder": "Waning",
+      "old": "Old age"
     },
     "withChildren": "(incl. {{count}} children)",
     "kids": "Children",

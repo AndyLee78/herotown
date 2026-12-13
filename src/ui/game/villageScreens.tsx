@@ -3,6 +3,7 @@ import { inApp } from '../nativeApp'
 import { openClasses, xpToNext } from '../../core/hero'
 import { guildHealable } from '../../core/game'
 import { GUILD_AIDS, aidBlock, aidLeft, guildPoints, guildRank, trainingLeftMs, type GuildAid } from '../../core/guildAid'
+import { lifeStages } from '../../core/lifeStage'
 import { layoutRules } from '../../core/layout'
 import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
 import { upgradePreview, type UpgradeLine } from '../../core/upgradePreview'
@@ -28,7 +29,6 @@ import { potionsOwned,
   alchemyRules,
   brewTime,
   adsRemaining,
-  ageBands,
   housing,
   busyHeroIds,
   canDeploy,
@@ -455,7 +455,7 @@ export function Town({
               </tr>
             </thead>
             <tbody>
-              {ageBands.map((band) => (
+              {lifeStages.map((band) => (
                 <tr key={band.id}>
                   <th>{t(`family.band.${band.id}`)}</th>
                   <td>{people.bands[band.id]?.male ?? 0}</td>
