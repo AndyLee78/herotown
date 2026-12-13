@@ -3949,3 +3949,5 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 }
 
 .hero-card > dl.stats dd { text-align: right; }
+
+.achievement-done summary { cursor: pointer; font-weight: 700; }

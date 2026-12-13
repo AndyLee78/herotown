@@ -1,6 +1,8 @@
 import rules from '../data/codex.json'
 import { masteryRules, totalStars } from './mastery'
-import { classList, dungeons, giftRules, lootRules, monsters, specialDungeons, villageRules } from './data'
+import { chapters } from './chapters'
+import { titleRules } from './titles'
+import { classList, dungeons, endgameRules, giftRules, lootRules, monsters, specialDungeons, villageRules } from './data'
 import type { GameState } from './game'
 import type { DungeonReport, Gear } from './types'
 
@@ -90,10 +92,39 @@ export function restoreCollection(state: GameState): GameState {
   return next
 }
 
+// The longest line of parents and children on record. Someone whose parents
+// are on no list any more still counts as their child.
 function generations(people: (GameState['graveyard'][number] | GameState['roster'][number])[]) {
   const ids = new Map(people.map((hero) => [hero.id, hero]))
-  return people.some(({ id, parents }) => parents?.some((parent) => parent !== id && ids.get(parent)?.parents?.some((ancestor) => ancestor !== id && ancestor !== parent)))
-    ? 3 : people.some(({ parents }) => parents?.length) ? 2 : people.length ? 1 : 0
+  const depth = new Map<string, number>()
+  const walk = (id: string): number => {
+    const known = depth.get(id)
+    if (known != null) return known
+    // Held at one while its own line is walked, so a broken save cannot loop.
+    depth.set(id, 1)
+    const found = 1 + Math.max(0, ...(ids.get(id)?.parents ?? []).filter((parent) => parent !== id).map(walk))
+    depth.set(id, found)
+    return found
+  }
+  return Math.max(0, ...people.map(({ id }) => walk(id)))
+}
+
+const topLevel = (id: string) => villageRules.buildings.find((building) => building.id === id)?.levels.length ?? 0
+const monumentTotal = endgameRules.monuments.list.reduce((sum, { stages }) => sum + stages.length, 0)
+
+const highestTop = Math.max(...villageRules.buildings.map(({ levels }) => levels.length))
+
+// What "all" means for each kind.
+function allOf(kind: string): number {
+  switch (kind) {
+    case 'clears': return codexDungeons.length
+    case 'stars': return starTotal()
+    case 'titles': return titleRules.length
+    case 'fullBuildings': return villageRules.buildings.length
+    case 'chapters': return chapters.length
+    case 'monuments': return monumentTotal
+    default: return codexEntries[kind as keyof Codex].length
+  }
 }
 
 // Every star there is: three for each dungeon with a star rule.
@@ -108,7 +139,26 @@ export function achievementProgress(state: GameState, townLevel: number) {
     abyss: state.abyss.best,
     town: townLevel,
     heroes: state.roster.filter(({ condition }) => condition !== 'dead').length + state.retirees.length,
-    buildings: Math.min(...villageRules.buildings.map(({ id }) => state.buildings[id as keyof GameState['buildings']])),
+    // A building at its own top counts as high as any: the hall and the temple
+    // stop at Lv2, which left "every building to Lv3" out of reach (2026-12-13).
+    buildings: Math.min(...villageRules.buildings.map(({ id }) => {
+      const level = state.buildings[id as keyof GameState['buildings']]
+      return level >= topLevel(id) ? highestTop : level
+    })),
+    fullBuildings: villageRules.buildings.filter(({ id }) => state.buildings[id as keyof GameState['buildings']] >= topLevel(id)).length,
+    titles: state.discoveredTitles.length,
+    wins: Object.values(state.clears ?? {}).reduce((sum, count) => sum + count, 0),
+    invasion: state.invasion?.wins ?? 0,
+    chapters: state.chapter ?? 0,
+    contracts: state.guild?.record ?? 0,
+    monuments: Object.values(state.monuments).reduce((sum, stage) => sum + (stage ?? 0), 0),
+    prosperity: state.prosperity,
+    years: state.calendar.year,
+    heroLevel: Math.max(0, ...[...state.roster, ...state.retirees.map(({ hero }) => hero)].map(({ level }) => level)),
+    couples: Math.floor(people.filter((hero) => hero.spouseId || ('widowedAt' in hero && hero.widowedAt != null)).length / 2),
+    children: people.filter(({ parents }) => parents?.length).length,
+    retirees: state.retirees.length,
+    houses: state.houses.length,
     marriage: Number(people.some((hero) => hero.spouseId || ('widowedAt' in hero && hero.widowedAt != null))),
     birth: Number(people.some(({ parents }) => parents?.length)),
     generations: generations(people),
@@ -118,7 +168,7 @@ export function achievementProgress(state: GameState, townLevel: number) {
   }
   return achievementRules.map((rule) => {
     const current = counts[rule.kind] ?? 0
-    const target = typeof rule.target === 'number' ? rule.target : rule.kind === 'clears' ? codexDungeons.length : rule.kind === 'stars' ? starTotal() : codexEntries[rule.kind as keyof Codex].length
+    const target = typeof rule.target === 'number' ? rule.target : allOf(rule.kind)
     const claimed = state.achievements.includes(rule.id)
     return { ...rule, current, target, claimed, ready: !claimed && current >= target }
   })

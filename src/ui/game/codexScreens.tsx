@@ -45,6 +45,7 @@ export function AchievementsScreen({ save, onAction }: { save: GameState; onActi
   const { t } = useTranslation()
   const progress = achievementProgress(save, townLevelOf(save).level)
   const ready = progress.filter((entry) => entry.ready)
+  const earned = progress.filter((entry) => entry.ready || entry.claimed).length
   const claim = (id: string) => onAction({ type: 'claimAchievement', id })
   return <div className="column">
     {/* What waits to be taken comes first: the ready ones used to sit far down their groups (2026-12-12). */}
@@ -58,17 +59,36 @@ export function AchievementsScreen({ save, onAction }: { save: GameState; onActi
         <button type="button" className="btn small gold" onClick={() => claim(entry.id)}>{t('guide.claim')}</button>
       </li>)}</ul>
     </section> : <p className="muted">{t('achievementNews.none')}</p>}
-    {groups.map((group) => <section className="column" key={group}>
-    <h3 className="section-title">{t(`codex.group.${group}`)}</h3>
-    {progress.filter((entry) => entry.group === group && !entry.ready).map((entry) => <article className="card column" key={entry.id}>
-      <strong>{t(`codex.goal.${entry.kind}`, { target: entry.target })}</strong>
-      <div className="fatigue"><Bar max={entry.target} value={entry.current} />
-        <span>{Math.min(entry.current, entry.target)} / {entry.target}</span>
-      </div>
-      <div className="chips">
-        <RewardChips reward={entry.reward} />
-        {entry.claimed ? <Chip>{t('codex.claimed')}</Chip> : null}
-      </div>
-    </article>)}
-  </section>)}</div>
+    <div className="card column">
+      <strong>{t('achievementNews.progress', { done: earned, total: progress.length })}</strong>
+      <Bar max={progress.length} value={earned} />
+    </div>
+    {groups.map((group) => {
+      const kinds = [...new Set(progress.filter((entry) => entry.group === group).map(({ kind }) => kind))].map((kind) => {
+        const steps = progress.filter((entry) => entry.group === group && entry.kind === kind).sort((a, b) => a.target - b.target)
+        // Only the step to reach next is shown: a hundred cards is too long a list (2026-12-13).
+        return { kind, steps, next: steps.find((entry) => !entry.claimed && !entry.ready) }
+      })
+      const finished = kinds.filter(({ steps }) => steps.every(({ claimed }) => claimed))
+      return <section className="column" key={group}>
+        <h3 className="section-title">{t(`codex.group.${group}`)}</h3>
+        {kinds.map(({ kind, steps, next }) => next ? <article className="card column" key={kind}>
+          <div className="card-top">
+            <strong>{t(`codex.goal.${kind}`, { target: next.target })}</strong>
+            {steps.length > 1 ? <Chip>{t('achievementNews.step', { step: steps.indexOf(next) + 1, total: steps.length })}</Chip> : null}
+          </div>
+          <div className="fatigue"><Bar max={next.target} value={next.current} />
+            <span>{Math.min(next.current, next.target)} / {next.target}</span>
+          </div>
+          <RewardChips reward={next.reward} />
+        </article> : null)}
+        {finished.length ? <details className="card achievement-done">
+          <summary>{t('achievementNews.finished', { count: finished.length })}</summary>
+          <ul className="plain">{finished.map(({ kind, steps }) => <li key={kind} className="line">
+            <span>{t(`codex.goal.${kind}`, { target: steps[steps.length - 1]!.target })}</span><Chip tone="good">{t('codex.claimed')}</Chip>
+          </li>)}</ul>
+        </details> : null}
+      </section>
+    })}
+  </div>
 }

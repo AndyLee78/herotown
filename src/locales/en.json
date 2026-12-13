@@ -2316,7 +2316,7 @@
       "raid": "A new raid week has begun."
     }
   },
-  "achievementNews": {"one": "Achievement reached", "many": "{{count}} achievements reached", "rest": "and {{count}} more", "claimAll": "Claim all", "waiting": "Rewards to claim: {{count}}", "none": "Nothing to claim now. Goals you reach show up here at the top.", "firstTag": "First achievement!", "firstHow": "Rewards are yours to take: open Town below, press Achievements at the top, then Claim.", "go": "Take me there"},
+  "achievementNews": {"progress": "{{done}}/{{total}} achievements earned", "step": "Step {{step}}/{{total}}", "finished": "Finished goals {{count}}", "one": "Achievement reached", "many": "{{count}} achievements reached", "rest": "and {{count}} more", "claimAll": "Claim all", "waiting": "Rewards to claim: {{count}}", "none": "Nothing to claim now. Goals you reach show up here at the top.", "firstTag": "First achievement!", "firstHow": "Rewards are yours to take: open Town below, press Achievements at the top, then Claim.", "go": "Take me there"},
   "codex": {
     "kind": {
       "monsters": "Monsters",
@@ -2334,6 +2334,22 @@
       "family": "Family"
     },
     "goal": {
+      "elites": "Meet {{target}} elite monster types",
+      "titles": "Discover {{target}} hero titles",
+      "wins": "Win {{target}} dungeon runs",
+      "invasion": "Repel {{target}} invasions",
+      "fullBuildings": "Raise {{target}} buildings to their top level",
+      "chapters": "Finish {{target}} story chapters",
+      "contracts": "Finish {{target}} guild contracts",
+      "monuments": "Build {{target}} monument stages in all",
+      "prosperity": "Reach prosperity rank {{target}}",
+      "years": "Reach year {{target}} of the town",
+      "heroLevel": "Raise a hero to Lv {{target}}",
+      "couples": "Have {{target}} married couples",
+      "children": "Have {{target}} children born in town",
+      "retirees": "Have {{target}} retired heroes",
+      "houses": "Found {{target}} houses",
+      "buildings": "Raise every building to Lv {{target}} or its top level",
       "monsters": "Meet {{target}} monster types",
       "uniques": "Find {{target}} unique items",
       "sets": "Complete {{target}} gear sets",
@@ -2344,7 +2360,6 @@
       "abyss": "Reach Abyss floor {{target}}",
       "town": "Reach town Lv {{target}}",
       "heroes": "Have {{target}} heroes",
-      "buildings": "Raise every building to Lv {{target}}",
       "marriage": "Accept a marriage proposal",
       "birth": "Welcome a child",
       "generations": "Record {{target}} generations in a family",

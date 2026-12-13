@@ -2869,7 +2869,7 @@
       "raid": "新しいレイド週間が始まった。"
     }
   },
-  "achievementNews": {
+  "achievementNews": {"progress": "実績 {{done}}/{{total}}個達成", "step": "{{step}}/{{total}}段階", "finished": "達成しきった目標 {{count}}個", 
     "one": "実績達成",
     "many": "実績{{count}}個達成",
     "rest": "ほか{{count}}個",
@@ -2897,6 +2897,22 @@
       "family": "家門"
     },
     "goal": {
+      "elites": "精鋭モンスター{{target}}種に出会う",
+      "titles": "英雄の称号を{{target}}種発見",
+      "wins": "ダンジョンで{{target}}回勝利",
+      "invasion": "村への侵攻を{{target}}回防ぐ",
+      "fullBuildings": "建物{{target}}棟を最高レベルにする",
+      "chapters": "物語を{{target}}章終える",
+      "contracts": "ギルドの依頼を{{target}}件完了",
+      "monuments": "記念碑を合わせて{{target}}段階積む",
+      "prosperity": "繁栄{{target}}段階に到達",
+      "years": "村の{{target}}年目を迎える",
+      "heroLevel": "英雄をLv {{target}}まで育てる",
+      "couples": "夫婦{{target}}組を結ぶ",
+      "children": "村で生まれた子ども{{target}}人",
+      "retirees": "引退した英雄{{target}}人",
+      "houses": "家門を{{target}}つ立てる",
+      "buildings": "すべての建物をLv {{target}}か最高レベルにする",
       "monsters": "モンスター{{target}}種に出会う",
       "uniques": "固有装備を{{target}}種入手",
       "sets": "装備セットを{{target}}種完成",
@@ -2907,7 +2923,6 @@
       "abyss": "深淵{{target}}階に到達",
       "town": "村Lv {{target}}に到達",
       "heroes": "英雄を{{target}}人集める",
-      "buildings": "すべての建物をLv {{target}}にする",
       "marriage": "初めてプロポーズを受ける",
       "birth": "初めての子を迎える",
       "generations": "家門を{{target}}代記録",

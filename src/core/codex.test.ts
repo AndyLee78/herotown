@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { achievementProgress, recordEncounter } from './codex'
-import { freshState, migrate, reduce, townLevelOf } from './game'
+import { villageRules } from './data'
+import { freshState, migrate, reduce, townLevelOf, type GameState } from './game'
 import { dungeonLoot, raidLoot, uniqueById, uniqueGear } from './loot'
 
 const now = 1_700_000_000_000
@@ -86,5 +87,36 @@ describe('achievement claims', () => {
     expect(reduce(ready, action)).toEqual(claimed)
     expect(reduce(claimed, action)).toMatchObject({ notice: 'missing', gold: claimed.gold })
     expect(reduce({ ...base, raidKills: 1 }, { type: 'claimAchievement', id: 'raids-1' }).vault.valor).toBe(8)
+  })
+})
+
+describe('achievement goals', () => {
+  const count = (state: GameState, id: string) => achievementProgress(state, townLevelOf(state).level).find((entry) => entry.id === id)!
+
+  it('rise step by step within each kind', () => {
+    const progress = achievementProgress(freshState(1, now), 1)
+    expect(progress.every(({ target }) => Number.isInteger(target) && target > 0)).toBe(true)
+    for (const kind of new Set(progress.map((entry) => entry.kind))) {
+      const targets = progress.filter((entry) => entry.kind === kind).map(({ target }) => target)
+      expect(targets, kind).toEqual([...new Set(targets)].sort((a, b) => a - b))
+    }
+  })
+
+  it('can raise every building far enough, though the hall and temple stop at Lv2', () => {
+    const base = freshState(1, now)
+    const at = (level: number) => ({ ...base, buildings: Object.fromEntries(villageRules.buildings.map(({ id, levels }) => [id, Math.min(level, levels.length)])) as GameState['buildings'] })
+    expect(count(at(2), 'buildings-3').ready).toBe(false)
+    expect(count(at(3), 'buildings-3').ready).toBe(true)
+    expect(count(at(99), 'fullBuildings-all').ready).toBe(true)
+    expect(count(at(3), 'fullBuildings-all').ready).toBe(false)
+  })
+
+  it('counts generations past three, and survives a looped family', () => {
+    const base = freshState(1, now)
+    const line = Array.from({ length: 5 }, (_, at) => ({ ...base.visitors[0]!, id: `g${at}`, ...(at ? { parents: [`g${at - 1}`, 'gone'] as [string, string] } : {}) }))
+    expect(count({ ...base, roster: line }, 'generations-5').ready).toBe(true)
+    expect(count({ ...base, roster: line.slice(0, 4) }, 'generations-5').current).toBe(4)
+    const looped = [{ ...line[1]!, id: 'x', parents: ['y', 'y'] as [string, string] }, { ...line[1]!, id: 'y', parents: ['x', 'x'] as [string, string] }]
+    expect(count({ ...base, roster: looped }, 'generations-5').current).toBeGreaterThan(0)
   })
 })

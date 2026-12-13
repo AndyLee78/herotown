@@ -119,7 +119,7 @@ describe('star titles and achievements', () => {
   it('counts the village’s stars toward the star achievements', () => {
     const state = { ...freshState(3, now), mastery: { hill_cave: [1, 2, 3], moss_path: [1, 2, 3], barrow: [1, 2, 3], bandit_fort: [1] } } as GameState
     const stars = achievementProgress(state, 1).filter((entry) => entry.kind === 'stars')
-    expect(stars.map((entry) => entry.current)).toEqual([10, 10, 10, 10])
+    expect(stars.map((entry) => entry.current)).toEqual([10, 10, 10, 10, 10])
     expect(stars[0]?.ready).toBe(true)
     expect(stars[1]?.ready).toBe(false)
     expect(stars.at(-1)?.target).toBe(starTotal())
