@@ -25,10 +25,12 @@
 
 - Android Studio(`D:\Android Studio`)로 `android` 폴더를 열거나, 명령으로:
   - `npm run android:sync` — 웹 빌드를 앱에 복사
-  - `android` 폴더에서 `JAVA_HOME`을 Android Studio의 `jbr`로 두고 `gradlew assembleDebug`(시험용 APK), `gradlew bundleRelease`(스토어용 AAB)
+  - `android` 폴더에서 `JAVA_HOME`을 Android Studio의 `jbr`로 두고 `gradlew assembleDebug`(시험용 APK). 스토어용 AAB는 아래 릴리즈 명령으로만 만든다
 - 앱 이름(패키지): `com.novelsoft.herotown`. **스토어에 한 번 올리면 바꿀 수 없다.**
 - 서명 키: 개발자가 직접 `powershell -ExecutionPolicy Bypass -File tools\make-upload-key.ps1`을 한 번 실행해 만든다. 키는 `D:\Dev\keys\herotown-upload.jks`, 빌드가 읽는 비밀번호는 `android/keystore.properties`(git 제외)에 들어간다. 이미 있으면 덮어쓰지 않는다. 키 파일과 비밀번호는 다른 곳에도 보관한다. 둘 다 저장소·대화에 넣지 않는다.
-- 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
+- **스토어용 파일은 개발자가 릴리즈를 원할 때만 만든다.** 평소 확인은 `assembleDebug`로 한다.
+- 릴리즈: `npm run release -- patch`(고침), `minor`(새 기능), `major`(큰 개편). `--dry`를 붙이면 만들지 않고 결과만 보여 준다. 테스트를 돌리고, 버전 이름과 빌드 번호(`versionCode`)를 올리고, `release/herotown-v<버전>-<빌드 번호>.aab`를 만든다. 실패하면 버전은 그대로다.
+- 바뀐 내용: `release/versions.txt`의 `[다음 버전]` 칸에 적어 두면 릴리즈할 때 그 버전의 기록으로 옮겨진다. 비어 있으면 릴리즈하지 않는다.
 - 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`. 아이콘에는 "Hero Town" 글자가 들어간다(2026-12-13). 바꾸면 `public/icons/icon-512.png`를 `Docs/store/icon-512.png`로도 복사한다.
 
 ## 웹과 다른 점

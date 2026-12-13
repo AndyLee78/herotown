@@ -3,3 +3,6 @@ dist
 tools/.icon-deps
 *.local
 .DS_Store
+
+# Store files stay on this computer; only the version notes are kept in git.
+release/*.aab

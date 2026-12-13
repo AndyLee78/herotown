@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "android:sync": "npm run build && cap sync android",
+    "release": "node tools/release.mjs",
     "simulate": "npx vite-node tools/print-balance.ts",
     "sim:generations": "npx tsx tools/generations.ts",
     "sync:rules": "node tools/sync-rules.mjs"
