@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { busyHeroIds, trinketNeeds, trinketOrdered, trinketUnlocked, type GameAction, type GameState } from '../../core'
+import { trinketNeeds, trinketOrdered, trinketUnlocked, type GameAction, type GameState } from '../../core'
 import { trinketById } from '../../core/data'
 import { gameNow } from '../clock'
-import { Chip, CostList, affordable, itemLabel } from './kit'
+import { Chip, CostList, affordable, itemLabel, useGearWait } from './kit'
 
 // The magic workshop's fit card (2026-12-11), as the smith's: for each party,
 // the trinkets its dungeon calls for. One in storage is worn at once; else
@@ -10,7 +10,7 @@ import { Chip, CostList, affordable, itemLabel } from './kit'
 export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
   const needs = trinketNeeds(save)
-  const busy = busyHeroIds(save)
+  const gearWait = useGearWait(save)
   const queueFull = save.magic != null && save.automation.queues.magic.length >= save.buildings.magic
   return (
     <section className="card column smith-fit">
@@ -19,6 +19,7 @@ export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: 
       {needs.length === 0 ? <span className="muted">{t('magicFit.none')}</span> : null}
       {/* What waits in storage first, as at the smith (2026-12-11). */}
       {needs.map(({ presetId, number, dungeonId, hero, trinketId, threat, stored }) => {
+        const wait = gearWait(hero.id)
         const name = hero.nickname ?? hero.name
         const item = stored ? itemLabel(t, stored, hero.classId) : t(`item.trinket.${trinketId}`)
         const chips = (
@@ -26,7 +27,7 @@ export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: 
             <Chip>{t('battle.preset', { number })} · {t(`dungeon.${dungeonId}.name`)}</Chip>
             {threat ? <Chip tone="warn">{t('magicFit.threat', { threat: t(`intel.threat.${threat}.name`) })}</Chip> : null}
             {stored ? <Chip tone="good">{t('smithFit.inStash')}</Chip> : null}
-            {busy.has(hero.id) ? <Chip tone="info">{t('smithFit.away')}</Chip> : null}
+            {wait ? <Chip tone="warn">{stored ? wait : t('smithFit.away')}</Chip> : null}
           </span>
         )
         if (stored) {
@@ -36,7 +37,7 @@ export function TrinketFitCard({ save, onAction }: { save: GameState; onAction: 
                 <span>{t('smithFit.row', { name, item })}</span>
                 {chips}
               </div>
-              <button type="button" className="btn primary small" disabled={busy.has(hero.id)}
+              <button type="button" className="btn primary small" disabled={wait != null}
                 onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: stored.id })}>
                 {t('smithFit.wear')}
               </button>

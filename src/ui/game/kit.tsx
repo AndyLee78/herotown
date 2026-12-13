@@ -192,6 +192,23 @@ export function useNow(active: boolean): number {
   return now
 }
 
+// Why a hero's gear cannot change now, and for how long; null when it can.
+// Only an expedition locks it (core gearLocked, 2026-12-13).
+export function useGearWait(save: GameState): (heroId: string) => string | null {
+  const { t } = useTranslation()
+  const now = useNow(save.expeditions.length > 0)
+  return (heroId) => {
+    const trip = save.expeditions.find((entry) => entry.heroIds.includes(heroId))
+    return trip ? t('tavern.busy.expedition', { time: waitLabel(trip.returnAt - now) }) : null
+  }
+}
+
+export function GearWait({ save, heroId }: { save: GameState; heroId: string }) {
+  const { t } = useTranslation()
+  const wait = useGearWait(save)(heroId)
+  return wait ? <p className="muted small">{wait} · {t('storage.away')}</p> : null
+}
+
 export function waitLabel(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000))
   const hours = Math.floor(total / 3600)

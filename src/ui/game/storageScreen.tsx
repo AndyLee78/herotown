@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { busyHeroIds, canDeploy, classList, gearValue, smithRules, trinketOf, type GameAction, type GameState, type Gear } from '../../core'
+import { canDeploy, classList, gearValue, smithRules, trinketOf, type GameAction, type GameState, type Gear } from '../../core'
 import { canWield, gearMods } from '../../core/gear'
 import { effectLine, GearOptions } from './gearDetails'
-import { Chip, gearNameClass, itemLabel } from './kit'
+import { Chip, gearNameClass, itemLabel, useGearWait } from './kit'
 import { SalvageButton } from './smithFit'
 
 // A long storage shows a page at a time (UX pass 2026-11-30).
@@ -24,7 +24,7 @@ export function Storage({ save, onAction, trinkets = false }: { save: GameState;
   const [sort, setSort] = useState<string>('recent')
   const [choice, setChoice] = useState<{ id: string; action: 'equip' | 'sell' }>()
   const [shown, setShown] = useState(STASH_PAGE)
-  const busy = busyHeroIds(save)
+  const gearWait = useGearWait(save)
   const filterKey = `${slot}|${grade}|${kind}|${sort}`
   const [pagedFor, setPagedFor] = useState(filterKey)
   if (pagedFor !== filterKey) {
@@ -64,7 +64,10 @@ export function Storage({ save, onAction, trinkets = false }: { save: GameState;
       const name = itemLabel(t, item, 'warrior')
       const value = gearValue(item)
       const allowed = classList.filter(({ id }) => canWield(id, item))
-      const eligible = save.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id) && canWield(hero.classId, item))
+      const wielders = save.roster.filter((hero) => canDeploy(hero) && canWield(hero.classId, item)).map((hero) => ({ hero, wait: gearWait(hero.id) }))
+      const eligible = wielders.filter(({ wait }) => !wait).map(({ hero }) => hero)
+      // Those on an expedition are named too, or they seem to be missing (2026-12-13).
+      const away = wielders.filter(({ wait }) => wait)
       const { attack, defense } = gearMods(item)
       const trinket = trinketOf(item)
       const type = item.type ? types.find(({ id }) => id === item.type) : undefined
@@ -84,9 +87,11 @@ export function Storage({ save, onAction, trinkets = false }: { save: GameState;
         {choice?.id === item.id && choice.action === 'equip' ? <div className="column">
           {eligible.length ? <span>{t('storage.selectHero')}</span> : <span className="muted">{t('storage.noHero')}</span>}
           <div className="chips">{eligible.map((hero) => <button key={hero.id} type="button" className="btn small" onClick={() => equip(item, hero.id)}>
-            {hero.name} · {t(`class.${hero.classId}`)} · {t('ui.level', { level: hero.level })}
+            {hero.nickname ?? hero.name} · {t(`class.${hero.classId}`)} · {t('ui.level', { level: hero.level })}
             {trinkets ? ` · ${t('magicStore.worn', { names: hero.gear.filter((gear) => gear.slot === 'trinket').map((gear) => itemLabel(t, gear, hero.classId)).join(', ') || t('magicStore.none') })}` : null}
           </button>)}</div>
+          {away.length ? <><span className="muted small">{t('storage.away')}</span>
+            <div className="chips">{away.map(({ hero, wait }) => <Chip key={hero.id}>{hero.nickname ?? hero.name} · {t(`class.${hero.classId}`)} · {wait}</Chip>)}</div></> : null}
           {trinkets ? <span className="muted small">{t('magicStore.full')}</span> : null}
           <button type="button" className="btn small" onClick={() => setChoice(undefined)}>{t('ui.cancel')}</button>
         </div> : null}

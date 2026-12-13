@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import type { GameAction, GameState } from '../../core/game'
-import { busyHeroIds } from '../../core/game'
 import { classById } from '../../core/data'
 import { canWield, fitType, recipeById, salvageYield, splitOrder } from '../../core/gear'
 import { fitNeeds, piecePower, wornPower } from '../../core/smithFit'
 import { isChild } from '../../core/hero'
 import type { Gear } from '../../core/types'
 import { gameNow } from '../clock'
-import { Chip, CostList, affordable, recipeLabel } from './kit'
+import { Chip, CostList, affordable, recipeLabel, useGearWait } from './kit'
 
 // The early smith's job (Docs/smith.md): gear made for a hero who lacks it,
 // put on them as soon as it is done, and melting down what nobody needs.
@@ -25,7 +24,7 @@ function ordered(save: GameState, heroId: string, slot: 'weapon' | 'armor'): boo
 export function FitCard({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
   const needs = fitNeeds(save)
-  const busy = busyHeroIds(save)
+  const gearWait = useGearWait(save)
   const queueFull = save.smith != null && save.automation.queues.smith.length >= save.buildings.smith
   return (
     <section className="card column smith-fit">
@@ -35,6 +34,7 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
       {needs.map(({ hero, slot, recipe, stored }) => {
         const type = fitType(hero.classId, classById(hero.classId).role, slot)
         const name = hero.nickname ?? hero.name
+        const wait = gearWait(hero.id)
         const making = ordered(save, hero.id, slot)
         if (stored) {
           return (
@@ -45,9 +45,10 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
                   <Chip>{t(`class.${hero.classId}`)}</Chip>
                   <Chip tone="info">{t(slot === 'weapon' ? 'smithFit.attack' : 'smithFit.defense', { from: Math.round(wornPower(hero, slot)), to: Math.round(piecePower(stored)) })}</Chip>
                   <Chip tone="good">{t('smithFit.inStash')}</Chip>
+                  {wait ? <Chip tone="warn">{wait}</Chip> : null}
                 </span>
               </div>
-              <button type="button" className="btn primary small" disabled={busy.has(hero.id)}
+              <button type="button" className="btn primary small" disabled={wait != null}
                 onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: stored.id })}>
                 {t('smithFit.wear')}
               </button>
@@ -62,7 +63,7 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
               <span className="chips">
                 <Chip>{t(`class.${hero.classId}`)}</Chip>
                 <Chip tone="info">{t(slot === 'weapon' ? 'smithFit.attack' : 'smithFit.defense', { from: Math.round(wornPower(hero, slot)), to: slot === 'weapon' ? recipe.attack : recipe.defense })}</Chip>
-                {busy.has(hero.id) ? <Chip tone="warn">{t('smithFit.away')}</Chip> : null}
+                {wait ? <Chip tone="warn">{t('smithFit.away')}</Chip> : null}
               </span>
               <CostList cost={recipe} save={save} />
             </div>

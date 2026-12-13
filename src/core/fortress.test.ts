@@ -240,6 +240,10 @@ describe('trinkets and the magic workshop', () => {
     const away = { ...base, roster: [worn], stash: [trinket('calm', 2)], expeditions: [{ heroIds: [hero.id] }] } as unknown as GameState
     expect(reduce(away, { type: 'unequip', heroId: hero.id, slot: 'trinket', gearId: 't-alert-1' }).notice).toBe('busyHero')
     expect(reduce(away, { type: 'equip', heroId: hero.id, gearId: 't-calm-2' }).notice).toBe('busyHero')
+    // Training does not read the gear, so it may change meanwhile (2026-12-13).
+    const training = { ...away, expeditions: [], drills: [{ heroId: hero.id, finishAt: 1, xp: 0 }] } as unknown as GameState
+    expect(reduce(training, { type: 'equip', heroId: hero.id, gearId: 't-calm-2' }).notice).toBeNull()
+    expect(reduce(training, { type: 'unequip', heroId: hero.id, slot: 'trinket', gearId: 't-alert-1' }).notice).toBeNull()
     const smithy = { ...base, buildings: { ...base.buildings, smith: 1 }, materials: { ...base.materials, iron: 50 }, stash: [trinket('alert', 3)] }
     const tried = reduce(smithy, { type: 'enhance', gearId: 't-alert-3', now })
     expect(tried.notice).toBe('recipe')

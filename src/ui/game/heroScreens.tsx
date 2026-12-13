@@ -72,7 +72,7 @@ import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
 import { portraitUrl } from '../voxel/portrait'
-import {
+import { GearWait,
   Bar,
   Chip,
   HeroXp,
@@ -533,7 +533,7 @@ export function Roster({
               key={hero.id}
               hero={hero}
               selected={hero.id === shownId}
-              status={awayIds.has(hero.id) ? 'away' : save.drills.some((drill) => drill.heroId === hero.id) ? 'drilling' : save.scout?.heroId === hero.id ? 'scouting' : null}
+              status={save.drills.some((drill) => drill.heroId === hero.id) ? 'drilling' : save.scout?.heroId === hero.id ? 'scouting' : awayIds.has(hero.id) ? 'away' : null}
               onSelect={() => onSelect(hero.id)}
               party={<PartyMark save={save} heroId={hero.id} />}
             />
@@ -703,6 +703,7 @@ function HeroDetail({
         <SkillTree hero={hero} save={save} editable={inRoster} onAction={onAction} />
 
         <h3 className="section-title">{t('ui.gear')}</h3>
+        {inRoster ? <GearWait save={save} heroId={hero.id} /> : null}
         <GearSummary hero={hero} />
         <SetProgress hero={hero} />
         {(['weapon', 'armor'] as const).map((slot) => {

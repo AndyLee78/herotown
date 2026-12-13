@@ -2371,6 +2371,7 @@
     "elite": "Elite encountered"
   },
   "storage": {
+    "away": "Heroes on an expedition can change gear once they are back.",
     "more": "Show more ({{count}} left)",
     "xpLabel": "Experience to next level",
     "xp": "XP {{xp}} / {{max}}",

@@ -3577,14 +3577,20 @@ function fitMade(state: GameState, heroId: string, gear: Gear): GameState {
   return fitted.notice ? state : fitted
 }
 
+// Gear is locked only while its hero is on an expedition: the trip was
+// simulated with it (review 1f690a1). Training, a bath and scouting do not read
+// the gear, so it may change meanwhile (2026-12-13).
+export function gearLocked(state: Pick<GameState, 'expeditions'>, heroId: string): boolean {
+  return state.expeditions.some((trip) => trip.heroIds.includes(heroId))
+}
+
 function equipGear(state: GameState, heroId: string, gearId: string): GameState {
   let item = state.stash.find((gear) => gear.id === gearId)
   const hero = state.roster.find((entry) => entry.id === heroId)
   if (!item || !hero) {
     return { ...state, notice: 'missing' }
   }
-  // Gear is locked while its hero is away: the trip was simulated with it (review 1f690a1).
-  if (busyHeroIds(state).has(heroId)) {
+  if (gearLocked(state, heroId)) {
     return { ...state, notice: 'busyHero' }
   }
   // Each class wields its own weapon types (Docs/identity.md 5b).
@@ -3617,7 +3623,7 @@ function unequipGear(state: GameState, heroId: string, slot: GearSlot, gearId?: 
   if (!hero || !item) {
     return { ...state, notice: 'missing' }
   }
-  if (busyHeroIds(state).has(heroId)) {
+  if (gearLocked(state, heroId)) {
     return { ...state, notice: 'busyHero' }
   }
   return {
