@@ -42,6 +42,8 @@
 ## 출시 전에 할 일
 
 - 애드몹 앱·광고 단위 만들기, ID 넣기(2026-12-13에 함). 스토어에 나온 뒤 애드몹에서 앱과 스토어를 연결한다.
+- 스토어 글·그림·설문 답안: `Docs/store/listing.md`.
+- 앱 안 계정 삭제 기능과 웹 삭제 요청 주소(스토어 필수, 아직 없음).
 - 플레이 콘솔: 앱 만들기, 개인정보처리방침 `https://andylee78.github.io/herotown/privacy.html`, 데이터 보안(광고 ID·기기 정보는 AdMob이 수집), "광고 포함", 대상 연령, 콘텐츠 등급.
 - 아이가 대상 연령에 들어가면 가족 정책을 따라야 하고 광고 설정(`tagForChildDirectedTreatment`)도 바꿔야 한다.
 - 애드몹의 app-ads.txt는 스토어에 적은 개발자 웹사이트의 맨 위 주소에 둔다. `andylee78.github.io/app-ads.txt`라면 `andylee78.github.io` 저장소가 따로 있어야 한다.

@@ -1,0 +1,149 @@
+# 플레이스토어 등록 자료 (2026-12-13)
+
+아래 상자 안의 글을 플레이 콘솔에 그대로 붙여 넣는다. 그림은 이 폴더에 있다.
+
+| 콘솔 칸 | 파일 |
+|---|---|
+| 앱 아이콘 (512×512) | `icon-512.png` |
+| 그래픽 이미지 (1024×500) | `ko/feature-1024x500.png`, `en/feature-1024x500.png` |
+| 휴대전화 스크린샷 (1080×1920) | `ko/1-village.jpg` … `ko/7-smith.jpg`, 영어는 `en/` |
+
+스크린샷은 시험용 세이브로 찍은 실제 게임 화면이다.
+
+## 한국어 (기본 언어)
+
+### 앱 이름
+
+```
+영웅의 마을
+```
+
+### 간단한 설명
+
+```
+빈터에 마을을 세우고 영웅을 키워 던전으로. 세대를 이어 가는 마을 경영 RPG
+```
+
+### 자세한 설명
+
+```
+작은 빈터의 영주가 되어 마을을 세우고, 찾아온 방랑자를 영웅으로 키우세요.
+영웅은 나이를 먹고, 결혼하고, 아이를 낳습니다. 한 세대가 은퇴하면 다음 세대가 마을을 이어 갑니다.
+
+■ 마을 키우기
+여관, 대장간, 신전, 훈련소, 시장, 온천까지 건물을 하나씩 세우고 넓혀 갑니다. 귀여운 블록 모양의 3D 마을에서 영웅들이 걸어 다니며 이야기를 나눕니다.
+
+■ 숨은 원석 찾기
+여관에 찾아온 손님과 면담해 잠재력과 특성을 알아보세요. 영웅마다 능력치, 적성, 성격이 다릅니다.
+
+■ 파티를 꾸려 던전으로
+17가지 직업으로 5인 파티를 짜고 20단계 난이도, 56곳의 던전에 도전합니다. 함정, 독, 저주처럼 던전마다 다른 위험을 미리 살피고 장비와 물약을 준비하세요. 전투는 자동으로 진행되고, 끝난 뒤 다시 볼 수 있습니다.
+
+■ 패배에서 배우기
+왜 졌는지 원정 기록이 알려 줍니다. 편성, 장비, 기술을 바꿔 다시 도전하세요.
+
+■ 가문과 세대
+영웅을 맺어 주고 가문을 세우세요. 부모의 재능을 물려받은 아이가 자라 더 깊은 던전의 열쇠가 됩니다.
+
+■ 내 속도대로
+자동 출정을 맡겨 두면 게임을 닫아도 최대 12시간까지 마을이 돌아갑니다. 서버에 접속하지 않아도 즐길 수 있는 싱글 플레이 게임입니다.
+
+■ 광고 안내
+돈을 내고 사는 아이템이 없습니다. 광고는 보상을 받고 싶을 때 직접 눌러서 볼 때만 나옵니다.
+
+■ 저장
+게임은 기기에 저장됩니다. 원하면 로그인해서 클라우드에 저장하고 다른 기기에서 이어 할 수 있습니다.
+```
+
+## 영어
+
+### App name
+
+```
+Hero's Town
+```
+
+### Short description
+
+```
+Build a town, raise heroes and lead their families through the generations.
+```
+
+### Full description
+
+```
+Become the lord of a small clearing. Build a town, hire the wanderers who visit and raise them into heroes.
+Heroes grow older, marry and have children. When one generation retires, the next carries the town on.
+
+■ Grow your town
+Put up an inn, a smithy, a temple, a training ground, a market and even a hot spring, one building at a time. Your heroes stroll and chat in a charming blocky 3D town.
+
+■ Find hidden talent
+Interview the guests at your inn to learn their potential and traits. Every hero has their own stats, aptitudes and personality.
+
+■ Take a party into the dungeon
+Choose from 17 classes, form a party of five and face 56 dungeons across 20 tiers. Scout each dungeon's dangers, such as traps, venom and curses, then pack the right gear and potions. Battles play out on their own, and you can watch them again afterwards.
+
+■ Learn from defeat
+The chronicle shows why a party fell. Change your line-up, gear or skills and try again.
+
+■ Families and generations
+Match couples and found houses. Children who inherit their parents' gifts grow up to open the way to deeper dungeons.
+
+■ Play at your own pace
+Set up automatic expeditions and the town keeps going for up to 12 hours while the game is closed. It is a single-player game that also works offline.
+
+■ About ads
+There is nothing to buy with real money. Ads play only when you tap to watch one for a reward.
+
+■ Saving
+The game saves on your device. If you like, sign in to keep a cloud save and continue on another device.
+```
+
+## 스토어 설정
+
+- 앱 또는 게임: **게임** / 카테고리: **롤플레잉** (다른 후보: 시뮬레이션)
+- 무료. 무료로 출시하면 유료로 바꿀 수 없다.
+- 연락처 이메일: 스토어에 **공개된다**. 개인 메일 대신 게임용 메일을 쓰는 편이 좋다.
+- 개인정보처리방침: `https://andylee78.github.io/herotown/privacy.html`
+
+## 앱 콘텐츠 설문 답안 (초안)
+
+콘솔의 질문 문구는 바뀔 수 있다. 제출하기 전에 개발자가 읽고 확정한다.
+
+| 항목 | 답 |
+|---|---|
+| 광고 | 예, 광고가 있음 |
+| 앱 액세스 권한 | 로그인 없이 모든 게임 기능을 쓸 수 있음. 로그인은 클라우드 저장에만 쓰는 선택 기능 |
+| 광고 ID | 사용함. 목적: 광고 |
+| 뉴스·정부·금융·건강 앱 | 아니요 |
+| 대상 연령 | **개발자가 정한다.** 추천은 만 13세 이상. 13세 미만을 넣으면 가족 정책 대상이 되고 광고 설정을 바꿔야 한다 |
+
+### 콘텐츠 등급
+
+- 폭력: 있음. 블록 모양 캐릭터의 판타지 전투. 영웅이 쓰러지거나 죽을 수 있다.
+- 술: 나옴. 선술집에서 영웅들이 함께 술을 마신다.
+- 성적 내용: 없음. 결혼과 출산은 글과 짧은 장면으로만 나온다.
+- 욕설, 약물, 혐오: 없음.
+- 도박: 실제 돈을 거는 것은 없음. 행운의 분수에서 낮은 확률로 게임 골드가 많이 나온다(무료이고 살 수 없음).
+- 사용자끼리 대화, 위치 공유, 디지털 상품 구매: 없음.
+
+### 데이터 보안
+
+수집·공유 여부: **예**. 전송 중 암호화: **예**.
+
+| 데이터 | 누가 | 수집/공유 | 필수 여부 | 목적 |
+|---|---|---|---|---|
+| 대략적인 위치(IP 주소) | AdMob | 수집·공유 | 필수 | 광고, 분석, 사기 방지 |
+| 앱 상호작용(실행, 누르기, 광고 시청) | AdMob | 수집·공유 | 필수 | 광고, 분석, 사기 방지 |
+| 비정상 종료 로그·진단 | AdMob | 수집·공유 | 필수 | 광고, 분석, 사기 방지 |
+| 기기 또는 기타 ID(광고 ID 등) | AdMob | 수집·공유 | 필수 | 광고, 분석, 사기 방지 |
+| 이메일 주소, 사용자 ID, 이름 | 클라우드 저장 로그인 | 수집 | 선택 | 계정 관리, 앱 기능 |
+| 게임 세이브(앱 활동의 기타 작업) | 클라우드 저장 | 수집 | 선택 | 앱 기능 |
+
+AdMob 항목은 [구글의 공개 안내](https://developers.google.com/admob/android/privacy/play-data-disclosure)를 따랐다. 그 안내는 이전 SDK 기준이고 이 앱은 Next-Gen SDK를 쓰니, 제출 전에 바뀐 점이 없는지 확인한다.
+
+## 출시 전에 남은 일
+
+- **계정 삭제**: 앱에서 계정을 만들 수 있으면 앱 안의 계정 삭제 기능과 웹 삭제 요청 주소가 **둘 다** 있어야 한다([구글 안내](https://support.google.com/googleplay/android-developer/answer/13327111)). 지금은 클라우드 세이브만 앱에서 지울 수 있고, 계정 삭제는 GitHub 문의로만 받는다.
+- **비공개 테스트**: 2023년 11월 13일 뒤에 만든 개인 개발자 계정은 12명 이상이 14일 동안 계속 참여해야 정식 출시를 신청할 수 있다([구글 안내](https://support.google.com/googleplay/android-developer/answer/14151465)).
