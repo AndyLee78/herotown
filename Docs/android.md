@@ -29,7 +29,7 @@
 - 앱 이름(패키지): `com.novelsoft.herotown`. **스토어에 한 번 올리면 바꿀 수 없다.**
 - 서명 키: 개발자가 직접 `powershell -ExecutionPolicy Bypass -File tools\make-upload-key.ps1`을 한 번 실행해 만든다. 키는 `D:\Dev\keys\herotown-upload.jks`, 빌드가 읽는 비밀번호는 `android/keystore.properties`(git 제외)에 들어간다. 이미 있으면 덮어쓰지 않는다. 키 파일과 비밀번호는 다른 곳에도 보관한다. 둘 다 저장소·대화에 넣지 않는다.
 - 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
-- 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`.
+- 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`. 아이콘에는 "Hero Town" 글자가 들어간다(2026-12-13). 바꾸면 `public/icons/icon-512.png`를 `Docs/store/icon-512.png`로도 복사한다.
 
 ## 웹과 다른 점
 
