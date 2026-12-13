@@ -3770,3 +3770,11 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 :root:lang(ja) .tabs button {
   padding: 0 8px;
 }
+
+/* Held down to repeat: no text selection or long-press menu on a phone. */
+.btn.hold {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}

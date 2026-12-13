@@ -249,6 +249,7 @@
     "materials": "재료",
     "sell": "팔기",
     "merchant": "떠돌이 상인",
+    "holdHint": "사기 버튼을 누르고 있으면 계속 삽니다. 살수록 시세가 오릅니다.",
     "quantity": "거래 수량",
     "deal": "이번 계절 · {{cheap}} {{discount}}% 할인 · {{wanted}} {{demand}}% 비싸게 매입",
     "pressure": "시세 {{value}}%",

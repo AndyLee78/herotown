@@ -4,6 +4,7 @@ import { MARKET_MATERIALS, ORDER_ITEMS, POTION_IDS, buyQuote, gearValue, marketR
 import { gearMods } from '../../core/gear'
 import { Chip, Res, VaultAmount, gearNameClass, itemLabel, useNow, waitLabel } from './kit'
 import { GearOptions } from './gearDetails'
+import { HoldButton } from './HoldButton'
 
 const allTabs = ['materials', 'sell', 'merchant', 'orders'] as const
 type Sale = Extract<GameAction, { type: 'sellGear' | 'sellPotion' }>
@@ -38,6 +39,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
             {[1, 10, 50].map((count) => <option value={count} key={count}>{count}</option>)}
           </select>
         </label> : null}
+        {tab === 'materials' ? <p className="muted">{t('market.holdHint')}</p> : null}
         {tab === 'materials' ? <div className="market-grid">{MARKET_MATERIALS.map((material) => {
           const buy = buyQuote(save, material, quantity)
           const sell = sellQuote(save, material, quantity)
@@ -51,7 +53,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
             </div>
             <p className="muted">{t('market.unitPrices', { buy: buyQuote(save, material, 1), sell: sellQuote(save, material, 1) })}</p>
             <div className="row">
-              <button type="button" className="btn primary small" disabled={save.gold < buy} onClick={() => onAction({ type: 'trade', material, amount: quantity })}>{t('market.buyGold', { gold: buy })}</button>
+              <HoldButton className="btn primary small" disabled={save.gold < buy} onAct={() => onAction({ type: 'trade', material, amount: quantity })}>{t('market.buyGold', { gold: buy })}</HoldButton>
               <button type="button" className="btn small" disabled={save.materials[material] < quantity} onClick={() => onAction({ type: 'trade', material, amount: -quantity })}>{t('market.sellGold', { gold: sell })}</button>
             </div>
           </article>
