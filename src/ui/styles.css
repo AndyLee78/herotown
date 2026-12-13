@@ -3778,3 +3778,43 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
   -webkit-user-select: none;
   touch-action: manipulation;
 }
+
+/* How many to trade at once: stays in sight while the goods scroll under it. */
+.trade-amount {
+  position: sticky;
+  top: -12px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff3cf;
+  border: 2px solid #e0a82e;
+  border-radius: 14px;
+}
+
+.amounts {
+  display: flex;
+  flex: 1 1 180px;
+  max-width: 320px;
+  gap: 6px;
+}
+
+.amounts button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--wood-dark);
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.amounts button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--wood);
+  border-color: var(--wood-dark);
+}

@@ -23,6 +23,13 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
   const demand = Math.round(marketRules.deal.demand * 100)
   // Special orders show once they open (Docs/market.md, 2026-12-05).
   const tabs = allTabs.filter((entry) => entry !== 'orders' || ordersOpen(save))
+  // For materials, and for potions on the sell tab: gear goes one piece at a time.
+  const amounts = <div className="trade-amount">
+    <strong id="trade-amount">{t('market.quantity')}</strong>
+    <div className="amounts" role="group" aria-labelledby="trade-amount">
+      {[1, 10, 50].map((count) => <button key={count} type="button" aria-pressed={quantity === count} onClick={() => { setQuantity(count); setSale(null) }}>×{count}</button>)}
+    </div>
+  </div>
   return (
     <div className="column">
       <p className="banner">{t('market.deal', { cheap: t(`material.${cheap}`), wanted: t(`material.${wanted}`), discount, demand })}</p>
@@ -33,12 +40,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
         }}>{t(`market.${entry}`)}</button>)}
       </div>
       <div className="column" role="tabpanel" aria-label={t(`market.${tab}`)}>
-        {tab === 'materials' || tab === 'sell' ? <label className="field">
-          {t('market.quantity')}
-          <select value={quantity} onChange={(event) => { setQuantity(Number(event.target.value)); setSale(null) }}>
-            {[1, 10, 50].map((count) => <option value={count} key={count}>{count}</option>)}
-          </select>
-        </label> : null}
+        {tab === 'materials' ? amounts : null}
         {tab === 'materials' ? <p className="muted">{t('market.holdHint')}</p> : null}
         {tab === 'materials' ? <div className="market-grid">{MARKET_MATERIALS.map((material) => {
           const buy = buyQuote(save, material, quantity)
@@ -54,7 +56,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
             <p className="muted">{t('market.unitPrices', { buy: buyQuote(save, material, 1), sell: sellQuote(save, material, 1) })}</p>
             <div className="row">
               <HoldButton className="btn primary small" disabled={save.gold < buy} onAct={() => onAction({ type: 'trade', material, amount: quantity })}>{t('market.buyGold', { gold: buy })}</HoldButton>
-              <button type="button" className="btn small" disabled={save.materials[material] < quantity} onClick={() => onAction({ type: 'trade', material, amount: -quantity })}>{t('market.sellGold', { gold: sell })}</button>
+              <HoldButton className="btn small" disabled={save.materials[material] < quantity} onAct={() => onAction({ type: 'trade', material, amount: -quantity })}>{t('market.sellGold', { gold: sell })}</HoldButton>
             </div>
           </article>
         })}</div> : null}
@@ -75,6 +77,7 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
             </li>
           })}</ul>
           <h3 className="section-title">{t('alchemy.stock')}</h3>
+          {amounts}
           <ul className="plain">{POTION_IDS.map((potionId) => {
             const name = t(`potion.${potionId}`)
             const stock = save.potions[potionId] ?? 0

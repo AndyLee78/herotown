@@ -249,7 +249,7 @@
     "materials": "Materials",
     "sell": "Sell",
     "merchant": "Wandering merchant",
-    "holdHint": "Hold the buy button to keep buying. The price climbs as you buy.",
+    "holdHint": "Hold buy or sell to keep trading. The price climbs as you buy and falls as you sell.",
     "quantity": "Trade quantity",
     "deal": "This season · {{discount}}% off {{cheap}} · {{demand}}% more when selling {{wanted}}",
     "pressure": "Price {{value}}%",

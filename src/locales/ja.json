@@ -300,7 +300,7 @@
     "materials": "素材",
     "sell": "売る",
     "merchant": "旅の商人",
-    "holdHint": "「買う」ボタンを押し続けると、続けて買える。買うほど相場が上がる。",
+    "holdHint": "「買う」「売る」を押し続けると、続けて取引できる。買うほど相場が上がり、売るほど下がる。",
     "quantity": "取引数量",
     "deal": "今季 · {{cheap}} {{discount}}%引き · {{wanted}} {{demand}}%高く買取",
     "pressure": "相場 {{value}}%",
