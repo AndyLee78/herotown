@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allSuggestions, growthAdvice, missedChance, suggestions } from './advice'
+import { allSuggestions, growthAdvice, missedChance, skillNewsShown, suggestions } from './advice'
 import { achievementProgress, sumRewards } from './codex'
 import { classById, villageRules } from './data'
 import { untriedFeatures } from './firstTry'
@@ -41,6 +41,14 @@ describe('suggestions', () => {
   it('names a hero with a skill to learn', () => {
     const state = village({ roster: [hero('w', 'warrior', 5, { skillPoints: 1 }), hero('c', 'cleric'), hero('m', 'mage')] })
     expect(ids(state)).toContain('skill')
+  })
+
+  it('tells of a skill in one place only (2026-12-13)', () => {
+    const roster = [hero('w', 'warrior', 5, { skillPoints: 1 }), hero('c', 'cleric'), hero('m', 'mage')]
+    const early = village({ roster, unlocks: {} })
+    expect(skillNewsShown(early, 'w')).toBe(true)
+    expect(skillNewsShown(early, 'c')).toBe(false)
+    expect(skillNewsShown(openAll(early), 'w')).toBe(false)
   })
 
   it('agrees with the smith about who needs gear', () => {

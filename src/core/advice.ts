@@ -1,5 +1,5 @@
 import { deliverQuest, questGoal } from './quests'
-import { isOpen } from './unlocks'
+import { isOpen, isTried } from './unlocks'
 import { startBrew } from './alchemy'
 import { classById, dungeons, lifeRules } from './data'
 import { startDrill } from './drill'
@@ -88,6 +88,13 @@ const LADDER = [...dungeons].sort((a, b) => a.tier - b.tier || a.recommendedLeve
 function nextDungeon(state: GameState) {
   const level = averageLevel(partyHeroes(state).length ? partyHeroes(state) : adults(state))
   return LADDER.find((dungeon) => dungeonUnlocked(state, dungeon.id) && !state.cleared.includes(dungeon.id) && dungeon.recommendedLevel <= level + 1) ?? null
+}
+
+// The card on the right tells of a skill to learn only until "worth doing"
+// is there to say it: both at once confused players (2026-12-13).
+export function skillNewsShown(state: GameState, heroId: string): boolean {
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  return !isTried(state, 'chapter') && hero != null && hero.condition !== 'dead' && learnable(hero)
 }
 
 function learnable(hero: Hero): boolean {

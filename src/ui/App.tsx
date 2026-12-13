@@ -45,6 +45,7 @@ import { josa } from './josa'
 import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens'
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
 import { AchievementPop, FirstAchievementCard, useAchievementNews } from './game/achievementNews'
+import { skillNewsShown } from '../core/advice'
 import { achievementProgress } from '../core/codex'
 import { useGameNotifications } from './notifications'
 import { applyWithVaultHistory, openSpecialOn } from './game/specialDungeons'
@@ -223,7 +224,7 @@ export function App() {
       fresh.push({ key: `town-${level}`, kind: 'town', level, unlocks, maxLevel })
     }
     for (const hero of save.roster) {
-      if (hero.skillPoints > (before.points[hero.id] ?? hero.skillPoints)) {
+      if (hero.skillPoints > (before.points[hero.id] ?? hero.skillPoints) && skillNewsShown(save, hero.id)) {
         fresh.push({ key: `skill-${hero.id}-${hero.level}`, kind: 'skill', heroId: hero.id })
       }
       if (ready[hero.id] && before.ready[hero.id] === false) {
@@ -820,7 +821,7 @@ export function App() {
         {save.buildings.guild > 0 ? <ContractsCard save={save} onOpen={() => open('guild')} /> : null}
         {isOpen(save, 'festival') ? <FestivalCard save={save} onOpen={() => open('festival')} /> : null}
         {save.buildings.guild > 0 ? <QuickDepartCard save={save} onGo={(presetId, dungeonId) => { apply({ type: 'dungeon', id: dungeonId }); depart(presetId) }} /> : null}
-        {news.map((item) => (
+        {news.filter((item) => item.kind !== 'skill' || item.ultimate || skillNewsShown(save, item.heroId)).map((item) => (
           <aside key={item.key} className="guide news-card">
             <button type="button" className="guide-body" onClick={() => {
               setNews((list) => list.filter((entry) => entry.key !== item.key))
