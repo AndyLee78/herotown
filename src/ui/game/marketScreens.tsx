@@ -23,6 +23,15 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
   const demand = Math.round(marketRules.deal.demand * 100)
   // Special orders show once they open (Docs/market.md, 2026-12-05).
   const tabs = allTabs.filter((entry) => entry !== 'orders' || ordersOpen(save))
+  // Asked right under the piece being sold: at the top of the tab it was out of
+  // sight in a long list (2026-12-13).
+  const confirm = sale ? <div className="banner sale-confirm" role="status">
+    <span>{t('market.confirm', { name: sale.name })}</span>
+    <span className="chips">
+      <button type="button" className="btn danger small" onClick={() => { onAction(sale.action); setSale(null) }}>{t('market.confirmSale')}</button>
+      <button type="button" className="btn small" onClick={() => setSale(null)}>{t('ui.cancel')}</button>
+    </span>
+  </div> : null
   // For materials, and for potions on the sell tab: gear goes one piece at a time.
   const amounts = <div className="trade-amount">
     <strong id="trade-amount">{t('market.quantity')}</strong>
@@ -61,19 +70,15 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
           </article>
         })}</div> : null}
         {tab === 'sell' ? <>
-          {sale ? <div className="banner" role="status">
-            <span>{t('market.confirm', { name: sale.name })}</span>
-            <button type="button" className="btn danger small" onClick={() => { onAction(sale.action); setSale(null) }}>{t('market.confirmSale')}</button>
-            <button type="button" className="btn small" onClick={() => setSale(null)}>{t('ui.cancel')}</button>
-          </div> : null}
           <h3 className="section-title">{t('label.stash')}</h3>
           {save.stash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
           <ul className="plain">{save.stash.map((gear) => {
             const name = itemLabel(t, gear, 'warrior')
             const value = gearValue(gear, save)
-            return <li key={gear.id} className="line">
+            return <li key={gear.id} className="line sale-line">
               <div className="column gear-entry"><span className={gearNameClass(gear)}>{name}</span><GearOptions item={gear} /></div>
               <button type="button" className="btn small" disabled={value <= 0} onClick={() => setSale({ action: { type: 'sellGear', gearId: gear.id }, name })}>{t('market.sellGold', { gold: value })}</button>
+              {sale?.action.type === 'sellGear' && sale.action.gearId === gear.id ? confirm : null}
             </li>
           })}</ul>
           <h3 className="section-title">{t('alchemy.stock')}</h3>
@@ -84,9 +89,10 @@ export function Market({ save, onAction }: { save: GameState; onAction: (action:
             const unit = potionValue(potionId)
             // Sells what there is when the chosen amount is more than the stock.
             const count = Math.min(stock, quantity)
-            return <li key={potionId} className="line">
+            return <li key={potionId} className="line sale-line">
               <span>{name} <Chip>{stock}</Chip> <span className="muted">{t('market.unitSale', { gold: unit })}</span></span>
               <button type="button" className="btn small" disabled={count <= 0 || unit <= 0} onClick={() => setSale({ action: { type: 'sellPotion', potionId, count }, name: t('market.bundle', { name, count }) })}>{t('market.sellGold', { gold: count * unit })}</button>
+              {sale?.action.type === 'sellPotion' && sale.action.potionId === potionId ? confirm : null}
             </li>
           })}</ul>
         </> : null}

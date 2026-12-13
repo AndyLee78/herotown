@@ -3818,3 +3818,19 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
   background: var(--wood);
   border-color: var(--wood-dark);
 }
+
+/* The question sits on a line of its own under the piece being sold. */
+.sale-line:has(.sale-confirm) {
+  flex-wrap: wrap;
+}
+
+.sale-line:has(.sale-confirm) > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sale-confirm {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
