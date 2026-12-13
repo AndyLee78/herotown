@@ -40,6 +40,29 @@ export function normalizeGear(item: Partial<Gear> | undefined, classId: ClassId)
   }
 }
 
+// Starting gear is named after its class ("cleric.weapon"), so two heroes'
+// pieces share an id. In storage every piece needs its own, or melting, selling
+// or wearing one would take all its namesakes along (2026-12-13).
+export function ownIds(stash: Gear[]): Gear[] {
+  const taken = new Set(stash.map((item) => item.id))
+  if (taken.size === stash.length) {
+    return stash
+  }
+  const seen = new Set<string>()
+  return stash.map((item) => {
+    if (!seen.has(item.id)) {
+      seen.add(item.id)
+      return item
+    }
+    let copy = 2
+    while (taken.has(`${item.id}~${copy}`)) copy += 1
+    const id = `${item.id}~${copy}`
+    taken.add(id)
+    seen.add(id)
+    return { ...item, id }
+  })
+}
+
 function readHeirloom(value: unknown): Gear['heirloom'] | null {
   if (value == null || typeof value !== 'object') {
     return null

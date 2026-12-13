@@ -633,7 +633,7 @@
     "badFormation": "The front row holds 2 and the back row holds 3.",
     "dead": "Fallen heroes can’t set out.",
     "poor": "Not enough gold.",
-    "missing": "That visitor has already left.",
+    "missing": "That is no longer here.",
     "checksum": "This save file was changed and cannot be loaded.",
     "newer": "This save is from a newer version.",
     "beds": "No beds free.",

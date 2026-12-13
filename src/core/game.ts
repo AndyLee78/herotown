@@ -35,7 +35,7 @@ import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnS
 import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById, familyRules } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
-import { canWield, forgeGear, gearMods, normalizeGear, orderId, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
+import { canWield, forgeGear, gearMods, normalizeGear, orderId, ownIds, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
 import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type LootEntry, type LootTag } from './loot'
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
@@ -726,8 +726,10 @@ export function reduce(state: GameState, action: GameAction): GameState {
   const acted = noteFirstTry(state, applyAction(state, action), action.type)
   // A refused action changes nothing, unlock marks included.
   const applied = acted.notice != null && action.type !== 'catchUp' ? acted : noteUnlocks(state, acted, action.type, action.type === 'seeUnlock' ? action.id : undefined)
+  const stored = applied.stash === state.stash ? applied.stash : ownIds(applied.stash)
+  const settled = stored === applied.stash ? applied : { ...applied, stash: stored }
   const next = applied.roster !== state.roster || applied.stash !== state.stash || applied.retirees !== state.retirees || applied.graveyard !== state.graveyard
-    ? recordCollection(applied) : applied
+    ? recordCollection(settled) : settled
   // A town level-up cheers everyone, whatever raised the fame: a first clear,
   // a building, a festival or a contract (Docs/morale.md, review b9036a0).
   const gained = townLevelOf(next).level - townLevelOf(state).level
@@ -813,7 +815,8 @@ function unequipMisfits(state: GameState): GameState {
     off.push(...misfits)
     return { ...hero, gear: hero.gear.filter((item) => !misfits.includes(item)) }
   })
-  return off.length ? { ...state, roster, stash: [...state.stash, ...off] } : state
+  const stash = ownIds(off.length ? [...state.stash, ...off] : state.stash)
+  return off.length || stash !== state.stash ? { ...state, roster, stash } : state
 }
 
 function apply(state: GameState, action: GameAction): GameState {

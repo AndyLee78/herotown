@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { classById, smithRules } from './data'
-import { freshState, reduce, type GameState } from './game'
-import { canWield, fitType, forgeGear, orderId, recipeById, salvageYield, splitOrder } from './gear'
+import { freshState, migrate, reduce, type GameState } from './game'
+import { canWield, fitType, forgeGear, normalizeGear, orderId, recipeById, salvageYield, splitOrder } from './gear'
 import { createHero } from './hero'
 import type { ClassId, Gear, Hero } from './types'
 
@@ -83,6 +83,27 @@ describe('the early smith', () => {
     expect(reduce(melted, { type: 'salvage', gearId: 'm' }).materials.stone).toBe(99 + 1)
     expect(reduce(state, { type: 'salvage', gearId: 'u' }).notice).toBe('keepGear')
     expect(reduce(state, { type: 'salvage', gearId: 'h' }).notice).toBe('keepGear')
+  })
+
+  it('melts one starting piece at a time, though two share a name', () => {
+    const plain = normalizeGear({ slot: 'weapon' }, 'cleric')
+    const state = smithy([], {})
+    // An older save already holding namesakes is put right as it opens.
+    const opened = migrate({ ...state, stash: [plain, { ...plain }, { ...plain }] }, now)
+    expect(opened.stash.map((item) => item.id)).toEqual(['cleric.weapon', 'cleric.weapon~2', 'cleric.weapon~3'])
+    const melted = reduce(opened, { type: 'salvage', gearId: 'cleric.weapon' })
+    expect(melted.stash.map((item) => item.id)).toEqual(['cleric.weapon~2', 'cleric.weapon~3'])
+    const again = reduce(melted, { type: 'salvage', gearId: 'cleric.weapon~2' })
+    expect(again.notice).toBeNull()
+    expect(again.stash).toHaveLength(1)
+  })
+
+  it('gives gear taken off into storage an id of its own', () => {
+    const plain = normalizeGear({ slot: 'weapon' }, 'cleric')
+    const state = smithy([{ ...hero('a', 'cleric'), gear: [plain] }, { ...hero('b', 'cleric'), gear: [{ ...plain }] }], { stash: [] })
+    const first = reduce(state, { type: 'unequip', heroId: 'a', slot: 'weapon' })
+    const second = reduce(first, { type: 'unequip', heroId: 'b', slot: 'weapon' })
+    expect(second.stash.map((item) => item.id)).toEqual(['cleric.weapon', 'cleric.weapon~2'])
   })
 
   it('enhances early gear in minutes and late steps still take half an hour', () => {
