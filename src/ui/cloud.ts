@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { exportSave, importSave, type GameState } from '../core/game'
 import { gameNow } from './clock'
+import { inApp, onSignInReturn, signInReturn } from './nativeApp'
 import { cloudConfig, deviceName, loadMeta, saveMeta, summarize, syncOnce, type CloudBackend, type CloudHead, type SaveSummary } from './cloudSync'
 
 const EVERY_MS = 5 * 60_000
+const returnTo = () => (inApp ? signInReturn : `${location.origin}${import.meta.env.BASE_URL}`)
 
 export type CloudConflict = { cloud: SaveSummary; local: SaveSummary; head: CloudHead }
 export type CloudStatus = {
@@ -89,7 +91,19 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       backend.current = client
       const user = await client.session()
       setEmail(user?.email ?? null)
-      stop = client.onAuth((next) => setEmail(next?.email ?? null))
+      const stopAuth = client.onAuth((next) => setEmail(next?.email ?? null))
+      const stopReturn = onSignInReturn((result) => {
+        if ('error' in result) {
+          setError(result.error)
+          return
+        }
+        setBusy(true)
+        void client.finish(result.code).then(() => setError(null)).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
+      })
+      stop = () => {
+        stopAuth()
+        stopReturn()
+      }
     }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed'))
     return () => {
       cancelled = true
@@ -153,7 +167,7 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       const client = backend.current
       if (!client) return
       setBusy(true)
-      void client.signIn(address, `${location.origin}${import.meta.env.BASE_URL}`).then(() => {
+      void client.signIn(address, returnTo()).then(() => {
         setSent(true)
         setError(null)
       }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
@@ -168,7 +182,11 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       const client = backend.current
       if (!client) return
       setBusy(true)
-      void client.google(`${location.origin}${import.meta.env.BASE_URL}`).catch((failure) => {
+      void client.google(returnTo()).then(() => {
+        // The app stays open behind the browser; the player may come back without signing in.
+        if (inApp) setBusy(false)
+        setError(null)
+      }).catch((failure) => {
         setError(failure instanceof Error ? failure.message : 'failed')
         setBusy(false)
       })

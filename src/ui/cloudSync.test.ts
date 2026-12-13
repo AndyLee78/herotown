@@ -12,6 +12,7 @@ function fakeCloud() {
     onAuth: () => () => {},
     signIn: async () => {},
     verify: async () => {},
+    finish: async () => {},
     google: async () => {},
     remove: async () => { row = null },
     signOut: async () => {},

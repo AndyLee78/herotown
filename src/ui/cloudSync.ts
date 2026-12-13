@@ -16,6 +16,8 @@ export type CloudBackend = {
   signIn(email: string, redirectTo: string): Promise<void>
   verify(email: string, code: string): Promise<void>
   google(redirectTo: string): Promise<void>
+  // Signs in with the code a sign-in page handed back to the app.
+  finish(code: string): Promise<void>
   remove(): Promise<void>
   signOut(): Promise<void>
   head(): Promise<CloudHead | null>
@@ -28,6 +30,11 @@ export type CloudBackend = {
 export const codeLogin = config.codeLogin === true
 // Google sign-in, once the provider is on in Supabase (Docs/cloud-save.md).
 export const googleLogin = config.googleLogin === true
+
+// Browsers word a request that never reached the server differently.
+export function unreachable(message: string): boolean {
+  return /failed to fetch|load failed|networkerror|network request failed/i.test(message)
+}
 
 export function cloudConfig(): { url: string; anonKey: string } | null {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}

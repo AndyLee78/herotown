@@ -35,7 +35,7 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
 
 3. Authentication → URL Configuration
    - Site URL: `https://andylee78.github.io/herotown/`
-   - Redirect URLs에 추가: `https://andylee78.github.io/herotown/`, `http://127.0.0.1:5175/`(테스트용)
+   - Redirect URLs에 추가: `https://andylee78.github.io/herotown/`, `http://127.0.0.1:5175/`(테스트용), `com.novelsoft.herotown://login`(안드로이드 앱)
 4. (선택) 코드 로그인: Supabase 기본 메일은 템플릿을 바꿀 수 없다. Custom SMTP(예: Resend)를 연결한 뒤 **Magic link or OTP**와 **Confirm signup** 템플릿에 `<p>코드: {{ .Token }}</p>`를 넣고 `src/data/cloud.json`의 `codeLogin`을 `true`로 바꾸면 게임에 코드 입력칸이 나온다. 설치한 앱(특히 iOS)은 메일 링크가 브라우저로 열려 앱에 로그인되지 않으므로 앱 출시 전에는 필요하다. 지금(2026-11-30)은 꺼 두고 링크로만 로그인한다.
 5. Project Settings → API Keys의 **Publishable key**와 Data API의 **Project URL**(`/rest/v1/` 없이)을 `src/data/cloud.json`에 넣는다(2026-11-30 설정됨).
 
@@ -52,6 +52,17 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
    - 승인된 리디렉션 URI: `https://mvwezbprkuciutozbaln.supabase.co/auth/v1/callback`
 4. 만든 클라이언트 ID와 보안 비밀을 Supabase → Authentication → Sign In / Providers → Google에 넣고 켠다. 보안 비밀은 Supabase에만 둔다(저장소·대화에 넣지 않는다).
 5. `src/data/cloud.json`의 `googleLogin`을 `true`로 바꾸면 설정 카드에 "Google로 로그인" 버튼이 나온다.
+
+## 안드로이드 앱의 로그인 (2026-12-13)
+
+- 구글은 앱 안 웹뷰에서의 로그인을 막는다. 그래서 로그인 화면은 휴대폰 브라우저에서 열리고, 끝나면 `com.novelsoft.herotown://login?code=…` 링크로 앱에 돌아온다(PKCE). 이메일 링크도 같은 길로 돌아온다.
+- Supabase의 Redirect URLs에 `com.novelsoft.herotown://login`이 없으면 로그인 뒤 웹 게임이 열리고 앱은 로그인되지 않는다.
+
+## 서버가 멈추면
+
+- Supabase 무료 프로젝트는 7일 동안 거의 쓰이지 않으면 멈춘다([안내](https://supabase.com/docs/guides/platform/free-project-pausing)). 멈추기 약 1주 전에 메일이 온다. 대시보드에서 프로젝트를 열고 **Resume project**를 누르면 데이터와 설정 그대로 돌아온다(멈춘 뒤 1년 안).
+- 2026-12-13: 서버 주소가 사라져 로그인이 모두 안 됐고, 같은 날 다시 응답했다.
+- 서버에 닿지 않으면 게임은 로그인 화면으로 넘어가지 않고 "저장 서버에 연결할 수 없다"고 알린다.
 
 ## 개인정보처리방침과 삭제
 

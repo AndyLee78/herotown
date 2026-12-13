@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CloudStatus } from '../cloud'
-import { codeLogin, googleLogin, type SaveSummary } from '../cloudSync'
+import { codeLogin, googleLogin, unreachable, type SaveSummary } from '../cloudSync'
 import { privacyUrl } from '../nativeApp'
 import { Window } from './kit'
 
@@ -44,7 +44,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
           </button>
         </div>
         <a className="muted" href={privacyUrl} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
-        {cloud.error ? <span className="muted">{/rate limit/i.test(cloud.error) ? t('cloud.rateLimit') : t('cloud.error', { message: cloud.error })}</span> : null}
+        {cloud.error ? <span className="muted">{/rate limit/i.test(cloud.error) ? t('cloud.rateLimit') : unreachable(cloud.error) ? t('cloud.unreachable') : t('cloud.error', { message: cloud.error })}</span> : null}
       </div>
     )
   }
@@ -58,7 +58,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
         </div>
       ) : null}
       <span className="muted">{cloud.busy ? t('cloud.syncing') : cloud.lastSyncAt ? t('cloud.last', { time: when(cloud.lastSyncAt, i18n.language) }) : t('cloud.never')}</span>
-      {cloud.error ? <span className="muted">{t('cloud.error', { message: cloud.error })}</span> : null}
+      {cloud.error ? <span className="muted">{unreachable(cloud.error) ? t('cloud.unreachable') : t('cloud.error', { message: cloud.error })}</span> : null}
       <div className="row">
         <button type="button" className="btn small" disabled={cloud.busy || cloud.conflict != null} onClick={cloud.syncNow}>{t('cloud.syncNow')}</button>
         <button type="button" className="btn small" onClick={cloud.signOut}>{t('cloud.signOut')}</button>
