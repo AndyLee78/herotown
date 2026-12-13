@@ -1,5 +1,6 @@
 import { dungeons, guildRules, villageRules } from './data'
 import type { GameState, MaterialName } from './game'
+import type { GuildAid } from './guildAid'
 import { seasonKey } from './nest'
 import { createRng } from './rng'
 
@@ -27,6 +28,10 @@ export type GuildBoard = {
   // Contracts finished over all time: the guild's record.
   record: number
   repeatNonce: number
+  // Points spent at the support desk; points are the record less these.
+  spent?: number
+  aids?: { season: string; used: Partial<Record<GuildAid, number>> }
+  trainingUntil?: number
 }
 
 export function guildLevel(level: number) {
@@ -110,6 +115,28 @@ export function ensureBoard(state: GameState): GameState {
   return { ...state, guild: { ...board, season: key, seasonal, repeat: null } }
 }
 
+// Swaps an unfinished contract for another kind of work. Null when it cannot.
+export function rerollContract(state: GameState, contractId: string): GameState | null {
+  const board = state.guild
+  const open = board ? [...board.seasonal, ...(board.repeat ? [board.repeat] : [])] : []
+  const old = open.find((entry) => entry.id === contractId && !entry.done)
+  if (!board || !old) {
+    return null
+  }
+  const job = (entry: Contract) => entry.dungeonId ?? entry.material
+  const repeat = board.repeat?.id === contractId
+  const base = state.seed * 19 + (board.spent ?? 0) * 4421 + board.record * 613 + open.indexOf(old) * 7919
+  // Better one nobody has on the board; failing that, any but the one given up.
+  const tries = Array.from({ length: 24 }, (_, index) => makeContract(state, contractId, base + index * 6151, repeat ? guildRules.repeatShare : 1, !repeat))
+    .filter((entry): entry is Contract => entry != null && job(entry) !== job(old))
+  const fresh = tries.find((entry) => !open.some((other) => job(other) === job(entry))) ?? tries[0]
+  if (!fresh) {
+    return null
+  }
+  const swap = (entry: Contract) => (entry.id === contractId ? fresh : entry)
+  return { ...state, guild: { ...board, seasonal: repeat ? board.seasonal : board.seasonal.map(swap), repeat: repeat ? fresh : board.repeat } }
+}
+
 function nextRepeat(state: GameState, board: GuildBoard): GuildBoard {
   if (board.season !== seasonKey(state.calendar) || board.seasonal.length === 0 || board.seasonal.some((contract) => !contract.done)) {
     return board
@@ -187,5 +214,15 @@ export function readBoard(value: unknown): GuildBoard | null {
   if (typeof board.season !== 'string' || !Array.isArray(board.seasonal)) {
     return null
   }
-  return { season: board.season, seasonal: board.seasonal, repeat: board.repeat ?? null, record: typeof board.record === 'number' ? board.record : 0, repeatNonce: typeof board.repeatNonce === 'number' ? board.repeatNonce : 0 }
+  const aids = board.aids && typeof board.aids.season === 'string' && board.aids.used != null && typeof board.aids.used === 'object' ? board.aids : undefined
+  return {
+    season: board.season,
+    seasonal: board.seasonal,
+    repeat: board.repeat ?? null,
+    record: typeof board.record === 'number' ? board.record : 0,
+    repeatNonce: typeof board.repeatNonce === 'number' ? board.repeatNonce : 0,
+    ...(typeof board.spent === 'number' ? { spent: board.spent } : {}),
+    ...(aids ? { aids } : {}),
+    ...(typeof board.trainingUntil === 'number' ? { trainingUntil: board.trainingUntil } : {}),
+  }
 }

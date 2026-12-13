@@ -12,6 +12,7 @@ import { claimGuide, GUIDE_BEFORE_40, guideIndexFromOld } from './guide'
 import { advanceIncident, hurryFirstIncident, nextIncidentTime, readIncidentState, resolveIncident, type Incident, type IncidentLog } from './incidents'
 import { claimAchievement, codexDungeons, readAchievements, readCodex, recordCollection, recordDungeonClear, recordEncounter, restoreCollection, type Codex } from './codex'
 import { canLearn, skillPicks } from './skills'
+import { aidBlock, guildXp, payAid, applyAid } from './guildAid'
 import { deliver, ensureBoard, expeditionSlotsFor, guildLevel, progressClear, readBoard, type GuildBoard } from './guild'
 import { cheer, driftMorale, lowMorale, moraleOf, mourn } from './morale'
 import { arrive, interview, type Interviews } from './scouting'
@@ -276,6 +277,10 @@ export type GameNotice =
   | 'scoutHero'
   | 'noTraining'
   | 'guildRecord'
+  | 'guildPoints'
+  | 'aidUsed'
+  | 'aidRunning'
+  | 'aidFull'
   | 'festivalDone'
   | 'queueFull'
   | 'interviewed'
@@ -595,6 +600,11 @@ export type GameAction =
   | { type: 'learnUltimate'; heroId: string; ultimateId: string; now: number }
   | { type: 'forgetUltimate'; heroId: string }
   | { type: 'deliver'; contractId: string }
+  // The guild's support desk (Docs/guild.md, 2026-12-13).
+  | { type: 'guildAid'; aid: 'reroll'; contractId: string; now: number }
+  | { type: 'guildAid'; aid: 'trial' | 'training'; now: number }
+  | { type: 'guildAid'; aid: 'heal'; heroId: string; now: number }
+  | { type: 'guildAid'; aid: 'call'; classId: ClassId; now: number }
   | { type: 'festival' }
   | { type: 'dequeue'; building: QueueBuilding; index: number }
   | { type: 'automation'; care?: boolean; drill?: boolean }
@@ -1238,6 +1248,11 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'deliver') {
     return deliver(state, action.contractId)
+  }
+  if (action.type === 'guildAid') {
+    if (action.aid === 'heal') return guildHeal(state, action.heroId, action.now)
+    if (action.aid === 'call') return guildCall(state, action.classId, action.now)
+    return applyAid(state, action.aid, action.now, action.aid === 'reroll' ? action.contractId : undefined)
   }
   if (action.type === 'drill') {
     return startDrill(state, action.heroId, action.now, busyHeroIds(state))
@@ -2507,6 +2522,34 @@ function completeTreatment(hero: Hero): Hero {
   return { ...hero, condition, treatAt: undefined, recoverAt: undefined }
 }
 
+export function guildHealable(state: GameState, hero: Hero): boolean {
+  return (hero.condition === 'injured' || hero.condition === 'critical') && !busyHeroIds(state).has(hero.id)
+}
+
+// The guild's healers see to one wounded hero at once, rest included.
+function guildHeal(state: GameState, heroId: string, now: number): GameState {
+  const block = aidBlock(state, 'heal', now)
+  if (block) return { ...state, notice: block }
+  const hero = state.roster.find((entry) => entry.id === heroId)
+  if (!hero || !guildHealable(state, hero)) return { ...state, notice: 'treat' }
+  const paid = payAid(state, 'heal')
+  return { ...paid, roster: state.roster.map((entry) => (entry.id === heroId ? { ...completeTreatment(entry), condition: 'healthy' as const, fatigue: 0 } : entry)) }
+}
+
+// A guest of the class asked for comes to the inn at once, on top of the
+// day's visitors, and leaves with them.
+function guildCall(state: GameState, classId: ClassId, now: number): GameState {
+  const block = aidBlock(state, 'call', now)
+  if (block) return { ...state, notice: block }
+  if (!openClasses(state).includes(classId)) return { ...state, notice: 'locked' }
+  const town = townLevelOf(state)
+  const seed = state.seed + (state.guild?.record ?? 0) * 8111 + (state.guild?.spent ?? 0) * 3571 + 41
+  const bonus = town.visitorPotential + retireeBonus(state, 'inn') + lighthousePotential(state)
+  const drawn = generateHero(createRng(seed), `call-${seed}`, bonus, femaleChance(state), classId, giftBonus(state), false, false, 1, openClasses(state), town.visitorMaxLevel)
+  const [guest] = nobleVisitors(state, distinctNames([{ ...arrive(drawn, createRng(seed + 31), town.level), arrivedAt: now }], takenNames(state), seed + 401))
+  return { ...payAid(state, 'call'), visitors: [guest!, ...state.visitors] }
+}
+
 function needsWarning(hero: Hero): boolean {
   // Fatigue only weakens a hero; it never stops a departure (Docs/fatigue.md).
   return hero.condition === 'injured' || hero.condition === 'critical'
@@ -2642,7 +2685,8 @@ function settleParty(
   const rng = createRng(seed + 17)
   const partyIds = new Set(heroIds)
   // The statue of heroes speeds learning (Docs/endgame.md 4d).
-  const bonus = statueXp(state)
+  // So does the guild's training, while it runs (Docs/guild.md).
+  const bonus = statueXp(state) + guildXp(state, now)
   if (bonus > 0) {
     report = { ...report, xp: Math.round(report.xp * (1 + bonus)) }
   }
@@ -3088,7 +3132,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     ...(stars?.fresh.length ? { stars: stars.fresh } : {}),
     ...(met.length ? { tests: met } : {}),
     // The experience as granted, with the statue's share (review 1eeb27b).
-    xp: Math.round(report.xp * (1 + statueXp(state))),
+    xp: Math.round(report.xp * (1 + statueXp(state) + guildXp(state, expedition.returnAt))),
     dungeonId,
     presetId: expedition.presetId,
     finishedAt: expedition.returnAt,

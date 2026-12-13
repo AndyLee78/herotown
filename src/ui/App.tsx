@@ -3,7 +3,7 @@ import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
+import { guildRank,
   fountainLevel,
   fountainWishes,
   guideStatus,
@@ -397,6 +397,10 @@ export function App() {
     saveRef.current = next
     setSave(next)
     const contractGold = finishedContractGold(current, next)
+    const rank = guildRank(next.guild?.record ?? 0)
+    if (rank > guildRank(current.guild?.record ?? 0)) {
+      pushToast(t('guild.title.earned', { name: t(`guild.title.${rank}`) }))
+    }
     if (contractGold > 0) {
       pushToast(t('guild.contractDone', { gold: contractGold }))
     }
@@ -759,6 +763,7 @@ export function App() {
         townLevel={townLevelOf(save).level}
         monuments={save.monuments}
         prosperity={save.prosperity}
+        guildRank={guildRank(save.guild?.record ?? 0)}
         invasion={save.invasion ? { warned: warned(save, gameNow()), at: save.invasion.nextAt, last: save.invasion.last ? { at: save.invasion.last.at, won: save.invasion.last.won } : null } : null}
         festival={save.festival && save.festival.season === `${save.calendar.year}-${save.calendar.season}` ? save.festival.kind : null}
         onWish={() => apply({ type: 'wish', now: gameNow() })}

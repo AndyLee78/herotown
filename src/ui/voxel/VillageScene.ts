@@ -128,6 +128,8 @@ export type VillageSceneProps = {
   // Monument stages 0-3 and the prosperity rank (Docs/endgame.md 4d, task 108).
   monuments: { statue?: number; lighthouse?: number; walls?: number; arch?: number }
   prosperity: number
+  // Flags on the guild's roof for its title (Docs/guild.md).
+  guildRank: number
   // The coming invasion: warned (within six hours), when it hits, and the last result (Docs/endgame.md 4c, task 104).
   invasion: { warned: boolean; at: number; last: { at: number; won: boolean } | null } | null
 }
@@ -1647,7 +1649,8 @@ export class VillageScene {
       const level = props.buildings[id] ?? 0
       const constructing = props.constructing === id
       const spot = LOTS[id]
-      const key = `${level}:${constructing ? 1 : 0}:${spot.x},${spot.z},${spot.rot ?? 0}`
+      const rank = id === 'guild' ? props.guildRank : 0
+      const key = `${level}:${rank}:${constructing ? 1 : 0}:${spot.x},${spot.z},${spot.rot ?? 0}`
       let view = this.lots.get(id)
       if (!view || view.key !== key) {
         if (view) {
@@ -1655,7 +1658,7 @@ export class VillageScene {
           freeOwnMaterials(view.group)
           disposeTree(view.group)
         }
-        const built = buildLot(id, level, constructing)
+        const built = buildLot(id, level, constructing, rank)
         this.scene.add(built.group)
         view = { key, group: built.group, label: null, labelText: '', top: built.top, mark: null, markKey: '' }
         this.lots.set(id, view)

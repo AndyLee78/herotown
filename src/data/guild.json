@@ -49,6 +49,15 @@
       "record": 28
     }
   ],
+  "aid": {
+    "reroll": { "cost": 1, "perSeason": 3 },
+    "trial": { "cost": 4, "perSeason": 1 },
+    "heal": { "cost": 3, "perSeason": 1 },
+    "call": { "cost": 10, "perSeason": 1 },
+    "training": { "cost": 10, "perSeason": 1 }
+  },
+  "trainingXp": 0.1,
+  "ranks": [50, 200, 500, 1000],
   "deliverChance": 0.35,
   "clearCount": [
     2,

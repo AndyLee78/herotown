@@ -1,6 +1,8 @@
 import { LANGUAGES, type Language } from '../languages'
 import { inApp } from '../nativeApp'
-import { xpToNext } from '../../core/hero'
+import { openClasses, xpToNext } from '../../core/hero'
+import { guildHealable } from '../../core/game'
+import { GUILD_AIDS, aidBlock, aidLeft, guildPoints, guildRank, trainingLeftMs, type GuildAid } from '../../core/guildAid'
 import { layoutRules } from '../../core/layout'
 import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
 import { upgradePreview, type UpgradeLine } from '../../core/upgradePreview'
@@ -1186,6 +1188,9 @@ function ContractCard({
           </Chip>
         ) : null}
       </span>
+      {contract.done ? null : <button type="button" className="btn small" disabled={aidBlock(save, 'reroll', 0) != null} onClick={() => onAction({ type: 'guildAid', aid: 'reroll', contractId: contract.id, now: gameNow() })}>
+        {t('guild.aid.reroll.action', { count: guildRules.aid.reroll.cost, left: aidLeft(save, 'reroll') })}
+      </button>}
       {contract.kind === 'deliver' && !contract.done ? (
         <button type="button" className="btn primary" disabled={!canDeliver} onClick={() => onAction({ type: 'deliver', contractId: contract.id })}>
           {t('action.deliver')}
@@ -1196,8 +1201,75 @@ function ContractCard({
   )
 }
 
+// What guild points buy (Docs/guild.md, 2026-12-13).
+function GuildSupport({ save, onAction }: { save: GameState; onAction: Act }) {
+  const { t } = useTranslation()
+  useNow(true)
+  const now = gameNow()
+  const hurt = save.roster.filter((hero) => guildHealable(save, hero))
+  const classes = openClasses(save)
+  const [heroId, setHeroId] = useState('')
+  const [classId, setClassId] = useState<ClassId>(classes[0]!)
+  const patient = hurt.find((hero) => hero.id === heroId) ?? hurt[0]
+  const running = trainingLeftMs(save, now)
+  const ask = (aid: GuildAid) => {
+    if (aid === 'trial' || aid === 'training') onAction({ type: 'guildAid', aid, now })
+    if (aid === 'heal' && patient) onAction({ type: 'guildAid', aid, heroId: patient.id, now })
+    if (aid === 'call') onAction({ type: 'guildAid', aid, classId, now })
+  }
+  return <>
+    <div className="card guild-record">
+      <strong>{t('guild.points', { count: guildPoints(save) })}</strong>
+      <p className="muted">{t('guild.pointsHint')}</p>
+    </div>
+    <div className="column">
+      {GUILD_AIDS.map((aid) => {
+        const block = aidBlock(save, aid, now)
+        const idle = aid === 'heal' && !patient
+        return <article key={aid} className="card guild-aid">
+          <div className="card-top">
+            <strong className="name">{t(`guild.aid.${aid}.name`)}</strong>
+            {aid === 'training'
+              ? running > 0 ? <Chip tone="good">{t('guild.aid.running', { time: waitLabel(running) })}</Chip> : null
+              : <Chip tone={aidLeft(save, aid) > 0 ? 'info' : 'bad'}>{t('guild.aid.left', { left: aidLeft(save, aid), total: guildRules.aid[aid].perSeason })}</Chip>}
+          </div>
+          <p className="muted">{t(`guild.aid.${aid}.effect`, { percent: Math.round(guildRules.trainingXp * 100) })}</p>
+          {aid === 'reroll' ? null : <div className="guild-aid-row">
+            {aid === 'heal' && patient && !block ? <select className="sort" value={patient.id} aria-label={t('guild.aid.heal.pick')} onChange={(event) => setHeroId(event.target.value)}>
+              {hurt.map((hero) => <option key={hero.id} value={hero.id}>{hero.nickname ?? hero.name} · {t(`condition.${hero.condition}`)}</option>)}
+            </select> : null}
+            {aid === 'call' && !block ? <select className="sort" value={classId} aria-label={t('guild.aid.call.pick')} onChange={(event) => setClassId(event.target.value as ClassId)}>
+              {classes.map((id) => <option key={id} value={id}>{t(`class.${id}`)}</option>)}
+            </select> : null}
+            {idle || block ? <p className="muted small">{block ? t(`result.${block}`) : t('guild.aid.heal.none')}</p> : null}
+            <button type="button" className="btn primary" disabled={block != null || idle} onClick={() => ask(aid)}>{t('guild.aid.use', { count: guildRules.aid[aid].cost })}</button>
+          </div>}
+        </article>
+      })}
+    </div>
+  </>
+}
+
+// Titles go on past the last guild level, each with a flag on the roof.
+function GuildTitle({ record }: { record: number }) {
+  const { t } = useTranslation()
+  const rank = guildRank(record)
+  const need = guildRules.ranks[rank]
+  return <div className="card guild-record">
+    <div className="card-top">
+      <strong>{rank > 0 ? t(`guild.title.${rank}`) : t('guild.title.none')}</strong>
+      <span className="chips">{guildRules.ranks.map((_, index) => <i key={index} className={index < rank ? `guild-flag r${index + 1}` : 'guild-flag'} />)}</span>
+    </div>
+    {need ? <>
+      <p className="muted">{t('guild.title.next', { name: t(`guild.title.${rank + 1}`), have: record, need })}</p>
+      <Bar value={record} max={need} tone="warn" />
+    </> : <p className="muted">{t('guild.title.max')}</p>}
+  </div>
+}
+
 export function Guild({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
+  const [tab, setTab] = useState<'board' | 'aid'>('board')
   const level = save.buildings.guild
   const effects = guildLevel(level)
   const board = save.guild
@@ -1205,8 +1277,14 @@ export function Guild({ save, onAction }: { save: GameState; onAction: Act }) {
   const record = board?.record ?? 0
   const nextLevel = level >= guildRules.levels.length - 1 ? null : guildLevel(level + 1)
   const seasonalDone = board?.seasonal.every((c) => c.done) ?? false
+  const tabs = level < 1 ? null : <div className="tabs" role="tablist" aria-label={t('building.guild')}>
+    <button type="button" role="tab" aria-selected={tab === 'board'} onClick={() => setTab('board')}>{t('guild.board')}</button>
+    <button type="button" role="tab" aria-selected={tab === 'aid'} onClick={() => setTab('aid')}>{t('guild.support', { count: guildPoints(save) })}</button>
+  </div>
+  if (level > 0 && tab === 'aid') return <>{tabs}<GuildSupport save={save} onAction={onAction} /></>
   return (
     <>
+      {tabs}
       <p className="banner">
         <UiIcon name="party" size={18} />
         {level < 1 ? t('guild.unbuilt') : t('guild.level', { level })}
@@ -1231,6 +1309,7 @@ export function Guild({ save, onAction }: { save: GameState; onAction: Act }) {
               <p className="muted">{t('guild.recordMax')}</p>
             )}
           </div>
+          <GuildTitle record={record} />
           <h3 className="section-title">{t('guild.board')}</h3>
           <p className="muted">{t('guild.seasonLeft', { time: waitLabel(left) })}</p>
           {!board || board.seasonal.length === 0 ? (

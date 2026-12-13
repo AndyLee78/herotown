@@ -596,6 +596,48 @@
     "contracts": "Contracts {{done}}/{{count}}"
   },
   "guild": {
+    "points": "Guild points {{count}}",
+    "pointsHint": "Every finished contract earns 1 point. Spending points never lowers your contract record.",
+    "support": "Support ({{count}} pts)",
+    "title": {
+      "none": "No title yet",
+      "1": "Talked-about Guild",
+      "2": "Renowned Guild",
+      "3": "Royal Guild",
+      "4": "Legendary Guild",
+      "next": "Record to “{{name}}” {{have}}/{{need}}",
+      "max": "You hold the highest title.",
+      "earned": "The guild is now a “{{name}}”! A new flag flies on its roof."
+    },
+    "aid": {
+      "use": "Use {{count}} pts",
+      "left": "{{left}}/{{total}} this season",
+      "running": "{{time}} left",
+      "reroll": {
+        "name": "Swap a contract",
+        "effect": "Trade an unfinished contract for a different one. Every contract on the board has a swap button. Its progress is lost.",
+        "action": "Swap · {{count}} pt ({{left}} left)"
+      },
+      "trial": {
+        "name": "Expedition support",
+        "effect": "One more run in the weekday dungeons."
+      },
+      "heal": {
+        "name": "Healing support",
+        "effect": "One wounded hero is healthy and rested at once.",
+        "pick": "Hero to heal",
+        "none": "Nobody needs healing now."
+      },
+      "call": {
+        "name": "Requested guest",
+        "effect": "A guest of the class you pick comes to the inn at once. They leave when the next day’s guests come or you call new ones.",
+        "pick": "Class to ask for"
+      },
+      "training": {
+        "name": "Guild training",
+        "effect": "Expeditions give {{percent}}% more experience for 24 hours."
+      }
+    },
     "boardTitle": "Guild contracts",
     "open": "Open guild",
     "level": "Guild level {{level}}",
@@ -694,6 +736,10 @@
     "noTraining": "There is no training ground yet.",
     "drillHero": "This hero cannot train now.",
     "trainingFull": "The training ground is full.",
+    "guildPoints": "Not enough guild points.",
+    "aidUsed": "No uses left this season.",
+    "aidRunning": "Guild training is already running.",
+    "aidFull": "Your weekday dungeon runs are full.",
     "guildRecord": "Not enough finished contracts. Complete more guild contracts.",
     "festivalDone": "This season's festival has already been held.",
     "queueFull": "The queue is full. A higher building level makes room.",

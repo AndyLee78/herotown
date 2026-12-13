@@ -683,10 +683,29 @@ function house(b: Builder, spec: HouseSpec): number {
   return 0.2 + h + steps * layer
 }
 
+const GUILD_FLAGS = ['#c9773f', '#dfe6ee', '#c0392b', '#f0b93a']
+
+// One flag on the ridge for each title the guild has earned (Docs/guild.md).
+function drawGuildFlags(b: Builder, w: number, ridge: number, rank: number): number {
+  const count = Math.min(GUILD_FLAGS.length, rank)
+  const span = w * 0.8
+  for (let index = 0; index < count; index += 1) {
+    const x = count === 1 ? -w * 0.1 : -span / 2 + (span * index) / (count - 1) - 0.15
+    const color = GUILD_FLAGS[index]!
+    b.box(0.09, 1.3, 0.09, WOOD, x, ridge + 0.5, 0)
+    b.box(0.16, 0.12, 0.16, '#ffe27a', x, ridge + 1.2, 0)
+    // A swallowtail pennant: two tails past the cloth.
+    b.box(0.5, 0.5, 0.06, color, x + 0.3, ridge + 0.85, 0)
+    b.box(0.18, 0.17, 0.06, color, x + 0.62, ridge + 1.015, 0).box(0.18, 0.17, 0.06, color, x + 0.62, ridge + 0.685, 0)
+    b.box(0.2, 0.2, 0.08, index === 1 ? '#3f6fa8' : '#fff4d0', x + 0.28, ridge + 0.85, 0)
+  }
+  return ridge + 1.3
+}
+
 export type BuiltLot = { group: THREE.Group; top: number }
 
 // Draws a lot: empty plot, construction site, or the building at its level.
-export function buildLot(id: BuildingId, level: number, constructing: boolean): BuiltLot {
+export function buildLot(id: BuildingId, level: number, constructing: boolean, rank = 0): BuiltLot {
   const lot = LOTS[id]
   const b = new Builder()
   let top = 0.6
@@ -698,6 +717,9 @@ export function buildLot(id: BuildingId, level: number, constructing: boolean): 
     }
   } else {
     top = drawBuilding(b, id, lot, level)
+    if (id === 'guild' && rank > 0) {
+      top = drawGuildFlags(b, lot.w, top, rank)
+    }
     if (constructing) {
       top = Math.max(top, drawScaffold(b, lot, top - 0.2))
     }
