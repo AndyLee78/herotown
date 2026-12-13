@@ -26,6 +26,7 @@ import { resolveInvasion, setDefenders, type Invasion } from './invasion'
 import { buyEvent, eventBlock, settleEvent, spendEvent, type EventState } from './events'
 import { lighthousePotential, monumentStage, raiseMonument, statueXp, type MonumentId } from './monuments'
 import { prosper } from './prosperity'
+import { readSpecialKind, specialKindOf, type SpecialKind } from './lastSpecial'
 import { buyOffer, freshMarket, ORDER_ITEMS, sellGear, sellPotion, specialOrder, trade, updateMerchant, type Market, type MerchantOffer, type OrderItem } from './market'
 import { autoFormation } from './formation'
 import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson, type Drill, cancelDrill, finishDrills, setDrillRepeat } from './drill'
@@ -387,6 +388,8 @@ export type GameState = {
   expeditions: Expedition[]
   expeditionNonce: number
   history: DungeonReport[]
+  // The kind of special dungeon a party was last sent to.
+  lastSpecial?: SpecialKind
   dungeonId: string
   absence: AbsenceReport | null
   casualties?: Casualty[]
@@ -2960,7 +2963,8 @@ function startExpedition(state: GameState, presetId: string, confirm: boolean, n
   const spent = dungeon.special === 'weekday' ? spendTrial(state, now) : dungeon.special === 'event' ? spendEvent(state) : raid ? { ...state, raid } : state
   const benched = benchAtDeparture(spent, expedition.heroIds, away)
   // A fired-up party uses one of its cheered trips (2026-12-11).
-  return spendCheer({ ...benched, notice: null, potions: carry.stock, expeditionNonce: state.expeditionNonce + 1, expeditions: [...state.expeditions, expedition] }, presetId)
+  const kind = specialKindOf(state.dungeonId)
+  return spendCheer({ ...benched, ...(kind ? { lastSpecial: kind } : {}), notice: null, potions: carry.stock, expeditionNonce: state.expeditionNonce + 1, expeditions: [...state.expeditions, expedition] }, presetId)
 }
 
 function returnExpeditions(state: GameState, now: number, returned: AbsenceReport['returned']): GameState {
@@ -3671,6 +3675,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     presetId: typeof record.presetId === 'string' ? record.presetId : base.presetId,
     expeditions: Array.isArray(record.expeditions) ? (record.expeditions as Expedition[]) : [],
     expeditionNonce: numberOr(record.expeditionNonce, 0),
+    ...(readSpecialKind(record.lastSpecial) ? { lastSpecial: readSpecialKind(record.lastSpecial) } : {}),
     history: Array.isArray(record.history) ? (record.history as DungeonReport[]) : record.report != null ? [record.report as DungeonReport] : [],
     absence: isAbsence(record.absence)
       ? {
@@ -4442,7 +4447,7 @@ function departTo(state: GameState, presetId: string, dungeonId: string, now: nu
     return { ...state, notice: sent.notice }
   }
   const trip = sent.expeditions[sent.expeditions.length - 1]!
-  return { ...sent, dungeonId: state.dungeonId, expeditions: sent.expeditions.map((entry) => (entry === trip ? { ...entry, ...tag } : entry)) }
+  return { ...sent, ...(tag.joint || tag.challenge ? { lastSpecial: 'squad' as const } : {}), dungeonId: state.dungeonId, expeditions: sent.expeditions.map((entry) => (entry === trip ? { ...entry, ...tag } : entry)) }
 }
 
 function jointDepart(state: GameState, presetIds: [string, string], now: number): GameState {

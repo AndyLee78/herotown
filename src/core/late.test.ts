@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { endgameRules, smithRules, villageRules } from './data'
 import { enhanceCostFor, enhanceLimit, freshState, migrate, reduce, type GameState } from './game'
 import { forgeGear, recipeById } from './gear'
+import { createHero } from './hero'
+import { lastSpecial } from './lastSpecial'
+import { legacyUnlocks } from './unlocks'
 import { eventDungeonId, eventRunsLeft, eventShop, settleEvent } from './events'
 import { archBonus, lighthousePotential, monumentCost, statueXp, wallsCut } from './monuments'
 import { nextRankFame, prosperityBonus, rankMaterials, rankOffering } from './prosperity'
@@ -27,6 +30,26 @@ describe('seasonal events', () => {
     expect(eventRunsLeft(state)).toBe(endgameRules.event.attemptsPerSeason)
     expect(settleEvent(state, true).vault.token).toBe(rich.token + endgameRules.event.tokens)
     expect(settleEvent(state, false)).toBe(state)
+  })
+
+  it('is remembered as the special dungeon last visited', () => {
+    const stats = { str: 20, agi: 20, vit: 20, int: 20, wil: 20, wis: 20 }
+    const one = createHero({ id: 'a', name: 'a', gender: 'male', classId: 'warrior', age: 25, potentials: stats, level: 30, training: 0, learned: ['power_strike'], personality: 'loner' })
+    const base = town(8)
+    const state = legacyUnlocks({ ...base, roster: [one], presets: base.presets.map((preset) => ({ ...preset, slots: preset.id === 'p1' ? [{ id: 'a', row: 'front' as const }] : [] })) })
+    expect(lastSpecial(state)).toBeUndefined()
+    const sent = reduce({ ...state, dungeonId: eventDungeonId(state) }, { type: 'depart', presetId: 'p1', confirm: true, now })
+    expect(sent.notice).toBeNull()
+    expect(lastSpecial(sent)).toBe('event')
+    expect(lastSpecial(migrate(sent, now))).toBe('event')
+    // A save from before the note reads the trip itself, then the records.
+    expect(lastSpecial({ ...sent, lastSpecial: undefined })).toBe('event')
+    const report = { ...sent.expeditions[0]!.report, dungeonId: 'abyss' }
+    expect(lastSpecial({ ...sent, lastSpecial: undefined, expeditions: [], history: [report] })).toBe('abyss')
+    // An ordinary trip afterwards leaves it as it was.
+    const ordinary = reduce({ ...sent, expeditions: [], dungeonId: 'moss_path' }, { type: 'depart', presetId: 'p1', confirm: true, now })
+    expect(ordinary.notice).toBeNull()
+    expect(ordinary.lastSpecial).toBe('event')
   })
 
   it('sell the season’s wares for tokens, each a few times', () => {

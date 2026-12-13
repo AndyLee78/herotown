@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, nextDayAt, nextWeekAt, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialBank, trialsLeft, type DungeonReport, type GameAction, type GameState, type VaultKey } from '../../core'
+import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dungeonById, dungeonUnlocked, endgameRules, eventDungeonId, eventRunsLeft, eventShop, lastSpecial, nextDayAt, nextWeekAt, raidBoss, reduce, specialBlock, specialDungeons, todayElement, trialBank, trialsLeft, type DungeonReport, type GameAction, type GameState, type SpecialKind, type VaultKey } from '../../core'
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
@@ -96,7 +96,8 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
   const [kind, setKind] = useState<SpecialKind>(() => {
     const wanted = wantedKind
     wantedKind = null
-    return wanted ?? kinds.find((entry) => entry.ready)?.id ?? 'weekday'
+    // Then where a party last went (2026-12-13), then the first with something left.
+    return wanted ?? lastSpecial(save) ?? kinds.find((entry) => entry.ready)?.id ?? 'weekday'
   })
   return <section className="column">
     <div className="special-kinds" role="tablist">
@@ -156,8 +157,6 @@ export function SpecialDungeons({ save, now, onSelect, onAction }: { save: GameS
     {kind === 'event' ? <EventCard save={save} now={now} onSelect={onSelect} onAction={onAction} /> : null}
   </section>
 }
-
-export type SpecialKind = 'weekday' | 'abyss' | 'event' | 'squad'
 
 // A screen that sends the player here for a resource names the kind to open on (2026-12-08).
 let wantedKind: SpecialKind | null = null
