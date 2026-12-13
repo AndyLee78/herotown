@@ -1,4 +1,4 @@
-package io.github.andylee78.herotown;
+package com.herotown.novelsoft;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

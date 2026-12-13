@@ -28,7 +28,7 @@
 - Android Studio(`D:\Android Studio`)로 `android` 폴더를 열거나, 명령으로:
   - `npm run android:sync` — 웹 빌드를 앱에 복사
   - `android` 폴더에서 `JAVA_HOME`을 Android Studio의 `jbr`로 두고 `gradlew assembleDebug`(시험용 APK), `gradlew bundleRelease`(스토어용 AAB)
-- 앱 이름(패키지): `io.github.andylee78.herotown`. **스토어에 한 번 올리면 바꿀 수 없다.**
+- 앱 이름(패키지): `com.herotown.novelsoft`. **스토어에 한 번 올리면 바꿀 수 없다.**
 - 서명 키: 개발자가 직접 만들어 저장소 밖에 두고, `android/keystore.properties`(git 제외)에 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`를 적는다. 키를 잃으면 업데이트가 막히니 따로 백업한다.
 - 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
 - 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`.

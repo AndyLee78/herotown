@@ -16,10 +16,10 @@ if (keystoreFile.exists()) {
 }
 
 android {
-    namespace = "io.github.andylee78.herotown"
+    namespace = "com.herotown.novelsoft"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.andylee78.herotown"
+        applicationId "com.herotown.novelsoft"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
