@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">영웅의 마을</string>
     <string name="title_activity_main">영웅의 마을</string>
-    <string name="package_name">com.herotown.novelsoft</string>
-    <string name="custom_url_scheme">com.herotown.novelsoft</string>
+    <string name="package_name">com.novelsoft.herotown</string>
+    <string name="custom_url_scheme">com.novelsoft.herotown</string>
     <!-- Google's sample app id; replace with the one from the AdMob console before release. -->
     <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

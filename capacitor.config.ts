@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 // The Android app wraps the same web build (Docs/android.md).
 const config: CapacitorConfig = {
-  appId: 'com.herotown.novelsoft',
+  appId: 'com.novelsoft.herotown',
   appName: '영웅의 마을',
   webDir: 'dist',
 }
