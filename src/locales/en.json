@@ -397,7 +397,7 @@
     }
   },
   "app": {
-    "title": "Hero's Town",
+    "title": "Hero Town",
     "tagline": "Stage 1",
     "gold": "Gold {{gold}}",
     "day": "Day {{day}}",

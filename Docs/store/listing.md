@@ -60,7 +60,7 @@
 ### App name
 
 ```
-Hero's Town
+Hero Town
 ```
 
 ### Short description
