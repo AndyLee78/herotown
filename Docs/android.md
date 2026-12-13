@@ -10,18 +10,16 @@
 - 광고 등급은 전체 이용가(`MaxAdContentRating.General`).
 - 웹: 아직 가짜 광고(1초 뒤 보상)다.
 
-## 지금은 시험 광고
+## 시험 광고와 진짜 광고
 
-`src/data/admob.json`의 `testing`이 `true`라서 구글 시험 광고만 나온다(수익 없음). **자기 앱의 진짜 광고를 직접 누르면 애드몹 계정이 정지될 수 있으니**, 개발 중에는 켜 둔다.
+| 빌드 | 광고 |
+|---|---|
+| 시험용(`assembleDebug`) | 항상 구글 시험 광고. 수익 없음 |
+| 스토어용(`bundleRelease`, `assembleRelease`) | 진짜 광고 |
 
-진짜 광고로 바꾸기:
-
-1. 애드몹 콘솔 → 앱 추가(Android) → **앱 ID**(`~`가 들어 있다).
-2. 그 앱에 광고 단위 추가 → **보상형** → **광고 단위 ID**(`/`가 들어 있다). 보상 수량·이름은 게임이 쓰지 않으니 기본값이면 된다.
-3. 앱 ID → `android/app/src/main/res/values/strings.xml`의 `admob_app_id`.
-4. 광고 단위 ID → `src/data/admob.json`의 `rewarded`, `testing`을 `false`로.
-
-두 ID는 앱 파일 안에 그대로 들어가는 값이라 비밀이 아니다.
+- 광고 단위 ID는 `src/data/admob.json`의 `rewarded`, 앱 ID는 `android/app/src/main/res/values/strings.xml`의 `admob_app_id`에 있다. 앱 파일 안에 그대로 들어가는 값이라 비밀이 아니다.
+- **자기 앱의 진짜 광고를 직접 보거나 누르면 애드몹 계정이 정지될 수 있다.** 개발에는 시험용 빌드를 쓴다. 스토어용을 자기 휴대폰에서 쓰려면 먼저 애드몹 콘솔 → 설정 → 테스트 기기에 그 휴대폰을 등록한다. 에뮬레이터는 자동으로 테스트 기기다.
+- 새 광고 단위는 광고가 나오기까지 시간이 걸릴 수 있고, 앱이 스토어에 연결되어 검토를 받기 전에는 광고가 제한된다.
 
 ## 빌드
 
@@ -43,7 +41,7 @@
 
 ## 출시 전에 할 일
 
-- 애드몹 앱·광고 단위 만들기, ID 넣기. 스토어에 나온 뒤 애드몹에서 앱과 스토어를 연결한다.
+- 애드몹 앱·광고 단위 만들기, ID 넣기(2026-12-13에 함). 스토어에 나온 뒤 애드몹에서 앱과 스토어를 연결한다.
 - 플레이 콘솔: 앱 만들기, 개인정보처리방침 `https://andylee78.github.io/herotown/privacy.html`, 데이터 보안(광고 ID·기기 정보는 AdMob이 수집), "광고 포함", 대상 연령, 콘텐츠 등급.
 - 아이가 대상 연령에 들어가면 가족 정책을 따라야 하고 광고 설정(`tagForChildDirectedTreatment`)도 바꿔야 한다.
 - 애드몹의 app-ads.txt는 스토어에 적은 개발자 웹사이트의 맨 위 주소에 둔다. `andylee78.github.io/app-ads.txt`라면 `andylee78.github.io` 저장소가 따로 있어야 한다.

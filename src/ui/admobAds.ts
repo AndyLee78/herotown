@@ -1,4 +1,5 @@
 import { AdMob, AdmobConsentStatus, MaxAdContentRating, RewardAdPluginEvents } from '@capacitor-community/admob'
+import { Capacitor } from '@capacitor/core'
 import config from '../data/admob.json'
 import type { AdPlacement, AdResult, RewardedAds } from './ads'
 
@@ -6,8 +7,9 @@ import type { AdPlacement, AdResult, RewardedAds } from './ads'
 const FRESH_MS = 50 * 60_000
 const LOAD_TIMEOUT_MS = 20_000
 
-const testing = config.testing || !config.rewarded
-const adId = testing ? config.testRewarded : config.rewarded
+// Clicking one's own real ads can close the AdMob account, so a debug build never asks for them.
+const testing = Capacitor.DEBUG === true
+export const adId = testing ? config.testRewarded : config.rewarded
 
 // Rewarded ads in the Android app (Docs/android.md). One ad is kept ready so a
 // button opens it at once, and the reward counts only when AdMob says so.

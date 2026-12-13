@@ -57,6 +57,17 @@ describe('AdMob rewarded ads', () => {
     expect(admob.showRewardVideoAd).toHaveBeenCalled()
   })
 
+  it('asks for the real ad only in a release build', async () => {
+    const load = async (debug: boolean) => {
+      vi.resetModules()
+      const { Capacitor } = await import('@capacitor/core')
+      Capacitor.DEBUG = debug
+      return (await import('./admobAds')).adId
+    }
+    expect(await load(true)).toContain('ca-app-pub-3940256099942544/')
+    expect(await load(false)).toContain('ca-app-pub-9500589511943904/')
+  })
+
   it('asks for no ads without consent', async () => {
     admob.requestConsentInfo.mockResolvedValue({ status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false })
     admob.showConsentForm.mockResolvedValue({ status: 'REQUIRED', canRequestAds: false })
