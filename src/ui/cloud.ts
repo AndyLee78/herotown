@@ -23,6 +23,8 @@ export type CloudStatus = {
   verify: (email: string, code: string) => void
   google: () => void
   remove: () => void
+  deleteAccount: () => void
+  deleted: boolean
   signOut: () => void
   syncNow: () => void
   resolve: (keep: 'local' | 'cloud') => void
@@ -39,6 +41,7 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   const [conflict, setConflict] = useState<CloudConflict | null>(null)
   const [conflictOpen, setConflictOpen] = useState(true)
   const conflicted = useRef(false)
@@ -153,6 +156,27 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
     }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
   }, [onLoad, sync])
 
+  // Takes the player's data off the server, then forgets the sign-in here. The save on this device stays.
+  const erase = (work: (client: CloudBackend) => Promise<void>, done = () => {}) => {
+    const client = backend.current
+    if (!client || running.current) return
+    // Holds back an upload that would race the deletion.
+    running.current = true
+    setBusy(true)
+    void work(client).then(() => {
+      saveMeta({ deviceId: loadMeta().deviceId })
+      setEmail(null)
+      setSent(false)
+      setLastSyncAt(null)
+      setError(null)
+      setConflict(null)
+      done()
+    }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => {
+      running.current = false
+      setBusy(false)
+    })
+  }
+
   return {
     configured: config != null,
     email,
@@ -160,6 +184,7 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
     lastSyncAt,
     error,
     sent,
+    deleted,
     conflict,
     conflictOpen,
     showConflict: setConflictOpen,
@@ -192,18 +217,11 @@ export function useCloudSync(save: GameState | null, onLoad: (state: GameState) 
       })
     },
     // Deletes the cloud copy and signs out, so nothing uploads it again.
-    remove: () => {
-      const client = backend.current
-      if (!client) return
-      setBusy(true)
-      void client.remove().then(() => client.signOut()).then(() => {
-        saveMeta({ deviceId: loadMeta().deviceId })
-        setEmail(null)
-        setSent(false)
-        setLastSyncAt(null)
-        setError(null)
-      }).catch((failure) => setError(failure instanceof Error ? failure.message : 'failed')).finally(() => setBusy(false))
-    },
+    remove: () => erase(async (client) => {
+      await client.remove()
+      await client.signOut()
+    }),
+    deleteAccount: () => erase((client) => client.deleteAccount(), () => setDeleted(true)),
     signOut: () => {
       void backend.current?.signOut().then(() => {
         setEmail(null)

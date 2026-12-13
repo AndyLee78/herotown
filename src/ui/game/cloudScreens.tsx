@@ -12,7 +12,7 @@ function when(at: number, language: string): string {
 // Cloud save in the settings (Docs/cloud-save.md).
 export function CloudCard({ cloud }: { cloud: CloudStatus }) {
   const { t, i18n } = useTranslation()
-  const [removing, setRemoving] = useState(false)
+  const [removing, setRemoving] = useState<'save' | 'account' | null>(null)
   const [address, setAddress] = useState('')
   const [code, setCode] = useState('')
   if (!cloud.configured) {
@@ -21,6 +21,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
   if (!cloud.email) {
     return (
       <div className="card column cloud-card">
+        {cloud.deleted ? <span className="banner">{t('cloud.accountDeleted')}</span> : null}
         <span>{t('cloud.lead')}</span>
         {googleLogin ? (
           <>
@@ -62,14 +63,15 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
       <div className="row">
         <button type="button" className="btn small" disabled={cloud.busy || cloud.conflict != null} onClick={cloud.syncNow}>{t('cloud.syncNow')}</button>
         <button type="button" className="btn small" onClick={cloud.signOut}>{t('cloud.signOut')}</button>
-        <button type="button" className="btn small" disabled={cloud.busy} onClick={() => setRemoving(true)}>{t('cloud.remove')}</button>
+        <button type="button" className="btn small" disabled={cloud.busy} onClick={() => setRemoving('save')}>{t('cloud.remove')}</button>
+        <button type="button" className="btn small" disabled={cloud.busy} onClick={() => setRemoving('account')}>{t('cloud.deleteAccount')}</button>
       </div>
       {removing ? (
         <div className="column">
-          <span className="banner warn">{t('cloud.removeWarn')}</span>
+          <span className="banner warn">{t(removing === 'account' ? 'cloud.deleteAccountWarn' : 'cloud.removeWarn')}</span>
           <div className="row">
-            <button type="button" className="btn small" disabled={cloud.busy} onClick={() => { setRemoving(false); cloud.remove() }}>{t('cloud.removeConfirm')}</button>
-            <button type="button" className="btn small" onClick={() => setRemoving(false)}>{t('cloud.back')}</button>
+            <button type="button" className="btn small" disabled={cloud.busy} onClick={() => { setRemoving(null); if (removing === 'account') cloud.deleteAccount(); else cloud.remove() }}>{t(removing === 'account' ? 'cloud.deleteAccountConfirm' : 'cloud.removeConfirm')}</button>
+            <button type="button" className="btn small" onClick={() => setRemoving(null)}>{t('cloud.back')}</button>
           </div>
         </div>
       ) : null}

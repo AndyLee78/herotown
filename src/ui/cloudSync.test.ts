@@ -13,6 +13,7 @@ function fakeCloud() {
     signIn: async () => {},
     verify: async () => {},
     finish: async () => {},
+    deleteAccount: async () => { row = null },
     google: async () => {},
     remove: async () => { row = null },
     signOut: async () => {},

@@ -50,6 +50,14 @@ export async function supabaseBackend(url: string, anonKey: string): Promise<Clo
       const { error } = await client.from('saves').delete().eq('user_id', id)
       if (error) throw new Error(error.message)
     },
+    // The database function removes only the caller's own account (Docs/cloud-save.md).
+    async deleteAccount() {
+      await userId()
+      const { error } = await client.rpc('delete_account')
+      if (error) throw new Error(error.message)
+      // The account is gone, so only this device has anything left to forget.
+      await client.auth.signOut({ scope: 'local' })
+    },
     async signOut() {
       await client.auth.signOut()
     },

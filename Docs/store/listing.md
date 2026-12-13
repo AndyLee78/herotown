@@ -105,6 +105,7 @@ The game saves on your device. If you like, sign in to keep a cloud save and con
 - 앱 또는 게임: **게임** / 카테고리: **롤플레잉** (다른 후보: 시뮬레이션)
 - 무료. 무료로 출시하면 유료로 바꿀 수 없다.
 - 연락처 이메일: 스토어에 **공개된다**. 개인 메일 대신 게임용 메일을 쓰는 편이 좋다.
+- 계정 삭제 URL: `https://andylee78.github.io/herotown/delete-account.html`
 - 개인정보처리방침: `https://andylee78.github.io/herotown/privacy.html`
 
 ## 앱 콘텐츠 설문 답안 (초안)
@@ -145,5 +146,5 @@ AdMob 항목은 [구글의 공개 안내](https://developers.google.com/admob/an
 
 ## 출시 전에 남은 일
 
-- **계정 삭제**: 앱에서 계정을 만들 수 있으면 앱 안의 계정 삭제 기능과 웹 삭제 요청 주소가 **둘 다** 있어야 한다([구글 안내](https://support.google.com/googleplay/android-developer/answer/13327111)). 지금은 클라우드 세이브만 앱에서 지울 수 있고, 계정 삭제는 GitHub 문의로만 받는다.
+- **계정 삭제**: 앱 안 기능과 웹 주소가 둘 다 있어야 한다([구글 안내](https://support.google.com/googleplay/android-developer/answer/13327111)). 만들었다(2026-12-13). 콘솔의 계정 삭제 URL: `https://andylee78.github.io/herotown/delete-account.html`. 세이브만 지우는 방법도 같은 페이지에 있다.
 - **비공개 테스트**: 2023년 11월 13일 뒤에 만든 개인 개발자 계정은 12명 이상이 14일 동안 계속 참여해야 정식 출시를 신청할 수 있다([구글 안내](https://support.google.com/googleplay/android-developer/answer/14151465)).

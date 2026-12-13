@@ -19,6 +19,8 @@ export type CloudBackend = {
   // Signs in with the code a sign-in page handed back to the app.
   finish(code: string): Promise<void>
   remove(): Promise<void>
+  // Deletes the sign-in account; its save goes with it.
+  deleteAccount(): Promise<void>
   signOut(): Promise<void>
   head(): Promise<CloudHead | null>
   pull(): Promise<{ text: string; head: CloudHead } | null>

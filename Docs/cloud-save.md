@@ -67,7 +67,22 @@ create policy "own save: delete" on public.saves for delete using (auth.uid() = 
 ## 개인정보처리방침과 삭제
 
 - `public/privacy.html` → `https://andylee78.github.io/herotown/privacy.html`. Google OAuth 앱 게시에 필요한 개인정보처리방침 URL이다. 홈페이지 URL은 `https://andylee78.github.io/herotown/`.
-- 설정 → 클라우드 저장 → "클라우드 세이브 삭제": 클라우드 세이브를 지우고 로그아웃한다(이 기기 세이브는 남는다). 로그인 계정 자체의 삭제는 GitHub 이슈로 요청받아 Supabase → Authentication → Users에서 지운다.
+- 설정 → 클라우드 저장 → "클라우드 세이브 삭제": 클라우드 세이브를 지우고 로그아웃한다(이 기기 세이브는 남는다).
+- 설정 → 클라우드 저장 → "계정 삭제"(2026-12-13): 로그인 계정과 클라우드 세이브를 함께 지운다(`saves`는 `on delete cascade`). 아래 함수를 SQL Editor에서 한 번 실행해야 된다. 함수는 부른 사람 자신의 계정만 지운다.
+- 웹 안내 주소(플레이 콘솔의 계정 삭제 URL): `https://andylee78.github.io/herotown/delete-account.html`. 로그인할 수 없는 사람은 GitHub 이슈로 요청받아 Supabase → Authentication → Users에서 지운다.
+
+```sql
+create or replace function public.delete_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;
+```
 
 ## 코드
 

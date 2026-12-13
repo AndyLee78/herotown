@@ -31,8 +31,8 @@ export default defineConfig({
         importScripts: ['notification-worker.js'],
         globPatterns: ['**/*.{js,css,html,svg,woff2,png,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        // The privacy policy is its own page, not the game (Docs/cloud-save.md).
-        navigateFallbackDenylist: [/privacy\.html$/],
+        // The privacy policy and account deletion are their own pages, not the game (Docs/cloud-save.md).
+        navigateFallbackDenylist: [/privacy\.html$/, /delete-account\.html$/],
       },
     }),
   ],
