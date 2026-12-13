@@ -1,3 +1,4 @@
+import { inApp } from '../nativeApp'
 import { xpToNext } from '../../core/hero'
 import { layoutRules } from '../../core/layout'
 import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
@@ -1557,6 +1558,24 @@ export function Report({ report, save }: { report: DungeonReport | null; save?: 
   )
 }
 
+// In the app, where the law asks for it: change the ad consent again (Docs/android.md).
+function AdPrivacy() {
+  const { t } = useTranslation()
+  const [needed, setNeeded] = useState(false)
+  useEffect(() => {
+    if (inApp) void import('../admobAds').then(({ adPrivacyNeeded }) => adPrivacyNeeded()).then(setNeeded)
+  }, [])
+  if (!needed) return null
+  return (
+    <>
+      <h3 className="section-title">{t('adPrivacy.title')}</h3>
+      <div className="row">
+        <button type="button" className="btn" onClick={() => void import('../admobAds').then(({ openAdPrivacy }) => openAdPrivacy())}>{t('adPrivacy.open')}</button>
+      </div>
+    </>
+  )
+}
+
 export function Settings({
   save,
   notifications,
@@ -1651,6 +1670,7 @@ export function Settings({
         <button type="button" className={sound.background ? 'btn small' : 'btn small gold'} onClick={() => { const next = { ...sound, background: false }; setSound(next); saveSoundPrefs(next) }}>{t('chatter.off')}</button>
       </div>
       <p className="muted">{t('sound.backgroundHint')}</p>
+      <AdPrivacy />
       <h3 className="section-title">{t('notifications.title')}</h3>
       <label className="field">
         <span>{t('notifications.enable')}</span>

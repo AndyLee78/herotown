@@ -1,4 +1,5 @@
 {
+  "adPrivacy": {"title": "Ad privacy", "open": "Open settings"},
   "prepList": {
     "title": "Readiness",
     "score": "Ready {{done}}/{{total}}",
@@ -657,6 +658,8 @@
     "challengeRule": "The party does not meet the challenge's rule.",
     "mockLocked": "You can only rehearse a boss you have met.",
     "adLimit": "You’ve used today’s ad rewards.",
+    "adUnavailable": "No ad is ready right now. Try again in a little while.",
+    "adSkipped": "Watch the ad to the end to get the reward.",
     "adUsed": "You’ve already claimed this ad reward.",
     "wornParty": "A wounded hero is in the party. Leaving now is riskier.",
     "fallenInParty": "A fallen hero is in the party. They stay behind and the rest set out.",

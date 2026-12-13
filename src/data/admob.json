@@ -1,0 +1,6 @@
+{
+  "_note": "Ids from the AdMob console (they ship inside the app, so they are not secret). While testing is true the app only asks for Google's test ad. The app id also lives in android/app/src/main/res/values/strings.xml (Docs/android.md).",
+  "testing": true,
+  "testRewarded": "ca-app-pub-3940256099942544/5224354917",
+  "rewarded": ""
+}

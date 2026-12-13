@@ -7,11 +7,18 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "android:sync": "npm run build && cap sync android",
     "simulate": "npx vite-node tools/print-balance.ts",
     "sim:generations": "npx tsx tools/generations.ts",
     "sync:rules": "node tools/sync-rules.mjs"
   },
   "dependencies": {
+    "@capacitor-community/admob": "9.0.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2",
     "@supabase/supabase-js": "2.119.0",
     "i18next": "^27.2.2",
     "lucide-react": "^1.77.0",
@@ -21,6 +28,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

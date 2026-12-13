@@ -1,0 +1,49 @@
+# 안드로이드 앱과 애드몹 광고 (2026-12-13)
+
+웹 게임을 Capacitor 9로 감싼 안드로이드 앱이다. 게임 코드는 하나이고, 앱에서만 다른 것은 `src/ui/nativeApp.ts`와 `src/ui/admobAds.ts`에 있다.
+
+## 광고
+
+- 앱: 애드몹 보상형 광고. 광고 하나를 미리 받아 두고, 버튼을 누르면 바로 튼다. 애드몹이 "보상"을 알렸을 때만, 광고가 닫힌 뒤 보상을 준다.
+- 끝까지 안 봤거나 광고가 없으면(오프라인 포함) 안내 문구만 나오고 하루 횟수는 줄지 않는다.
+- 동의(UMP)가 필요한 지역은 광고 전에 동의 창이 뜬다. 그 지역에서는 설정에 "광고 개인정보 설정"이 보인다. 동의 창 문구는 애드몹 콘솔의 "개인 정보 보호 및 메시지"에서 만들어야 한다.
+- 광고 등급은 전체 이용가(`MaxAdContentRating.General`).
+- 웹: 아직 가짜 광고(1초 뒤 보상)다.
+
+## 지금은 시험 광고
+
+`src/data/admob.json`의 `testing`이 `true`라서 구글 시험 광고만 나온다(수익 없음). **자기 앱의 진짜 광고를 직접 누르면 애드몹 계정이 정지될 수 있으니**, 개발 중에는 켜 둔다.
+
+진짜 광고로 바꾸기:
+
+1. 애드몹 콘솔 → 앱 추가(Android) → **앱 ID**(`~`가 들어 있다).
+2. 그 앱에 광고 단위 추가 → **보상형** → **광고 단위 ID**(`/`가 들어 있다). 보상 수량·이름은 게임이 쓰지 않으니 기본값이면 된다.
+3. 앱 ID → `android/app/src/main/res/values/strings.xml`의 `admob_app_id`.
+4. 광고 단위 ID → `src/data/admob.json`의 `rewarded`, `testing`을 `false`로.
+
+두 ID는 앱 파일 안에 그대로 들어가는 값이라 비밀이 아니다.
+
+## 빌드
+
+- Android Studio(`D:\Android Studio`)로 `android` 폴더를 열거나, 명령으로:
+  - `npm run android:sync` — 웹 빌드를 앱에 복사
+  - `android` 폴더에서 `JAVA_HOME`을 Android Studio의 `jbr`로 두고 `gradlew assembleDebug`(시험용 APK), `gradlew bundleRelease`(스토어용 AAB)
+- 앱 이름(패키지): `io.github.andylee78.herotown`. **스토어에 한 번 올리면 바꿀 수 없다.**
+- 서명 키: 개발자가 직접 만들어 저장소 밖에 두고, `android/keystore.properties`(git 제외)에 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`를 적는다. 키를 잃으면 업데이트가 막히니 따로 백업한다.
+- 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
+- 아이콘·시작 화면: `node tools/render-pwa-icons.mjs`.
+
+## 웹과 다른 점
+
+- 뒤로 가기: 맨 위 창을 닫고, 마을에서는 앱을 내린다.
+- 세이브 내보내기: 파일 내려받기 대신 공유 창.
+- 세이브는 웹과 따로다. 클라우드 저장(메일 코드 로그인)이나 내보내기·가져오기로 옮긴다.
+- 기기 알림은 아직 앱에서 안 된다(웹 알림은 웹뷰에서 지원하지 않음).
+- 앱 안에서는 서비스 워커를 쓰지 않는다. 업데이트는 스토어로 한다.
+
+## 출시 전에 할 일
+
+- 애드몹 앱·광고 단위 만들기, ID 넣기. 스토어에 나온 뒤 애드몹에서 앱과 스토어를 연결한다.
+- 플레이 콘솔: 앱 만들기, 개인정보처리방침 `https://andylee78.github.io/herotown/privacy.html`, 데이터 보안(광고 ID·기기 정보는 AdMob이 수집), "광고 포함", 대상 연령, 콘텐츠 등급.
+- 아이가 대상 연령에 들어가면 가족 정책을 따라야 하고 광고 설정(`tagForChildDirectedTreatment`)도 바꿔야 한다.
+- 애드몹의 app-ads.txt는 스토어에 적은 개발자 웹사이트의 맨 위 주소에 둔다. `andylee78.github.io/app-ads.txt`라면 `andylee78.github.io` 저장소가 따로 있어야 한다.

@@ -38,6 +38,7 @@ import {
   ultimatesOf,
 } from '../core'
 import { rewardedAds } from './ads'
+import { inApp, shareSave, useBackButton } from './nativeApp'
 import { addGameOffset, gameNow, offsetSteps, resetGameOffset } from './clock'
 import { josa } from './josa'
 import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens'
@@ -243,13 +244,16 @@ export function App() {
   const pendingPreset = useRef('p1')
   const lastReturn = useRef<number | null>(null)
 
+  useBackButton()
+
   useEffect(() => {
     document.title = t('app.title')
     document.documentElement.lang = i18n.language
   }, [i18n.language, t])
 
   useEffect(() => {
-    if (!import.meta.env.PROD) {
+    // The app updates through the store, so it needs no service worker.
+    if (!import.meta.env.PROD || inApp) {
       return
     }
     updateSw.current = registerSW({ onNeedRefresh: () => setUpdateReady(true) })
@@ -615,6 +619,8 @@ export function App() {
       setAdBusy(false)
       if (result === 'rewarded') {
         apply({ type: 'adReward', placement, now: gameNow(), ...(heroId ? { heroId } : {}), ...(heroIds ? { heroIds } : {}), ...(presetId ? { presetId } : {}) })
+      } else {
+        pushToast(t(result === 'skipped' ? 'result.adSkipped' : 'result.adUnavailable'))
       }
     })
   }
@@ -1163,6 +1169,10 @@ function Hud({ save, onOpen, onIdle, onMini, onPlace, placeTip, onPlaceTip }: { 
 }
 
 function downloadSave(contents: string) {
+  if (inApp) {
+    shareSave(contents)
+    return
+  }
   const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url

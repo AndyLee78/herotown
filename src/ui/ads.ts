@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'
+
 export type AdPlacement = 'absence' | 'construction' | 'temple' | 'training' | 'inn' | 'tavern' | 'spring'
 export type AdResult = 'rewarded' | 'skipped' | 'unavailable'
 
@@ -16,4 +18,18 @@ export class FakeAds implements RewardedAds {
   }
 }
 
-export const rewardedAds: RewardedAds = new FakeAds()
+// The AdMob code loads only inside the Android app (Docs/android.md).
+class AppAds implements RewardedAds {
+  private readonly ads = import('./admobAds').then(({ AdMobAds }) => {
+    const ads = new AdMobAds()
+    ads.preload()
+    return ads
+  })
+
+  showRewarded(placement: AdPlacement): Promise<AdResult> {
+    return this.ads.then((ads) => ads.showRewarded(placement)).catch(() => 'unavailable' as const)
+  }
+}
+
+// The web game still gives the reward after a short wait: no web ad network yet.
+export const rewardedAds: RewardedAds = Capacitor.isNativePlatform() ? new AppAds() : new FakeAds()

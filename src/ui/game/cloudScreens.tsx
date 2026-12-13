@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CloudStatus } from '../cloud'
 import { codeLogin, googleLogin, type SaveSummary } from '../cloudSync'
+import { privacyUrl } from '../nativeApp'
 import { Window } from './kit'
 
 function when(at: number, language: string): string {
@@ -42,7 +43,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
             {t('cloud.signIn')}
           </button>
         </div>
-        <a className="muted" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
+        <a className="muted" href={privacyUrl} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
         {cloud.error ? <span className="muted">{/rate limit/i.test(cloud.error) ? t('cloud.rateLimit') : t('cloud.error', { message: cloud.error })}</span> : null}
       </div>
     )
@@ -73,7 +74,7 @@ export function CloudCard({ cloud }: { cloud: CloudStatus }) {
         </div>
       ) : null}
       <span className="muted">{t('cloud.auto')}</span>
-      <a className="muted" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
+      <a className="muted" href={privacyUrl} target="_blank" rel="noreferrer">{t('cloud.privacy')}</a>
     </div>
   )
 }
