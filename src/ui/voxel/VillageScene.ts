@@ -55,6 +55,7 @@ import {
   buildTerrain,
   buildWilds,
   buildDecor,
+  followLot,
   buildToastTable,
   buildTownDecor,
   roadRoute,
@@ -473,9 +474,14 @@ export class VillageScene {
     const key = JSON.stringify([layout.buildings, layout.lodges, layout.land, layout.estates, standingScenery(layout).map((item) => [item.x, item.z])])
     if (key === this.layoutKey) return
     this.layoutKey = key
+    const before = Object.fromEntries(Object.entries(LOTS).map(([id, lot]) => [id, { ...lot }])) as typeof LOTS
     applyLayout(layout)
     this.syncLand()
     this.obstacleList = villageObstacles({ festival: this.festivalKind })
+    this.followBuildings(before)
+    // Statues and heirlooms stand round the hall of fame.
+    this.statuesKey = ''
+    this.shrineKey = ''
     // What the town put up by itself makes way for the buildings.
     this.setTownDecor(this.townLevel)
     this.monumentsKey = ''
@@ -501,6 +507,48 @@ export class VillageScene {
       this.scene.remove(old.group)
       disposeTree(old.group)
       this.lodges.delete(id)
+    }
+  }
+
+  // Whoever is busy at a building goes with it when it is moved or turned
+  // (2026-12-13): they were placed once, when they began. Anyone idling where
+  // a building now stands steps aside.
+  private followBuildings(before: typeof LOTS) {
+    for (const walker of this.walkers.values()) {
+      const toasting = walker.state === 'toast' || walker.state === 'toastWalk'
+      const at: BuildingId | null =
+        walker.state === 'drill' ? (walker.soaking ? 'spring' : 'training')
+        : toasting ? 'tavern'
+        : walker.state === 'vow' || walker.state === 'promote' ? 'fountain'
+        : walker.kind === 'visitor' ? 'inn'
+        : null
+      const was = at && before[at]
+      const now = at && LOTS[at]
+      if (was && now && (was.x !== now.x || was.z !== now.z || (was.rot ?? 0) !== (now.rot ?? 0))) {
+        // A route's last point is where they were really going.
+        const last = walker.route.at(-1)
+        const goal = followLot(was, now, last ? { x: last[0], z: last[1] } : walker.target)
+        walker.route = []
+        walker.target.set(goal.x, 0, goal.z)
+        // Still on the way there: walk on to the new spot instead.
+        if (walker.state === 'toastWalk' || walker.state === 'promote') {
+          this.ensureWalkTarget(walker)
+        } else {
+          const spot = followLot(was, now, walker.root.position)
+          walker.root.position.set(spot.x, 0, spot.z)
+          walker.root.rotation.y += spot.turn
+        }
+      }
+      if (walker.state === 'idle') pushOffObstacles(walker.root.position, this.obstacleList)
+    }
+    if (this.toastTable) {
+      const table = tavernTableSpot()
+      this.toastCenter.set(table.x, 0, table.z)
+      this.toastTable.position.set(table.x, 0, table.z)
+    }
+    if (this.merchantState === 'arrive') {
+      const park = merchantPark()
+      this.merchantTarget.set(park.x, 0, park.z)
     }
   }
 
@@ -986,7 +1034,7 @@ export class VillageScene {
       const angle = (index / 8) * Math.PI * 2
       const radius = 1.6 + (index % 3) * 0.35
       walker.state = 'promote'
-      walker.target.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius)
+      walker.target.set(PARK.x + Math.cos(angle) * radius, 0, PARK.z + Math.sin(angle) * radius)
       this.ensureWalkTarget(walker)
       walker.timer = 4.8
       walker.root.visible = true
@@ -2013,7 +2061,6 @@ export class VillageScene {
 
   // Heroes in training stand by the scarecrow and keep swinging.
   private syncDrills(drills: Set<string>, baths: Set<string>) {
-    const pad = trainingPad()
     const pool = springSeats([...this.walkers.values()].filter((walker) => walker.kind === 'roster' && baths.has(walker.id) && !drills.has(walker.id)).length)
     // Busy elsewhere in a scene of its own: left alone until it is over.
     const held = new Set<Walker['state']>(['gone', 'leave', 'gather', 'pack', 'toast', 'toastWalk', 'promote'])
@@ -2050,7 +2097,8 @@ export class VillageScene {
           // A little smaller in the water so a full pool of ten still has gaps.
           walker.root.scale.setScalar(SOAK_SCALE)
         } else {
-          walker.target.set(pad.x + (slot % 2) * 0.55, 0, pad.z + Math.floor(slot / 2) * 0.55)
+          const pad = trainingPad(slot)
+          walker.target.set(pad.x, 0, pad.z)
           walker.root.position.copy(walker.target)
           walker.root.rotation.y = Math.atan2(pad.faceX - pad.x, pad.faceZ - pad.z)
           slot += 1

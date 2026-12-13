@@ -177,6 +177,14 @@ export function lotPoint(lot: Lot, lx: number, lz: number): { x: number; z: numb
   }
 }
 
+// Where a point beside a lot goes when the lot is moved or turned, and how far
+// whoever stands there turns: heroes busy at a building go with it (2026-12-13).
+export function followLot(before: Lot, after: Lot, point: { x: number; z: number }): { x: number; z: number; turn: number } {
+  const quarters = (((after.rot ?? 0) - (before.rot ?? 0) + 4) % 4) as Rot
+  const moved = lotPoint({ ...after, rot: quarters }, point.x - before.x, point.z - before.z)
+  return { ...moved, turn: (-quarters * Math.PI) / 2 }
+}
+
 // An area beside a lot, given door-south like lotPoint.
 function lotArea(lot: Lot, minX: number, maxX: number, minZ: number, maxZ: number): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const a = lotPoint(lot, minX, minZ)
@@ -252,10 +260,10 @@ export function roadRoute(grid: Set<string>, from: { x: number; z: number }, to:
   return points
 }
 
-// Where a drilling hero stands to hit the scarecrow.
-export function trainingPad(): { x: number; z: number; faceX: number; faceZ: number } {
+// Where a drilling hero stands to hit the scarecrow: two abreast, then the next row.
+export function trainingPad(slot = 0): { x: number; z: number; faceX: number; faceZ: number } {
   const lot = LOTS.training
-  const stand = lotPoint(lot, -0.35, 0.55)
+  const stand = lotPoint(lot, -0.35 + (slot % 2) * 0.55, 0.55 + Math.floor(slot / 2) * 0.55)
   const face = lotPoint(lot, 0.55, -0.35)
   return { x: stand.x, z: stand.z, faceX: face.x, faceZ: face.z }
 }
@@ -2364,14 +2372,14 @@ export function legendStatuePads(level: number): { x: number; z: number }[] {
 export function shrinePedestals(count: number): { x: number; z: number }[] {
   const lot = LOTS.legends
   const spots: { x: number; z: number }[] = [
-    { x: lot.x - 1.35, z: lot.z + 0.2 },
-    { x: lot.x + 1.35, z: lot.z + 0.2 },
-    { x: lot.x - 1.35, z: lot.z - 0.55 },
-    { x: lot.x + 1.35, z: lot.z - 0.55 },
-    { x: lot.x - 0.55, z: lot.z - lot.d / 2 - 0.35 },
-    { x: lot.x + 0.55, z: lot.z - lot.d / 2 - 0.35 },
-    { x: lot.x - 1.55, z: lot.z + 0.85 },
-    { x: lot.x + 1.55, z: lot.z + 0.85 },
+    lotPoint(lot, -1.35, 0.2),
+    lotPoint(lot, 1.35, 0.2),
+    lotPoint(lot, -1.35, -0.55),
+    lotPoint(lot, 1.35, -0.55),
+    lotPoint(lot, -0.55, -lot.d / 2 - 0.35),
+    lotPoint(lot, 0.55, -lot.d / 2 - 0.35),
+    lotPoint(lot, -1.55, 0.85),
+    lotPoint(lot, 1.55, 0.85),
   ]
   return spots.slice(0, Math.max(0, count))
 }
