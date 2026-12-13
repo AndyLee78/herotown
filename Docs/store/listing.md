@@ -199,3 +199,4 @@ AdMob 항목은 [구글의 공개 안내](https://developers.google.com/admob/an
 - `translations.txt`: 콘솔의 "AI로 번역 가져오기"에 올리는 파일. 위의 세 언어 글과 같아야 하니, 글을 고치면 함께 고친다.
 - `en/promo.mp4`, `ko/promo.mp4`, `ja/promo.mp4`: 홍보 동영상(1920×1080, 29초). 게임 화면만 썼고, 음악은 이 게임용으로 직접 만든 것이다. git에는 넣지 않는다.
 - 스토어에는 파일이 아니라 YouTube 주소를 넣는다. 공개 또는 일부 공개, 연령 제한 없음, 퍼가기 허용, 수익 창출(광고) 끔.
+- `en/promo.srt`, `ko/promo.srt`, `ja/promo.srt`: YouTube 자막 파일. 영어 영상 하나만 올릴 때 한국어와 일본어를 자막으로 더한다.
