@@ -40,6 +40,7 @@ import {
 import { rewardedAds } from './ads'
 import { inApp, shareSave, useBackButton } from './nativeApp'
 import { addGameOffset, gameNow, offsetSteps, resetGameOffset } from './clock'
+import { setLanguage } from './i18n'
 import { josa } from './josa'
 import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens'
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
@@ -956,8 +957,7 @@ export function App() {
                 }
               }}
               onLanguage={(lng) => {
-                void i18n.changeLanguage(lng)
-                localStorage.setItem('locale', lng)
+                void setLanguage(lng).then(() => localStorage.setItem('locale', lng)).catch(() => {})
               }}
               onExport={() => downloadSave(exportSave(save))}
               onImport={(text) => {

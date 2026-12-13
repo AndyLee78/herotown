@@ -25,7 +25,7 @@ function Line({ speaker, hero, text }: { speaker: string; hero?: Hero; text: str
 
 function useNames() {
   const { i18n } = useTranslation()
-  return (heroes: Hero[]) => heroes.slice(0, 3).map((hero) => hero.nickname ?? hero.name).join(i18n.language.startsWith('ko') ? '·' : ', ')
+  return (heroes: Hero[]) => heroes.slice(0, 3).map((hero) => hero.nickname ?? hero.name).join(i18n.language === 'ko' ? '·' : i18n.language === 'ja' ? '、' : ', ')
 }
 
 // The lines of one beat, for the window and the archive alike.

@@ -6,7 +6,7 @@ import { privacyUrl } from '../nativeApp'
 import { Window } from './kit'
 
 function when(at: number, language: string): string {
-  return new Date(at).toLocaleString(language.startsWith('ko') ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(at).toLocaleString(language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 // Cloud save in the settings (Docs/cloud-save.md).

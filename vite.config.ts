@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       devOptions: { enabled: false },
-      includeAssets: ['favicon.svg', 'fonts/Jua-Regular.woff2', 'icons/*.png'],
+      includeAssets: ['favicon.svg', 'fonts/*.woff2', 'icons/*.png'],
       manifest: {
         name: '영웅의 마을',
         short_name: '영웅의 마을',

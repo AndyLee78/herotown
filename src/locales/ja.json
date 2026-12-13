@@ -1,0 +1,5663 @@
+{
+  "adPrivacy": {
+    "title": "広告のプライバシー設定",
+    "open": "設定を開く"
+  },
+  "prepList": {
+    "title": "準備度",
+    "score": "準備 {{done}}/{{total}}",
+    "item": {
+      "potential": "レベル上限(潜在力)",
+      "ordeals": "血統の試練の対策",
+      "level": "パーティレベル",
+      "roles": "タンクとヒーラー",
+      "gear": "{{grade}}等級の装備",
+      "threats": "判明した脅威への備え",
+      "potion": "回復薬"
+    },
+    "progress": {
+      "potential": "推奨レベルに届く英雄 {{have}}/{{need}}",
+      "ordeals": "{{have}}/{{need}}",
+      "level": "平均 Lv {{have}} / 推奨 {{need}}",
+      "roles": "{{have}}/{{need}}",
+      "gear": "装備済みの英雄 {{have}}/{{need}}",
+      "threats": "{{have}}/{{need}}",
+      "potion": "{{have}}個を携帯"
+    },
+    "go": {
+      "houses": "家門",
+      "training": "訓練所",
+      "editor": "パーティ編成",
+      "smith": "鍛冶屋",
+      "scout": "偵察報告",
+      "alchemy": "錬金術"
+    }
+  },
+  "vaultSource": {
+    "weekday": "{{name}}: 曜日ダンジョン({{days}})",
+    "abyss": "{{name}}: 深淵",
+    "raid": "{{name}}: レイド",
+    "squad": "{{name}}: 今週の作戦・侵攻防衛",
+    "event": "{{name}}: 季節イベント",
+    "opens": "村Lv{{level}}から",
+    "makes": "この精髄で作れるもの",
+    "recipe": "{{item}}({{stat}} {{value}}、現在の最高 {{best}})",
+    "building": "{{building}} Lv{{level}}",
+    "attack": "攻撃",
+    "defense": "防御",
+    "needSmith": "鍛冶屋Lv{{level}}が必要(村Lv{{town}})",
+    "needTown": "村Lv{{level}}から"
+  },
+  "vault": {
+    "token": "イベントの証",
+    "scale": "竜の鱗",
+    "crown": "リッチの冠",
+    "core": "巨神の核",
+    "valor": "武勇の勲章",
+    "flame": "火炎の精髄",
+    "frost": "霜の精髄",
+    "light": "光の精髄",
+    "abyss": "深淵石",
+    "lethe": "忘却の花"
+  },
+  "event": {
+    "title": "季節イベント",
+    "shop": "イベント商店",
+    "stock": "在庫 {{left}}/{{stock}}",
+    "owned": "所持",
+    "pick": "好きな属性の精髄 {{count}}個"
+  },
+  "monument": {
+    "title": "記念碑",
+    "statue": "英雄の像",
+    "lighthouse": "大灯台",
+    "walls": "城壁と物見櫓",
+    "arch": "凱旋門",
+    "stage": "{{stage}}/{{max}}段階",
+    "current": "現在 · {{effect}}",
+    "next": "次 · {{effect}}",
+    "raise": "建てる",
+    "statueEffect": "遠征・訓練の経験値 +{{value}}%",
+    "lighthouseEffect": "訪問者の潜在力 +{{value}} · 商人の品 +{{offers}}",
+    "wallsEffect": "侵攻する敵の強さ −{{value}}% · 敗北時の損失 −{{loss}}%",
+    "archEffect": "遠征のゴールド・名声 +{{value}}%"
+  },
+  "prosperity": {
+    "rank": "繁栄 {{rank}}/{{max}}等級",
+    "bonus": "遠征のゴールド・名声 +{{percent}}%",
+    "next": "次は繁栄{{rank}}等級",
+    "action": "繁栄",
+    "max": "最高の繁栄等級"
+  },
+  "lateSmith": {
+    "progress": "強化 +{{current}} / +{{max}}",
+    "chance": "成功率 {{chance}}%",
+    "enhance": "+{{level}} 強化",
+    "option": "オプション変更 · {{option}}"
+  },
+  "raid": {
+    "tier": "{{tier}}段階",
+    "unlocked": "{{tier}}段階が解放された！",
+    "reset": "月曜日に交代 · 残り{{time}}",
+    "guard": "攻略の手がかり · 護衛 {{names}}",
+    "hp": "残りHP {{hp}}/{{max}}",
+    "full": "HP満タン",
+    "killed": "今週撃破済み",
+    "onReturn": "今回の遠征で与えたダメージは、パーティの帰還時にボスへ反映される。レイドで倒れた英雄は死なず、重傷で帰ってくる。"
+  },
+  "invasion": {
+    "leaderTest": "略奪隊長の試験: {{tests}}。備えのあるパーティを配置しよう。",
+    "twoFronts": "敵が二つの門に分かれて攻めてくる。門ごとに守りが必要だ。",
+    "east": "東門 · ",
+    "south": "南門 · ",
+    "atEast": "東門を担当",
+    "atSouth": "南門を担当",
+    "southFallback": "決めなければ、村に残った強い英雄が守る。",
+    "fronts": "東 {{east}} · 南 {{south}}",
+    "held": "防衛",
+    "broken": "突破された",
+    "title": "村への侵攻",
+    "next": "次の侵攻まで {{time}}",
+    "warning": "侵攻が迫っている！",
+    "defenders": "防衛パーティ {{used}}/{{max}}",
+    "home": "村で防衛可能 {{ready}}/{{total}}人",
+    "fallback": "村にいる強い英雄5人が守る。",
+    "won": "前回の防衛成功 · {{waves}}/{{total}}波",
+    "lost": "前回の防衛失敗 · {{waves}}/{{total}}波",
+    "materialLoss": "素材を{{percent}}%失った(素材ごとに端数切り捨て)"
+  },
+  "special": {
+    "resetShort": "リセットまで {{time}}",
+    "resetDaily": "毎日0時に回数が回復 · 残り{{time}}",
+    "resetSeason": "季節が変わると回数と商店の在庫が回復 · 残り{{time}}(証はそのまま)",
+    "resetWeekly": "毎週月曜0時に新しい作戦に変わる · 残り{{time}}",
+    "days": "{{days}}日 {{time}}",
+    "title": "特殊ダンジョン",
+    "weekday": "曜日ダンジョン",
+    "today": "今日 · {{element}}",
+    "choice": "3種の精髄から選択",
+    "attempts": "残り回数 {{left}}/{{total}}",
+    "carried": "繰越 +{{count}}",
+    "carryHint": "使わなかった回数は翌日に繰り越される(最大{{max}}回まで)。",
+    "unlock": "村Lv{{level}}で解放",
+    "best": "最高 {{floor}}階",
+    "checkpoint": "チェックポイント {{floor}}階",
+    "floor": "{{floor}}階",
+    "newBest": "最高記録更新 · {{floor}}階",
+    "vault": "金庫",
+    "kind": {
+      "weekday": {
+        "name": "曜日ダンジョン",
+        "aim": "毎日変わる属性 · 精髄を集めて建物と装備の素材に"
+      },
+      "abyss": {
+        "name": "深淵",
+        "aim": "果てしなく続く階層 · 深淵石を集めて建設と村の昇格に"
+      },
+      "event": {
+        "name": "季節イベント",
+        "aim": "季節ごとに変わるダンジョン · 証をイベント商店で交換"
+      },
+      "squad": {
+        "name": "今週の作戦",
+        "aim": "複数パーティの合同遠征と条件付きの挑戦 · 武勇の勲章"
+      },
+      "todo": "残りの作戦 {{count}}件",
+      "locked": "まだなし"
+    }
+  },
+  "legends": {
+    "about": "伝説となった英雄を称える場所。伝説が一人増えるごとにその家門に生まれる子の潜在力が上がり、伝説を先祖に持つ英雄は戦闘で攻撃力が上がる(先祖の加護)。受け継いだ遺品を展示すれば、村の英雄たちの士気も上がる。",
+    "howTitle": "伝説になるには",
+    "howQualify": "レベル{{level}}以上になるか、{{dungeons}}のような高難度ダンジョンをクリアした英雄は、伝説の資格を得る。",
+    "howEnter": "資格を得た英雄が世を去ると(戦死でも老衰でも)、殿堂に名が刻まれる。",
+    "howRetire": "殿堂があれば、資格を得た英雄は引退しても「生ける伝説」として名を連ねる。無理に失う必要はない。",
+    "howGains": "先祖の加護は、父母・祖父母・曾祖父母に伝説がいる英雄が受ける。家門を継いでいくほど役に立つ。",
+    "howHeirloom": "遺品とは、世を去った英雄が残した装備、または引退した英雄が倉庫に納めた装備のこと。",
+    "qualified": "現在、伝説の資格を持つ英雄: {{names}}",
+    "noneQualified": "まだ伝説の資格を得た英雄はいない。",
+    "level": "殿堂レベル",
+    "potential": "伝説ごとの潜在力",
+    "cap": "潜在力の上限",
+    "attack": "加護の攻撃",
+    "slots": "展示枠",
+    "unbuilt": "なし",
+    "living": "生ける伝説",
+    "familyBonus": "子の潜在力 +{{bonus}}",
+    "blessing": "先祖の加護 +{{percent}}%",
+    "display": "遺品の展示 {{used}}/{{slots}}",
+    "displayHint": "初めて展示すると名声 +{{fame}}。展示1つごとに士気の基準 +{{morale}}(現在 +{{current}})。",
+    "noDisplay": "展示中の遺品はない。",
+    "spare": "倉庫の遺品",
+    "noSpare": "倉庫に遺品はない。",
+    "place": "展示する",
+    "withdraw": "取り出す"
+  },
+  "tavern": {
+    "party": {
+      "title": "パーティの宴席 · 意気投合",
+      "hint": "パーティ全員で飲むと、次の遠征{{trips}}回の間、攻撃・防御 +{{power}}%。もう一度開くと回数が満タンに戻る(重複なし)。",
+      "fired": "意気投合 {{trips}}回",
+      "busy": "手の離せないメンバーがいて、今は開けない。",
+      "chosen": "パーティ{{number}}の全員で飲む。"
+    },
+    "match": {
+      "title": "お似合いの二人",
+      "hint": "子をもうければ強い子が生まれやすい、未婚同士の組み合わせ。",
+      "gift": "才能 {{chance}}%",
+      "affinity": "好感度 {{value}}",
+      "pick": "この二人で宴席"
+    },
+    "comfort": {
+      "mark": "傷心 · 慰めの一杯が効く"
+    },
+    "nightFired": "パーティ{{number}}が意気投合！次の遠征{{trips}}回の間、攻撃・防御 +{{power}}%",
+    "nightComforted": "{{names}}: 杯を交わし、気持ちを立て直した(士気 +{{value}})。",
+    "left": "今季の残り宴席 {{left}}/{{total}}",
+    "level": "レベル",
+    "sessions": "宴席",
+    "cost": "ゴールド",
+    "affinity": "好感度",
+    "mingle": "普段の交流",
+    "festival": "祭り倍率",
+    "beyondTrips": "遠征で深まる好感度は{{cap}}(友人)まで。それ以上は宴席と季節ごとの交流で深まる。",
+    "choose": "参加する大人の英雄を{{min}}~{{max}}人選ぼう。",
+    "preview": "{{a}} · {{b}} 好感度 {{before}} → {{after}}",
+    "gather": "宴席を開く",
+    "adGather": "広告を見て宴席を開く",
+    "adLeft": "今日の広告宴席 {{left}}/{{total}}",
+    "levels": "酒場のレベル別効果",
+    "proposeSoon": "季節の変わり目に求婚できる",
+    "court": {
+      "sameGender": "同性のため友人まで",
+      "young": "18歳未満のため友人まで",
+      "married": "既婚のため友人まで",
+      "mourning": "喪中のため今は友人まで",
+      "kin": "親族のため友人まで"
+    },
+    "night": {
+      "title": "宴席",
+      "cheers": "乾杯！",
+      "skip": "飛ばして結果を見る",
+      "moved": "関係が進んだ組が{{count}}組ある。",
+      "calm": "楽しい夜だった。関係の段階が変わった組はない。",
+      "mood": "参加した英雄は気分が良くなり、疲労が{{fatigue}}たまった。",
+      "ok": "OK"
+    },
+    "open": "酒場を開く",
+    "hosted": "酒場が主催 · 効果 ×{{scale}}",
+    "busy": {
+      "expedition": "遠征中 · 残り{{time}}",
+      "scout": "偵察中 · 残り{{time}}",
+      "drill": "訓練中 · 残り{{time}}",
+      "soak": "入浴中 · 残り{{time}}"
+    }
+  },
+  "heirloom": {
+    "name": "{{owner}}家の遺品 {{item}}",
+    "generation_one": "{{count}}代",
+    "generation_other": "{{count}}代",
+    "bonus": "子孫ボーナス +{{percent}}%",
+    "bequeath": "受け継がせる",
+    "noHeirs": "村に受け継ぐ子孫がいない。",
+    "stash": "倉庫に置く"
+  },
+  "personality": {
+    "names": {
+      "social": "社交的",
+      "loner": "一匹狼",
+      "ambitious": "野心家",
+      "gentle": "温和",
+      "hotheaded": "熱血",
+      "timid": "怖がり"
+    },
+    "descriptions": {
+      "social": "人が好きで、誰とでも打ち解ける",
+      "loner": "一人が気楽。たいていのことには動じない",
+      "ambitious": "手柄を立てることがすべて",
+      "gentle": "温かく情に厚い。自慢はしない",
+      "hotheaded": "すぐカッとなり、すぐ浮かれる",
+      "timid": "心配性"
+    },
+    "emotions": {
+      "grief": "悲しみ",
+      "joy": "喜び",
+      "pride": "誇り",
+      "anxiety": "不安",
+      "resentment": "寂しさ"
+    },
+    "strong": "感じやすい感情 · {{emotions}}",
+    "mild": "感じにくい感情 · {{emotions}}",
+    "losses": "{{count}}連敗 · 不安",
+    "benched": "仲間の出発を見送った回数 {{count}}回",
+    "goodMatch": "相性が良い",
+    "badMatch": "相性が悪い",
+    "fit": "相性 +{{percent}}%",
+    "clash": "衝突 −{{percent}}%"
+  },
+  "market": {
+    "open": "市場を開く",
+    "materials": "素材",
+    "sell": "売る",
+    "merchant": "旅の商人",
+    "quantity": "取引数量",
+    "deal": "今季 · {{cheap}} {{discount}}%引き · {{wanted}} {{demand}}%高く買取",
+    "pressure": "相場 {{value}}%",
+    "discount": "購入 −{{percent}}%",
+    "demand": "売却 +{{percent}}%",
+    "unitPrices": "1個あたり · 買値 {{buy}}ゴールド · 売値 {{sell}}ゴールド",
+    "buyGold": "買う {{gold}}ゴールド",
+    "sellGold": "売る {{gold}}ゴールド",
+    "confirm": "{{name}}を売却する？",
+    "confirmSale": "売却を確定",
+    "unitSale": "1個 {{gold}}ゴールド",
+    "bundle": "{{name}} ×{{count}}",
+    "leaves": "あと{{time}}で出発",
+    "absent": "商人が来たら知らせる。",
+    "orders": "特別注文",
+    "ordersNote": "足りない精髄と深淵石をゴールドで注文する。同じ品は注文するたびに{{growth}}倍高くなり、毎週月曜日に元の値段に戻る。",
+    "ordersCount": "今週 {{count}}/{{max}}",
+    "ordersDone": "今週は終了",
+    "arrived": "旅の商人が市場に到着した。",
+    "sold": "売切",
+    "buy": "買う"
+  },
+  "prep": {
+    "gearMake": "鍛冶屋Lv{{level}}で作れる",
+    "autoSkip": "自動出発は休み · {{reason}}",
+    "strain": "疲れで負傷する恐れ {{chance}}%",
+    "autoSkipWhy": {
+      "fatigue": "疲労",
+      "morale": "士気低下",
+      "wound": "負傷"
+    },
+    "fatigue": "疲労 {{value}}",
+    "recovering": "{{condition}} · 回復まで {{time}}",
+    "returning": "{{dungeon}} · {{time}}後に帰還",
+    "scout": "偵察中 · 残り{{time}}",
+    "drill": "訓練中 · 残り{{time}}",
+    "soak": "入浴中 · 残り{{time}}",
+    "auto": "自動出発",
+    "fatigueShort": "疲労",
+    "moraleShort": "士気"
+  },
+  "house": {
+    "fullHint": "ベッドが埋まっていて新たに雇用できず、子も生まれない。家を増築するか、英雄を引退・解雇するときに経験値を他の英雄へ受け継がせることができる。",
+    "beds": "ベッド {{used}}/{{beds}}",
+    "free": "空きベッド {{count}}台",
+    "roomCount": "{{room}} {{count}}室",
+    "family": "夫婦用2人部屋",
+    "parent": "ひとり親の部屋",
+    "shared": "2人部屋",
+    "single": "1人部屋",
+    "familyName": "夫婦用2人部屋 · {{name}}一家",
+    "overflow": "ベッドが{{count}}台足りない。",
+    "expecting": "もうすぐ生まれる赤ちゃん",
+    "emptyBed": "空きベッド",
+    "child": "子ども",
+    "retired": "引退",
+    "retirees": "引退者",
+    "busy": "外出中"
+  },
+  "school": {
+    "open": "学校を開く",
+    "seats": "席 {{used}}/{{total}}",
+    "tuition": "1人あたりの授業料(プレイ{{hours}}時間ごと)",
+    "level": "学校レベル",
+    "potential": "授業ごとの潜在力",
+    "focusGain": "授業ごとの重点能力値",
+    "students": "通学中の子ども",
+    "eligible": "入学できる{{age}}歳以上の子ども",
+    "empty": "該当する子どもはいない。",
+    "attended_one": "授業を{{count}}回受けた",
+    "attended_other": "授業を{{count}}回受けた",
+    "remaining_one": "進路の適用まで授業あと{{count}}回",
+    "remaining_other": "進路の適用まで授業あと{{count}}回",
+    "careerHint": "授業を{{count}}回以上受けると、成人式で選んだ職業に就く。",
+    "enroll": "入学",
+    "edit": "計画を変更",
+    "leave": "やめる",
+    "focus": "重点能力値",
+    "career": "進路",
+    "noFocus": "なし",
+    "noCareer": "そのまま",
+    "plan": "重点 {{focus}} · 進路 {{career}}",
+    "notEnrolled": "学校に通っていない。",
+    "save": "計画を保存"
+  },
+  "interview": {
+    "refresh": "新しい客を呼ぶ(ゴールド {{gold}})",
+    "refreshHint": "面談した客も含め、今宿屋にいる客は全員立ち去る。",
+    "allowance": "今季の無料面談 {{free}}/{{total}}",
+    "action": "面談",
+    "deep": "さらに深く面談",
+    "free": "(無料 {{free}}/{{total}})",
+    "paid": "ゴールド {{gold}}",
+    "hiddenPotential": "潜在力 ?",
+    "hiddenTraits": "特性 ?",
+    "prodigy": "隠れた逸材！",
+    "peak": "全盛期 {{value}}"
+  },
+  "automation": {
+    "queue": "待機列 {{used}}/{{capacity}}",
+    "order": "{{number}}. {{name}}",
+    "enqueue": "待機列に追加",
+    "stockHint": "工房と待機列が空くと、ゴールドと素材を使い、維持数を下回っている解放済みの薬を作る。遠征に持ち出した薬も在庫に数える。0にすると自動製作を止める。",
+    "inStock": "在庫 {{count}}個",
+    "carried": "遠征中 {{count}}個",
+    "stockTarget": "倉庫の維持数",
+    "stockTargetFor": "{{name}}の倉庫維持数",
+    "decrease": "{{name}}の維持数を減らす",
+    "increase": "{{name}}の維持数を増やす",
+    "care": "自動治療",
+    "drill": "自動訓練",
+    "drillHint": "パーティより1レベル以上遅れている英雄を、ゴールドを使って訓練する。選択中のパーティと自動出発パーティの英雄は対象外。"
+  },
+  "morale": {
+    "value": "士気 {{value}}",
+    "low": "意気消沈(攻撃・速度 −{{percent}}%、自動出発から除外)",
+    "high": "意気揚々(攻撃 +{{percent}}%)",
+    "recovery": "士気は時間が経つと{{base}}に戻る。",
+    "village": "村の士気 {{value}}",
+    "grief": "家族と友人が悲しんでいる。",
+    "festival": {
+      "open": "祭りを開く",
+      "held": "今季の祭りは開催済み",
+      "badge": {
+        "tag": "祭り開催中",
+        "left": "残り時間 {{time}}",
+        "common": "開催時に士気 +{{morale}} · 名声 +{{fame}}",
+        "spring": "季節の間、遠征の好感度 ×{{multiplier}}",
+        "summer": "英雄に経験値{{percent}}%を付与済み",
+        "autumn": "木材 {{wood}} · 石材 {{stone}} · 鉄 {{iron}} を獲得",
+        "winter": "士気の低かった英雄の士気 +{{bonus}}",
+        "opened": "{{name}}を開いた！{{effect}} · {{common}}"
+      },
+      "common": "すべての英雄の士気が{{morale}}上がり、村の名声が{{fame}}上がる。",
+      "spring": {
+        "name": "春の種まき祭",
+        "effect": "季節が終わるまで、遠征で得る好感度が{{multiplier}}倍になる。"
+      },
+      "summer": {
+        "name": "夏の武術大会",
+        "effect": "大人の英雄全員が、現在のレベルに必要な経験値の{{percent}}%を得る。"
+      },
+      "autumn": {
+        "name": "秋の収穫祭",
+        "effect": "村が木材{{wood}}個、石材{{stone}}個、鉄{{iron}}個を得る。"
+      },
+      "winter": {
+        "name": "冬の追悼祭",
+        "effect": "士気が{{base}}より低い英雄は、士気がさらに{{bonus}}上がる。"
+      }
+    }
+  },
+  "app": {
+    "title": "英雄の村",
+    "tagline": "ステージ1",
+    "gold": "ゴールド {{gold}}",
+    "day": "{{day}}日目",
+    "calendar": "{{year}}年 · {{season}}",
+    "update": "新しいバージョンがある",
+    "reload": "再読み込み"
+  },
+  "screen": {
+    "temple": "神殿",
+    "codex": "図鑑",
+    "achievements": "実績",
+    "legends": "栄誉の殿堂",
+    "tavern": "酒場",
+    "market": "市場",
+    "house": "家",
+    "school": "学校",
+    "town": "村の運営",
+    "inn": "宿屋",
+    "roster": "英雄",
+    "party": "編成",
+    "result": "結果",
+    "village": "村",
+    "save": "セーブ",
+    "smith": "鍛冶屋",
+    "alchemy": "錬金工房",
+    "magic": "魔法工房",
+    "debug": "デバッグ",
+    "settings": "設定",
+    "battle": "戦闘",
+    "training": "訓練所",
+    "guild": "ギルド",
+    "houses": "家門",
+    "spring": "温泉"
+  },
+  "skillReset": {
+    "title": "スキル初期化",
+    "hint": "覚えたスキルと奥義をすべて忘れ、スキルポイントを取り戻す。覚えた数だけ費用がかかる。",
+    "source": "忘却の花は難易度{{tier}}以上のダンジョンで勝つと手に入る。初回クリアではより多く手に入る。",
+    "confirm": "覚えた{{count}}個をすべて忘れる。元には戻せない。",
+    "yes": "初期化する",
+    "cancel": "キャンセル",
+    "none": "忘れるスキルがない",
+    "have": "所持している忘却の花 {{count}}個"
+  },
+  "action": {
+    "hire": "雇用({{cost}})",
+    "rest": "休息",
+    "restFast": "休息を4回",
+    "fight": "出発",
+    "remove": "外す",
+    "front": "前列",
+    "back": "後列",
+    "faster": "早送り",
+    "all": "すべて表示",
+    "addGold": "ゴールド100追加",
+    "refresh": "訪問者を更新",
+    "reset": "セーブを初期化",
+    "export": "セーブを書き出す",
+    "import": "セーブを読み込む",
+    "construct": "建設",
+    "upgrade": "増築",
+    "learn": "覚える",
+    "forget": "忘れる",
+    "drill": "訓練",
+    "deliver": "納品",
+    "treat": "神殿で治療",
+    "revive": "生き返らせる({{cost}})",
+    "dismiss": "解雇",
+    "confirmDismiss": "本当に送り出す",
+    "departAnyway": "承知で出発",
+    "finishNow": "即時完了",
+    "close": "閉じる",
+    "auto": "自動出発",
+    "autoParty": "現在の編成を固定",
+    "craft": "製作",
+    "brew": "作る",
+    "enchant": "作る",
+    "enhance": "強化(鉄 {{iron}} · ゴールド {{gold}})",
+    "equip": "{{name}}を装備",
+    "unequip": "{{name}}を外す",
+    "adAbsence": "広告を見てゴールドをもう一度(残り{{left}}/{{cap}}回)",
+    "adConstruction": "広告を見て工事を{{minutes}}分短縮(残り{{left}}/{{cap}}回)",
+    "adTraining": "広告を見て訓練を{{minutes}}分短縮(残り{{left}}/{{cap}}回)",
+    "cancelDrill": "訓練を中止 · 返金",
+    "repeatDrill": "繰り返す",
+    "repeatDrillOn": "繰り返し中 · 止める",
+    "adTemple": "広告を見て治療を完了(残り{{left}}/{{cap}}回)"
+  },
+  "label": {
+    "visitors": "訪問者",
+    "roster": "雇用した英雄",
+    "party": "編成",
+    "dungeon": "ダンジョン",
+    "result": "結果",
+    "log": "戦闘記録",
+    "language": "言語",
+    "village": "村",
+    "tactics": "作戦",
+    "target": "優先対象",
+    "healBelow": "回復基準 %",
+    "potionBelow": "HPがn%未満なら回復薬",
+    "retreatBelow": "撤退基準 %",
+    "seed": "シード",
+    "seedLocked": "シード固定",
+    "report": "レポート",
+    "detail": "英雄",
+    "save": "セーブファイル",
+    "graveyard": "墓地",
+    "skills": "スキル",
+    "auto": "自動出発",
+    "policy": "運営",
+    "material": "素材",
+    "autoDungeon": "自動ダンジョン",
+    "smith": "製作",
+    "stash": "倉庫",
+    "trinkets": "装身具",
+    "slot": {
+      "weapon": "武器",
+      "armor": "防具",
+      "trinket": "装身具"
+    },
+    "blast": "範囲攻撃への対応"
+  },
+  "hint": {
+    "village": "村で英雄を押すと選択できる。",
+    "inn": "{{name}}が宿屋に泊まっている。",
+    "emptyRoster": "まだ雇用した英雄がいない。",
+    "emptyParty": "英雄を5人まで選ぶ。",
+    "poor": "ゴールドが足りない。",
+    "backup": "書き出したファイルはバックアップとして保管しよう。内容を書き換えたファイルは読み込めない。",
+    "nextVisitor": "次の訪問者まで {{time}}",
+    "innFull": "宿屋は満室。あと{{time}}で1人が立ち去る。",
+    "staying": "あと{{time}}で立ち去る",
+    "innEmpty": "今泊まっている訪問者はいない。",
+    "graveyard": "墓地には誰も眠っていない。",
+    "auto": "クリア済みのダンジョンだけを自動で回る。ゴールド・素材は自分で周回するときの40%、経験値は半分で、自動出発では死なない。",
+    "emptyStash": "倉庫は空だ。作った装備は英雄画面で身につける。"
+  },
+  "building": {
+    "hall": "村役場",
+    "inn": "宿屋",
+    "house": "家",
+    "guild": "ギルド",
+    "smith": "鍛冶屋",
+    "temple": "神殿",
+    "fountain": "幸運の泉",
+    "alchemy": "錬金工房",
+    "magic": "魔法工房",
+    "training": "訓練所",
+    "school": "学校",
+    "market": "市場",
+    "tavern": "酒場",
+    "legends": "栄誉の殿堂",
+    "spring": "温泉"
+  },
+  "buildingHint": {
+    "hall": "村レベルと次の目標を表示する。",
+    "inn": "レベルが上がると訪問者が増え、より長く滞在する。",
+    "house": "ベッドの数が雇用の上限。休息の効果も高まる。",
+    "guild": "依頼掲示板、同時出発・自動出発、訪問者の鑑定。",
+    "smith": "武器と防具を作り、強化する。レベルが上がると、より高い等級が解放される。",
+    "temple": "負傷と重傷を治療し、一度だけ死んだ英雄を呼び戻す。",
+    "fountain": "願いがたまったら、押してコインを受け取る。ごくまれに大当たりが出る。",
+    "alchemy": "薬を作る。作った薬は村の倉庫にたまり、出発時に持っていく。",
+    "magic": "装身具を作る。英雄1人につき2つまで身につけられる。",
+    "training": "遅れている英雄を訓練し、早く追いつかせる。覚えたスキルを選び直すこともできる。",
+    "school": "子どもを教える。能力値と潜在力を伸ばし、成人式で就く職業を選べる。",
+    "market": "素材を売り買いし、余った装備と薬を売る。旅の商人がときどき立ち寄る。",
+    "tavern": "英雄たちが集う場所。宴席で好感度を高め、祭りもより盛大になる。",
+    "legends": "伝説となった英雄を称える。家門ボーナスが増え、子孫に加護を授け、遺品を展示する。",
+    "spring": "村にいる英雄の疲労がより早く取れる。1日に数回、薬草とゴールドを払って英雄1人の疲労を一気に減らせる。"
+  },
+  "resource": {
+    "wood": "木材 {{amount}}",
+    "stone": "石材 {{amount}}",
+    "iron": "鉄 {{amount}}",
+    "fame": "名声 {{amount}}",
+    "bone": "骨 {{amount}}",
+    "herb": "薬草 {{amount}}",
+    "crystal": "魔力水晶 {{amount}}"
+  },
+  "ultimate": {
+    "tag": "奥義",
+    "other": "別の奥義を習得済み",
+    "study": "訓練所で習得 · {{time}}",
+    "studying": "習得中 · 残り{{time}}",
+    "needsTraining": "習得には訓練所が必要",
+    "noSlot": "訓練所に空きがないか、英雄が忙しい",
+    "lesson": "奥義の修練: {{name}}",
+    "needs": "Lv{{level}} · 系統の3段階をすべて習得後",
+    "when": {
+      "turn": "階ごとに1回、その階の{{at}}番目の行動で",
+      "heal": "階ごとに1回、味方のHPが{{heal}}%を下回るか、倒れたとき",
+      "shield": "階ごとに1回、パーティのHPが{{shield}}%を下回るか、ボスが力をためるとき"
+    },
+    "act": {
+      "strike": "敵1体に×{{power}}の一撃(ボス優先)",
+      "sweep": "敵全体に×{{power}}",
+      "hex": "敵全体に",
+      "heal": "味方全員のHPを{{percent}}%回復",
+      "shield": "味方全員にHPの{{percent}}%のシールド",
+      "rally": "味方全員"
+    },
+    "extra": {
+      "stun": "気絶(ボス除く)",
+      "slow": "鈍化",
+      "weaken": "弱体",
+      "burn": "火傷 +{{value}}",
+      "dot": "毒 +{{value}}",
+      "execute": "HPが{{percent}}%を下回る通常の敵を倒す",
+      "raise": "倒れた味方をHP{{percent}}%で復活",
+      "cleanse": "毒・火傷・呪いを解除",
+      "attack": "この階の攻撃力 +{{percent}}%",
+      "crit": "この階の会心 +{{percent}}%p",
+      "speed": "行動ゲージ +{{percent}}%",
+      "guard": "この階の被ダメージ −{{percent}}%",
+      "taunt": "敵の注意を引く"
+    },
+    "name": {
+      "warrior": {
+        "ult": {
+          "bastion": "不屈の防壁",
+          "warcry": "戦場の咆哮",
+          "cleave": "大地割り"
+        }
+      },
+      "rogue": {
+        "ult": {
+          "miasma": "毒霧",
+          "shadowstrike": "影の襲撃",
+          "deathblow": "急所突き"
+        }
+      },
+      "archer": {
+        "ult": {
+          "deadeye": "必殺の狙撃",
+          "arrowstorm": "矢の嵐",
+          "trapline": "狩人の罠"
+        }
+      },
+      "mage": {
+        "ult": {
+          "meteor": "流星落とし",
+          "glacier": "氷河の牢獄",
+          "surge": "魔力解放"
+        }
+      },
+      "cleric": {
+        "ult": {
+          "miracle": "奇跡",
+          "sanctuary": "聖域",
+          "judgment": "審判の光"
+        }
+      },
+      "bard": {
+        "ult": {
+          "ballad": "英雄の歌",
+          "requiem": "安息の歌",
+          "cacophony": "大不協和音"
+        }
+      },
+      "dancer": {
+        "ult": {
+          "enthrall": "魅惑の舞",
+          "bladestorm": "刃の嵐",
+          "tempest": "疾風"
+        }
+      },
+      "paladin": {
+        "ult": {
+          "holyshield": "神聖な盾",
+          "layhands": "癒やしの手",
+          "retribution": "天罰"
+        }
+      },
+      "alchemist": {
+        "ult": {
+          "panacea": "万能薬",
+          "detonate": "大爆発",
+          "overdrive": "強化霊薬"
+        }
+      },
+      "guardian": {
+        "ult": {
+          "rampart": "鉄壁",
+          "holdfast": "不動",
+          "shatter": "破砕"
+        }
+      },
+      "dragoon": {
+        "ult": {
+          "dragonscale": "竜鱗",
+          "skyfall": "天空落とし",
+          "dragonbreath": "竜の息吹"
+        }
+      },
+      "spellblade": {
+        "ult": {
+          "runebreak": "ルーン断ち",
+          "thunderstorm": "雷電の嵐",
+          "manaward": "魔力結界"
+        }
+      },
+      "tracker": {
+        "ult": {
+          "quarry": "狩りの完遂",
+          "thornsnare": "トゲの罠",
+          "pack": "追い込み猟"
+        }
+      },
+      "nightshade": {
+        "ult": {
+          "deepmist": "深い霧",
+          "execution": "影の処刑",
+          "pitchdark": "漆黒"
+        }
+      },
+      "apostle": {
+        "ult": {
+          "dawn": "夜明けの奇跡",
+          "veil": "光の帳",
+          "sunspear": "太陽の槍"
+        }
+      },
+      "druid": {
+        "ult": {
+          "rebirth": "再誕",
+          "barkskin": "樹皮の鎧",
+          "strangle": "絡みつく蔓"
+        }
+      },
+      "bladesinger": {
+        "ult": {
+          "warsong": "戦いの賛歌",
+          "swordwaltz": "剣の舞",
+          "reverb": "こだま"
+        }
+      }
+    },
+    "unlocked": "{{name}}が奥義を習得できる"
+  },
+  "spring": {
+    "adRefill": "広告を見て入浴を{{count}}回分回復",
+    "adLeft": "今日の広告 {{left}}/{{total}}",
+    "open": "温泉へ行く",
+    "unbuilt": "まだ温泉がない。村の運営で建てられる。",
+    "left": "今日の残り入浴 {{left}}/{{total}}",
+    "amount": "1回で疲労 −{{value}} · {{time}}",
+    "rest": "村で休むときの回復 +{{value}}%",
+    "hint": "休んでいる英雄だけが入れる。入浴中は遠征・訓練に出られず、終わると疲労が抜ける。入浴中も休息による回復はそのまま続く。入浴回数は日付が変わると回復する。",
+    "fatigue": "疲労 {{value}}",
+    "away": "遠征中",
+    "soak": "入浴",
+    "soakingTitle": "今温泉にいる英雄 {{count}}/{{total}}人",
+    "full": "温泉は満員。誰かが上がれば入れる。",
+    "soaking": "入浴中 · 残り{{time}}",
+    "soakingEffect": "終わると疲労 −{{value}}",
+    "busy": "別の用事中",
+    "partyFatigue": "平均疲労 {{value}}",
+    "rush": "特急の湯",
+    "rushHint": "特急の湯: 席も今日の回数も使わず、疲労をすぐにすべて取り除く。とても高い。"
+  },
+  "upgrade": {
+    "title": "上げると(Lv {{level}})",
+    "titleBuild": "建てると(Lv {{level}})",
+    "fame": "名声 +{{value}}",
+    "unlock": "新しく作れるもの: {{names}}",
+    "line": {
+      "springRest": "村で休むときの回復 +{{value}}%",
+      "soaks": "1日の入浴 {{value}}回",
+      "soakAmount": "入浴1回で疲労 −{{value}}",
+      "visitors": "滞在する訪問者 {{value}}人",
+      "stay": "訪問者の滞在時間 {{value}}分",
+      "scouts": "季節ごとの無料面談 {{value}}回",
+      "deepScout": "2回目の面談が可能(全盛期の能力値まで見られる)",
+      "beds": "ベッド {{value}}台",
+      "recover": "疲労回復 1時間に{{value}}",
+      "affinity": "季節ごとに好感度 +{{value}}",
+      "parties": "同時出発パーティ {{value}}組",
+      "autoParties": "自動出発パーティ {{value}}組",
+      "contracts": "季節の依頼 {{value}}件",
+      "appraisal": "装備の鑑定 {{value}}",
+      "enhance": "強化成功率 {{value}}%",
+      "wishEvery": "願い1つのチャージ {{value}}分",
+      "wishCap": "願いの最大数 {{value}}個",
+      "wishGold": "願い1つでゴールド {{value}}",
+      "jackpot": "大当たり確率 {{value}}%",
+      "jackpotTimes": "大当たり倍率 ×{{value}}",
+      "brewTime": "調合時間 {{value}}%",
+      "craftTime": "製作時間 {{value}}%",
+      "drills": "同時訓練 {{value}}人",
+      "drillTime": "訓練1回 {{value}}分",
+      "seats": "学校の席 {{value}}人",
+      "lesson": "季節ごとに潜在力 +{{value}}",
+      "sell": "売値 {{value}}%",
+      "gatherings": "季節ごとの宴席 {{value}}回",
+      "gatherGold": "宴席1回のゴールド {{value}}",
+      "gatherAffinity": "宴席の好感度 +{{value}}",
+      "shrines": "祠堂の枠 {{value}}個",
+      "legendGift": "伝説1人につき子孫の潜在力 +{{value}}"
+    }
+  },
+  "town": {
+    "level": "村レベル {{level}}",
+    "fame": "名声 {{fame}}。次は{{next}}。",
+    "beds": "ベッド {{used}}/{{count}}",
+    "parties": "同時出発 {{count}}",
+    "visitors": "訪問者の枠 {{count}}",
+    "building": "{{name}}を建設中 · {{time}}",
+    "slotFree": "建設枠が空いている。",
+    "buildingLevel": "レベル {{level}}",
+    "cost": "ゴールド {{gold}} · 木材 {{wood}} · 石材 {{stone}} · 鉄 {{iron}}",
+    "maxed": "今はこれ以上上げられない。",
+    "soon": "物語をもう少し進めると建てられる",
+    "locked": "村レベル{{level}}で解放。",
+    "contracts": "依頼 {{done}}/{{count}}"
+  },
+  "guild": {
+    "boardTitle": "ギルドの依頼",
+    "open": "ギルドを開く",
+    "level": "ギルドレベル {{level}}",
+    "unbuilt": "まだギルドがない。",
+    "effects": "ギルドの効果",
+    "expeditions": "同時出発 {{count}}",
+    "autoParties": "自動出発パーティ {{count}}",
+    "seasonalCount": "季節の依頼 {{count}}件",
+    "appraisal": "鑑定 {{label}}",
+    "appraisalExact": "正確",
+    "appraisalRange": "±{{percent}}%",
+    "record": "依頼の実績 {{count}}",
+    "recordNext": "次のレベルまで実績 {{have}}/{{need}}",
+    "recordMax": "最高レベルだ。",
+    "board": "依頼掲示板",
+    "seasonLeft": "次の季節まで {{time}}",
+    "clear": "{{dungeon}}を{{need}}回クリア",
+    "deliver": "{{material}}を{{need}}個納品",
+    "progress": "{{progress}}/{{need}}",
+    "done": "完了",
+    "repeat": "繰り返し依頼",
+    "repeatHint": "報酬は季節の依頼の30%で、名声はもらえない。",
+    "empty": "今季の依頼はない。ダンジョンをクリアすると貼り出される。",
+    "boardEmpty": "季節の依頼を待っている…",
+    "reward": "報酬",
+    "contractDone": "依頼完了: ゴールド +{{gold}}",
+    "autoLocked": "ギルドを建てると自動出発が使える。",
+    "autoPartiesHint": "自動パーティが2組なら、選択中のパーティと、英雄が重ならない次のプリセットが一緒に回る。"
+  },
+  "result": {
+    "victory": "勝利",
+    "defeat": "敗北",
+    "emptyParty": "パーティに誰もいない。",
+    "partyTooLarge": "パーティの人数が多すぎる。",
+    "underage": "まだ出発できない年齢の英雄がいる。",
+    "badFormation": "前列は2人、後列は3人まで。",
+    "dead": "死亡した英雄は出発できない。",
+    "poor": "ゴールドが足りない。",
+    "missing": "その訪問者はもう去った。",
+    "checksum": "セーブデータが改変されているため、読み込めない。",
+    "newer": "より新しいバージョンのセーブデータだ。",
+    "beds": "家に空きベッドがない。",
+    "building": "すでに建設中の建物がある。",
+    "locked": "この建物を建てるには村レベルが足りない。",
+    "maxLevel": "この建物はこれ以上レベルを上げられない。",
+    "resources": "素材が足りない。",
+    "wages": "週給を払うゴールドが足りない。",
+    "seenDeath": "一度死を見た英雄だ。このダンジョンで再び死ぬと、もう戻らない。",
+    "noTemple": "治療や蘇生には神殿が必要だ。",
+    "noSpring": "温泉に入るには、温泉の建設が必要だ。",
+    "noSoaks": "今日の入浴回数を使い切った。明日また入れる。",
+    "springFull": "温泉は満員だ。誰かが上がれば入れる。",
+    "skill": "習得できるスキルではない。",
+    "treat": "今は神殿で治療できる状態ではない。",
+    "noSmith": "製作には鍛冶屋が必要だ。",
+    "smithBusy": "鍛冶屋はすでに作業中だ。",
+    "recipe": "その装備は今、製作も強化もできない。",
+    "enhanceFail": "強化に失敗した。素材だけが失われた。",
+    "autoLocked": "自動出発できるのは、クリア済みのダンジョンだけだ。",
+    "keepGear": "固有装備と家宝は溶かせない。",
+    "adOnly": "英雄が多いため、新しい客は広告でしか呼べない。",
+    "challengeRule": "パーティが挑戦の条件に合っていない。",
+    "mockLocked": "模擬戦ができるのは、ボスに一度会ったダンジョンだけだ。",
+    "adLimit": "今日の広告回数を使い切った。",
+    "adUnavailable": "今見られる広告がない。少し待ってからもう一度押そう。",
+    "adSkipped": "報酬を受け取るには、広告を最後まで見る必要がある。",
+    "adUsed": "この報告書の広告報酬は受け取り済みだ。",
+    "wornParty": "負傷した英雄がいる。このまま出発すると危険が増す。",
+    "fallenInParty": "パーティに倒れた英雄がいる。その英雄は残り、ほかの英雄だけで出発する。",
+    "restingInParty": "出産を控えた英雄と育児中の英雄は村に残り、ほかの英雄だけで出発する。",
+    "busyInParty": "別の遠征・訓練・偵察に出ている英雄は残り、ほかの英雄だけで出発する。",
+    "noHouse": "今は結婚できない。",
+    "gold": "ゴールド {{gold}}",
+    "xp": "経験値 {{xp}}",
+    "floors": "クリアした階 {{count}}",
+    "dealt": "与ダメージ {{amount}}",
+    "taken": "被ダメージ {{amount}}",
+    "healed": "回復量 {{amount}}",
+    "busyHero": "遠征中の英雄がいる。",
+    "slotsFull": "同時に出発できる枠がない。ギルドのレベルを上げると増える。",
+    "lockedDungeon": "まだ開放されていないダンジョンだ。",
+    "tooYoung": "学校に通えるのは5歳から。",
+    "postTaken": "その建物にはすでに担当の引退者がいる。",
+    "noWish": "願いはまだ満ちていない。",
+    "noAlchemy": "錬金工房がない。",
+    "alchemyBusy": "錬金工房はすでに薬を作っている。",
+    "badSpot": "その場所には置けない。",
+    "noRoad": "入口まで続く道がない。先に道を敷こう。",
+    "estateRoom": "屋敷を建てる空き地がない。模様替えで場所を空けるか、土地を広げよう。",
+    "landFull": "そちらにはこれ以上広げられない。",
+    "decorCap": "飾りをもっと置くには、村レベルを上げる必要がある。",
+    "lodgeCap": "宿舎をもっと建てるには、村レベルを上げる必要がある。",
+    "noMagic": "魔法工房がない。",
+    "magicBusy": "魔法工房はすでに装身具を作っている。",
+    "scoutHero": "偵察に行けるのは、負傷していない盗賊だけだ。",
+    "scoutBusy": "すでに偵察を出している。",
+    "nestKnown": "この季節の巣の情報はもう知っている。",
+    "noGuild": "ギルドがない。",
+    "noTraining": "訓練所がない。",
+    "drillHero": "この英雄は訓練できない。",
+    "trainingFull": "訓練所に空きがない。",
+    "guildRecord": "依頼の実績が足りない。ギルドの依頼をもっとこなそう。",
+    "festivalDone": "この季節の祭りはもう開いた。",
+    "queueFull": "待ち枠がいっぱいだ。建物のレベルを上げると増える。",
+    "interviewed": "すでに面談した訪問者だ。",
+    "noSchool": "学校がない。",
+    "schoolFull": "学校に空きがない。",
+    "career": "踊り子を選べるのは女の子だけだ。",
+    "noMarket": "市場がない。",
+    "noMaterial": "素材が足りない。",
+    "noMerchant": "商人は村に来ていない。",
+    "soldOut": "すでに売れた品だ。",
+    "noTavern": "酒場がない。",
+    "tavernFull": "この季節の宴席は使い切った。",
+    "gatherSize": "宴席は2–3人で囲むものだ。",
+    "notHeir": "受け継げるのは子孫だけだ。",
+    "wrongClass": "この職業には扱えない武器だ。",
+    "noLegends": "栄誉の殿堂がない。",
+    "shrineFull": "展示する場所がいっぱいだ。",
+    "trialDay": "今日はこの精髄の日ではない。",
+    "trialsUsed": "今日の曜日ダンジョンはすべて回った。",
+    "promoteFame": "名声が足りない。",
+    "promoteDeed": "先に昇格に必要な実績を達成しよう。",
+    "promoteOffering": "捧げる精髄か深淵石が足りない。",
+    "promoteMax": "村はすでに最高レベルだ。",
+    "raidDone": "今週のレイドボスはもう倒れた。",
+    "noInvasion": "まだ侵攻は来ていない。",
+    "eventSeason": "このイベントダンジョンは今の季節には開かない。",
+    "eventUsed": "この季節のイベントダンジョンはすべて回った。"
+  },
+  "defeat": {
+    "noHealer": "ヒーラーがおらず、ダメージに耐えきれなかった。",
+    "noTank": "タンクがおらず、後列が崩れた。",
+    "outmatched": "制限時間内に決着をつけられなかった。",
+    "retreated": "ダンジョンをクリアする前に撤退した。",
+    "ordeal": "ボスの血統の試練({{ordeals}})に答えられる英雄がいなかった。レベルや装備では勝てない。答えとなる血統を継ぐ英雄を連れていこう。",
+    "wiped": "パーティが全滅した。",
+    "tooWeak": "パーティはまだ力不足だ。易しいダンジョンでレベルを上げよう (推奨 Lv {{level}})",
+    "poisoned": "毒が重なって倒れた。解毒薬を持っていこう。",
+    "paralyzed": "麻痺・鈍化で手も足も出なかった。覚醒薬を持っていこう。",
+    "silenced": "沈黙で回復が途切れた。明晰の薬か回復薬を持っていこう。",
+    "trapped": "罠で深手を負った。盗賊を連れていくか、罠感知の指輪を着けよう。",
+    "ambushed": "奇襲で後列が崩れた。警戒の護符を着けよう。",
+    "blasted": "範囲攻撃を止められなかった。戦士・盗賊・弓使いを連れていくか、作戦を「踏ん張り」に変えよう。"
+  },
+  "dungeon": {
+    "side": "脇道",
+    "sideHint": "次の難易度を開くのには必要ない脇道のダンジョン。別の素材を集めたいときに寄ろう。",
+    "goblin_warren": {
+      "name": "ゴブリンの巣穴",
+      "hint": "小さなゴブリンの群れが押し寄せる。呪術師が後ろで治療するので、先に倒そう。"
+    },
+    "spider_grove": {
+      "name": "クモの森",
+      "hint": "クモの糸が足を縛り、毒が積み重なる。解毒薬と回復役を用意しよう。"
+    },
+    "cursed_library": {
+      "name": "呪われた書庫",
+      "hint": "飛び回る本が呪文を封じる。リッチの学者の大爆発を止める必要がある。"
+    },
+    "pirate_cove": {
+      "name": "海賊の洞窟",
+      "hint": "罠と銃士が待ち受ける。船長は傷が半分ほどになると手下を呼ぶ。"
+    },
+    "crystal_depths": {
+      "name": "水晶の深淵",
+      "hint": "硬い水晶ゴーレムはトゲで反撃してくる。潜んでいた水晶虫が奇襲する。"
+    },
+    "ash_wastes": {
+      "name": "灰色の荒野",
+      "hint": "火に強い敵ばかり。不死鳥は継続する火傷と範囲攻撃を使う。"
+    },
+    "thunder_peak": {
+      "name": "雷鳴の峰",
+      "hint": "雷の巨神の衝撃波はパーティ全体を麻痺させる。覚醒薬を用意し、大爆発を止めよう。"
+    },
+    "void_rift": {
+      "name": "虚空の裂け目",
+      "hint": "虚空の存在は聖なる力に弱い。使者は2度にわたって手下を呼ぶ。"
+    },
+    "sunken_capital": {
+      "name": "沈んだ王都",
+      "hint": "死者の加護をまとう王は、行動のたびに傷を癒やし、手下を呼ぶ。聖水か審判の聖騎士で加護を剥がし、回復を断とう。"
+    },
+    "coral_prison": {
+      "name": "珊瑚の牢獄",
+      "hint": "看守長の呪いは回復を完全に封じ、セイレーンの歌は英雄を長く魅了する。聖水と明晰の薬、心を守れる英雄を用意しよう。"
+    },
+    "starfall_forest": {
+      "name": "星降る森",
+      "hint": "星明かりの雄鹿王は英雄を魅了して味方を襲わせ、長引くと激怒する。心を守りつつ、素早く倒そう。"
+    },
+    "mirror_maze": {
+      "name": "鏡の迷宮",
+      "hint": "鏡の女王の殻は物理攻撃を弾き、弱い英雄を標的にする。魔法か酸の瓶、そして守りの備えが必要だ。"
+    },
+    "world_root": {
+      "name": "世界樹の根",
+      "hint": "朽ちた心臓は段階ごとに試練を変える。再生と呪い、殻と標的、最後は魅了。答えを偏りなくそろえよう。"
+    },
+    "time_tomb": {
+      "name": "時の墓",
+      "hint": "毒・鈍化・沈黙が押し寄せる。時の番人はパーティ全体を麻痺させ、長引くと激怒する。覚醒薬と素早い火力が必要だ。"
+    },
+    "oath_hall": {
+      "name": "盟約の殿堂",
+      "hint": "死者の加護をまとう裏切り者は、傷を癒やし、弱い英雄を標的にする。聖水か審判の聖騎士で加護を剥がし、再生を断とう。"
+    },
+    "blood_marsh": {
+      "name": "血染めの沼",
+      "hint": "血染めの女王は傷を癒やしながら回復を封じる呪いをかけ、毒も濃い。解毒薬と聖水を用意しよう。"
+    },
+    "glass_desert": {
+      "name": "ガラスの砂漠",
+      "hint": "太陽の巨像のガラスの殻は通常攻撃を弾き、短い間隔で熱気を吐く。魔法か酸の瓶で殻を破ろう。"
+    },
+    "spore_hollow": {
+      "name": "胞子の洞窟",
+      "hint": "胞子の母は傷を癒やしながら、パーティ全体に胞子をまき散らす。火に弱いので火炎で攻め立て、解毒薬も用意しよう。"
+    },
+    "ancestor_crypt": {
+      "name": "先祖の墓所",
+      "hint": "死者の加護をまとう最初の王は、標的と呪いを交互に仕掛け、長引くと激怒する。聖水か審判の聖騎士が必要だ。"
+    },
+    "storm_sea": {
+      "name": "嵐の海",
+      "hint": "深海の主は傷を癒やし、英雄を魅了し、波を叩きつける。心を守れる英雄と素早い火力が必要だ。"
+    },
+    "dragon_grave": {
+      "name": "竜の墓",
+      "hint": "死者の加護をまとう骨の竜王は、呪いと巨大な息吹を放ち、長引くと激怒する。聖水か審判の聖騎士が必要だ。"
+    },
+    "moon_temple": {
+      "name": "月の神殿",
+      "hint": "月食の化身は月光の殻で攻撃を防ぎ、英雄を魅了し、標的にする。"
+    },
+    "hollow_gate": {
+      "name": "虚空の門",
+      "hint": "門番の殻は硬く、長引くと激怒して襲いかかる。殻を破って素早く片づけよう。"
+    },
+    "nightmare_garden": {
+      "name": "悪夢の庭園",
+      "hint": "悪夢の女王は英雄を長く魅了し、回復を封じる呪いをかけ、パーティ全体を爪で引き裂く。"
+    },
+    "hollow_throne": {
+      "name": "虚空の王座",
+      "hint": "虚空の王は傷を癒やし、呪いをかけ、短い間隔で虚空を炸裂させる。五つの血統の答えをすべてそろえる必要がある。"
+    },
+    "first_village": {
+      "name": "最初の村の廃墟",
+      "hint": "堕ちた始祖はパーティ全体を麻痺させ、弱い英雄を標的にし、長引くと激怒する。覚醒薬を多めに用意しよう。"
+    },
+    "event_spring": {
+      "name": "花の精霊",
+      "hint": "花の精霊"
+    },
+    "event_summer": {
+      "name": "火祭り",
+      "hint": "火祭り"
+    },
+    "event_autumn": {
+      "name": "収穫祭の狩り",
+      "hint": "収穫祭の狩り"
+    },
+    "event_winter": {
+      "name": "氷の墓",
+      "hint": "氷の墓"
+    },
+    "raid": {
+      "name": "週間レイド",
+      "hint": "遠征を送り、週間ボスを倒そう。"
+    },
+    "invasion": {
+      "name": "村への侵攻",
+      "hint": "防衛パーティで敵の波を食い止めよう。"
+    },
+    "abyss": {
+      "name": "深淵",
+      "hint": "チェックポイントから下の5階を攻略し、深淵石を手に入れる。"
+    },
+    "trial_flame_1": {
+      "name": "火炎の試練・初級",
+      "hint": "火炎の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_flame_2": {
+      "name": "火炎の試練・中級",
+      "hint": "火炎の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_flame_3": {
+      "name": "火炎の試練・上級",
+      "hint": "火炎の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_frost_1": {
+      "name": "霜の試練・初級",
+      "hint": "霜の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_frost_2": {
+      "name": "霜の試練・中級",
+      "hint": "霜の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_frost_3": {
+      "name": "霜の試練・上級",
+      "hint": "霜の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_light_1": {
+      "name": "光の試練・初級",
+      "hint": "光の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_light_2": {
+      "name": "光の試練・中級",
+      "hint": "光の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "trial_light_3": {
+      "name": "光の試練・上級",
+      "hint": "光の試練をクリアして、今日の精髄を手に入れる。"
+    },
+    "hill_cave": {
+      "name": "裏山の洞窟",
+      "hint": "能力値の合計で押し切れるダンジョン。"
+    },
+    "abandoned_mine": {
+      "name": "廃鉱山",
+      "hint": "タンクとヒーラーが必要だ。"
+    },
+    "moss_path": {
+      "name": "苔の道",
+      "hint": "石材が採れる浅い道。"
+    },
+    "deep_shaft": {
+      "name": "深い縦坑",
+      "hint": "鉱山より石材が多い。"
+    },
+    "barrow": {
+      "name": "アンデッドの墓地",
+      "hint": "物理攻撃が効きにくい。聖職者と、火炎・銀の武器が有利だ。"
+    },
+    "sunken_crypt": {
+      "name": "沈んだ墓室",
+      "hint": "墓地より手ごわいアンデッドがいる。"
+    },
+    "venom_marsh": {
+      "name": "毒の湿地",
+      "hint": "毒と麻痺、沈黙が重なる。解毒薬が道を開く。"
+    },
+    "cleared": "クリア",
+    "recommended": "推奨 Lv {{level}}",
+    "tierLabel": "難易度",
+    "tierTitle": "難易度{{tier}}",
+    "bandit_fort": {
+      "name": "野盗の砦",
+      "hint": "罠と奇襲が待ち受ける。盗賊か装身具で備えよう。"
+    },
+    "haunted_citadel": {
+      "name": "魔霊の城砦",
+      "hint": "城砦の君主は力をためてから範囲攻撃を放つ。戦士・盗賊・弓使いで止めるか、耐えよう。"
+    },
+    "dragon_nest": {
+      "name": "竜の巣",
+      "hint": "季節ごとに危険が変わる。偵察するか、ギルドで情報を買って備えよう。"
+    },
+    "frost_pass": {
+      "name": "凍てつく峠",
+      "hint": "吹雪が足を縛る。鈍化に耐えるヒーラーと、霜の精霊を先に倒すアタッカーが必要だ。"
+    },
+    "ember_forge": {
+      "name": "残り火の溶鉱炉",
+      "hint": "床の罠と炎の毒が積み重なる。溶鉱炉の暴君の範囲攻撃を止められる英雄を連れていこう。"
+    },
+    "sky_ruins": {
+      "name": "天空の廃墟",
+      "hint": "ハーピーが後列を奇襲し、嵐の番人が体をこわばらせる。警戒役の英雄と頑丈な前列が必要だ。"
+    },
+    "demon_throne": {
+      "name": "魔王の玉座",
+      "hint": "魔王は弱体を振り払い、手下を呼び、範囲攻撃を浴びせる。聖なる力がよく効く。"
+    }
+  },
+  "policy": {
+    "safe": "負傷者は出発させない",
+    "material": "素材優先",
+    "fixed": "固定編成"
+  },
+  "material": {
+    "wood": "木材",
+    "stone": "石材",
+    "iron": "鉄",
+    "bone": "骨",
+    "herb": "薬草",
+    "crystal": "魔力水晶"
+  },
+  "class": {
+    "warrior": "戦士",
+    "rogue": "盗賊",
+    "archer": "弓使い",
+    "mage": "魔法使い",
+    "cleric": "聖職者",
+    "bard": "吟遊詩人",
+    "dancer": "踊り子",
+    "paladin": "聖騎士",
+    "alchemist": "錬金術師",
+    "guardian": "守護騎士",
+    "dragoon": "竜騎士",
+    "spellblade": "魔剣士",
+    "tracker": "追跡者",
+    "nightshade": "夜影",
+    "apostle": "光の使徒",
+    "druid": "ドルイド",
+    "bladesinger": "剣舞詩人"
+  },
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "aptitude": {
+    "title": "成長適性 {{grade}}: レベルごとに +{{rate}}",
+    "hint": "文字は成長適性。レベルアップ時にその能力値がどれだけ伸びるかを示す (Sが最大)。",
+    "hidden": "適性 ?"
+  },
+  "stat": {
+    "str": "力",
+    "agi": "敏捷",
+    "vit": "体力",
+    "int": "知力",
+    "wil": "意志",
+    "wis": "知恵"
+  },
+  "row": {
+    "front": "前列",
+    "back": "後列"
+  },
+  "season": {
+    "spring": "春",
+    "summer": "夏",
+    "autumn": "秋",
+    "winter": "冬"
+  },
+  "absence": {
+    "title": "留守の間に",
+    "hours": "{{hours}}時間が過ぎた。",
+    "capped": "留守が長かったため、12時間ずつ計算している。",
+    "season": "今は{{year}}年目の{{season}}。",
+    "gold": "獲得ゴールド {{gold}}",
+    "quiet": "完成した建物も、新しい訪問者もない。",
+    "wages": "週給 {{gold}}",
+    "completed": "完成: {{names}}",
+    "visitors": "新しい訪問者: {{names}}",
+    "aged": "年を重ねた英雄: {{names}}",
+    "agedHero": "{{name}} {{age}}歳",
+    "crafted": "製作完了: {{names}}",
+    "auto": "自動出発 {{count}}回、ゴールド {{gold}}",
+    "proposals": "新しい求婚 {{count}}件",
+    "births": "生まれた子: {{names}}",
+    "deaths": "世を去った英雄: {{names}}",
+    "dismiss": "続ける"
+  },
+  "family": {
+    "title": "家族",
+    "house": "家門",
+    "none": "まだ家門がない",
+    "spouse": "配偶者",
+    "parents": "両親",
+    "children": "子",
+    "noSpouse": "なし",
+    "noParents": "なし",
+    "noChildren": "なし",
+    "bonds": "親しい仲",
+    "noBonds": "まだ親しい人がいない",
+    "stage": {
+      "stranger": "知り合い",
+      "friend": "友達",
+      "lover": "気になる仲",
+      "spouse": "夫婦"
+    },
+    "due": "出産予定",
+    "expecting": "おめでたの知らせ",
+    "expectingText": "{{a}}と{{b}}が子どもを授かった！",
+    "expectingAlone": "{{a}}が子どもを授かった！",
+    "expectingStays": "{{name}}はそれまで遠征を休む。",
+    "expectingOk": "おめでとう",
+    "nursing": "育児中",
+    "dueIn": "出産まで {{time}}",
+    "nursingLeft": "育児終了まで {{time}}",
+    "propose": "求婚",
+    "proposeText": "{{a}}と{{b}}が結婚を望んでいる。結婚すると二人部屋で一緒に暮らす。",
+    "accept": "認める",
+    "later": "あとで",
+    "decline": "断る",
+    "needHouse": "夫婦は二人部屋で一緒に暮らす。",
+    "married": "{{a}}と{{b}}が結婚した",
+    "birthTitle": "誕生の知らせ",
+    "birthText": "{{a}}と{{b}}の子、{{name}}が生まれた！",
+    "birthAlone": "{{name}}が生まれた！",
+    "birthNursing": "{{name}}は赤ちゃんの世話のため遠征を休む。",
+    "birthOk": "ようこそ",
+    "passed": "{{name}}は{{age}}歳で世を去った",
+    "legends": "家門の伝説 {{count}}人 · 潜在力 +{{bonus}}",
+    "hall": "栄誉の殿堂",
+    "hallEmpty": "まだ伝説がいない",
+    "stone": "石碑",
+    "year": "{{year}}年目",
+    "noClears": "クリアしたダンジョンなし",
+    "cause": {
+      "battle": "戦闘",
+      "oldAge": "老衰"
+    },
+    "population": "村の人口",
+    "marriedCount": "既婚 {{count}}",
+    "singleCount": "未婚 {{count}}",
+    "beds": "ベッド {{used}}/{{total}}",
+    "tree": "{{house}}の家系図",
+    "emptyTree": "この家門にはまだ記録がない",
+    "band": {
+      "child": "子ども",
+      "apprentice": "見習い",
+      "rising": "若手",
+      "prime": "全盛期",
+      "mature": "壮年",
+      "veteran": "熟練",
+      "elder": "長老"
+    },
+    "withChildren": "(子ども{{count}}人を含む)",
+    "kids": "子どもたち",
+    "kidAge": "{{age}}歳",
+    "kidYears": "出発できるまでプレイ約{{hours}}時間",
+    "kidParents": "両親: {{names}}",
+    "comingOfAge": "成人式",
+    "grownUp": "{{name}}は{{age}}歳になり、英雄になった！",
+    "viewHero": "英雄を見る",
+    "welcomeOk": "いいね！"
+  },
+  "target": {
+    "lowestHp": "HPの低い敵",
+    "backRow": "後列",
+    "boss": "ボス"
+  },
+  "trait": {
+    "tough": "頑丈",
+    "coward": "臆病者",
+    "nocturnal": "夜行性",
+    "treasure": "宝探し",
+    "ironWill": "鉄の意志",
+    "frail": "虚弱"
+  },
+  "condition": {
+    "healthy": "健康",
+    "fatigued": "疲労",
+    "injured": "負傷",
+    "critical": "重傷",
+    "dead": "死亡",
+    "strained": "無理をして負傷"
+  },
+  "potential": {
+    "low": "潜在力 低",
+    "mid": "潜在力 中",
+    "high": "潜在力 高",
+    "noble": "血統の潜在力"
+  },
+  "hero": {
+    "party": {
+      "none": "パーティなし",
+      "captain": "主将",
+      "away": "{{dungeon}}へ遠征中",
+      "auto": "自動出発",
+      "go": "押してパーティ{{number}}の編成を見る"
+    },
+    "tab": {
+      "gear": "能力・装備",
+      "growth": "成長・状態",
+      "records": "家族・記録"
+    },
+    "levelMax": "Lv {{level}} 最大",
+    "xpMax": "最大レベル · 遠征の経験値の半分は仲間に伝授(受け取る仲間がいなければ武勇の勲章)",
+    "age": "{{age}}歳",
+    "level": "レベル {{level}}",
+    "range": "{{min}}–{{max}}",
+    "points": "スキルポイント {{count}}",
+    "learned": "習得済み",
+    "seenDeath": "死を見た",
+    "treating": "治療中 {{time}}",
+    "reviving": "蘇生中 {{time}}",
+    "noGear": "装備なし",
+    "trinketEmpty": "空の装身具枠",
+    "spares": "倉庫にあるもの {{count}}個",
+    "noSpares": "倉庫に付け替えられる装備がない",
+    "takeOff": "外して倉庫に入れる",
+    "slotEmpty": {
+      "weapon": "空の武器枠",
+      "armor": "空の防具枠"
+    },
+    "clears": "討伐 {{count}}",
+    "fatigue": "疲労 {{fatigue}}",
+    "fatigueEffect": "疲労 {{fatigue}} · 攻撃・速度 −{{percent}}%",
+    "fatigueStrain": "疲労 {{fatigue}} · 攻撃・速度 −{{percent}}% · 遠征での負傷率 {{chance}}%",
+    "recoverIn": "{{condition}} · 回復まで{{hours}}時間",
+    "warning": "警告",
+    "childrenElsewhere": "子ども{{count}}人は村の人口画面で見られる。",
+    "growsUp": "{{age}}歳になると出発できる。",
+    "afterBirth": "出産後に出発できる。",
+    "afterNursing": "育児期間が終わると出発できる。",
+    "scouting": "偵察中",
+    "drilling": "訓練中"
+  },
+  "identity": {
+    "picks": "{{levels}}で1つずつ、{{total}}個から{{picks}}個を選ぶ。",
+    "affinity": "相性が良い +{{percent}}%",
+    "active": "熟練 発動中",
+    "completeBranch": "3つのスキルをすべて習得すると発動",
+    "requires": "ロック中 · {{skill}}が必要",
+    "withClass": "{{name}}と同行",
+    "bonded": "親しい仲間と同行",
+    "moraleAbove": "士気 {{value}}以上",
+    "moraleBelow": "士気 {{value}}以下",
+    "condition": "条件: {{condition}} · {{effect}}",
+    "elite": "精鋭 {{name}}",
+    "absorbed": "シールドがダメージ{{amount}}を防いだ。",
+    "branch": {
+      "warrior": {
+        "bulwark": "守護",
+        "provoke": "挑発",
+        "berserk": "狂戦"
+      },
+      "rogue": {
+        "venom": "毒",
+        "shadow": "影",
+        "assassin": "暗殺"
+      },
+      "archer": {
+        "sniper": "狙撃",
+        "rapid": "連射",
+        "hunter": "狩猟"
+      },
+      "mage": {
+        "fire": "火炎",
+        "frost": "霜",
+        "arcane": "秘術"
+      },
+      "cleric": {
+        "mercy": "治癒",
+        "sanctuary": "守護",
+        "judgment": "審判"
+      },
+      "bard": {
+        "valor": "勇気",
+        "calm": "平穏",
+        "discord": "不協和"
+      },
+      "dancer": {
+        "charm": "魅了",
+        "blade": "刃",
+        "wind": "風"
+      },
+      "paladin": {
+        "aegis": "守護",
+        "mercy": "慈悲",
+        "judgment": "審判"
+      },
+      "alchemist": {
+        "brewing": "調合",
+        "throwing": "投擲",
+        "elixirs": "霊薬"
+      },
+      "guardian": {
+        "wall": "防壁",
+        "endure": "忍耐",
+        "breaker": "破砕"
+      },
+      "dragoon": {
+        "scale": "鱗",
+        "sky": "空",
+        "flame": "炎"
+      },
+      "spellblade": {
+        "rune": "ルーン",
+        "storm": "嵐",
+        "guard": "防御"
+      },
+      "tracker": {
+        "hunt": "狩猟",
+        "bleed": "傷",
+        "lead": "先導"
+      },
+      "nightshade": {
+        "mist": "霧",
+        "blade": "刃",
+        "night": "夜"
+      },
+      "apostle": {
+        "light": "光",
+        "ward": "守護",
+        "sun": "太陽"
+      },
+      "druid": {
+        "life": "生命",
+        "bark": "樹皮",
+        "wild": "野生"
+      },
+      "bladesinger": {
+        "song": "歌",
+        "dance": "舞",
+        "echo": "こだま"
+      }
+    },
+    "mastery": {
+      "warrior": {
+        "bulwark": "守護の熟練",
+        "provoke": "挑発の熟練",
+        "berserk": "狂戦の熟練"
+      },
+      "rogue": {
+        "venom": "毒の熟練",
+        "shadow": "影の熟練",
+        "assassin": "暗殺の熟練"
+      },
+      "archer": {
+        "sniper": "狙撃の熟練",
+        "rapid": "連射の熟練",
+        "hunter": "狩猟の熟練"
+      },
+      "mage": {
+        "fire": "火炎の熟練",
+        "frost": "霜の熟練",
+        "arcane": "秘術の熟練"
+      },
+      "cleric": {
+        "mercy": "治癒の熟練",
+        "sanctuary": "守護の熟練",
+        "judgment": "審判の熟練"
+      },
+      "bard": {
+        "valor": "勇気の熟練",
+        "calm": "平穏の熟練",
+        "discord": "不協和の熟練"
+      },
+      "dancer": {
+        "charm": "魅了の熟練",
+        "blade": "刃の熟練",
+        "wind": "風の熟練"
+      },
+      "paladin": {
+        "aegis": "守護の熟練",
+        "mercy": "慈悲の熟練",
+        "judgment": "審判の熟練"
+      },
+      "alchemist": {
+        "brewing": "調合の熟練",
+        "throwing": "投擲の熟練",
+        "elixirs": "霊薬の熟練"
+      },
+      "guardian": {
+        "wall": "防壁の熟練",
+        "endure": "忍耐の熟練",
+        "breaker": "破砕の熟練"
+      },
+      "dragoon": {
+        "scale": "鱗の熟練",
+        "sky": "空の熟練",
+        "flame": "炎の熟練"
+      },
+      "spellblade": {
+        "rune": "ルーンの熟練",
+        "storm": "嵐の熟練",
+        "guard": "防御の熟練"
+      },
+      "tracker": {
+        "hunt": "狩猟の熟練",
+        "bleed": "傷の熟練",
+        "lead": "先導の熟練"
+      },
+      "nightshade": {
+        "mist": "霧の熟練",
+        "blade": "刃の熟練",
+        "night": "夜の熟練"
+      },
+      "apostle": {
+        "light": "光の熟練",
+        "ward": "守護の熟練",
+        "sun": "太陽の熟練"
+      },
+      "druid": {
+        "life": "生命の熟練",
+        "bark": "樹皮の熟練",
+        "wild": "野生の熟練"
+      },
+      "bladesinger": {
+        "song": "歌の熟練",
+        "dance": "舞の熟練",
+        "echo": "こだまの熟練"
+      }
+    },
+    "skill": {
+      "warrior": {
+        "wall": "鉄壁",
+        "counter": "反撃",
+        "cow": "闘志",
+        "laststand": "決死",
+        "fury": "憤怒",
+        "thirst": "血の渇き"
+      },
+      "rogue": {
+        "toxin": "猛毒",
+        "numb": "麻痺毒",
+        "evade": "回避",
+        "ambush": "奇襲",
+        "vital": "毒蝕み",
+        "execute": "処刑"
+      },
+      "archer": {
+        "weakspot": "急所撃ち",
+        "pierce": "貫通",
+        "quick": "速射",
+        "rain": "矢の雨",
+        "snare": "くくり罠",
+        "beast": "猛獣狩り"
+      },
+      "mage": {
+        "flame": "炎",
+        "storm": "呪文のこだま",
+        "frost": "霜",
+        "freeze": "氷結",
+        "flow": "静かな心",
+        "amplify": "増幅"
+      },
+      "cleric": {
+        "renew": "再生",
+        "miracle": "奇跡",
+        "consecrate": "祝聖",
+        "aegis": "加護の光",
+        "wrath": "贖罪の一撃",
+        "exorcise": "退魔"
+      },
+      "bard": {
+        "drum": "戦太鼓",
+        "saga": "英雄譚",
+        "lullaby": "鎮魂歌",
+        "solace": "慰め",
+        "scream": "暴きの歌",
+        "confuse": "混乱"
+      },
+      "dancer": {
+        "charm": "魅了",
+        "tempt": "誘惑の舞",
+        "bladedance": "刃の舞",
+        "climax": "流れる歩み",
+        "gale": "疾風",
+        "whirl": "二人舞"
+      },
+      "paladin": {
+        "shelter": "盾受け",
+        "sanctity": "神聖な加護",
+        "purge": "浄化の手",
+        "grace": "救いの手",
+        "radiance": "光輝",
+        "verdict": "鋼の審判"
+      },
+      "alchemist": {
+        "salve": "分け合う薬",
+        "philter": "秘薬",
+        "bomb": "爆弾作り",
+        "volatile": "揮発性の調合",
+        "quicksilver": "腐食液",
+        "elixir": "霊薬"
+      },
+      "guardian": {
+        "bulwark": "身代わり",
+        "aegis": "鋼の盾",
+        "ironskin": "鉄の皮膚",
+        "unbroken": "折れざる者",
+        "crush": "押し潰し",
+        "rebuke": "報復"
+      },
+      "dragoon": {
+        "scales": "竜鱗",
+        "wrath": "逆鱗",
+        "dive": "急降下",
+        "skyfall": "蒼天の勢い",
+        "blaze": "炎の鱗",
+        "heart": "竜の心臓"
+      },
+      "spellblade": {
+        "edge": "秘術の刃",
+        "sever": "切断",
+        "chain": "連鎖の刃",
+        "surge": "ルーンの一撃",
+        "parry": "受け流し斬り",
+        "focus": "集中"
+      },
+      "tracker": {
+        "trail": "痕跡追い",
+        "kill": "とどめの射撃",
+        "pin": "足止め",
+        "finish": "息の根止め",
+        "eye": "狩人の目",
+        "pack": "群れの狩り"
+      },
+      "nightshade": {
+        "phantom": "分身",
+        "unseen": "見えざる者",
+        "throat": "喉裂き",
+        "reap": "刈り取り",
+        "blind": "目潰し",
+        "dusk": "黄昏"
+      },
+      "apostle": {
+        "cleanse": "浄化の光",
+        "dawn": "夜明け",
+        "sanctum": "聖域",
+        "grace": "恩寵",
+        "judge": "審判",
+        "sun": "陽だまりの癒やし"
+      },
+      "druid": {
+        "root": "根の解毒",
+        "rebirth": "再び芽吹く",
+        "bark": "樹皮",
+        "grove": "深い根",
+        "spore": "胞子",
+        "wild": "野獣の精霊"
+      },
+      "bladesinger": {
+        "chorus": "合唱",
+        "finale": "フィナーレ",
+        "swirl": "つむじ風の刃",
+        "crescendo": "クレッシェンド",
+        "discord": "外し拍子",
+        "echo": "こだま"
+      }
+    },
+    "effect": {
+      "guardDrop": "被ダメージ +{{percent}}%",
+      "threat": "脅威 +{{value}}",
+      "attack": "攻撃 +{{percent}}%",
+      "guard": "被ダメージ −{{percent}}%",
+      "speed": "速度 +{{percent}}%",
+      "heal": "回復 +{{percent}}%",
+      "bleed": "出血ダメージ +{{value}}",
+      "weaken": "弱体確率 {{percent}}%",
+      "regen": "パーティ再生 {{percent}}%",
+      "partyGuard": "パーティの被ダメージ −{{percent}}%",
+      "partyAttack": "パーティの攻撃 +{{percent}}%",
+      "volleyEvery": "{{value}}回目の行動ごとに範囲攻撃",
+      "cleanse": "回復時に毒を半減・呪いを解除",
+      "hp": "最大HP +{{percent}}%",
+      "crit": "会心率 +{{percent}}%",
+      "critDamage": "会心ダメージ +{{percent}}%",
+      "pierce": "防御を{{percent}}%無視",
+      "lifesteal": "与ダメージの{{percent}}%分回復",
+      "execute": "HPの低い敵へのダメージ +{{percent}}%",
+      "bossDamage": "ボスダメージ +{{percent}}%",
+      "counter": "反撃確率 {{percent}}%",
+      "dodge": "回避確率 {{percent}}%",
+      "stun": "気絶確率 {{percent}}%",
+      "slow": "鈍化確率 {{percent}}%",
+      "burn": "火傷ダメージ +{{value}}",
+      "shield": "パーティに最大HP{{percent}}%のシールド",
+      "firstStrike": "最初の行動のダメージ +{{percent}}%",
+      "lastStand": "HP30%未満で攻撃・防御 +{{percent}}%",
+      "revive": "階ごとに1回、仲間をHP{{percent}}%で蘇生",
+      "partySpeed": "パーティの速度 +{{percent}}%",
+      "partyCrit": "パーティの会心率 +{{percent}}%",
+      "enemyMiss": "敵の空振り +{{percent}}%",
+      "holy": "アンデッドダメージ +{{percent}}%",
+      "partyHoly": "パーティのアンデッドダメージ +{{percent}}%",
+      "aoePower": "範囲ダメージ +{{percent}}%",
+      "weakenPower": "弱体効果 +{{percent}}%",
+      "burnPower": "火傷効果 +{{percent}}%",
+      "partyFirstStrike": "パーティの最初の行動のダメージ +{{percent}}%",
+      "fatigueCut": "パーティの遠征疲労 −{{percent}}%",
+      "selfFatigueCut": "自分の遠征疲労 −{{percent}}%",
+      "healTaken": "受ける回復 +{{percent}}%",
+      "dotGuard": "継続ダメージを{{percent}}%軽減",
+      "twinStrike": "追加攻撃確率 {{percent}}%",
+      "lucky": "遠征勝利時のゴールド・素材 +{{percent}}%",
+      "xpGain": "経験値 +{{percent}}%",
+      "trapGuard": "罠ダメージ −{{percent}}%",
+      "wound": "攻撃した敵の再生 −{{percent}}%",
+      "curseGuard": "パーティへの呪い効果 −{{percent}}%",
+      "charmGuard": "パーティが魅了される確率 −{{percent}}%",
+      "exorcist": "死者の加護を剥がす",
+      "intercept": "標的への一撃を代わりに受ける(−50%)",
+      "cleave": "単体攻撃が別の敵1体にも{{percent}}%の威力で届く",
+      "rage": "攻撃を受けるたびにダメージ +{{percent}}% (階ごとに最大5回)",
+      "poisonFeast": "毒・出血・火傷状態の敵へのダメージ +{{percent}}%",
+      "pinpoint": "同じ敵に連続で当てるたびにダメージ +{{percent}}% (最大4回)",
+      "spellEcho": "{{percent}}%の確率で呪文がもう一度響く(威力は半分)",
+      "shatter": "鈍化・麻痺した敵へのダメージ +{{percent}}%",
+      "calmMind": "攻撃を受けずに行動するたびにダメージ +{{percent}}% (最大5回、攻撃を受けると消える)",
+      "atonement": "与ダメージの{{percent}}%分、最も弱った仲間を回復",
+      "expose": "攻撃した敵がパーティから受けるダメージ +{{percent}}%ずつ (最大3回)",
+      "requiem": "敵が倒れるたびにパーティの最大HPの{{percent}}%を回復",
+      "flowStep": "攻撃をかわした後、次の攻撃のダメージ +{{percent}}%",
+      "duet": "{{percent}}%の確率で最も強い仲間が一緒に攻撃(威力60%)",
+      "dazzle": "{{percent}}%の確率で、攻撃した敵の次の攻撃が外れる",
+      "hpStrike": "最大HPの{{percent}}%を攻撃力に加える",
+      "rescue": "階ごとに1回、HP25%未満の仲間を最大HPの{{percent}}%分、即座に回復",
+      "remedy": "回復薬を飲むと、ほかの仲間もその{{percent}}%分回復",
+      "headStart": "階の開始時、パーティの行動ゲージ +{{percent}}%",
+      "corrode": "攻撃した敵の防御 −{{percent}}%ずつ (最大3回)",
+      "skyReach": "3回目の行動ごとに後列の敵まで飛び込み、後列の敵へのダメージ +{{percent}}%",
+      "highGround": "HP70%超でダメージ +{{percent}}%",
+      "emberSkin": "自分を攻撃した敵に火傷 +{{value}}",
+      "runeStrike": "2回に1回、ダメージ +{{percent}}%、鎧を無視",
+      "arcSplash": "単体攻撃のダメージの{{percent}}%がほかの敵全員に広がる",
+      "wardSteal": "与ダメージの{{percent}}%分のシールド(最大HPの30%まで)",
+      "hunterMark": "最初に当てた敵を標的にする: パーティのダメージ +{{percent}}%",
+      "rhythm": "攻撃するたびにダメージ +{{percent}}% (階ごとに最大6回)",
+      "stagger": "攻撃した敵の行動ゲージ −{{percent}}%",
+      "lastFoe": "敵が残り1体になるとパーティのダメージ +{{percent}}%",
+      "bramble": "パーティに近接攻撃した敵へ、受けたダメージの{{percent}}%を反射",
+      "overgrowth": "治癒量の{{percent}}%分のシールド(最大HPの30%まで)",
+      "deepRoots": "HPが半分未満の仲間への再生 +{{percent}}%",
+      "radiant": "治癒量の{{percent}}%分のダメージを敵全員に与える",
+      "spiritEvery": "{{value}}回目の行動ごとに野獣の精霊が敵を攻撃",
+      "mendEvery": "{{value}}回目の行動ごとに最も弱った仲間を治癒",
+      "brewEvery": "{{value}}回目の行動ごとに爆弾を投擲(薬の消費なし)",
+      "potionPower": "パーティの薬効果 +{{percent}}%",
+      "steadfast": "気絶無効",
+      "alert": "奇襲を警告",
+      "farsight": "パーティの罠・奇襲無効",
+      "undying": "階ごとに1回、致死ダメージに耐える",
+      "vanguard": "最初の行動を2回行う",
+      "guardian": "遠征ごとに1回、パーティを蘇生"
+    }
+  },
+  "gift": {
+    "stage": "第{{stage}}段階: {{effects}}",
+    "bloom": "Lv{{level}}から経験値 +{{percent}}%",
+    "bloodLift": "すべての潜在力 +{{value}}",
+    "angelLift": "HP{{percent}}%で復活",
+    "undying": {
+      "name": "不屈",
+      "description": "階ごとに1度、倒れるはずのダメージをHP1で耐える。"
+    },
+    "vanguard": {
+      "name": "先鋒",
+      "description": "各階の最初の行動を2回行う。"
+    },
+    "twinStrike": {
+      "name": "双撃",
+      "description": "攻撃が10%の確率でもう1度当たる。"
+    },
+    "farsight": {
+      "name": "千里眼",
+      "description": "パーティが罠と奇襲を避ける。"
+    },
+    "ironBody": {
+      "name": "鋼の体質",
+      "description": "遠征の疲労が25%減る。"
+    },
+    "healingHands": {
+      "name": "癒やしの手",
+      "description": "与える回復が10%、受ける回復が15%増える。"
+    },
+    "dragonBlood": {
+      "name": "竜の血",
+      "description": "継続ダメージを40%減らす。"
+    },
+    "marksman": {
+      "name": "名射手",
+      "description": "会心率 +8%、会心倍率 +0.2。"
+    },
+    "lucky": {
+      "name": "幸運児",
+      "description": "遠征で勝利すると、基本のゴールドと素材が10%増える。"
+    },
+    "tactician": {
+      "name": "戦術家",
+      "description": "パーティの速度が3%上がる。"
+    },
+    "lateBloomer": {
+      "name": "大器晩成",
+      "description": "Lv15から経験値を30%多く得る。"
+    },
+    "heroBlood": {
+      "name": "英雄の血筋",
+      "description": "すべての潜在力が2高い。"
+    },
+    "guardian": {
+      "name": "守護天使",
+      "description": "遠征ごとに1度、全滅したパーティをHP20%で立ち上がらせる。"
+    },
+    "songbird": {
+      "name": "歌い手",
+      "description": "パーティの攻撃が2%上がる。"
+    }
+  },
+  "monsterKind": {
+    "beast": "獣",
+    "undead": "アンデッド",
+    "human": "人間",
+    "construct": "ゴーレム",
+    "dragon": "竜族",
+    "spirit": "精霊"
+  },
+  "monsterTrait": {
+    "armor": {
+      "name": "装甲",
+      "description": "通常攻撃のダメージを減らす。"
+    },
+    "evasive": {
+      "name": "回避",
+      "description": "単体攻撃をかわす。"
+    },
+    "nodot": {
+      "name": "出血無効",
+      "description": "出血と毒を受けつけない。"
+    },
+    "fireproof": {
+      "name": "火炎耐性",
+      "description": "火炎武器と火傷に強い。"
+    },
+    "healer": {
+      "name": "回復",
+      "description": "最も傷ついた仲間を回復する。"
+    },
+    "thorns": {
+      "name": "トゲ",
+      "description": "ダメージを跳ね返す。"
+    },
+    "purge": {
+      "name": "弱体解除",
+      "description": "定期的に弱体と鈍化を消す。"
+    },
+    "steadfast": {
+      "name": "制御に強い",
+      "description": "気絶と鈍化にかかりにくい。"
+    },
+    "enrage": {
+      "name": "激怒",
+      "description": "24回目の行動から攻撃力が上がる。"
+    }
+  },
+  "skill": {
+    "innate": "基本技",
+    "pickHint": "Lv{{a}}で1つ、Lv{{b}}で1つ。3つのうち2つだけ覚えられる。",
+    "locked": "ロック中",
+    "effect": {
+      "threat": "脅威 +{{value}}。敵がこの英雄をより狙うようになる。",
+      "guard": "受けるダメージ −{{percent}}%",
+      "attack": "攻撃 +{{percent}}%",
+      "speed": "速度 +{{percent}}%",
+      "heal": "回復量 +{{percent}}%",
+      "bleed": "攻撃に継続ダメージ +{{value}}",
+      "weaken": "攻撃した敵を{{percent}}%の確率で弱体化させる",
+      "regen": "自分の番が来るたび、パーティを最大HPの{{percent}}%回復",
+      "partyGuard": "パーティ全員の受けるダメージ −{{percent}}%",
+      "partyAttack": "パーティ全員の攻撃 +{{percent}}%",
+      "volley": "{{every}}回目の行動ごとに敵全体を攻撃",
+      "cleanse": "回復時に毒を半分に減らす"
+    },
+    "warrior": {
+      "strike": "強打",
+      "taunt": "挑発",
+      "guard": "守り",
+      "slam": "なぎ払い"
+    },
+    "rogue": {
+      "stab": "突き",
+      "bleed": "出血",
+      "poison": "毒",
+      "shadow": "影"
+    },
+    "archer": {
+      "shot": "射撃",
+      "aim": "狙い撃ち",
+      "mark": "集中射撃",
+      "volley": "乱射"
+    },
+    "mage": {
+      "bolt": "魔弾",
+      "burst": "爆発",
+      "ward": "結界",
+      "arc": "粉砕"
+    },
+    "cleric": {
+      "smite": "懲罰",
+      "heal": "治癒",
+      "bless": "祝福",
+      "purify": "浄化"
+    },
+    "bard": {
+      "note": "音符",
+      "anthem": "応援歌",
+      "hymn": "賛歌",
+      "discord": "不協和音"
+    },
+    "dancer": {
+      "step": "ステップ",
+      "veil": "幻惑",
+      "flourish": "フィナーレ",
+      "encore": "アンコール"
+    },
+    "paladin": {
+      "strike": "聖剣",
+      "oath": "誓い",
+      "mend": "按手",
+      "smite": "聖なる一撃"
+    },
+    "alchemist": {
+      "toss": "瓶投げ",
+      "tincture": "チンキ",
+      "flask": "火炎瓶",
+      "draught": "覚醒剤"
+    },
+    "guardian": {
+      "bash": "盾打ち",
+      "vow": "守護の誓約",
+      "brace": "踏ん張り",
+      "breaker": "殻割り"
+    },
+    "dragoon": {
+      "lance": "竜槍",
+      "roar": "竜の咆哮",
+      "leap": "跳躍",
+      "ember": "火種の槍"
+    },
+    "spellblade": {
+      "cut": "呪文剣",
+      "rune": "ルーン刻み",
+      "spark": "稲妻の火花",
+      "barrier": "吸魔の障壁"
+    },
+    "tracker": {
+      "shot": "断ち切る矢",
+      "mark": "標的",
+      "barb": "トゲの矢",
+      "stalk": "潜伏"
+    },
+    "nightshade": {
+      "veil": "影の歩み",
+      "fade": "溶け込み",
+      "knife": "闇の匕首",
+      "smoke": "煙幕"
+    },
+    "apostle": {
+      "ray": "光条",
+      "light": "聖光",
+      "halo": "後光",
+      "lance": "光の槍"
+    },
+    "druid": {
+      "thorn": "イバラ",
+      "bloom": "開花",
+      "sap": "樹液",
+      "vine": "茂るイバラ"
+    },
+    "bladesinger": {
+      "verse": "澄んだ旋律",
+      "refrain": "リフレイン",
+      "twirl": "剣の拍子",
+      "hush": "子守歌"
+    }
+  },
+  "gear": {
+    "warrior": {
+      "weapon": "剣"
+    },
+    "rogue": {
+      "weapon": "短剣"
+    },
+    "archer": {
+      "weapon": "弓"
+    },
+    "mage": {
+      "weapon": "杖"
+    },
+    "cleric": {
+      "weapon": "聖棍"
+    },
+    "bard": {
+      "weapon": "リュート"
+    },
+    "dancer": {
+      "weapon": "リボン",
+      "armor": "布の服"
+    },
+    "paladin": {
+      "weapon": "聖剣",
+      "armor": "板金鎧"
+    },
+    "alchemist": {
+      "weapon": "杖",
+      "armor": "前掛け"
+    },
+    "guardian": {
+      "weapon": "盾剣",
+      "armor": "板金鎧"
+    },
+    "dragoon": {
+      "weapon": "竜槍",
+      "armor": "竜鱗の鎧"
+    },
+    "spellblade": {
+      "weapon": "呪文剣",
+      "armor": "魔法の外套"
+    },
+    "tracker": {
+      "weapon": "狩猟弩",
+      "armor": "革鎧"
+    },
+    "nightshade": {
+      "weapon": "影の短剣",
+      "armor": "闇のマント"
+    },
+    "apostle": {
+      "weapon": "光の笏",
+      "armor": "聖衣"
+    },
+    "druid": {
+      "weapon": "古木の杖",
+      "armor": "木の葉のローブ"
+    },
+    "bladesinger": {
+      "weapon": "歌う剣",
+      "armor": "舞台衣装"
+    }
+  },
+  "promotion": {
+    "raid": "レイド討伐 {{have}}/{{need}}",
+    "defense": "侵攻の防衛成功 {{have}}/{{need}}",
+    "target": "村Lv{{level}} 昇格の儀式",
+    "fame": "名声 {{have}}/{{need}}",
+    "depth": "深淵の最高階 {{have}}/{{need}}",
+    "offering": "捧げる資源",
+    "action": "昇格",
+    "waiting": "昇格の儀式を待っている",
+    "max": "最高レベル"
+  },
+  "grade": {
+    "epic": "英雄",
+    "legend": "伝説",
+    "common": "一般",
+    "fine": "高級",
+    "rare": "希少"
+  },
+  "element": {
+    "flame": "火炎",
+    "silver": "銀"
+  },
+  "incidents": {
+    "title": "村の事件",
+    "badge": "村で何かが起きた",
+    "changed": "状況が変わり、事件は終わった。",
+    "ignore": "事件はそのまま過ぎ去った。",
+    "noChanges": "変わった数値なし",
+    "confirm": "確認",
+    "poor": "ゴールドが足りない。",
+    "building": "{{building}} レベル{{level}}が必要",
+    "actor": "任せられる英雄がいない。",
+    "materials": "必要な素材が足りない。",
+    "absence": {
+      "title": "留守中の出来事",
+      "pending": "選択待ちの事件 · {{event}}",
+      "ignored": "過ぎ去った事件 · {{event}}"
+    },
+    "change": {
+      "gold": "ゴールド",
+      "fame": "名声",
+      "materials": "素材",
+      "vault": "金庫",
+      "affinity": "好感度",
+      "morale": "士気",
+      "fatigue": "疲労",
+      "xp": "経験値",
+      "visitor": "訪問者",
+      "gear": "装備"
+    },
+    "events": {
+      "travelerGift": {
+        "title": "老人の再訪",
+        "story": "以前、一晩泊まっていった老人がまた訪ねてきた。実は引退した冒険者で、あの日の親切に恩返しがしたいという。",
+        "choices": {
+          "listen": {
+            "label": "昔の冒険談を聞く",
+            "hint": "村にいる英雄が経験値を得る。",
+            "result0": "英雄たちは夜遅くまで老人の話に耳を傾けた。"
+          },
+          "disciple": {
+            "label": "弟子を紹介してもらう",
+            "hint": "宿屋に訪問者が1人来る。",
+            "result0": "老人が目をかけていた弟子を村へ送ってくれた。"
+          }
+        }
+      },
+      "springPlanting": {
+        "title": "春の種まき",
+        "story": "畑を耕す人手が足りないと、農夫たちが英雄たちに助けを求めている。",
+        "choices": {
+          "help": {
+            "label": "一緒に畑を耕す",
+            "hint": "村の英雄が少し疲れ、薬草を得る。",
+            "result0": "農夫たちがお礼に薬草をひと籠くれた。"
+          },
+          "skip": {
+            "label": "訓練が先だ",
+            "hint": "何も起こらない。",
+            "result0": "農夫たちは残念そうに帰っていった。"
+          }
+        }
+      },
+      "summerHeat": {
+        "title": "うだる暑さ",
+        "story": "真夏の暑さに英雄たちはぐったり。日陰に座り込んだままだ。",
+        "choices": {
+          "ice": {
+            "label": "氷を買ってくる",
+            "hint": "村の英雄の士気が上がる。",
+            "result0": "冷たい氷水で、みんな元気を取り戻した。"
+          },
+          "train": {
+            "label": "暑さの中で訓練",
+            "hint": "経験値を得るが、ひどく疲れる。",
+            "result0": "汗だくになったが、ひと回りたくましくなった。"
+          }
+        }
+      },
+      "harvestFair": {
+        "title": "秋の市",
+        "story": "隣の村で収穫の市が開かれた。露店を出してもいいし、見物だけでもいい。",
+        "choices": {
+          "stall": {
+            "label": "露店を出す",
+            "hint": "木で品物を作って売る。売れ行きがよければゴールドをたっぷり稼げる。",
+            "result0": "品物は飛ぶように売れた。",
+            "result1": "客が少なく、わずかしか売れなかった。"
+          },
+          "visit": {
+            "label": "みんなで見物に行く",
+            "hint": "村全体の士気が上がる。",
+            "result0": "おいしいものを食べて、楽しく帰ってきた。"
+          }
+        }
+      },
+      "winterCold": {
+        "title": "厳しい寒さ",
+        "story": "この冬はとりわけ寒い。村はずれの小屋の人々が、薪が尽きたという。",
+        "choices": {
+          "share": {
+            "label": "薪を分ける",
+            "hint": "木材を使い、村の士気と名声が上がる。",
+            "result0": "どの小屋からも暖かな煙が立ちのぼった。"
+          },
+          "keep": {
+            "label": "自分たちの分を守る",
+            "hint": "何も起こらない。",
+            "result0": "村は戸を閉ざして冬をしのいだ。"
+          }
+        }
+      },
+      "mysteriousMap": {
+        "title": "古びた宝の地図",
+        "story": "行商人が古びた地図を差し出した。近くの丘のどこかに何かが埋まっているという印がある。",
+        "choices": {
+          "buy": {
+            "label": "地図を買う",
+            "hint": "いつか宝を探しに行ける。",
+            "result0": "地図を大事に折りたたんでしまった。暇ができたら行ってみよう。"
+          },
+          "refuse": {
+            "label": "詐欺師っぽい",
+            "hint": "何も起こらない。",
+            "result0": "行商人は別の客を探しに去っていった。"
+          }
+        }
+      },
+      "mapTreasure": {
+        "title": "地図の丘",
+        "story": "{{first}}が地図の丘を見つけたという。掘ってみる？",
+        "choices": {
+          "dig": {
+            "label": "地面を掘る",
+            "hint": "宝が出るかもしれないし、石しか出ないかもしれない。",
+            "result0": "箱の中は金貨と水晶でいっぱいだった！",
+            "result1": "一日中掘ったが、石ころばかりだった。"
+          },
+          "sell": {
+            "label": "地図を転売する",
+            "hint": "確実にゴールドを少し得る。",
+            "result0": "別の冒険者が地図を買っていった。"
+          }
+        }
+      },
+      "ambitiousRequest": {
+        "title": "もっと強くなりたい",
+        "story": "{{first}}が人の倍は訓練すると言い出した。目が本気だ。",
+        "choices": {
+          "allow": {
+            "label": "好きなだけやらせる",
+            "hint": "経験値を多く得るが、疲れる。",
+            "result0": "{{first}}は疲れて倒れるまで剣を振り続けた。"
+          },
+          "rest": {
+            "label": "休めと言う",
+            "hint": "疲労は取れるが、不満に思われる。",
+            "result0": "{{first}}はぶつぶつ言いながら休みに行った。"
+          }
+        }
+      },
+      "timidNight": {
+        "title": "悪夢",
+        "story": "{{first}}がダンジョンの夢を見て真夜中に目を覚ました。それきり眠れずにいる。",
+        "choices": {
+          "comfort": {
+            "label": "そばにいてやる",
+            "hint": "士気が上がり、疲労が取れる。",
+            "result0": "温かいお茶を飲んで、{{first}}はまた眠りについた。"
+          },
+          "leave": {
+            "label": "自力で乗り越えさせる",
+            "hint": "何も起こらない。",
+            "result0": "{{first}}は夜が明けるまで寝返りを打っていた。"
+          }
+        }
+      },
+      "lonerHut": {
+        "title": "ひとりだけの小屋",
+        "story": "{{first}}が村の端に小さな小屋を建てて、ひとりで暮らしたいという。",
+        "choices": {
+          "allow": {
+            "label": "建ててやる",
+            "hint": "木材を使い、士気が大きく上がる。",
+            "result0": "新しい小屋で、{{first}}が久しぶりにくつろいだ笑顔を見せた。"
+          },
+          "persuade": {
+            "label": "一緒に暮らそうと説得",
+            "hint": "士気が少し下がる。",
+            "result0": "{{first}}はしぶしぶうなずいた。"
+          }
+        }
+      },
+      "hotheadBrawl": {
+        "title": "酒場での騒ぎ",
+        "story": "{{first}}が酔った勢いで客と殴り合いになった。壊れた椅子を弁償してほしいという。",
+        "choices": {
+          "pay": {
+            "label": "代わりに弁償する",
+            "hint": "ゴールドを使って穏便に済ませる。",
+            "result0": "{{first}}はばつが悪そうに頭をかいた。"
+          },
+          "scold": {
+            "label": "きつく叱る",
+            "hint": "士気は下がるが、村の評判が上がる。",
+            "result0": "規律のある村だと、人々がうわさした。"
+          }
+        }
+      },
+      "socialParty": {
+        "title": "みんな集まれ！",
+        "story": "{{first}}が、今夜はみんなで集まってご飯を食べようと家々を回っている。",
+        "choices": {
+          "host": {
+            "label": "場を用意する",
+            "hint": "村の英雄の士気が上がる。",
+            "result0": "{{first}}のおかげで、久しぶりににぎやかな夜になった。"
+          },
+          "decline": {
+            "label": "また今度にしよう",
+            "hint": "士気が少し下がる。",
+            "result0": "{{first}}はしょんぼりしてしまった。"
+          }
+        }
+      },
+      "elderStories": {
+        "title": "ベテランの昔話",
+        "story": "{{first}}が若い英雄たちに昔の遠征の話を聞かせたがっている。",
+        "choices": {
+          "gather": {
+            "label": "みんなで集まる",
+            "hint": "村の英雄が経験値を得て、ベテランは誇らしい気分になる。",
+            "result0": "{{first}}の話に、若い英雄たちが目を輝かせた。"
+          },
+          "rest": {
+            "label": "ゆっくり休んでもらう",
+            "hint": "ベテランの疲労が取れる。",
+            "result0": "{{first}}は日なたで昼寝をした。"
+          }
+        }
+      },
+      "anniversary": {
+        "title": "結婚記念日",
+        "story": "今日は{{first}}と{{second}}の結婚記念日だ。ふたりとも口には出さないが、期待しているようだ。",
+        "choices": {
+          "gift": {
+            "label": "ささやかな宴を開く",
+            "hint": "ふたりの士気と好感度が上がる。",
+            "result0": "村人たちに祝われ、ふたりは晴れやかに笑った。"
+          },
+          "quiet": {
+            "label": "静かに過ごさせる",
+            "hint": "ふたりの士気が少し上がる。",
+            "result0": "ふたりは静かに散歩を楽しんできた。"
+          }
+        }
+      },
+      "stormDamage": {
+        "title": "嵐が過ぎて",
+        "story": "夜通し嵐が吹き荒れ、何軒かの屋根が飛ばされた。",
+        "choices": {
+          "repair": {
+            "label": "素材を使って直す",
+            "hint": "木材と石材を使う。",
+            "result0": "大工たちがあっという間に屋根を葺き直した。"
+          },
+          "heroes": {
+            "label": "英雄たちが直す",
+            "hint": "村の英雄が疲れる。",
+            "result0": "英雄たちは金づちを手に一日を過ごした。"
+          }
+        }
+      },
+      "wanderingSmith": {
+        "title": "流れの鍛冶師",
+        "story": "金床を背負った鍛冶師が立ち寄った。一日だけ滞在して、品を1つ作ってくれるという。",
+        "choices": {
+          "buy": {
+            "label": "1つ頼む",
+            "hint": "装備を1つ得る。",
+            "result0": "鍛冶師は装備を1つ残して旅立った。"
+          },
+          "refuse": {
+            "label": "遠慮する",
+            "hint": "何も起こらない。",
+            "result0": "鍛冶師は次の村へ旅立った。"
+          }
+        }
+      },
+      "herbalist": {
+        "title": "薬草採り",
+        "story": "薬草採りが、骨を挽いて薬を作るので薬草と交換してほしいという。",
+        "choices": {
+          "trade": {
+            "label": "交換する",
+            "hint": "骨10個を薬草20個と交換する。",
+            "result0": "香り高い薬草の束が倉庫に積まれた。"
+          },
+          "refuse": {
+            "label": "必要ない",
+            "hint": "何も起こらない。",
+            "result0": "薬草採りはうなずいて去っていった。"
+          }
+        }
+      },
+      "crystalCave": {
+        "title": "光る洞窟",
+        "story": "散歩中の{{first}}が、壁がほのかに光る洞窟を見つけた。",
+        "choices": {
+          "explore": {
+            "label": "入ってみる",
+            "hint": "少し疲れ、水晶を得る。さらに奥があるかもしれない。",
+            "result0": "{{first}}が水晶をいくつか掘ってきた。奥はもっと深そうだった。"
+          },
+          "seal": {
+            "label": "危ないのでふさぐ",
+            "hint": "何も起こらない。",
+            "result0": "洞窟の入口を石でふさいだ。"
+          }
+        }
+      },
+      "caveDeep": {
+        "title": "洞窟の奥深く",
+        "story": "{{first}}が光る洞窟の奥へ続く細い道を見つけた。",
+        "choices": {
+          "deeper": {
+            "label": "奥まで行ってみる",
+            "hint": "水晶の鉱脈が見つかるかもしれないし、無駄足になるかもしれない。",
+            "result0": "洞窟の奥に大きな水晶の鉱脈があった！",
+            "result1": "道が崩れていて、疲れ果てて戻ってきた。"
+          },
+          "enough": {
+            "label": "入口だけで掘る",
+            "hint": "水晶を少し得る。",
+            "result0": "入口の近くで水晶をもう少し掘った。"
+          }
+        }
+      },
+      "famousBard": {
+        "title": "名高い吟遊詩人",
+        "story": "村のうわさを聞きつけ、名高い吟遊詩人が公演をしたいと訪ねてきた。",
+        "choices": {
+          "host": {
+            "label": "公演を開く",
+            "hint": "名声と村の士気が上がる。",
+            "result0": "広場が歌声で満ちあふれた。"
+          },
+          "refuse": {
+            "label": "丁重に断る",
+            "hint": "何も起こらない。",
+            "result0": "吟遊詩人は再会を約束して去っていった。"
+          }
+        }
+      },
+      "strayDog": {
+        "title": "迷子の子犬",
+        "story": "{{first}}が雨に濡れた子犬を抱いてきた。飼いたいと目を輝かせている。",
+        "choices": {
+          "keep": {
+            "label": "飼わせてやる",
+            "hint": "子どもと家族の士気が上がる。",
+            "result0": "子犬が{{first}}の後をちょこちょことついて回っている。"
+          },
+          "return": {
+            "label": "飼い主を探す",
+            "hint": "子どもが少し悲しむ。",
+            "result0": "飼い主は見つかったが、{{first}}はしばらくしょげていた。"
+          }
+        }
+      },
+      "quarrel": {
+        "title": "英雄たちの口げんか",
+        "story": "{{first}}と{{second}}の口げんかが長引いている。仲間たちはふたりの間で気をもんでいる。",
+        "choices": {
+          "mediate": {
+            "label": "仲裁する",
+            "hint": "ふたりの英雄の士気と好感度が上がる。",
+            "result0": "互いの話を聞いて、わだかまりが解けた。"
+          },
+          "pass": {
+            "label": "放っておく",
+            "hint": "ふたりの英雄の好感度が下がる。",
+            "result0": "それぞれ背を向けたが、しこりが残った。"
+          },
+          "side": {
+            "label": "{{first}}の肩を持つ",
+            "hint": "片方の士気は上がり、もう片方の士気とふたりの好感度は下がる。",
+            "result0": "ひとりはほっとし、もうひとりは寂しそうにした。"
+          }
+        }
+      },
+      "oldTraveler": {
+        "title": "旅の老人",
+        "story": "日暮れ時、老人が村に立ち寄った。暖かい場所で一晩休みたいという。",
+        "choices": {
+          "host": {
+            "label": "泊めてやる",
+            "hint": "お礼に装備か名声を得る。",
+            "result0": "老人はお礼に装備を残して旅立った。",
+            "result1": "老人は旅の先々で村の親切を語り広めた。"
+          },
+          "refuse": {
+            "label": "追い返す",
+            "hint": "老人は別の村へ去る。",
+            "result0": "老人はうなずいて旅立った。"
+          }
+        }
+      },
+      "lostChild": {
+        "title": "森で迷った子ども",
+        "story": "{{first}}が森から帰ってこない。日が沈む前に見つけなければ。",
+        "choices": {
+          "send": {
+            "label": "英雄を行かせる",
+            "hint": "捜索に出た英雄は疲れ、子どもと家族の士気は上がる。",
+            "result0": "英雄が子どもを無事に連れ帰った。"
+          },
+          "search": {
+            "label": "みんなで探す",
+            "hint": "村の疲労が少し増え、士気が上がる。",
+            "result0": "村人たちが力を合わせて子どもを見つけた。"
+          }
+        }
+      },
+      "merchantDeal": {
+        "title": "怪しい鉄の取引",
+        "story": "商人が相場より安い鉄を売るという。袋を開けられるのは、代金を払ってからだ。",
+        "choices": {
+          "buy": {
+            "label": "鉄を買う",
+            "hint": "たいていは鉄をたっぷり得るが、ほとんど空の袋かもしれない。",
+            "result0": "袋の中は鉄でいっぱいだった。",
+            "result1": "袋の底に鉄が少しあるだけだった。"
+          },
+          "refuse": {
+            "label": "断る",
+            "hint": "取引せずに商人を帰す。",
+            "result0": "商人は袋を担いで去っていった。"
+          }
+        }
+      },
+      "rainyDay": {
+        "title": "降り続く雨",
+        "story": "何日も雨が続き、村は静かだ。英雄たちは屋内で時間を過ごしている。",
+        "choices": {
+          "treat": {
+            "label": "酒場でおごる",
+            "hint": "村全体の士気が上がる。",
+            "result0": "暖かな酒場に、語らいと笑い声が戻ってきた。"
+          },
+          "train": {
+            "label": "訓練をさせる",
+            "hint": "村にいる英雄が経験値を得て、少し疲れる。",
+            "result0": "英雄たちは屋内で基本技を磨いた。"
+          },
+          "rest": {
+            "label": "休ませる",
+            "hint": "村全体の疲労が減る。",
+            "result0": "雨音を聞きながら、英雄たちはひと息ついた。"
+          }
+        }
+      },
+      "rivalry": {
+        "title": "仲間の意地",
+        "story": "{{first}}と{{second}}が、同じ技をめぐって自分のほうが上だと言い張っている。稽古場の外には見物人が集まった。",
+        "choices": {
+          "match": {
+            "label": "試合を開く",
+            "hint": "どちらも経験値を得る。勝者は喜び、敗者は落ち込む。",
+            "result0": "1人目の英雄が勝った。どちらの英雄にも学びがあった。",
+            "result1": "2人目の英雄が勝った。どちらの英雄にも学びがあった。"
+          },
+          "stop": {
+            "label": "止める",
+            "hint": "試合を開かない。",
+            "result0": "見物人は散り、ふたりも稽古を終えた。"
+          }
+        }
+      },
+      "bard": {
+        "title": "村の歌",
+        "story": "旅の詩人が広場で村の話を聞いた。謝礼をもらえれば、歌にして遠くの村にも伝えるという。",
+        "choices": {
+          "tip": {
+            "label": "謝礼を払う",
+            "hint": "村の名声が上がる。",
+            "result0": "村の物語が歌になって広まった。"
+          },
+          "refuse": {
+            "label": "丁重に断る",
+            "hint": "詩人は旅立つ。",
+            "result0": "詩人は楽器をしまい、次の村へ向かった。"
+          }
+        }
+      },
+      "wolf": {
+        "title": "夜に来たオオカミ",
+        "story": "真夜中、家畜小屋の近くでオオカミの遠吠えが聞こえた。夜明けまで小屋を守らなければ。",
+        "choices": {
+          "guard": {
+            "label": "見張りを立てる",
+            "hint": "見張りの英雄が疲れ、名声が上がる。",
+            "result0": "見張りに立った英雄がオオカミを追い払った。"
+          },
+          "trap": {
+            "label": "罠を仕掛ける",
+            "hint": "運がよければ骨を得る。",
+            "result0": "朝、罠のそばで骨を拾い集めた。",
+            "result1": "朝になっても罠は空のままだった。"
+          }
+        }
+      },
+      "confession": {
+        "title": "まだ伝えられない想い",
+        "story": "{{first}}が、{{second}}のことが好きだと打ち明けた。どう近づけばいいかと聞いてくる。",
+        "choices": {
+          "cheer": {
+            "label": "応援する",
+            "hint": "ふたりの英雄の好感度が大きく上がる。",
+            "result0": "勇気をもらった英雄は、想いを少しだけ伝えた。"
+          },
+          "watch": {
+            "label": "ゆっくり見守る",
+            "hint": "ふたりの英雄の好感度が少し上がる。",
+            "result0": "ふたりは急がず、一緒に時を過ごした。"
+          }
+        }
+      },
+      "grieving": {
+        "title": "仲間を失った夜",
+        "story": "仲間を失った{{first}}が夜更けまで起きている。いつもの仕事も手につかない。",
+        "choices": {
+          "stay": {
+            "label": "そばにいてやる",
+            "hint": "士気が上がり、夜更かしで少し疲れる。",
+            "result0": "しばらく話をすると、少し気持ちが落ち着いた。"
+          },
+          "work": {
+            "label": "仕事に打ち込ませる",
+            "hint": "経験値を得るが、士気は下がる。",
+            "result0": "仕事は終えたが、心は重いままだった。"
+          }
+        }
+      },
+      "festivalIdea": {
+        "title": "ささやかな宴の提案",
+        "story": "英雄たちが広場に集まって、ささやかな宴を開こうという。料理と飾りつけにお金が要る。",
+        "choices": {
+          "hold": {
+            "label": "宴を開く",
+            "hint": "村全体の士気が上がる。",
+            "result0": "広場が料理と笑い声でいっぱいになった。"
+          },
+          "later": {
+            "label": "また今度にする",
+            "hint": "村全体の士気が少し下がる。",
+            "result0": "英雄たちは少し残念そうに散っていった。"
+          }
+        }
+      },
+      "ancientCoin": {
+        "title": "子どもが拾った硬貨",
+        "story": "{{first}}が石の隙間から古い硬貨を1枚拾った。村人たちの前で誇らしげに手を開いてみせる。",
+        "choices": {
+          "vault": {
+            "label": "村の金庫に入れる",
+            "hint": "村のゴールドが増える。",
+            "result0": "硬貨が村の金庫に加わった。"
+          },
+          "keep": {
+            "label": "子どもにあげる",
+            "hint": "子どもの士気が上がる。",
+            "result0": "子どもは硬貨を大事そうにポケットにしまった。"
+          }
+        }
+      }
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "enable": "通知を受け取る",
+    "unsupported": "このブラウザではゲームの通知を使えない。",
+    "denied": "通知が許可されていない。ブラウザか端末の設定を確認しよう。",
+    "hint": "ゲームを開いたまま、ほかのウィンドウやタブを見ているときに知らせる。",
+    "event": {
+      "incident": "村で新しい事件が待っている。",
+      "expedition": "遠征パーティが帰ってきた。",
+      "casualty": "遠征で英雄が倒れたか、大けがをした。村を確認しよう。",
+      "build": "{{building}}の工事が終わった。",
+      "workshop": "{{building}}の作業が終わった。",
+      "visitor": "宿屋に新しい客が到着した。",
+      "raid": "新しいレイド週間が始まった。"
+    }
+  },
+  "achievementNews": {
+    "one": "実績達成",
+    "many": "実績{{count}}個達成",
+    "rest": "ほか{{count}}個",
+    "claimAll": "すべて受け取る",
+    "waiting": "受け取れる報酬 {{count}}個",
+    "none": "今受け取れる報酬はない。目標を達成すると、ここの一番上に表示される。",
+    "firstTag": "初の実績達成！",
+    "firstHow": "報酬は自分で受け取る必要がある。下の「村の運営」を開き、一番上の「実績」を押してから「受け取る」を押そう。",
+    "go": "受け取りに行く"
+  },
+  "codex": {
+    "kind": {
+      "monsters": "モンスター",
+      "dungeons": "ダンジョン",
+      "uniques": "固有装備",
+      "sets": "セット",
+      "gifts": "天賦",
+      "classes": "職業",
+      "titles": "称号"
+    },
+    "group": {
+      "collection": "図鑑",
+      "expedition": "遠征",
+      "town": "村",
+      "family": "家門"
+    },
+    "goal": {
+      "monsters": "モンスター{{target}}種に出会う",
+      "uniques": "固有装備を{{target}}種入手",
+      "sets": "装備セットを{{target}}種完成",
+      "gifts": "天賦を{{target}}種発見",
+      "classes": "職業を{{target}}種発見",
+      "clears": "異なるダンジョンを{{target}}か所クリア",
+      "raids": "レイド段階を{{target}}回討伐",
+      "abyss": "深淵{{target}}階に到達",
+      "town": "村Lv {{target}}に到達",
+      "heroes": "英雄を{{target}}人集める",
+      "buildings": "すべての建物をLv {{target}}にする",
+      "marriage": "初めてプロポーズを受ける",
+      "birth": "初めての子を迎える",
+      "generations": "家門を{{target}}代記録",
+      "legends": "伝説を{{target}}人記録",
+      "stars": "ダンジョンの星を{{target}}個集める"
+    },
+    "claimed": "受取済み",
+    "unknown": "???",
+    "elite": "精鋭と遭遇"
+  },
+  "storage": {
+    "more": "もっと見る (残り{{count}}個)",
+    "xpLabel": "次のレベルまでの経験値",
+    "xp": "経験値 {{xp}} / {{max}}",
+    "xpPercent": "経験値 {{percent}}%",
+    "partyAverage": "パーティ平均 Lv {{level}}",
+    "slot": "部位",
+    "grade": "等級",
+    "kind": "装備の区分",
+    "unique": "固有",
+    "ordinary": "一般装備",
+    "sort": "並び替え",
+    "recent": "新着順",
+    "attack": "攻撃",
+    "defense": "防御",
+    "empty": "条件に合う装備がない。",
+    "anyClass": "すべての職業で使用可能",
+    "selectHero": "装備する英雄を選択",
+    "noHero": "この装備を着けられる待機中の英雄がいない。",
+    "autoRecord": "{{count}}回 · {{wins}}勝{{losses}}敗 · パーティ経験値 +{{xp}}",
+    "absenceGear": "留守中に得た装備",
+    "autoInjured": "負傷で自動出発から外れた英雄 · {{names}}"
+  },
+  "loot": {
+    "unique": "固有",
+    "setOn": "{{pieces}}個効果 発動中",
+    "setOff": "{{pieces}}個効果 未発動",
+    "found": "倉庫に追加された装備",
+    "new": "新しい装備 {{count}}個",
+    "unavailable": "現在持っていない装備",
+    "markSeen": "装備の通知を消す",
+    "exchange": "固有装備の交換",
+    "owned": "所持 {{count}}個",
+    "locked": "{{dungeon}}のクリアが必要",
+    "trade": "交換",
+    "first": "初回クリア報酬 · 装備1個 ({{grades}})",
+    "bossUnique": "ボス固有装備 · {{name}} ({{percent}}%)",
+    "raidUnique": "レイド固有装備",
+    "boss": {
+      "wyrm": "古竜レイド",
+      "lich": "リッチ王レイド",
+      "titan": "巨神レイド"
+    }
+  },
+  "gearDetail": {
+    "choose": "種類を選ぶ",
+    "balanced": "種類なし(均衡)",
+    "even": "均衡 (効果なし)",
+    "typed": "{{material}}{{type}}",
+    "wielders": "{{classes}}専用",
+    "summary": "装備 · {{values}}",
+    "takeOff": "オプションを振り直すには、先に装備を外そう。",
+    "reroll": "振り直す",
+    "rerollOption": "{{option}}のオプションを振り直す",
+    "type": {
+      "sword": "剣",
+      "axe": "斧",
+      "shieldsword": "盾剣",
+      "dagger": "短剣",
+      "bow": "弓",
+      "crossbow": "弩",
+      "staff": "杖",
+      "tome": "魔導書",
+      "scepter": "笏",
+      "lute": "リュート",
+      "drum": "太鼓",
+      "fan": "扇",
+      "plate": "板金鎧",
+      "leather": "革鎧",
+      "robe": "ローブ"
+    },
+    "material": {
+      "iron": "鉄の",
+      "fine": "鋼の",
+      "flame": "火炎の",
+      "silver": "銀の",
+      "epic": "英雄の",
+      "legend": "伝説の"
+    },
+    "effect": {
+      "attack": "攻撃",
+      "guard": "受けるダメージ",
+      "speed": "速度",
+      "crit": "会心",
+      "pierce": "貫通",
+      "heal": "回復",
+      "dodge": "回避",
+      "partyAttack": "パーティ攻撃",
+      "aoePower": "範囲攻撃",
+      "hp": "HP",
+      "blastGuard": "受ける範囲攻撃ダメージ",
+      "dotGuard": "受ける継続ダメージ",
+      "bossDamage": "ボスダメージ",
+      "holy": "アンデッドダメージ",
+      "xpGain": "経験値",
+      "lucky": "戦利品"
+    }
+  },
+  "option": {
+    "power": "攻撃",
+    "guard": "防御",
+    "hp": "HP",
+    "crit": "会心",
+    "speed": "速度",
+    "heal": "回復",
+    "blastGuard": "範囲攻撃耐性",
+    "dotGuard": "継続ダメージ耐性",
+    "bossDamage": "ボスダメージ",
+    "holy": "アンデッドダメージ",
+    "xp": "経験値",
+    "lucky": "戦利品"
+  },
+  "item": {
+    "epic": {
+      "blade": "英雄の剣",
+      "mail": "英雄の鎧"
+    },
+    "legend": {
+      "blade": "伝説の剣",
+      "mail": "伝説の鎧"
+    },
+    "iron": {
+      "blade": "鉄の剣",
+      "mail": "鉄の鎧"
+    },
+    "fine": {
+      "blade": "鋼の剣",
+      "mail": "鋼の鎧"
+    },
+    "flame": {
+      "blade": "火炎の剣"
+    },
+    "silver": {
+      "edge": "銀の刃"
+    },
+    "trinket": {
+      "thornGuard": "トゲ除けの手袋",
+      "markWard": "標的除けのブローチ",
+      "curseWard": "呪い除けの護符",
+      "alert": "警戒の護符",
+      "trapSense": "罠感知の指輪",
+      "poisonWard": "解毒の首飾り",
+      "steady": "不動の腕輪",
+      "calm": "静寂の耳飾り"
+    }
+  },
+  "potion": {
+    "detail": {
+      "might": "ボスが激怒する階で1人が飲み、その階の間パーティの攻撃を{{might}}%上げる。",
+      "ward": "ボスの標的にされた英雄が飲み、標的への一撃のダメージを{{markGuard}}%減らす。",
+      "firebomb": "手下が{{adds}}体以上いると投げ、それぞれに最大HPの{{bomb}}%のダメージを与える。",
+      "holy": "アンデッドに振りかけ、{{hallow}}回行動する間、死者の加護をはがして受けるダメージを{{hallowHurt}}%増やす。パーティの呪いも解き、{{immune}}回行動する間防ぐ。最後の2個はアンデッドのボス用に残す。",
+      "corrosive": "再生するボスに投げ、{{corrode}}回行動する間、再生を{{corrodeCut}}%減らす。",
+      "acid": "殻を持つボスに投げ、{{acid}}回行動する間、殻を溶かす。",
+      "heal": "HPが{{below}}%を下回ると飲み、最大HPの{{heal}}%を回復する。",
+      "antidote": "毒が{{stacks}}回以上重なると飲み、毒をすべて消して、その後{{turns}}回行動する間は毒にかからない。",
+      "tonic": "麻痺・鈍化にかかると飲み、パーティ全体をすぐに治して、その後{{turns}}回行動する間は再びかからない。飲んだ英雄も番を失わない。",
+      "clarity": "ヒーラー・サポートの英雄が沈黙にかかると飲み、すぐに治して回復・支援をまた使えるようにする。"
+    },
+    "rules": "薬は英雄が自分で判断して飲む(その番の行動の代わり。解毒・覚醒・明晰は回復より先)。1回の出発で{{max}}個まで持っていけて、残った薬は帰ると倉庫に戻る。",
+    "might": "力の薬",
+    "ward": "守りの薬",
+    "firebomb": "火炎瓶",
+    "holy": "聖水",
+    "corrosive": "腐食の薬",
+    "acid": "酸の瓶",
+    "heal": "回復薬",
+    "antidote": "解毒薬",
+    "tonic": "覚醒薬",
+    "clarity": "明晰の薬",
+    "hint": {
+      "might": "激怒するボスを早く倒す。",
+      "ward": "標的への一撃を和らげる。",
+      "firebomb": "手下をまとめて攻撃する。",
+      "holy": "アンデッドを弱らせ、呪いを解く。",
+      "corrosive": "ボスの再生を減らす。",
+      "acid": "ボスの殻を溶かす。",
+      "heal": "HPを一部回復する。",
+      "antidote": "毒を消し、しばらく無効にする。",
+      "tonic": "パーティの麻痺と鈍化を治す。",
+      "clarity": "沈黙を治す。"
+    }
+  },
+  "alchemy": {
+    "open": "工房を開く",
+    "level": "工房レベル {{level}}",
+    "unbuilt": "工房はまだない。",
+    "idle": "釜は空だ。",
+    "working": "{{name}}を調合中 · {{time}}",
+    "brew": "調合",
+    "batch": "1度に{{count}}個 · {{time}}",
+    "locked": "工房レベル{{level}}で解放。",
+    "stock": "薬の倉庫"
+  },
+  "magic": {
+    "open": "工房を開く",
+    "level": "工房レベル {{level}}",
+    "unbuilt": "工房はまだない。",
+    "idle": "作業台は空だ。",
+    "working": "{{name}}を製作中 · {{time}}",
+    "craft": "装身具",
+    "locked": "工房レベル{{level}}で解放。",
+    "stashHint": "倉庫に装身具{{count}}個 · 倉庫タブで着けたり売ったりできる"
+  },
+  "training": {
+    "repeatHint": "訓練が終わると、この英雄はすぐにまた訓練する。ゴールドが足りない、けがをする、疲れ切る、パーティの水準に追いつく、のいずれかで止まる。",
+    "open": "訓練所を開く",
+    "level": "訓練所レベル {{level}}",
+    "unbuilt": "訓練所はまだない。",
+    "slots": "訓練枠 {{used}}/{{count}}",
+    "partyLevel": "パーティ基準レベル {{level}}",
+    "idle": "訓練中の英雄はいない。",
+    "working": "{{name}} 訓練中 · {{time}}",
+    "gain": "訓練すると +{{xp}} XP (約{{levels}}レベル)",
+    "cost": "費用",
+    "roster": "送る英雄",
+    "time": "訓練時間 {{time}} · 1回で疲労 +{{fatigue}}",
+    "tired": "疲労 · 効果 -{{percent}}%",
+    "expecting": "出産予定 · 訓練不可",
+    "nursing": "育児中 · 訓練不可",
+    "caughtUp": "パーティ水準 · 効果わずか"
+  },
+  "smith": {
+    "level": "鍛冶屋レベル {{level}}",
+    "idle": "作業台は空だ。",
+    "working": "{{name}}を製作中 · {{time}}",
+    "stats": "攻撃 {{attack}} · 防御 {{defense}}",
+    "locked": "鍛冶屋レベル{{level}}で解放。"
+  },
+  "unit": {
+    "indexed": "{{name}} {{index}}",
+    "hp": "HP {{hp}}/{{maxHp}}"
+  },
+  "enemy": {
+    "goblin": "ゴブリン",
+    "goblin_shaman": "ゴブリンの呪術師",
+    "hobgoblin": "ホブゴブリン",
+    "goblin_king": "ゴブリンの王",
+    "web_spider": "網張りグモ",
+    "spider_spitter": "毒針グモ",
+    "spider_matriarch": "クモの女王",
+    "living_tome": "生きた本",
+    "ink_golem": "インクゴーレム",
+    "lich_scholar": "リッチの学者",
+    "pirate": "海賊",
+    "pirate_gunner": "海賊の銃士",
+    "sea_serpent": "海蛇",
+    "pirate_captain": "海賊の船長",
+    "crystal_golem": "水晶ゴーレム",
+    "shard_wisp": "破片の精霊",
+    "crystal_crawler": "水晶虫",
+    "crystal_colossus": "水晶の巨像",
+    "ash_hound": "残り火の猟犬",
+    "salamander": "サラマンダー",
+    "cinder_shaman": "残り火の呪術師",
+    "phoenix": "不死鳥",
+    "storm_elemental": "嵐の精霊",
+    "thunder_bird": "雷鳥",
+    "stone_giant": "岩の巨人",
+    "thunder_titan": "雷の巨神",
+    "void_spawn": "虚空の落とし子",
+    "rift_watcher": "裂け目の監視者",
+    "void_knight": "虚空の騎士",
+    "void_herald": "虚空の使者",
+    "drowned_guard": "溺れた近衛兵",
+    "abyss_eel": "深海ウナギ",
+    "tide_priest": "潮の司祭",
+    "drowned_king": "沈んだ王",
+    "coral_warden": "珊瑚の番人",
+    "reef_crab": "岩礁ガニ",
+    "siren": "セイレーン",
+    "coral_jailer": "珊瑚の看守長",
+    "star_stag": "星明かりの鹿",
+    "meteor_golem": "隕石ゴーレム",
+    "fallen_sprite": "落ちた星の妖精",
+    "astral_hart": "星明かりの雄鹿王",
+    "mirror_knight": "鏡の騎士",
+    "shard_imp": "破片の小鬼",
+    "glass_seer": "ガラスの予言者",
+    "mirror_queen": "鏡の女王",
+    "root_warden": "根の守護者",
+    "rot_treant": "朽ちた樹人",
+    "blight_moth": "疫病蛾",
+    "world_heart": "朽ちた世界樹の心臓",
+    "clock_golem": "ぜんまいゴーレム",
+    "hour_specter": "時の亡霊",
+    "sand_wraith": "砂の亡霊",
+    "time_keeper": "時の番人",
+    "oath_knight": "盟約の騎士",
+    "seal_spirit": "封印の守護霊",
+    "oathbreaker": "盟約を破りし者",
+    "blood_leech": "血染めのヒル",
+    "marsh_hag": "沼の魔女",
+    "blood_queen": "血染めの女王",
+    "glass_scorpion": "ガラスサソリ",
+    "mirage_djinn": "蜃気楼の精霊",
+    "sun_colossus": "太陽の巨像",
+    "spore_beast": "胞子の獣",
+    "mycelium_walker": "菌糸の歩行者",
+    "spore_mother": "胞子の母",
+    "grave_hound": "墓所の猟犬",
+    "ancestor_shade": "先祖の影",
+    "first_king": "最初の王の影",
+    "storm_serpent": "嵐の蛇",
+    "storm_gull": "嵐のカモメ",
+    "deep_lord": "深海の主",
+    "bone_drake": "骨の飛竜",
+    "dragon_cultist": "竜の崇拝者",
+    "dracolich": "骨の竜王",
+    "lunar_wolf": "月光の狼",
+    "moon_priestess": "月の巫女",
+    "eclipse_avatar": "月食の化身",
+    "null_knight": "虚無の騎士",
+    "hollow_wraith": "虚空の亡霊",
+    "gatekeeper": "門番",
+    "thorn_doll": "イバラ人形",
+    "dream_eater": "夢喰い",
+    "nightmare_queen": "悪夢の女王",
+    "hollow_spawn": "虚空の落とし子",
+    "star_devourer": "星を呑む者",
+    "hollow_king": "虚空の王",
+    "ruin_sentinel": "廃墟の番兵",
+    "echo_hero": "こだまの英雄",
+    "fallen_founder": "堕ちた始祖",
+    "necromancer": "死霊術師",
+    "wolf": "オオカミ",
+    "bat": "コウモリ",
+    "boar": "イノシシ",
+    "slime": "スライム",
+    "miner": "鉱夫",
+    "spider": "クモ",
+    "brigand": "野盗",
+    "toad": "ヒキガエル",
+    "cave_boss": "洞窟の主",
+    "moss_boss": "苔背の大熊",
+    "mine_boss": "鉱山の暴君",
+    "skeleton": "スケルトン",
+    "zombie": "ゾンビ",
+    "wraith": "亡霊",
+    "ghoul": "グール",
+    "barrow_lord": "墓地の君主",
+    "crypt_lord": "墓室の君主",
+    "venom_toad": "毒ガエル",
+    "bog_leech": "沼ヒル",
+    "moss_golem": "苔ゴーレム",
+    "wisp": "鬼火",
+    "bog_queen": "沼の女王",
+    "bandit_thug": "野盗の手下",
+    "crossbowman": "弩兵",
+    "cutthroat": "暗殺者",
+    "bandit_chief": "野盗の頭",
+    "grave_knight": "墓の騎士",
+    "bone_archer": "骨の射手",
+    "citadel_lord": "城砦の君主",
+    "specter": "怨霊",
+    "drake": "ドレイク",
+    "wyvern": "ワイバーン",
+    "kobold_mystic": "コボルトの呪術師",
+    "elder_dragon": "古竜",
+    "frost_wolf": "霜の狼",
+    "ice_troll": "氷のトロール",
+    "frost_wisp": "霜の精霊",
+    "frost_giant": "霜の巨人",
+    "magma_golem": "溶岩ゴーレム",
+    "fire_imp": "炎のインプ",
+    "forge_smith": "溶鉱炉の鍛冶師",
+    "forge_tyrant": "溶鉱炉の暴君",
+    "harpy": "ハーピー",
+    "storm_sentinel": "嵐の番人",
+    "sky_priest": "空の司祭",
+    "storm_roc": "嵐の巨鳥",
+    "demon_knight": "魔界の騎士",
+    "shadow_fiend": "影の魔物",
+    "void_caster": "虚空の術師",
+    "demon_king": "魔王"
+  },
+  "battle": {
+    "backToDungeon": "ダンジョン情報に戻る",
+    "doneFold": "難易度 {{from}}~{{to}} · クリア済み{{count}}個",
+    "farFold": "未解放のダンジョンをあと{{count}}個表示",
+    "foldPicked": "選択中: {{name}}",
+    "farHide": "未解放のダンジョン{{count}}個を閉じる",
+    "label": "戦闘をもう一度見る",
+    "play": "再生",
+    "pause": "一時停止",
+    "replay": "もう一度見る",
+    "historyDealt": "ダメージ {{amount}}",
+    "historyHealed": "回復 {{amount}}",
+    "skip": "結果までスキップ",
+    "speed": "{{speed}}倍速",
+    "view": {
+      "dungeons": "通常ダンジョン",
+      "special": "特殊ダンジョン",
+      "raid": "レイド",
+      "fresh": "新しく解放"
+    },
+    "tab": {
+      "dungeons": "ダンジョン",
+      "prep": "出発準備",
+      "history": "遠征記録",
+      "editor": "パーティ編成"
+    },
+    "backToHistory": "記録一覧",
+    "lockedHint": "難易度{{tier}}のダンジョンをクリアすると解放",
+    "lockedWins": "難易度{{tier}}のダンジョンで{{need}}回勝つと解放 ({{wins}}/{{need}})",
+    "lockedTown": "村がLv{{level}}に昇格した後、難易度{{tier}}のダンジョンをクリアすると解放",
+    "floors": "全{{count}}階",
+    "boss": "ボス",
+    "monsters": "通常モンスター",
+    "rewards": "報酬",
+    "firstClear": "初回クリア",
+    "repeat": "2回目以降",
+    "autoReward": "自動出発",
+    "rewardXp": "経験値 {{value}}",
+    "prepare": "出発準備",
+    "slots": "同時出発 {{used}}/{{count}}",
+    "changeDungeon": "ダンジョン変更",
+    "presets": "パーティプリセット",
+    "preset": "パーティ{{number}}",
+    "away": "遠征中 · {{time}}",
+    "emptyPreset": "空のパーティ",
+    "editParty": "パーティ{{number}}を編成",
+    "autoFill": "自動編成",
+    "supplies": "準備品",
+    "suppliesLater": "錬金工房ができると、薬と爆弾を持っていける。",
+    "carry": "今回の出発 {{count}}/{{max}}",
+    "inStock": "倉庫 {{count}}",
+    "usedPotion": "{{potion}}を{{count}}個使用",
+    "trapReady": "罠: {{status}}",
+    "trapRogue": "盗賊あり",
+    "trapSense": "罠感知あり",
+    "trapNone": "なし",
+    "ambushReady": "奇襲: {{status}}",
+    "ambushAlert": "警戒あり",
+    "ambushNone": "なし",
+    "trapsDisarmed": "罠解除 {{count}}",
+    "trapsSprung": "罠発動 {{count}}",
+    "interrupters": "阻止できる英雄: {{count}}人({{names}})",
+    "interruptersNone": "なし",
+    "blastTactic": "範囲攻撃の作戦 {{tactic}}",
+    "interrupted": "範囲攻撃の阻止 {{count}}",
+    "blasted": "範囲攻撃の被弾 {{count}}",
+    "warn": {
+      "noTank": "タンクがいないと後列が崩れやすい",
+      "noHealer": "ヒーラーがいないとダメージに耐えにくい",
+      "fewDps": "アタッカーが足りない — 長引くと負けやすい",
+      "overlap": "{{class}}が2人だと効果が重複する"
+    },
+    "role": {
+      "all": "すべて",
+      "tank": "タンク",
+      "dps": "アタッカー",
+      "healer": "ヒーラー",
+      "support": "サポート"
+    },
+    "sort": "並び替え",
+    "sortBy": {
+      "power": "戦闘力順",
+      "level": "レベル順",
+      "fatigue": "疲労が少ない順"
+    },
+    "onTrip": "遠征中",
+    "done": "保存して戻る",
+    "cancelEdit": "キャンセル",
+    "historyEmpty": "まだ遠征の記録がない。",
+    "ago": "{{minutes}}分前",
+    "watch": "もう一度見る",
+    "departed": "{{dungeon}}へ出発した！",
+    "returnedWin": "{{dungeon}}で勝利して帰ってきた！",
+    "returnedLose": "{{dungeon}}で敗北して帰ってきた。",
+    "expecting": "出産予定",
+    "staysHome": "出発できない {{count}}人",
+    "expectingStays": "出産予定 · 出発不可",
+    "nursingStays": "育児中 · 出発不可"
+  },
+  "log": {
+    "ultimate": "{{actor}}の奥義 — {{ultimate}}！",
+    "ordealOpen": "{{actor}}の血統の試練「{{ordeal}}」 — 打つ手がない！",
+    "ordealAnswered": "{{actor}}の血統の試練「{{ordeal}}」 — 血統が応える",
+    "ordealBound": "{{actor}}が{{target}}の精神を支配する",
+    "ordealBlight": "{{actor}}の深い呪いがパーティの命を削る",
+    "ordealVeil": "{{actor}}が{{target}}に影の標的を刻む",
+    "ordealVeilKill": "影の帳が{{target}}を呑み込む",
+    "ordealFire": "{{actor}}の竜の炎がパーティをなぎ払う",
+    "graveWard": "死者の加護が{{actor}}を包む",
+    "graveLift": "{{actor}}の神聖な力が死者の加護を剥がす",
+    "hallow": "聖水がアンデッドを焼く。死者の加護が剥がれる",
+    "rise": "{{actor}}がよみがえる(HP {{amount}})",
+    "shock": "{{actor}}の衝撃波がパーティ全体を襲う",
+    "ordealRevive": "{{actor}}が再び立ち上がる",
+    "regen": "{{actor}}、HP {{amount}} 再生",
+    "mark": "{{actor}}が{{target}}に標的を刻む",
+    "markHit": "{{actor}}の標的への一撃 → {{target}}",
+    "curse": "{{actor}}がパーティを呪う",
+    "charm": "{{actor}}が{{target}}を魅了する",
+    "charmResist": "{{target}}が魅了を振り払う",
+    "charmed": "魅了された{{actor}} → {{target}}",
+    "miss": "{{actor}}の攻撃が{{target}}に外れた。",
+    "crit": "{{actor}}の会心の一撃！",
+    "burn": "{{actor}}が火傷で{{amount}}ダメージを受けた。",
+    "thorns": "{{actor}}のトゲが{{target}}に{{amount}}ダメージ。",
+    "counter": "{{actor}}が反撃する。",
+    "rescue": "{{actor}}が{{target}}を救い出す！",
+    "echo": "{{actor}}の呪文がこだまする！",
+    "duet": "{{actor}}と{{target}}の二人舞！",
+    "spirit": "{{actor}}の獣の精霊が飛びかかる！",
+    "dazzle": "{{target}}、幻惑",
+    "prey": "{{actor}}が{{target}}に標的を付ける",
+    "radiant": "{{actor}}の光が敵を焼く",
+    "twin": "{{actor}}が続けて攻撃する。",
+    "enrage": "{{actor}}が激怒する。",
+    "purge": "{{actor}}が弱体と鈍化を消し去る。",
+    "revive": "{{actor}}が{{target}}を立ち上がらせる。",
+    "undying": "{{actor}}が倒れずに踏みとどまる。",
+    "guardian": "{{actor}}がパーティを復活させる。",
+    "floor": "{{floor}}階",
+    "floorClear": "{{floor}}階をクリアした。",
+    "descend": "階段を下り、さらに奥深くへ…",
+    "attack": "{{actor}} → {{target}}、ダメージ {{amount}}",
+    "heal": "{{actor}} → {{target}}、回復 {{amount}}",
+    "taunt": "{{actor}}、挑発",
+    "buff": "{{actor}}、パーティの攻撃上昇",
+    "debuff": "{{actor}}、敵を弱体",
+    "dot": "{{actor}}、毒ダメージ {{amount}}",
+    "down": "{{actor}}、戦闘不能",
+    "retreat": "平均HP {{hp}}%で撤退した。",
+    "victory": "パーティがダンジョンをクリアした。",
+    "defeat": "パーティが全滅した。",
+    "paralyze": "{{target}}、麻痺",
+    "paralyzed": "{{actor}}、麻痺で動けない",
+    "slow": "{{target}}、鈍化",
+    "silence": "{{target}}、沈黙",
+    "sweep": "{{actor}}、全体攻撃",
+    "potion": "{{actor}}、{{potion}}を使用",
+    "trap": "罠が作動した！",
+    "trapHit": "{{actor}}、罠のダメージ {{amount}}",
+    "disarm": "{{actor}}、罠を解除した",
+    "alert": "{{actor}}、奇襲に気づいた",
+    "ambush": "{{actor}}、{{target}}に奇襲",
+    "charge": "{{actor}}、力を溜める！",
+    "blast": "{{actor}}、範囲攻撃！",
+    "interrupt": "{{actor}}、{{target}}の範囲攻撃を阻止した",
+    "brace": "{{actor}}、防御の構え",
+    "phase": "{{actor}}、第{{phase}}段階に移る",
+    "summon": "{{actor}}、{{summoned}}を召喚",
+    "volley": "{{actor}}、なぎ払い！",
+    "brew": "{{actor}}、{{target}}に{{potion}}を投げつける",
+    "weaken": "{{target}}、弱体",
+    "cleanse": "{{target}}、毒を浄化"
+  },
+  "sound": {
+    "background": "他の画面を見ている間も音を鳴らす",
+    "backgroundHint": "オフにすると、ゲームの画面が非アクティブのとき(他のタブやアプリを見ているとき、最小化したとき)は音が鳴らない。",
+    "title": "効果音",
+    "volume": "音量",
+    "mute": "ミュート",
+    "unmute": "音を出す",
+    "samples": "サウンド見本",
+    "tap": "ボタン",
+    "open": "開く",
+    "close": "閉じる",
+    "coin": "ゴールド",
+    "build": "建設",
+    "complete": "完了",
+    "hit": "被弾",
+    "heal": "回復",
+    "victory": "勝利",
+    "defeat": "敗北",
+    "levelUp": "レベルアップ",
+    "notice": "通知",
+    "wish": "コイン",
+    "jackpot": "大当たり"
+  },
+  "fountain": {
+    "wish": "願いごとをする、残り{{count}}回",
+    "now": "現在 {{seconds}}秒ごと · 最大{{cap}} · 1回{{gold}}ゴールド · 大当たり{{chance}}%",
+    "next": "次のレベル {{seconds}}秒 · 最大{{cap}} · {{gold}}ゴールド · 大当たり{{chance}}%",
+    "lastJackpot": "最近の大当たり: {{year}}年{{season}}、{{gold}}ゴールド",
+    "noJackpot": "まだ大当たりは出ていない",
+    "jackpot": "大当たり！ 泉から{{gold}}ゴールド"
+  },
+  "debug": {
+    "offset": "時間 +{{days}}日 {{hours}}時間 {{minutes}}分",
+    "skip10": "+10分",
+    "skipHour": "+1時間",
+    "skipSeason": "+1季節",
+    "resetOffset": "オフセット初期化",
+    "icons": "アイコン",
+    "previews": "ダンジョンのプレビュー"
+  },
+  "hud": {
+    "tools": "メニュー",
+    "materials": "資源をもっと見る"
+  },
+  "ui": {
+    "level": "Lv {{level}}",
+    "hire": "雇う",
+    "pickHero": "英雄を選ぶと詳細が見られる。",
+    "back": "一覧",
+    "stats": "能力値",
+    "gear": "装備",
+    "unequip": "外す",
+    "swap": "交換",
+    "equip": "装備する",
+    "revive": "蘇生",
+    "formation": "隊列",
+    "emptySlot": "空き",
+    "bench": "待機中の英雄",
+    "allInParty": "すべての英雄が編成されている。",
+    "enhance": "強化",
+    "noReport": "まだ遠征の記録がない。",
+    "cancel": "キャンセル",
+    "wagesShort": "週給不足"
+  },
+  "guide": {
+    "title": "ガイド {{index}}/{{total}}",
+    "claim": "受け取る",
+    "done": "ガイドはすべて完了！ あとは思いのままに村を育てよう。",
+    "step": {
+      "hire": "宿屋で英雄を雇おう",
+      "team": "英雄を3人まで集めよう(戦士と聖職者がいると心強い)",
+      "cave": "編成でパーティを組み、裏山の洞窟をクリアしよう",
+      "build": "村の運営で建物を建ててみよう",
+      "auto": "編成で自動出発をオンにしよう",
+      "guild": "村レベル2になったらギルドを建てよう",
+      "mine": "タンクとヒーラーを連れて廃鉱山をクリアしよう",
+      "wish": "広場の幸運の泉をタップして願いごとをしてみよう",
+      "smith": "鍛冶屋を建てて装備作りの準備をしよう",
+      "equip": "鍛冶屋で英雄に合う装備を作ってあげよう",
+      "skill": "Lv3になった英雄にスキルを1つ覚えさせよう",
+      "house": "家をレベル2に広げて、英雄をもっと迎えよう",
+      "barrow": "アンデッドの墓地をクリアしよう",
+      "contract": "ギルドの依頼を1つ終わらせよう",
+      "training": "訓練所を建てて、後れを取った英雄を育てよう",
+      "level10": "英雄を1人、Lv10まで育てよう",
+      "crypt": "沈んだ墓室をクリアしよう",
+      "market": "市場を建てて、余った素材を売り、足りない素材を買おう",
+      "alchemy": "錬金工房を建てて薬を作ろう",
+      "marsh": "毒の湿地をクリアしよう"
+    }
+  },
+  "place": {
+    "tip": "建物の移動・道・飾り・土地の拡張は、いつでもこのハンマーボタンからできる。",
+    "tipOk": "わかった",
+    "cuts": "道が途切れる: {{names}}(入口が村の門とつながらず、建設・レベルアップができない)",
+    "sides": {
+      "west": "西側",
+      "north": "北側",
+      "east": "東側"
+    },
+    "landSize": "現在の土地 {{w}}×{{d}}マス",
+    "landHint": "一辺を選び、奥行き{{size}}マス分を開墾する。南側は村の門があるため広げられない。",
+    "landCount": "{{count}}/{{cap}}回",
+    "landEast": "家門区画の1列(無料)は別枠",
+    "landPrice": "次の開墾: {{price}}",
+    "landTown": "村Lv{{level}}から開墾できる。",
+    "landDone": "土地はすべて広げた。",
+    "landClear": "開墾する",
+    "estateOf": "{{name}}家の屋敷",
+    "decorMoveHint": "ドラッグするか、空いたマスをタップ。移動は無料。",
+    "put": "ここに置く",
+    "decorKinds": {
+      "flowers": "花壇",
+      "tree": "小さな木",
+      "bench": "ベンチ",
+      "lamp": "街灯"
+    },
+    "decorCount": "飾り {{count}}/{{cap}}",
+    "decorHint": "選んでから、空き地か公園の地面をタップ。置いた飾りをタップすると、移動や片付けができる。",
+    "decorCharm": "魅力 +{{charm}}",
+    "decorCost": "{{gold}}ゴールドで置ける。",
+    "decorFull": "飾りをもっと置くには、村レベルを上げる必要がある。",
+    "decorRemove": "片付ける",
+    "charmNow": "現在の魅力効果: 休息 +{{rest}}% · 祭り +{{festival}}%",
+    "effect": {
+      "rest": "休息 +{{from}}% → +{{to}}%",
+      "festival": "祭り +{{from}}% → +{{to}}%"
+    },
+    "pairOn": "隣接効果が発生: {{pair}}",
+    "pairOff": "隣接効果が消滅: {{pair}}",
+    "pairsTitle": "隣接効果(1マス以内に並べると発動)",
+    "pairUnbuilt": "両方建てると発動",
+    "pairFar": "離れている",
+    "pairEffect": {
+      "gearSell": "装備の売値 +5%",
+      "heal": "蘇生費用・治療時間 −10%",
+      "visitors": "訪問者 +1",
+      "drillXp": "訓練経験値 +5%"
+    },
+    "gold": "ゴールド {{amount}}",
+    "open": "模様替え",
+    "title": "模様替え",
+    "done": "完了",
+    "tabs": {
+      "buildings": "建物",
+      "lodges": "宿舎",
+      "decor": "飾り",
+      "roads": "道",
+      "land": "土地"
+    },
+    "pickHint": "動かす建物を村でタップするか、下から選ぼう。",
+    "moveHint": "設置枠をドラッグするか、置きたいマスをタップ。移動は無料。",
+    "rotate": "回す",
+    "cancel": "キャンセル",
+    "confirm": "ここに置く",
+    "build": "ここに建てる",
+    "ok": "ここに置ける。",
+    "outside": "村の土地の外だ。",
+    "reserved": "村の門の前の道は空けておく必要がある。",
+    "taken": "他の建物と重なっている。",
+    "noRoad": "入口に道が届いていない。置いた後で道をつなげよう。",
+    "noRoadLodge": "入口に道が届く場所にしか建てられない。",
+    "kinds": {
+      "cottage": "小屋",
+      "lodge": "宿舎",
+      "manor": "屋敷"
+    },
+    "lodgeCount": "宿舎 {{count}}/{{cap}}棟",
+    "lodgeBeds": "ベッド {{beds}}",
+    "lodgeTown": "村Lv{{level}}から",
+    "lodgeFull": "今の村レベルではこれ以上建てられない。",
+    "lodgeBusy": "他の建物を建設中。",
+    "lodgeUnbuilt": "建設中",
+    "lodgeHint": "宿舎を選ぶと、家の近くの空き地に設置枠が表示される。",
+    "roadLay": "敷く",
+    "roadTake": "はがす",
+    "roadHint": "指でなぞって道を敷こう。1マス{{gold}}ゴールド。画面は2本指で動かせる。",
+    "roadTakeHint": "なぞって道をはがす。使ったゴールドは戻らない。",
+    "roadCost": "{{count}}マス · ゴールド {{gold}}",
+    "roadless": "道が届いていない建物: {{names}}",
+    "allJoined": "すべての建物に道が届いている。"
+  },
+  "mini": {
+    "open": "小窓で表示",
+    "back": "大きい画面へ",
+    "away": "村は小窓に表示中。",
+    "noTrips": "今出かけている遠征はない。"
+  },
+  "expedition": {
+    "title": "進行中の遠征",
+    "phase": {
+      "out": "移動中",
+      "battle": "戦闘中",
+      "back": "帰還中"
+    },
+    "returnIn": "帰還まで {{time}}",
+    "floor": "{{floor}}階",
+    "expand": "遠征パネルを開く",
+    "collapse": "遠征パネルを畳む",
+    "travelling": "パーティは支度を整え、ダンジョンへ向かっている…",
+    "homeWin": "勝利！ 村へ帰る途中だ。",
+    "homeLose": "敗北。傷ついた体で村へ帰る途中だ。",
+    "damage": "ダメージ量",
+    "healing": "治癒量"
+  },
+  "retire": {
+    "advised": "引退の勧め",
+    "action": "引退させる",
+    "confirm": "{{name}}を本当に引退させる",
+    "title": "引退した英雄",
+    "hint": "引退した英雄は週給なしで村に残り、建物を1つ受け持って手伝える。年を取るのはゲームをしている間だけ。大人はプレイ{{hours}}時間ごとに1歳年を取り、{{min}}歳から引退できる。",
+    "since": "{{year}}年に引退",
+    "post": "担当の建物",
+    "noPost": "担当なし",
+    "keeper": "担当 {{name}}",
+    "bonus": {
+      "hall": "建設時間 −{{value}}%",
+      "inn": "訪問者の潜在力 +{{value}}",
+      "house": "疲労回復 +{{value}}%",
+      "guild": "自動出発の報酬 +{{value}}%",
+      "smith": "強化成功率 +{{value}}%p",
+      "temple": "治療・蘇生時間 −{{value}}%",
+      "fountain": "泉の大当たり確率 +{{value}}%p",
+      "alchemy": "薬の製作時間 −{{value}}%",
+      "magic": "装身具の製作時間 −{{value}}%",
+      "training": "訓練時間 −{{value}}%",
+      "school": "授業料 −{{value}}%",
+      "market": "売値 +{{value}}%",
+      "tavern": "宴席の好感度 +{{value}}%",
+      "legends": "先祖の加護 +{{value}}%",
+      "spring": "温泉の効果 +{{value}}%"
+    }
+  },
+  "trinket": {
+    "hint": {
+      "thornGuard": "トゲで跳ね返るダメージが半分になる。",
+      "markWard": "標的への一撃のダメージが30%減る。",
+      "curseWard": "呪いの続く時間が半分になる。",
+      "alert": "パーティが奇襲を受けない。",
+      "trapSense": "55%の確率で罠を解除する。",
+      "poisonWard": "受ける毒ダメージが半分になる。",
+      "steady": "麻痺・鈍化にかかる確率が半分になる。",
+      "calm": "沈黙にかかる確率が半分になる。"
+    }
+  },
+  "blast": {
+    "interrupt": "阻止",
+    "brace": "踏ん張り",
+    "hint": {
+      "interrupt": "戦士・盗賊・弓使いが、予告された範囲攻撃を阻止する。",
+      "brace": "予告が出たら防御の構えを取り、範囲攻撃のダメージを減らす。"
+    }
+  },
+  "affix": {
+    "venom": "猛毒",
+    "traps": "罠",
+    "ambush": "待ち伏せ",
+    "charged": "竜の息吹",
+    "silence": "沈黙の霧",
+    "paralyze": "麻痺毒",
+    "swift": "疾風",
+    "noRest": "休む暇なし",
+    "hint": {
+      "venom": "敵の攻撃で毒を受ける。解毒薬か解毒の首飾りを。",
+      "traps": "各階に罠がある。盗賊か罠感知の指輪を。",
+      "ambush": "各階で敵1体が後列を奇襲する。警戒の護符を。",
+      "charged": "古竜が力を溜めて範囲攻撃を放つ。阻止するか踏ん張ろう。",
+      "silence": "後列の敵1体が沈黙をかける。静寂の耳飾りか明晰の薬を。",
+      "paralyze": "前列の敵が麻痺をかける。不動の腕輪か覚醒薬を。",
+      "swift": "敵が素早い。",
+      "noRest": "階の間で回復できない。回復薬を。"
+    }
+  },
+  "nest": {
+    "hidden": "この季節の危険: ?",
+    "scout": "盗賊の偵察(5分)",
+    "intel": "ギルドの情報を買う",
+    "intelCost": "ギルドの情報を買う · {{gold}}ゴールド",
+    "seasonLeft": "次の季節まで {{time}}",
+    "affixes": "この季節の危険効果",
+    "floors": "階ごとの敵構成",
+    "floor": "{{n}}階",
+    "scouting": "偵察中 · {{time}}",
+    "pickRogue": "偵察に送る盗賊",
+    "noRogue": "偵察に送れる盗賊がいない。",
+    "cancelPick": "キャンセル",
+    "ready": "対策済み",
+    "notReady": "対策が必要",
+    "check": {
+      "venom": "解毒薬または解毒の首飾り",
+      "traps": "盗賊または罠感知",
+      "ambush": "警戒の護符",
+      "charged": "阻止できる英雄または踏ん張り",
+      "silence": "静寂の耳飾りまたは明晰の薬",
+      "paralyze": "不動の腕輪または覚醒薬",
+      "noRest": "回復薬",
+      "swift": "素早い英雄・レベル"
+    }
+  },
+  "unique": {
+    "gravecleaver": "墓守の刃",
+    "cryptcrown": "墓室の君主の冠",
+    "mossmantle": "苔のマント",
+    "twinfang": "頭の双刃",
+    "citadelvestment": "城砦の聖衣",
+    "dragonbane": "竜殺し",
+    "frostmantle": "霜のマント",
+    "forgeheart": "溶鉱炉の心臓",
+    "stormfeather": "嵐の羽根",
+    "throneblade": "玉座砕きの剣",
+    "wyrmscale": "竜鱗の鎧",
+    "wyrmeye": "竜の眼",
+    "lichshroud": "リッチの屍衣",
+    "lichscepter": "死者の笏",
+    "titanstride": "巨人の歩み",
+    "titanbell": "聖歌隊の鐘"
+  },
+  "gearSet": {
+    "dragonslayer": "竜狩り",
+    "gravekeeper": "墓守",
+    "windwalker": "風歩き",
+    "choir": "聖歌隊"
+  },
+  "deeds": {
+    "heading": "功績",
+    "full": "称号がいっぱいだ(3/3)。",
+    "date": "獲得日 · {{date}}",
+    "awarded": "{{hero}} · 称号「{{title}}」を獲得",
+    "names": {
+      "veteran": "百戦錬磨",
+      "resilient": "敗北を越えし者",
+      "bossHunter": "巨人狩り",
+      "dragonslayer": "竜狩り",
+      "undeadBane": "死者狩り",
+      "eliteHunter": "精鋭狩り",
+      "raider": "レイドの勇者",
+      "deathKnown": "死を知る者",
+      "healerSaint": "聖者",
+      "abyssWalker": "深淵を歩む者",
+      "conqueror": "征服者"
+    },
+    "keys": {
+      "wins": "勝利",
+      "losses": "敗北後の生還",
+      "bossKills": "ボス討伐に参加",
+      "dragonKills": "竜のボス討伐に参加",
+      "undeadKills": "アンデッド・霊へのとどめ",
+      "eliteKills": "精鋭へのとどめ",
+      "raidKills": "レイド段階の討伐に参加",
+      "downed": "倒れた後の生還",
+      "healed": "累計回復量",
+      "abyssBest": "深淵の最高到達階",
+      "threeStars": "ダンジョンで初の★★★"
+    },
+    "effects": {
+      "veteran": "受けるダメージ −4%",
+      "resilient": "遠征経験値 +5%",
+      "bossHunter": "ボスダメージ +6%",
+      "dragonslayer": "ボスダメージ +4%、範囲攻撃耐性 +5%",
+      "undeadBane": "アンデッド・霊へのダメージ +8%",
+      "eliteHunter": "会心率 +3%",
+      "raider": "パーティの攻撃 +2%",
+      "deathKnown": "ピンチ時の攻撃 +10%",
+      "healerSaint": "回復 +5%",
+      "abyssWalker": "継続ダメージ −15%",
+      "conqueror": "受けるダメージ −2%、会心率 +2%"
+    }
+  },
+  "autoStatus": {
+    "byMaterial": "素材に合わせて選ぶ",
+    "latest": "最近クリアしたダンジョンに合わせる(現在: {{name}})",
+    "off": "自動出発はオフ",
+    "turnOn": "このパーティの自動出発をオン",
+    "turnOff": "このパーティの自動出発をオフ",
+    "mine": "{{state}} · 次回 {{time}}",
+    "paused": "ゲームを見ている間、自動出発は休みになる。放置モード中や離れている間に出かける。",
+    "others": "他の{{count}}パーティも自動出発中。パーティを選ぶと、その設定が見られる。",
+    "stateShort": {
+      "ready": "出発待ち",
+      "away": "遠征中",
+      "tired": "疲労",
+      "injured": "負傷",
+      "low": "士気低下",
+      "empty": "空のパーティ",
+      "locked": "ロック中",
+      "shared": "見送り",
+      "slots": "出発枠待ち"
+    },
+    "title": "パーティ別の自動出発",
+    "rule": "ダンジョンが深いほど1回にかかる時間が長い({{time}}–{{longest}})。同時に最大{{parties}}パーティが出発する。疲労50以上・士気が低い・負傷中の英雄(安全方針)は休み、残りの人数で隊列が組めれば出発する。",
+    "summary": "準備 {{ready}}/{{parties}} · 次回 {{time}}",
+    "defaultDungeon": "基本のダンジョンに従う",
+    "notChosen": "自動出発に出さない",
+    "noneChosen": "パーティを選んでいなければ、選択中のパーティから順に出発する。",
+    "state": {
+      "ready": "次回に出発する",
+      "away": "遠征中: {{names}}",
+      "tired": "疲労で休み中: {{names}}",
+      "injured": "負傷で休み中: {{names}}",
+      "low": "士気が低く休み中: {{names}}",
+      "empty": "パーティが空だ",
+      "locked": "行けるダンジョンがない(クリア済みのダンジョンを選ぼう)",
+      "shared": "他のパーティと英雄が重なるため、今回は休む",
+      "slots": "ギルドの同時出発枠が空くのを待っている"
+    }
+  },
+  "townBadge": {
+    "house": "最初の家門を興す",
+    "heading": "お知らせ: {{items}}",
+    "loot": "新しい装備 {{count}}個",
+    "achievements": "受け取れる実績 {{count}}個",
+    "incident": "村の事件 1件"
+  },
+  "inn": {
+    "next": "次の客まで {{time}}(午前6時)",
+    "bedsShort": "ベッド {{taken}}/{{beds}}",
+    "tools": "客の管理",
+    "daily": "今日の訪問者 · 次の客は午前6時(あと{{time}})",
+    "refreshFree": "新しい客を呼ぶ(無料)",
+    "refreshLeft": "今日 {{left}}/{{cap}}",
+    "refreshAd": "広告を見て新しい客を呼ぶ({{left}}/{{cap}})",
+    "refreshRule": "村の英雄が少ないうちは無料で、増えるほど高くなる。8人からは広告を見て1日{{cap}}回まで呼べる。今いる客は全員去る。",
+    "fullHint": "ベッドが満員だ。引退・解雇のときに経験値を引き継がせ、新しい人材と入れ替えられる。",
+    "beds": "家のベッド {{taken}}/{{beds}} · あと{{free}}人雇える"
+  },
+  "temple": {
+    "intro": "負傷・重傷の治療は{{treat}}。一度死んだ英雄は{{revive}}で蘇生できる。",
+    "none": "治療が必要な英雄はいない。",
+    "left": "残り {{time}}",
+    "state": {
+      "injured": "負傷",
+      "critical": "重傷",
+      "dead": "死亡 · 一度だけ蘇生できる",
+      "lost": "永遠に旅立った",
+      "treating": "治療中",
+      "reviving": "蘇生中",
+      "healthy": "健康",
+      "fatigued": "疲れ気味"
+    }
+  },
+  "passOn": {
+    "label": "経験値を引き継ぐ(+{{xp}} XP)",
+    "none": "引き継がない",
+    "option": "{{name}} · Lv {{level}} → Lv {{after}}"
+  },
+  "firstHero": {
+    "title": "村の最初の英雄",
+    "lead": "{{name}}が村の最初の英雄になった！",
+    "gift": "生まれ持った才能「{{gift}}」: {{description}}",
+    "hint": "性格も才能も英雄それぞれ。宿屋で仲間を集めてパーティを組んでみよう。",
+    "view": "詳しく見る",
+    "ok": "一緒に行こう"
+  },
+  "news": {
+    "smithStep": "鍛冶屋Lv{{level}}を建てると{{grade}}等級の装備を作れる(曜日ダンジョンの精髄・深淵石が必要)",
+    "townTag": "村の成長",
+    "skillTag": "新スキル",
+    "town": "村レベル {{level}}！",
+    "unlocks": "新しく建てられる: {{names}}",
+    "maxLevel": "建物をLv{{level}}まで上げられる",
+    "skill": "{{name}}が新しいスキルを覚えられる",
+    "skillHint": "タップして3つの系統から1つ選ぼう"
+  },
+  "reward": {
+    "badge": "未受取の報酬 {{count}}/{{cap}}",
+    "title": "遠征の報酬を選ぶ({{left}}/{{cap}})",
+    "lead": "{{dungeon}}から勝って帰ってきた。1つ選んで持ち帰ろう。",
+    "later": "画面を閉じても報酬は残る。{{cap}}個を超えると、一番古い報酬は最初のカードで受け取る。",
+    "gold": "ゴールド袋",
+    "material": "{{material}}の包み",
+    "xp": "パーティ経験値",
+    "xpDetail": "遠征に出た英雄{{count}}人に +{{xp}}",
+    "potion": "{{potion}}",
+    "gear": "装備の箱",
+    "valor": "武勇の勲章"
+  },
+  "growth": {
+    "prospect": "有望株",
+    "awakened": "覚醒 +{{count}}",
+    "hint": "村と共にレベルが上がるたび、潜在力が目覚める(Lv5から)。",
+    "hintProspect": "有望株: Lv3から2倍の速さで目覚める。",
+    "hintOld": "30歳を過ぎ、覚醒が遅い。",
+    "promotion": "昇級: {{rank}}",
+    "needs": "Lv{{level}}・ボス討伐{{bosses}}回が必要(現在 Lv{{now}}・{{kills}}回)",
+    "promote": "昇級する",
+    "rank": {
+      "warrior": "近衛騎士",
+      "rogue": "影の刃",
+      "archer": "名射手",
+      "mage": "大魔法使い",
+      "cleric": "大司祭",
+      "bard": "吟遊の大家",
+      "dancer": "風の踊り子",
+      "paladin": "聖堂騎士",
+      "alchemist": "大錬金術師",
+      "guardian": "鉄壁の守護者",
+      "dragoon": "竜の君主",
+      "spellblade": "秘術の剣聖",
+      "tracker": "大狩人",
+      "nightshade": "夜の主",
+      "apostle": "大使徒",
+      "druid": "森の賢者",
+      "bladesinger": "伝説の詩人"
+    },
+    "effect": {
+      "warrior": "全潜在力 +3 · 受けるダメージ −6%",
+      "rogue": "全潜在力 +3 · 会心 +5%",
+      "archer": "全潜在力 +3 · 貫通 +10%",
+      "mage": "全潜在力 +3 · 範囲攻撃 +10%",
+      "cleric": "全潜在力 +3 · 回復 +10%",
+      "bard": "全潜在力 +3 · パーティの攻撃 +2%",
+      "dancer": "全潜在力 +3 · 回避 +5%",
+      "paladin": "全潜在力 +3 · 受けるダメージ −4%",
+      "alchemist": "全潜在力 +3 · 薬の効果 +10%",
+      "guardian": "全潜在力 +3 · 受けるダメージ −5%",
+      "dragoon": "全潜在力 +3 · ピンチ時の攻撃 +10%",
+      "spellblade": "全潜在力 +3 · 貫通 +10%",
+      "tracker": "全潜在力 +3 · 会心 +5%",
+      "nightshade": "全潜在力 +3 · 回避 +5%",
+      "apostle": "全潜在力 +3 · 治癒 +10%",
+      "druid": "全潜在力 +3 · パーティの回復 +0.5%",
+      "bladesinger": "全潜在力 +3 · パーティの速度 +2%"
+    }
+  },
+  "marks": {
+    "favorite": "お気に入り",
+    "nickname": "あだ名を付ける",
+    "rename": "あだ名を変える",
+    "nicknamePlaceholder": "あだ名(12文字まで、空欄で削除)",
+    "save": "保存"
+  },
+  "chronicle": {
+    "quest": "物語を締めくくった · {{title}}",
+    "heading": "年代記({{count}})",
+    "title": "称号「{{title}}」を得た",
+    "empty": "まだ共に紡いだ物語がない。",
+    "joined": "{{age}}歳、Lv{{level}}で村に来た",
+    "firstClear": "{{dungeon}}を初めてクリアした",
+    "level": "Lv{{level}}になった",
+    "fell": "{{dungeon}}で倒れた",
+    "promoted": "{{rank}}に昇級した",
+    "married": "{{spouse}}と結婚した",
+    "child": "子の{{name}}が生まれた",
+    "born": "村で生まれた"
+  },
+  "posts": {
+    "none": "任せない",
+    "rule": "Lv{{level}}以上、遠征中は休み",
+    "coachRule": "引退した英雄のうちLv{{level}}以上",
+    "coachNone": "引退した英雄がいない。英雄を引退させると教官を任せられる。",
+    "captain": {
+      "name": "主将",
+      "effect": "パーティの攻撃 +3% · 受けるダメージ −2%"
+    },
+    "coach": {
+      "name": "教官",
+      "effect": "他の英雄の訓練経験値 +30% · 訓練時間 −20%"
+    },
+    "talent": {
+      "name": "人材係",
+      "effect": "毎日の客 +1人 · 才能ある訪問者の確率2倍"
+    }
+  },
+  "story": {
+    "line": {
+      "sibling": "{{name}}のきょうだいだと言って訪ねてきた",
+      "friend": "{{name}}の旧友だと言って訪ねてきた",
+      "mentor": "{{name}}のかつての師匠だと言って訪ねてきた",
+      "rival": "{{name}}の長年のライバルだと言って訪ねてきた"
+    },
+    "chronicle": {
+      "guest": {
+        "sibling": "きょうだいの{{name}}を訪ねて村に来た",
+        "friend": "旧友の{{name}}と再会した",
+        "mentor": "弟子の{{name}}を訪ねて村に来た",
+        "rival": "ライバルの{{name}}と同じ村に立った"
+      },
+      "host": {
+        "sibling": "きょうだいの{{name}}が村を訪ねてきた",
+        "friend": "旧友の{{name}}が訪ねてきた",
+        "mentor": "かつての師匠の{{name}}が訪ねてきた",
+        "rival": "ライバルの{{name}}が村に来た"
+      }
+    }
+  },
+  "squad": {
+    "title": "今週の作戦",
+    "locked": "ギルドを建て、ダンジョンをいくつかクリアすると、合同遠征と挑戦が開放される。",
+    "joint": "合同遠征",
+    "jointLead": "{{a}}と{{b}}を2つのパーティで同時に攻める。両方勝てば報酬。",
+    "go": "出発",
+    "going": "進行中",
+    "won": "成功",
+    "failed": "失敗",
+    "challenge": "挑戦",
+    "done": "完了",
+    "notFit": "パーティが条件に合わない",
+    "rule": {
+      "noHealer": "ヒーラーなし",
+      "small": "{{size}}人以下",
+      "twoOfClass": "{{class}}2人以上",
+      "young": "全員{{age}}歳以下",
+      "diverse": "全員違う性格",
+      "underLevel": "全員Lv{{level}}以下"
+    }
+  },
+  "cloud": {
+    "title": "クラウドセーブ",
+    "off": "クラウドセーブはまだ準備中。",
+    "lead": "ログインするとセーブデータがアカウントに保存され、他の端末でも続きから遊べる。",
+    "email": "メールアドレス",
+    "signIn": "ログインリンクを受け取る",
+    "google": "Googleでログイン",
+    "orEmail": "またはメールでログインリンクを受け取る",
+    "sent": "メールを送った。メールのログインリンクをこの端末で開くとログインできる。",
+    "sentCode": "メールを送った。リンクをこの端末で開くか、メールのコードを下に入力するとログインできる。",
+    "code": "メールの6桁のコード",
+    "verify": "コードでログイン",
+    "signedIn": "{{email}}でログイン中",
+    "syncing": "保存中…",
+    "last": "最終保存 {{time}}",
+    "never": "まだ保存していない",
+    "syncNow": "今すぐ保存",
+    "signOut": "ログアウト",
+    "remove": "クラウドのセーブデータを削除",
+    "removeWarn": "クラウドのセーブデータを削除してログアウトする。この端末のセーブデータはそのまま残る。",
+    "removeConfirm": "削除",
+    "deleteAccount": "アカウント削除",
+    "deleteAccountWarn": "ログインアカウントとクラウドのセーブデータをすべて削除する。元に戻せない。この端末のセーブデータはそのまま残る。",
+    "deleteAccountConfirm": "アカウントを削除する",
+    "accountDeleted": "アカウントとクラウドのセーブデータを削除した。この端末のセーブデータはそのまま残っている。",
+    "waiting": "クラウドに他の端末のセーブデータがあるため、保存を止めている。",
+    "choose": "セーブデータを選ぶ",
+    "privacy": "プライバシーポリシー",
+    "auto": "5分ごと、そしてアプリを閉じるときに自動で保存する。",
+    "error": "クラウドエラー: {{message}}",
+    "unreachable": "保存サーバーに接続できない。インターネット接続を確認し、しばらくしてからもう一度試そう。この端末のセーブデータは無事だ。",
+    "rateLimit": "メールの送信依頼が多すぎる。しばらく(最大1時間)待ってからもう一度試そう。",
+    "conflictTitle": "どちらのセーブデータにする？",
+    "conflictLead": "他の端末で保存したセーブデータがクラウドにある。片方を選ぶと、もう片方は消える。",
+    "thisDevice": "この端末",
+    "cloudSave": "クラウド",
+    "summary": "村Lv{{town}} · 英雄{{heroes}}人 · ゴールド {{gold}}",
+    "savedOn": "{{time}} · {{device}}で保存",
+    "playing": "現在プレイ中 · {{device}}",
+    "keepCloud": "クラウドから続ける",
+    "keepLocal": "この端末のデータを残す",
+    "confirmCloud": "この端末の進行状況は消え、クラウドのセーブデータに置き換わる。",
+    "confirmLocal": "クラウドのセーブデータは消え、この端末のデータで上書きされる。",
+    "confirm": "確認",
+    "back": "戻る"
+  },
+  "chatter": {
+    "hurt": {
+      "0": "いたた…ちょっと休まなきゃ。",
+      "1": "傷がまだズキズキする。",
+      "2": "神殿に行ったほうがいいかな…"
+    },
+    "tired": {
+      "0": "ふわぁ…まぶたが重い。",
+      "1": "今日はちょっと休みたいな。",
+      "2": "足が鉛みたいに重いよ。"
+    },
+    "levelUp": {
+      "0": "Lv{{level}}！体が軽くなった。",
+      "1": "最近、腕が上がったでしょ？",
+      "2": "少しずつ強くなってるのがわかる。"
+    },
+    "firstClear": {
+      "0": "{{dungeon}}、ついにやったぞ！",
+      "1": "{{dungeon}}の話、聞きたい？"
+    },
+    "title": {
+      "0": "「{{title}}」…まだ実感がわかないな。",
+      "1": "称号をもらえるなんて、夢みたい。"
+    },
+    "promoted": {
+      "0": "昇格か…責任重大だな。",
+      "1": "これからは、もっと大きなものを守らなきゃ。"
+    },
+    "married": {
+      "0": "{{name}}と一緒なら何だってできる。",
+      "1": "結婚式、みんな来てくれてありがとう。"
+    },
+    "child": {
+      "0": "{{name}}が今日笑ったんだ！",
+      "1": "子どもの顔を見るだけで元気が出る。"
+    },
+    "joined": {
+      "0": "ここが新しい村か。",
+      "1": "みんな、よろしく！",
+      "2": "まだ道に迷っちゃう。"
+    },
+    "reunion": {
+      "0": "{{name}}、また会えてよかった。",
+      "1": "{{name}}がここにいるなんてね。"
+    },
+    "spouse": {
+      "0": "{{name}}、今夜は何を食べようか？",
+      "1": "つい{{name}}のことを考えちゃう。",
+      "2": "{{name}}がケガしませんように。"
+    },
+    "friend": {
+      "0": "{{name}}はどこ行ったのかな？",
+      "1": "{{name}}と一杯やりたいな。",
+      "2": "{{name}}のおかげで乗り切れた。"
+    },
+    "low": {
+      "0": "最近、元気が出ない…",
+      "1": "はぁ…もうよくわかんない。",
+      "2": "何もしたくないな。"
+    },
+    "high": {
+      "0": "今日は最高の気分！",
+      "1": "何でもかかってこい！",
+      "2": "この村が好きだなあ。"
+    },
+    "invasion": {
+      "0": "門のほうが怪しいな…",
+      "1": "剣を研いでおかないと。",
+      "2": "今度こそ守り抜こう。"
+    },
+    "prospect": {
+      "0": "いつか一番になってみせる。",
+      "1": "先輩たちみたいに強くなりたい。"
+    },
+    "veteran": {
+      "0": "昔はなあ…",
+      "1": "若い子を見てると、ほほえましいね。"
+    },
+    "kid": {
+      "0": "大きくなったら冒険に行くんだ！",
+      "1": "鬼ごっこする人ー！",
+      "2": "ママとパパ、いつ帰ってくるの？"
+    },
+    "visitor": {
+      "0": "ここ、仕事ありますか？",
+      "1": "噂を聞いて来ました。",
+      "2": "いい村ですね。",
+      "3": "腕の立つ英雄をお探しでしょう？"
+    },
+    "spring": {
+      "0": "花のいい匂い。",
+      "1": "春風が吹いてるね。"
+    },
+    "summer": {
+      "0": "暑い、暑い。",
+      "1": "泉に足を浸したいなあ。"
+    },
+    "autumn": {
+      "0": "落ち葉を踏む音っていいよね。",
+      "1": "収穫の季節はお腹いっぱい。"
+    },
+    "winter": {
+      "0": "手がかじかんじゃった。",
+      "1": "温かいスープが飲みたい。"
+    },
+    "social": {
+      "0": "みんな何してるの？一緒に遊ぼう！",
+      "1": "今日は誰と話そうかな？",
+      "2": "宿屋に新顔が来たんだって！",
+      "3": "ひとりは退屈だよ。"
+    },
+    "loner": {
+      "0": "…静かなのがいい。",
+      "1": "ひとりにしてくれ。",
+      "2": "……",
+      "3": "人が多い所は苦手だ。"
+    },
+    "ambitious": {
+      "0": "もっと深いダンジョンに行きたい。",
+      "1": "いつか伝説になってやる。",
+      "2": "休んでる暇はない！",
+      "3": "次の目標はあの高みだ。"
+    },
+    "gentle": {
+      "0": "みんな、ケガしないでね。",
+      "1": "今日も無事でよかった。",
+      "2": "お茶でもどう？",
+      "3": "ゆっくりでいいんだよ。"
+    },
+    "hotheaded": {
+      "0": "体がうずうずする！",
+      "1": "早く戦いに行こうぜ！",
+      "2": "誰か手合わせしないか？",
+      "3": "じっとしてると息が詰まる！"
+    },
+    "timid": {
+      "0": "あ、あの…大丈夫かな？",
+      "1": "怖い夢を見た…",
+      "2": "用心するに越したことはないよね。",
+      "3": "夜は外に出たくない。"
+    },
+    "toggle": "英雄の吹き出し",
+    "on": "オン",
+    "off": "オフ"
+  },
+  "magicFit": {
+    "title": "おすすめ装身具",
+    "lead": "倉庫に余っている装身具を、枠が空いているパーティの英雄に優先してすすめる。次に、パーティが向かうダンジョンの脅威を防ぐ装身具を、その英雄用に作る。完成時に装身具枠が空いていれば、すぐに身につける。",
+    "none": "今のパーティが向かうダンジョンに合う装身具はそろっているか、装身具枠が埋まっている。",
+    "threat": "{{threat}}対策",
+    "for": "{{name}}の{{item}}"
+  },
+  "magicStore": {
+    "worn": "着用: {{names}}",
+    "none": "なし",
+    "full": "装身具枠が2つとも埋まっていると、先につけたものが倉庫に戻る。",
+    "empty": "倉庫に装身具がない。魔法工房で作れる。"
+  },
+  "smithFit": {
+    "title": "おすすめ装備",
+    "lead": "まともな武器や防具を持たない英雄たち。その英雄が使う種類で作り、完成したらすぐに装備する。",
+    "none": "全員、鍛冶屋で作れるものより良い装備を持っている。",
+    "row": "{{name}}に{{item}}",
+    "attack": "攻撃 {{from}} → {{to}}",
+    "defense": "防御 {{from}} → {{to}}",
+    "away": "遠征中 · 戻ったら倉庫から装備",
+    "make": "専用に製作",
+    "making": "製作中",
+    "inStash": "倉庫にあり",
+    "wear": "装備",
+    "nobody": "村に使える英雄なし",
+    "salvage": "溶かす ({{iron}} · {{extra}})"
+  },
+  "lore": {
+    "ok": "続ける",
+    "elder": "村長",
+    "before": {
+      "title": "裏山の遠吠え",
+      "lines": {
+        "0": "ここ数日、夜になると裏山の洞窟から鳴き声が聞こえるんです。羊がもう3頭もいなくなりました。",
+        "1": "洞窟の奥に獣の主が棲みついたそうです。日が暮れると、村の者は門の外に出られません。"
+      },
+      "reply": {
+        "social": "みんなで行けばすぐですよ！今夜はぐっすり眠れるようにしますね。",
+        "loner": "…私が行ってきます。静かになるといいですね。",
+        "ambitious": "この村で最初の手柄ですね。私にお任せを。",
+        "gentle": "羊たちが無事だといいですね。心配せずに待っていてください。",
+        "hotheaded": "主ですって？今すぐ行って懲らしめてやりますよ！",
+        "timid": "わ、私も…みんなと一緒なら、やってみます。"
+      },
+      "hint": "主は洞窟の一番奥(3階)にいる。前で耐える英雄と回復できる英雄を一緒に送ると心強い。",
+      "go": "洞窟へ行こう",
+      "later": "あとで"
+    },
+    "clear": {
+      "hill_cave": {
+        "title": "洞窟に静けさが戻る",
+        "rumor": "裏山の洞窟から、夜ごと鳴き声が聞こえる。",
+        "lines": {
+          "0": "{{names}}の一行が主を倒したんですって？今夜はみんな枕を高くして眠れますね！",
+          "1": "でも、おかしいんです。あのオオカミたち、もともとは苔の道の向こうの森に棲んでいたんですよ。何かに追われて下りてきたんでしょうか？"
+        }
+      },
+      "moss_path": {
+        "title": "森を追われた獣たち",
+        "rumor": "苔の道を獣が群れで走り回っているという。",
+        "lines": {
+          "0": "苔の道がまた通れるようになりましたね！商人たちも喜びますよ。",
+          "1": "森の人たちの話では、獣たちは廃鉱山から響く轟音を恐れて逃げてきたそうです。あの鉱山、もう何年も無人なんですけどね。"
+        }
+      },
+      "abandoned_mine": {
+        "title": "鉱夫たちが逃げた夜",
+        "rumor": "廃鉱山から、夜ごとツルハシの音が聞こえる。",
+        "lines": {
+          "0": "鉱山を取り戻したんですね。鉱夫たちが去った理由もわかったんですって？",
+          "1": "深い所で何か奇妙なものを掘り当てて、その夜のうちに全員荷物をまとめて逃げたそうです。それがまだ、深い縦坑の底にあるんだとか。"
+        }
+      },
+      "deep_shaft": {
+        "title": "縦坑の黒い石板",
+        "rumor": "深い縦坑の底から、冷たい風とささやき声が上ってくる。",
+        "lines": {
+          "0": "縦坑の底から黒い石板が出てきたなんて…死者の名前がびっしり刻まれていたんですか？",
+          "1": "その名前、アンデッドの墓地の墓碑にある名前とまったく同じだそうです。最近墓地が騒がしいのは、偶然ではなかったようですね。"
+        }
+      },
+      "barrow": {
+        "title": "墓を目覚めさせた者",
+        "rumor": "アンデッドの墓地の土が、夜ごとうごめく。",
+        "lines": {
+          "0": "墓からよみがえった者たちが、また眠りについたんですね。お疲れさまでした。",
+          "1": "でも、わざと起こした跡があったんですか？その足跡が沈んだ墓室のほうへ続いていたとは…誰かが裏で糸を引いていますね。"
+        }
+      },
+      "sunken_crypt": {
+        "title": "水に沈んだ祭壇",
+        "rumor": "沈んだ墓室から、夜ごとろうそくの明かりが漏れてくる。",
+        "lines": {
+          "0": "墓室の奥に死霊術師の祭壇があったんですか？取り逃がしたものの、手紙が残っていたとは。",
+          "1": "「沼の女王から毒を受け取ってこい」…手下どもは毒の湿地へ向かったようですね。"
+        }
+      },
+      "venom_marsh": {
+        "title": "沼の女王",
+        "rumor": "毒の湿地の水の色が、日ごとに濃くなっていく。",
+        "lines": {
+          "0": "沼の女王が倒れましたか！これで沼の水も澄んでくるでしょう。",
+          "1": "沼のほとりに野盗の舟が出入りした跡があったんですか？死霊術師は野盗の砦と手を組んだようですね。"
+        }
+      },
+      "bandit_fort": {
+        "title": "頭の自白",
+        "rumor": "野盗の砦に怪しい客が出入りしている。",
+        "lines": {
+          "0": "野盗の頭を捕らえたとは。これで道も安全ですね。",
+          "1": "頭が白状したそうです。魔霊の城砦の君主が金を渡して、この村を苦しめろと命じたと。すべての黒幕はその者だったんですね。"
+        }
+      },
+      "haunted_citadel": {
+        "title": "城砦の最後の叫び",
+        "rumor": "魔霊の城砦の鐘が、ひとりでに鳴る。",
+        "lines": {
+          "0": "城砦の君主が倒れました！村がこんなに強くなるなんて、誰が想像したでしょう。",
+          "1": "でも、君主が最後に叫んだそうです。「竜が目覚めれば、お前たちも終わりだ」…南の山脈から煙が上がり始めました。"
+        }
+      },
+      "dragon_nest": {
+        "title": "古竜、倒れる",
+        "rumor": "南の空が夜も赤く燃えている。",
+        "lines": {
+          "0": "古竜が倒れたとは…{{names}}、本当にやり遂げたんですね。",
+          "1": "裏山の洞窟の鳴き声から始まったことが、ここまで来ました。ところが、北の峠から冷たい風が下りてくるという噂があるんです。"
+        }
+      },
+      "frost_pass": {
+        "title": "峠の吹雪が晴れる",
+        "rumor": "北の峠から冷たい風が下りてきて、夏でも井戸が凍るという。",
+        "lines": {
+          "0": "{{names}}、霜の巨人を倒したんですって？峠の向こうの村々も、また道を開けますね。",
+          "1": "ところが、峠の頂から赤い煙が見えたそうです。誰かが山の中で鉄を溶かしているんでしょうか？"
+        }
+      },
+      "ember_forge": {
+        "title": "溶鉱炉の火が消える",
+        "rumor": "山の奥深くから、夜ごと槌の音と赤い光が漏れてくる。",
+        "lines": {
+          "0": "溶鉱炉の暴君が止まりました。{{names}}、あの熱気の中で耐え抜くなんて見事です。",
+          "1": "暴君が溶かしていた鉄には、空の紋様が刻まれていたそうです。雲の上に何かあるんでしょうか？"
+        }
+      },
+      "sky_ruins": {
+        "title": "嵐が静まる",
+        "rumor": "晴れた日でも雲の上に崩れた塔が見え、雷鳴が響く。",
+        "lines": {
+          "0": "嵐の巨鳥が落ちました！{{names}}、空まで行ってくるなんて。",
+          "1": "廃墟の司祭たちの記録に、玉座の話がありました。すべての災いを招いた者が、そこに座しているそうです。"
+        }
+      },
+      "demon_throne": {
+        "title": "玉座が空く",
+        "rumor": "地の底深くで、黒い冠をかぶった者がこの地を狙っているという昔話がある。",
+        "lines": {
+          "0": "魔王が…本当に倒れました。{{names}}、この村の名は末永く歌い継がれるでしょう。",
+          "1": "裏山の洞窟から始まった道が、魔王の玉座で終わりました。もう誰にとっても、ここは英雄の村です。"
+        }
+      },
+      "sunken_capital": {
+        "title": "王都、再び眠る",
+        "rumor": "魔王が倒れたあと海の水が引き、古い王都の尖塔が水の上に姿を現した。",
+        "lines": {
+          "0": "{{names}}、水に沈んだ王がようやく安らげました。海辺の人たちがお礼にと塩を送ってくれましたよ。",
+          "1": "冠の宝石が夜ごと光るんです。空から落ちた星のかけらだそうですが…"
+        }
+      },
+      "starfall_forest": {
+        "title": "星が空へ帰る",
+        "rumor": "東の森に星が落ちてから、森に入った狩人たちが魂を抜かれたようになって戻ってくる。",
+        "lines": {
+          "0": "星明かりの雄鹿王が頭を垂れました。{{names}}、惑わされずに耐え抜くなんて。",
+          "1": "鹿の王が守っていた星は、世界樹の根からはがれ落ちたものだそうです。根が朽ちかけているということでしょうか？"
+        }
+      },
+      "world_root": {
+        "title": "世界樹、再び息づく",
+        "rumor": "国じゅうの木が枯れ始めた。地の底にある世界樹の根で、何かが腐りつつある。",
+        "lines": {
+          "0": "{{names}}、世界樹の心臓がまた澄んだ鼓動を打っています。枯れかけていた木々に新芽が出ましたよ。",
+          "1": "ところが、心臓の中から五つの家門の紋章が刻まれた石が出てきました。世界樹の下に眠る殿堂を探さなければ。"
+        }
+      },
+      "oath_hall": {
+        "title": "破られた盟約",
+        "rumor": "よみがえった世界樹の下に、崩れた殿堂が現れた。五つの紋章が刻まれた扉の中から、鎧の音が響く。",
+        "lines": {
+          "0": "{{names}}、盟約を破りし者がついに眠りにつきました。殿堂の壁画に昔の話が残っていました。五つの家門が、世界の下の虚空を封印したそうです。",
+          "1": "封印の鍵は五つの家門が分けて持っていて、その一つが南の砂漠に埋まっているそうです。竜の炎に溶けて、ガラスになった地ですよ。"
+        }
+      },
+      "glass_desert": {
+        "title": "砂漠の最初の鍵",
+        "rumor": "南の砂漠の砂がガラスに固まり、日の光をはね返す。その真ん中で巨大な石像が動いているという噂だ。",
+        "lines": {
+          "0": "{{names}}、太陽の巨像が崩れ、その胸から最初の鍵が出てきました。鍵には、うちの村の家門の紋章に似た模様があります。",
+          "1": "鍵は北の墓所を指しています。五つの家門の始祖たちが眠る場所だそうです。血統が目覚めた者しか入れないとか…"
+        }
+      },
+      "ancestor_crypt": {
+        "title": "先祖に認められる",
+        "rumor": "北の丘の墓所を、夜ごと古い王の影が歩く。墓所の扉は血統を見分けるという。",
+        "lines": {
+          "0": "{{names}}、最初の王の影が頭を垂れました。先祖たちが、うちの子どもたちを子孫と認めてくれたんです。",
+          "1": "ところが、墓所で一つの家門の墓だけが空でした。盟約を破った竜血の家門です。その最後の痕跡は、竜の墓にあるそうです。"
+        }
+      },
+      "dragon_grave": {
+        "title": "竜血の怨念",
+        "rumor": "西の谷に、巨大な竜の骨が山のように積もっている。近ごろ、その骨がひとりでに立ち上がるという。",
+        "lines": {
+          "0": "{{names}}、骨の竜王が再び倒れました。竜血の家門は虚空のささやきに負けて、盟約を破ったそうです。",
+          "1": "竜王が倒れると、空が裂けました。世界の果てで黒い門が開こうとしています。虚空の門です。"
+        }
+      },
+      "hollow_gate": {
+        "title": "門が閉じる",
+        "rumor": "世界の果てに黒い門が現れた。門の向こうから、何もない風が吹いてくる。",
+        "lines": {
+          "0": "{{names}}、門番を倒しましたね。これで門の中へ入れます。",
+          "1": "門の向こうの奥深くに、虚空の王が座しています。五つの家門の子孫が全員そろわなければ、立ち向かえないそうです。いよいよ最後です。"
+        }
+      },
+      "hollow_throne": {
+        "title": "代を継ぐ英雄の村",
+        "rumor": "虚空の門の向こう、星の光すら届かぬ所に王座がある。そこに座すものは、影よりも暗い。",
+        "lines": {
+          "0": "{{names}}、虚空の王が消えました。五つの家門の盟約が、再び結ばれたんです。",
+          "1": "裏山の洞窟から始まった道が、いくつもの世代を越えてここまで来ましたね。この村はもう、英雄たちが代々世界を守ってきた村です。"
+        }
+      }
+    },
+    "replies": {
+      "social": {
+        "0": "みんなでやり遂げたんですよ！",
+        "1": "帰ったらみんなで一杯やりましょう！",
+        "2": "全員無事でよかったです。"
+      },
+      "loner": {
+        "0": "…やるべきことをしたまでです。",
+        "1": "…静かになれば、それで十分です。",
+        "2": "…次も任せてください。"
+      },
+      "ambitious": {
+        "0": "これは始まりにすぎません。",
+        "1": "次はもっと深い所ですね。",
+        "2": "私の名前も噂になりそうですね。"
+      },
+      "gentle": {
+        "0": "誰もケガせずに終わってよかったです。",
+        "1": "これで村の人たちが安心して暮らせるといいですね。",
+        "2": "ゆっくり休んで、また行きましょう。"
+      },
+      "hotheaded": {
+        "0": "思ったより大したことなかったですね！",
+        "1": "次の相手は誰です！",
+        "2": "やっと体が温まってきましたよ！"
+      },
+      "timid": {
+        "0": "怖かったけど…やりました。",
+        "1": "まだ手が震えてます…",
+        "2": "次も…一緒に来てくれますよね？"
+      }
+    },
+    "archive": "村の物語",
+    "archiveLead": "これまで村で起きたこと。ダンジョンを初めてクリアするたびに物語が続く。",
+    "archiveEmpty": "物語はまだ始まっていない。",
+    "rumorLabel": "噂",
+    "next": "次の物語はまだわからない。"
+  },
+  "idle": {
+    "title": "放置モード",
+    "lead": "3分間何も操作しないと、自動出発のルールに合うパーティが、直接出発するときと同じ姿で旅立ち、戻るとすぐにまた出かける。報酬は自動出発と同じで(手動周回のゴールド・素材の40%、経験値は半分)、誰も死なない。ゲームを閉じている間は休む。",
+    "on": "放置モード · 自動出発中",
+    "hint": "画面をタップで解除",
+    "start": "今すぐ放置モードへ"
+  },
+  "roster": {
+    "sortBy": {
+      "level": "レベル順",
+      "power": "戦闘力順",
+      "fatigue": "疲労の少ない順",
+      "morale": "士気の高い順",
+      "name": "名前順"
+    },
+    "fatigue": "疲労 {{value}}",
+    "morale": "士気 {{value}}",
+    "noneInRole": "この役割の英雄がいない。"
+  },
+  "casualty": {
+    "title": "英雄が倒れた",
+    "kind": {
+      "dead": "死亡",
+      "lost": "永眠",
+      "critical": "重傷"
+    },
+    "line": {
+      "dead": "{{name}}が{{place}}で倒れた。神殿でよみがえらせることができる。",
+      "lost": "{{name}}が{{place}}で永遠の眠りについた。",
+      "critical": "{{name}}が{{place}}で大けがをした。回復するまで出発できない。"
+    },
+    "hint": "倒れた英雄がパーティに残っていると、残りの英雄だけで出発する。出発前にパーティを確認しよう。",
+    "temple": "神殿へ",
+    "hero": "英雄を見る",
+    "ok": "確認",
+    "invasion": "村の防衛戦"
+  },
+  "quick": {
+    "tag": "再出発",
+    "go": "出発",
+    "warn": "注意",
+    "full": "出発枠がいっぱいだ"
+  },
+  "callout": {
+    "descend": "さらに深く下りていく…",
+    "trap": "罠が発動！",
+    "disarm": "{{actor}}、罠を解除！",
+    "status": {
+      "poison": "{{target}} 毒！",
+      "paralyze": "{{target}} 麻痺！",
+      "slow": "{{target}} 鈍化！",
+      "silence": "{{target}} 沈黙！",
+      "burn": "{{target}} 火傷！",
+      "weaken": "{{target}} 弱体！"
+    },
+    "charge": "{{actor}}が力をためている · 範囲攻撃に注意！",
+    "blast": "{{actor}}の範囲攻撃！",
+    "interrupt": "{{actor}}、範囲攻撃を阻止！",
+    "brace": "防御態勢で踏ん張る！",
+    "phase": "{{actor}} 第{{phase}}段階！",
+    "enrage": "{{actor}} 激怒！",
+    "summon": "{{actor}}が手下を呼ぶ！",
+    "undying": "{{actor}}は倒れない！",
+    "guardian": "{{actor}}の守護！",
+    "purge": "{{actor}}が弱体を振り払う！",
+    "twin": "{{actor}} 連続攻撃！",
+    "ambush": "{{actor}}の奇襲！",
+    "rise": "{{actor}}がよみがえった！",
+    "revive": "{{actor}}が{{target}}を立ち上がらせた！"
+  },
+  "returnReport": {
+    "gearShort": "装備が推奨({{grade}}等級)より低い英雄{{count}}人 → 鍛冶屋",
+    "title": "{{dungeon}} 帰還報告",
+    "win": "勝利",
+    "lose": "敗北",
+    "levelUp": "レベルアップ！",
+    "mentor": "最大レベル · 経験値の半分を仲間に伝授(いなければ武勇の勲章)",
+    "xp": "経験値 +{{xp}}",
+    "skill": "スキルポイント +{{count}}",
+    "fame": "名声 +{{fame}}",
+    "rewards": "報酬を選ぶ",
+    "ok": "確認",
+    "next": "次の報告 ({{count}})"
+  },
+  "advice": {
+    "tag": "おすすめの行動",
+    "growthTitle": "こう育ててみよう",
+    "suggest": {
+      "achievements": "受け取っていない実績報酬が{{count}}個ある → 村の運営の一番上の「実績」",
+      "house": "最初の家門を興せる → ここをタップするか、村の運営の一番上の「家門」ボタンから",
+      "estate": "{{name}}家に屋敷がない → 家門画面で屋敷を建てる",
+      "ordeal": "試練「{{ordeal}}」の答え: {{lines}}の血統 {{grade}}段階以上 → 家門で代々育てる",
+      "quest": "{{name}}の物語に必要なものがそろった → 英雄画面で渡す",
+      "treat": "{{name}}が負傷している → 神殿で治療する",
+      "revive": "{{name}}を神殿でよみがえらせることができる",
+      "skill": "{{name}}が新しいスキルを習得できる",
+      "newBuilding": "新しい建物「{{building}}」を建てられる",
+      "build": "{{building}}のレベルを上げる素材がそろった",
+      "smith": "鍛冶屋で{{name}}にもっと良い装備を作れる",
+      "alchemy": "薬がない → 錬金工房で回復薬を作る",
+      "training": "遅れている{{name}}を訓練所に送る",
+      "deliver": "ギルドの納品依頼を達成できる{{material}}がある",
+      "dungeon": "次のダンジョン「{{dungeon}}」に挑戦してみる価値がある",
+      "tavern": "元気のない{{name}} → 酒場で一緒に一杯",
+      "hire": "宿屋で英雄をもっと雇う",
+      "underLevel": "パーティ平均 Lv {{level}}、推奨 Lv {{recommended}} → 訓練所か易しいダンジョンでレベル上げ",
+      "noHealer": "ヒーラーがいなかった → 聖職者をパーティに入れる",
+      "noTank": "前で守るタンクがいなかった → 戦士をパーティに入れる",
+      "oldGear": "初期装備のままの英雄がいる → 鍛冶屋で装備を作る",
+      "noPotions": "薬を持たずに出かけた → 錬金工房で回復薬を用意する",
+      "morale": "元気のない英雄がいた → 休ませるか、酒場で気晴らしさせる"
+    }
+  },
+  "unlock": {
+    "tag": "新たに解放",
+    "go": "見に行く",
+    "later": "あとで",
+    "paid": "{{name}} 初挑戦の報酬: ゴールド +{{gold}}",
+    "buildFirst": "まずは{{building}}を建てよう",
+    "name": {
+      "arrange": "模様替え",
+      "decor": "飾り",
+      "land": "土地の拡張",
+      "guild": "ギルド: 2つ目のパーティ",
+      "smith": "鍛冶屋",
+      "skills": "スキル",
+      "temple": "神殿での治療",
+      "auto": "自動出発",
+      "contracts": "ギルドの依頼",
+      "training": "訓練所",
+      "market": "市場",
+      "alchemy": "錬金工房",
+      "incidents": "村の出来事",
+      "achievements": "実績と図鑑",
+      "morale": "士気と性格",
+      "tavern": "酒場",
+      "spring": "温泉",
+      "festival": "祭り",
+      "magic": "魔法工房",
+      "school": "学校",
+      "family": "結婚と家族",
+      "legends": "栄誉の殿堂",
+      "houses": "家門",
+      "bloodline": "血統",
+      "trials": "試練とイベントダンジョン",
+      "abyss": "深淵",
+      "raid": "レイドと侵攻"
+    },
+    "what": {
+      "arrange": "建物を動かしたり回したり、道を敷いたり、家の隣に宿舎を建てたりして、村を自由に飾る。",
+      "decor": "花壇・木・ベンチ・街灯を置いて魅力を上げる。魅力は休息と祭りの助けになる。",
+      "land": "西・北・東の土地を開墾して村を広げる。",
+      "guild": "ギルドがあれば、2つのパーティを同時に遠征に送れる。ギルドの噂を聞いて、宿屋に新しい冒険者たちがやって来た。",
+      "smith": "素材で武器と防具を作り、強化する。装備が良くなれば、同じダンジョンもぐっと楽になる。",
+      "skills": "レベルが上がるとスキルポイントが手に入る。英雄ごとに新しいスキルを習得できる。",
+      "temple": "負傷した英雄は神殿で治療すると早く治る。",
+      "auto": "クリアしたダンジョンは、留守の間も自動で周回する。報酬は直接行くより少し少ない。",
+      "contracts": "依頼を達成するとゴールドと名声がもらえる。ダンジョンの依頼は周回するだけで進む。",
+      "training": "レベルの遅れた英雄が、遠征なしで追いつける。",
+      "market": "余った素材を売り、足りない素材を買う。旅の商人が来ると特別な品も並ぶ。",
+      "alchemy": "薬を作っておくと、遠征中に危なくなったとき英雄が自分で飲む。",
+      "incidents": "ときどき村で小さな出来事が起こる。選んだ答えで士気と報酬が変わる。",
+      "achievements": "目標を達成すると実績報酬がもらえる。図鑑には出会ったモンスターと装備が集まる。",
+      "morale": "英雄にはそれぞれ性格があり、喜びや悲しみで士気が上下する。士気が低いと弱くなる。",
+      "tavern": "英雄たちが集まって気晴らしをし、仲を深める。",
+      "spring": "村に温泉が湧いた。薬草とゴールドで、疲れた英雄をすぐに休ませる。",
+      "festival": "季節ごとに1回祭りを開き、村の全員の士気を上げる。",
+      "magic": "装身具を作り、奇襲・罠・毒などの危険に備える。",
+      "school": "子どもを教えて潜在力と能力値を伸ばし、進路を決める。",
+      "family": "仲を深めた英雄は結婚し、子どもを授かる。子どもは育って次の世代の英雄になる。",
+      "legends": "受け継いだ装備を殿堂に飾ると、村の全員が力を得る。",
+      "houses": "結婚した英雄が家門を興すと、紋章と血統が代々受け継がれる。",
+      "bloodline": "家門の血は子へ受け継がれ、濃くなると特別な力が目覚める。",
+      "trials": "曜日ごとに変わる試練ダンジョンと、季節のイベントダンジョンで特別な素材が手に入る。",
+      "abyss": "どこまでも下りていくダンジョン。深く潜るほど報酬が大きくなる。",
+      "raid": "毎週、強大なボスを複数のパーティで攻撃する。侵攻が来たら村を守る。"
+    },
+    "task": {
+      "arrange": "最初の目標: 建物を1つ動かすか、道を敷く",
+      "decor": "最初の目標: 飾りを1つ置く",
+      "land": "最初の目標: 土地を1列開墾する",
+      "guild": "最初の目標: 2つのパーティを同時に遠征に送る",
+      "smith": "最初の目標: 装備を1つ作るか身につける",
+      "skills": "最初の目標: スキルを1つ習得する",
+      "temple": "最初の目標: 負傷した英雄を治療する",
+      "auto": "最初の目標: 自動出発をオンにする",
+      "contracts": "最初の目標: 依頼を1つ達成する",
+      "training": "最初の目標: 英雄を1人訓練に送る",
+      "market": "最初の目標: 素材を1回売買する",
+      "alchemy": "最初の目標: 薬を1回作る",
+      "incidents": "最初の目標: 出来事に1回答える",
+      "achievements": "最初の目標: 実績報酬を1つ受け取る",
+      "morale": "最初の目標: 英雄画面で士気を見る",
+      "tavern": "最初の目標: 酒場に1回集まる",
+      "spring": "最初の目標: 疲れた英雄を1人温泉に入れる",
+      "festival": "最初の目標: 祭りを1回開く",
+      "magic": "最初の目標: 装身具を1つ作る",
+      "school": "最初の目標: 子どもを1人入学させる",
+      "family": "最初の目標: 初めての結婚",
+      "legends": "最初の目標: 装備を1つ飾る",
+      "houses": "最初の目標: 村の運営の一番上の「家門」ボタンから家門を1つ興す",
+      "bloodline": "最初の目標: 血統を持つ英雄を見る",
+      "trials": "最初の目標: 試練かイベントダンジョンに1回行く",
+      "abyss": "最初の目標: 深淵に1回下りる",
+      "raid": "最初の目標: レイドか侵攻に1回挑む"
+    }
+  },
+  "firstTry": {
+    "tag": "新たに解放",
+    "go": "やってみる",
+    "paid": "{{building}} 初使用の報酬: ゴールド +{{gold}}",
+    "what": {
+      "guild": "依頼を達成するとゴールドと名声がもらえる。ダンジョンの依頼は周回するだけで進む。",
+      "smith": "素材で武器と防具を作り、強化する。装備が良くなれば、同じダンジョンもぐっと楽になる。",
+      "training": "レベルの遅れた英雄が、遠征なしで追いつける。",
+      "alchemy": "薬を作っておくと、遠征中に危なくなったとき英雄が自分で飲む。",
+      "market": "余った素材を売り、足りない素材を買う。旅の商人が来ると特別な品も並ぶ。",
+      "tavern": "英雄たちが集まって気晴らしをし、仲を深める。",
+      "school": "子どもを教えて潜在力と能力値を伸ばし、進路を決める。",
+      "magic": "装身具を作り、奇襲・罠・毒などの危険に備える。"
+    },
+    "task": {
+      "guild": "最初の目標: 依頼を1つ達成する",
+      "smith": "最初の目標: 装備を1つ作るか強化する",
+      "training": "最初の目標: 英雄を1人訓練に送る",
+      "alchemy": "最初の目標: 薬を1回作る",
+      "market": "最初の目標: 素材を1回売買する",
+      "tavern": "最初の目標: 酒場に1回集まる",
+      "school": "最初の目標: 子どもを1人入学させる",
+      "magic": "最初の目標: 装身具を1つ作る"
+    }
+  },
+  "trail": {
+    "role": {
+      "tank": "タンク",
+      "dps": "アタッカー",
+      "healer": "ヒーラー",
+      "support": "サポート"
+    },
+    "tag": "道中の出来事",
+    "pickHint": "選ばなければそのまま通り過ぎる。結果は戻ってからわかる。",
+    "picked": "選択: {{option}} · 結果は戻ってからわかる",
+    "sure": "{{who}}あり · 確実",
+    "chance": "成功 {{chance}}%",
+    "needHint": "{{who}}がいれば確実",
+    "cost": "ゴールド {{gold}}",
+    "report": "道中の出来事",
+    "passed": "選ばなかったので、そのまま通り過ぎた。",
+    "none": "何事もなく通り過ぎた。",
+    "effect": {
+      "gold": "ゴールド +{{amount}}",
+      "material": "{{material}} +{{amount}}",
+      "xp": "経験値 +{{amount}}",
+      "morale": "士気 {{signed}}",
+      "fatigue": "疲労 {{signed}}",
+      "affinity": "互いの親密度 +{{amount}}",
+      "potion": "{{potion}} +{{amount}}",
+      "injure": "{{name}}が負傷した",
+      "visitor": "{{name}}が宿屋を訪ねてくる",
+      "cost": "ゴールド -{{amount}}"
+    },
+    "events": {
+      "chest": {
+        "title": "鍵のかかった宝箱",
+        "text": "道端の茂みの中に、錠前のついた箱がある。",
+        "options": {
+          "open": "箱を開ける",
+          "pass": "そのまま通り過ぎる"
+        },
+        "good": {
+          "open": "箱の中に宝物が入っていた！"
+        },
+        "bad": {
+          "open": "罠だった！"
+        }
+      },
+      "wounded": {
+        "title": "傷ついた冒険者",
+        "text": "道に倒れた冒険者が助けを求めている。",
+        "options": {
+          "help": "手当てする",
+          "pass": "そのまま通り過ぎる"
+        },
+        "good": {
+          "help": "冒険者は感謝し、村に立ち寄ると約束した。"
+        },
+        "bad": {
+          "help": "手当てが長引き、一行は疲れてしまった。"
+        }
+      },
+      "path": {
+        "title": "隠された脇道",
+        "text": "草むらの間に、誰かが通った跡のある脇道が見える。",
+        "options": {
+          "take": "脇道を行く",
+          "pass": "元の道を行く"
+        },
+        "good": {
+          "take": "脇道の先で貴重なものを見つけた！"
+        },
+        "bad": {
+          "take": "道に迷い、しばらくさまよった。"
+        }
+      },
+      "altar": {
+        "title": "古びた祭壇",
+        "text": "苔むした祭壇に、かすかな光が漂っている。",
+        "options": {
+          "pray": "祈る",
+          "pass": "通り過ぎる"
+        },
+        "good": {
+          "pray": "温かな気配が一行を包んだ。"
+        },
+        "bad": {
+          "pray": "不吉な気配に一行は身をすくめた。"
+        }
+      },
+      "merchant": {
+        "title": "道に迷った商人",
+        "text": "荷物を山ほど積んだ商人が、薬を安く譲ると言う。",
+        "options": {
+          "buy": "薬を買う",
+          "pass": "断る"
+        },
+        "good": {
+          "buy": "回復薬を手に入れた。"
+        },
+        "bad": {}
+      },
+      "camp": {
+        "title": "捨てられた野営地",
+        "text": "誰かが使ったまま残した焚き火の跡がある。",
+        "options": {
+          "rest": "少し休んでいく",
+          "search": "周りを探ってみる"
+        },
+        "good": {
+          "rest": "焚き火のそばで話に花を咲かせた。",
+          "search": "誰かが隠した財布を見つけた！"
+        },
+        "bad": {
+          "search": "何も見つからず、くたびれただけだった。"
+        }
+      },
+      "bard": {
+        "title": "旅の吟遊詩人",
+        "text": "道端で吟遊詩人が歌を歌っている。",
+        "options": {
+          "listen": "一緒に歌う",
+          "pass": "通り過ぎる"
+        },
+        "good": {
+          "listen": "陽気な歌に、みんな元気が出た。"
+        },
+        "bad": {
+          "listen": "歌が長引き、足取りが遅れた。"
+        }
+      }
+    }
+  },
+  "quests": {
+    "heading": "物語",
+    "none": "Lv{{level}}になると、この英雄の物語が始まる。",
+    "step": "{{now}}段階 / {{total}}段階",
+    "reward": "締めくくるとすべての潜在力 +{{bonus}}、士気が大きく上がる。",
+    "doneLabel": "物語を締めくくった",
+    "deliver": "渡す",
+    "goal": {
+      "wins": "遠征で勝つ ({{now}}/{{need}})",
+      "hardWin": "推奨Lv{{level}}以上のダンジョンで勝つ ({{now}}/{{need}})",
+      "level": "Lv{{need}}まで成長する (現在Lv{{now}})",
+      "deliver": "村から必要なものを渡す"
+    },
+    "report": {
+      "heading": "英雄の物語",
+      "started": "{{name}}の物語が始まった · {{title}}",
+      "step": "{{name}}の物語が一歩進んだ · {{title}}",
+      "done": "{{name}}が物語を締めくくった · {{title}} · すべての潜在力 +{{bonus}}"
+    },
+    "list": {
+      "lostSibling": {
+        "title": "生き別れのきょうだい",
+        "intro": "{{name}}には、幼いころに生き別れた年下のきょうだいがいる。旅の商人たちの間で、その姿を見たという噂が流れている。",
+        "steps": [
+          "遠征をしながら、きょうだいの噂を集める。",
+          "きょうだいを捕らえている野盗を追い払う。",
+          "きょうだいの借金を肩代わりする。"
+        ],
+        "done": "きょうだいは村の近くに落ち着いた。{{name}}の表情がずいぶん明るくなった。"
+      },
+      "oldRival": {
+        "title": "かつてのライバル",
+        "intro": "{{name}}のかつてのライバルが名を上げている、という知らせが届いた。",
+        "steps": [
+          "ライバルに後れを取らないよう腕を磨く。",
+          "ライバルも避けた強敵を倒す。",
+          "勝利を重ねて名を広める。"
+        ],
+        "done": "ライバルが自ら訪ねてきて、手を差し出した。今では互いに認め合う仲だ。"
+      },
+      "familySword": {
+        "title": "家門の剣",
+        "intro": "{{name}}の家門には、折れたまま受け継がれてきた剣がある。もう一度鍛え直したいと願っている。",
+        "steps": [
+          "剣を鍛え直すための鉄を集める。",
+          "鍛え直した剣を実戦で手になじませる。",
+          "家門の名にふさわしい強敵を斬る。"
+        ],
+        "done": "剣は輝きを取り戻した。{{name}}はもう、先祖の名に恥じることはない。"
+      },
+      "homeland": {
+        "title": "焼け落ちた故郷",
+        "intro": "{{name}}の故郷の村は魔物に焼き払われた。もう一度立て直したいと願っている。",
+        "steps": [
+          "故郷の近くの魔物を追い払う。",
+          "家を建て直すための木と石を送る。",
+          "故郷を守れるほど強くなる。"
+        ],
+        "done": "故郷に再びかまどの煙が上がった。村人たちは{{name}}の名を歌っている。"
+      },
+      "masterTeaching": {
+        "title": "師の教え",
+        "intro": "{{name}}の師が最後に残した言葉は「最後まで行ってみろ」だった。",
+        "steps": [
+          "師の教えを胸に修練する。",
+          "教えを実戦で証明する。",
+          "師が越えられなかった壁を越える。"
+        ],
+        "done": "{{name}}は師の墓前に勝利を捧げた。"
+      },
+      "cursedMark": {
+        "title": "呪いの印",
+        "intro": "いつのころからか、{{name}}の腕に黒い印が広がっている。",
+        "steps": [
+          "印を刻んだ怪物を見つけて倒す。",
+          "薬草と水晶で呪いを解く薬を作る。",
+          "薬が効いている間に体を鍛え直す。"
+        ],
+        "done": "印は跡形もなく消えた。{{name}}は前よりもたくましくなった。"
+      },
+      "promise": {
+        "title": "果たせなかった約束",
+        "intro": "{{name}}には、かつて果たせなかった約束がある。倒れた仲間の家族の面倒を見るという約束だった。",
+        "steps": [
+          "仲間の家族が住む村までの道を開く。",
+          "家族が冬を越すための金を送る。",
+          "家族を脅かしていた怪物を倒す。"
+        ],
+        "done": "遅くなったが、約束は果たされた。{{name}}の肩の荷が下りた。"
+      },
+      "legendHunt": {
+        "title": "伝説を追って",
+        "intro": "{{name}}は、幼いころに聞いた英雄譚の怪物をこの目で見たいと願っている。",
+        "steps": [
+          "伝説の怪物の痕跡を追い、強敵に挑む。",
+          "伝説に立ち向かえるほど強くなる。",
+          "伝説の怪物に並ぶ強敵を倒す。"
+        ],
+        "done": "今や{{name}}自身が伝説となった。子どもたちがその物語を語っている。"
+      }
+    }
+  },
+  "chapters": {
+    "tag": "物語 第{{n}}章",
+    "closed": "{{title}} · 章を終えた",
+    "now": "現在 第{{n}}章 / 全{{total}}章 · {{title}}",
+    "finished": "すべての章を終えた。村の物語はこれからも続く。",
+    "goal": {
+      "dungeon": "{{dungeon}}をクリア",
+      "town": "村Lv{{level}}"
+    },
+    "choice": {
+      "feast": "村のみんなと祝う",
+      "store": "戦利品を取っておく"
+    },
+    "effect": {
+      "gold": "ゴールド {{amount}}",
+      "fame": "名声 +{{amount}}",
+      "material": "{{material}} {{amount}}",
+      "morale": "村の士気 +{{amount}}",
+      "xp": "村の英雄の経験値 +{{amount}}",
+      "gear": "装備1個"
+    },
+    "list": {
+      "ch1": {
+        "title": "裏山の鳴き声",
+        "summary": "夜ごと裏山から鳴き声が聞こえる。村を守る最初の一歩。",
+        "ending": "洞窟は静かになった。村人たちが初めて英雄たちを信じ始めた。"
+      },
+      "ch2": {
+        "title": "追われた獣たち",
+        "summary": "獣たちが森を去った理由を追って、苔の道と鉱山へ。",
+        "ending": "鉱山の轟音がやんだ。だが、鉱夫たちが掘り当てたものはさらに深い場所にある。"
+      },
+      "ch3": {
+        "title": "黒い石板",
+        "summary": "縦坑の底の石板と墓地の墓碑に、同じ名が刻まれている。",
+        "ending": "墓を目覚めさせた者の足跡は、水に沈んだ墓室へと続いている。"
+      },
+      "ch4": {
+        "title": "水に沈んだ祭壇",
+        "summary": "墓室の奥深くで死霊術師の痕跡を探す。",
+        "ending": "死霊術師の手紙は、沼の女王を指し示していた。"
+      },
+      "ch5": {
+        "title": "沼と野盗",
+        "summary": "沼の女王と手を組んだ野盗を追い払う。",
+        "ending": "野盗の頭が白状した。すべては魔霊の城砦の君主が仕組んだことだった。"
+      },
+      "ch6": {
+        "title": "城砦の君主",
+        "summary": "魔霊の城砦に登り、君主に立ち向かう。",
+        "ending": "君主は倒れながら叫んだ。「竜が目覚めれば…」南の山脈から煙が上がっている。"
+      },
+      "ch7": {
+        "title": "竜の目覚め",
+        "summary": "目覚めた古竜を止めなければならない。",
+        "ending": "古竜は倒れた。だが、北の峠から冷たい風が吹き下ろしてくる。"
+      },
+      "ch8": {
+        "title": "氷と炎",
+        "summary": "凍てつく峠と残り火の溶鉱炉、二つの地の異変を鎮める。",
+        "ending": "溶鉱炉の火種が、天空の廃墟を指し示している。"
+      },
+      "ch9": {
+        "title": "天空の廃墟",
+        "summary": "雲の上の廃墟で嵐の源を探す。",
+        "ending": "嵐が晴れると、魔王の玉座が姿を現した。"
+      },
+      "ch10": {
+        "title": "魔王の玉座",
+        "summary": "すべての異変の果て、魔王と対峙する。",
+        "ending": "魔王は倒れた。英雄の村の名は、国じゅうに知れ渡った。"
+      },
+      "ch11": {
+        "title": "海と星",
+        "summary": "沈んだ王都と星降る森。魔王の後に残った二つの異変を鎮める。",
+        "ending": "王冠の星と森の星が同じ場所を指している。世界樹の根だ。"
+      },
+      "ch12": {
+        "title": "世界樹の根",
+        "summary": "朽ちゆく世界樹の心臓をよみがえらせる。",
+        "ending": "世界樹が再び息づいた。その心臓から、五つの家門の紋章が刻まれた石が現れた。"
+      },
+      "ch13": {
+        "title": "盟約の殿堂",
+        "summary": "世界樹の下に眠る殿堂で、盟約を破りし者と対峙する。",
+        "ending": "いにしえの五つの家門が虚空を封印したことがわかった。鍵の一つは南の砂漠にある。"
+      },
+      "ch14": {
+        "title": "ガラスの砂漠",
+        "summary": "竜の炎に溶けた砂漠で、封印の最初の鍵を探す。",
+        "ending": "最初の鍵が、先祖たちの眠る墓所を指している。"
+      },
+      "ch15": {
+        "title": "先祖の墓所",
+        "summary": "目覚めた血統で先祖たちの試練を越える。",
+        "ending": "先祖たちは子孫を認めた。空の墓が一つ、竜の墓を指している。"
+      },
+      "ch16": {
+        "title": "竜の墓",
+        "summary": "盟約を破った竜血の家門の怨念を鎮める。",
+        "ending": "空が裂け、世界の果てに虚空の門が開いた。"
+      },
+      "ch17": {
+        "title": "虚空の門",
+        "summary": "開いた門を守る門番を倒す。",
+        "ending": "門の向こうで虚空の王が待っている。五つの家門が力を合わせなければならない。"
+      },
+      "ch18": {
+        "title": "虚空の王座",
+        "summary": "五つの家門の子孫が、ともに虚空の王に立ち向かう。",
+        "ending": "盟約は再び結ばれた。英雄の村は、代々世界を守り続けた名となった。"
+      }
+    }
+  },
+  "analysis": {
+    "timeline": "パーティのHPの推移",
+    "mark": {
+      "floor": "次の階",
+      "down": "{{name}} 戦闘不能",
+      "blast": "範囲攻撃",
+      "summon": "召喚",
+      "potion": "{{name}} 薬",
+      "retreat": "撤退",
+      "phase": "ボスのフェーズ",
+      "mark": "{{name}} 標的",
+      "curse": "呪い",
+      "charm": "魅了",
+      "enrage": "激怒"
+    },
+    "short": {
+      "noTank": "タンクなし",
+      "noHealer": "ヒーラーなし",
+      "underLevel": "レベル不足",
+      "poison": "毒",
+      "burn": "火傷",
+      "stun": "麻痺・鈍化",
+      "silence": "沈黙",
+      "trap": "罠",
+      "ambush": "奇襲",
+      "blast": "範囲攻撃",
+      "sweep": "全体攻撃",
+      "thorns": "トゲ",
+      "bossLeft": "火力不足",
+      "stalled": "ボス前で停止",
+      "focused": "前列崩壊",
+      "healing": "回復不足",
+      "timeout": "時間切れ",
+      "retreat": "撤退",
+      "mark": "標的への一撃",
+      "charm": "魅了",
+      "curse": "呪い",
+      "regen": "ボスの再生",
+      "grave": "死者の加護",
+      "shell": "殻",
+      "enrage": "激怒"
+    },
+    "heading": "敗北の分析",
+    "where": "{{floor}}/{{floors}}階で崩れた。",
+    "whereBoss": "{{floor}}/{{floors}}階のボス戦で崩れた。",
+    "retreated": "{{floor}}/{{floors}}階で撤退した。",
+    "timedOut": "{{floor}}/{{floors}}階で時間切れになった。",
+    "firstDown": "{{hero}}が最初に倒れた — {{by}}の{{kind}} {{amount}}。",
+    "firstDownSelf": "{{hero}}が最初に倒れた — {{kind}} {{amount}}。",
+    "bossLeft": "{{boss}}のHPが{{left}}%残った。",
+    "enemiesLeft": "この階の敵のHPが{{left}}%残った。",
+    "damageHeading": "受けたダメージ",
+    "healed": "回復 {{healed}} · 被ダメージ {{taken}} · 与ダメージ {{dealt}}",
+    "lostTurns": "麻痺・鈍化で逃した行動 {{turns}}回",
+    "causesHeading": "原因と対策",
+    "have": "村にあり",
+    "next": "次の挑戦: 一つだけ変えてみよう — {{answer}}",
+    "jump": "その場面を見る",
+    "cause": {
+      "noTank": "タンクがおらず、敵の攻撃が後列に届いた。",
+      "noHealer": "ヒーラーがおらず、ダメージを取り戻せなかった。",
+      "underLevel": "平均Lv {{level}}で、推奨Lv {{recommended}}より低かった。",
+      "poison": "毒が受けたダメージの{{share}}%を占めた。",
+      "burn": "火傷が受けたダメージの{{share}}%を占めた。",
+      "stun": "麻痺・鈍化で行動を{{turns}}回逃した。",
+      "silence": "沈黙に{{count}}回かかった。",
+      "trap": "罠が受けたダメージの{{share}}%を占めた。",
+      "ambush": "奇襲が受けたダメージの{{share}}%を占めた。",
+      "blast": "ボスの範囲攻撃が受けたダメージの{{share}}%を占めた。",
+      "sweep": "全体攻撃が受けたダメージの{{share}}%を占めた。",
+      "thorns": "トゲの反射が受けたダメージの{{share}}%を占めた。",
+      "bossLeft": "ボスのHPが{{left}}%残った。火力が足りなかった。",
+      "stalled": "{{floor}}/{{floors}}階で止まり、ボスまでたどり着けなかった。",
+      "focused": "タンクではない英雄が通常攻撃で最初に倒れた。前列が敵を引きつけられなかった。",
+      "healing": "回復は受けたダメージの{{share}}%だけだった。",
+      "timeout": "制限時間内に終わらなかった。",
+      "retreat": "撤退の基準に達して引き返した。",
+      "mark": "標的への一撃が受けたダメージの{{share}}%を占めた。",
+      "charm": "魅了された仲間が味方を攻撃した(ダメージの{{share}}%)。",
+      "curse": "呪いに{{count}}回かかり、回復が減った。",
+      "regen": "ボスが最大HPの{{percent}}%を回復した。",
+      "grave": "死者の加護を剥がせず、アンデッドが{{count}}回よみがえり、ボスがダメージを大きく減らした。",
+      "shell": "殻が通常攻撃を{{percent}}%防いだ。",
+      "enrage": "ボスが激怒したとき、HPが{{left}}%残っていた。"
+    },
+    "damage": {
+      "attack": "通常攻撃",
+      "sweep": "全体攻撃",
+      "blast": "範囲攻撃",
+      "ambush": "奇襲",
+      "poison": "毒",
+      "burn": "火傷",
+      "trap": "罠",
+      "thorns": "トゲ",
+      "mark": "標的への一撃",
+      "charm": "魅了された仲間"
+    },
+    "tactic": {
+      "interrupt": "作戦: 範囲攻撃を止める",
+      "brace": "作戦: 範囲攻撃に耐える",
+      "potionBelow": "作戦: 回復薬の基準を上げる",
+      "retreatBelow": "作戦: 撤退の基準を下げる",
+      "targetBoss": "作戦: ボス優先"
+    },
+    "place": {
+      "training": "訓練所でレベルを上げる",
+      "smith": "鍛冶屋で装備を強化",
+      "temple": "神殿で治療"
+    },
+    "kind": {
+      "potion": "薬",
+      "trinket": "装身具",
+      "skill": "スキル",
+      "class": "職業",
+      "tactic": "作戦",
+      "place": "村"
+    },
+    "notes": {
+      "heading": "研究ノート",
+      "empty": "まだ挑戦の記録がない。",
+      "win": "勝利",
+      "loss": "敗北",
+      "floor": "{{floor}}/{{floors}}階",
+      "boss": "ボス残り{{left}}%",
+      "level": "平均Lv {{level}}",
+      "better": "前回よりボスのHPを{{diff}}%多く削った。",
+      "worse": "前回よりボスのHPを削った量が{{diff}}%少なかった。",
+      "deeper": "前回より{{diff}}階先まで進んだ。",
+      "same": "前回と同じくらいだった。"
+    }
+  },
+  "intel": {
+    "heading": "偵察報告",
+    "unknown": "まだ知らない脅威があるかもしれない。戦ってみるか、ギルドで情報を買うと明らかになる。",
+    "hiddenCount": "未解明の魔物 {{count}}種",
+    "allKnown": "このダンジョンの脅威はすべて把握している。",
+    "buy": "ギルドで情報を買う",
+    "needGuild": "ギルドを建てるとダンジョンの情報を買える。",
+    "partyFor": "{{party}}の場合",
+    "noParty": "パーティを選ぶと備えの状況を表示する。",
+    "from": "{{monsters}}",
+    "readiness": {
+      "good": "備えあり",
+      "warn": "一つだけ",
+      "bad": "備えなし",
+      "info": "参考"
+    },
+    "stage": {
+      "0": "未確認",
+      "1": "遭遇",
+      "2": "既知",
+      "3": "研究完了",
+      "4": "試練突破"
+    },
+    "stageHint": {
+      "regular": "倒した数 {{kills}} · {{known}}体で特性、{{studied}}体で脅威が明らかになる",
+      "boss": "戦った回数 {{fights}} · 2回戦うか1回勝つと脅威が明らかになる"
+    },
+    "threat": {
+      "poison": {
+        "name": "毒",
+        "hint": "攻撃を受けるたびに毒がたまる。"
+      },
+      "stun": {
+        "name": "麻痺・鈍化",
+        "hint": "行動を逃したり遅くなったりする。パーティ全員を麻痺させるボスもいる。"
+      },
+      "silence": {
+        "name": "沈黙",
+        "hint": "治癒・補助役の英雄のスキルを封じる。ヒーラーを真っ先に狙う。"
+      },
+      "ambush": {
+        "name": "奇襲",
+        "hint": "階の開始と同時に後列を襲う。"
+      },
+      "trap": {
+        "name": "罠",
+        "hint": "戦いの前に罠が作動することがある。"
+      },
+      "blast": {
+        "name": "範囲攻撃",
+        "hint": "ボスが力をためた後、パーティ全体に大ダメージを与える。"
+      },
+      "sweep": {
+        "name": "全体攻撃",
+        "hint": "数回に一度、パーティ全体を攻撃する。"
+      },
+      "thorns": {
+        "name": "トゲ",
+        "hint": "近接攻撃のダメージの一部を跳ね返す。"
+      },
+      "summon": {
+        "name": "召喚",
+        "hint": "ボスのHPが減ると手下を呼ぶ。"
+      },
+      "armor": {
+        "name": "装甲",
+        "hint": "通常攻撃のダメージを減らす。貫通と会心が効く。"
+      },
+      "enrage": {
+        "name": "激怒",
+        "hint": "長引くと攻撃力が上がる。早く倒そう。"
+      },
+      "evasive": {
+        "name": "回避",
+        "hint": "単体攻撃をよくかわす。"
+      },
+      "healer": {
+        "name": "回復",
+        "hint": "傷ついた仲間を回復する。"
+      },
+      "purge": {
+        "name": "弱体解除",
+        "hint": "弱体と鈍化を定期的に消す。"
+      },
+      "nodot": {
+        "name": "出血無効",
+        "hint": "出血と毒が効かない。"
+      },
+      "fireproof": {
+        "name": "火炎耐性",
+        "hint": "火炎の武器と火傷が効きにくい。"
+      },
+      "resist": {
+        "name": "物理耐性",
+        "hint": "属性のない攻撃のダメージを減らす。銀・火炎の武器や聖職者の聖なる力が効く。"
+      },
+      "weakHoly": {
+        "name": "聖なる力が弱点",
+        "hint": "聖職者と聖騎士の攻撃がよく効く。"
+      },
+      "weakSilver": {
+        "name": "銀が弱点",
+        "hint": "銀の武器がよく効く。"
+      },
+      "weakFlame": {
+        "name": "火炎が弱点",
+        "hint": "火炎の武器がよく効く。"
+      },
+      "regen": {
+        "name": "再生",
+        "hint": "ボスが毎ターンHPを回復する。傷や腐食で抑えられる。"
+      },
+      "mark": {
+        "name": "標的",
+        "hint": "か弱い英雄を標的にし、次のターンに強烈な一撃を加える。"
+      },
+      "curse": {
+        "name": "呪い",
+        "hint": "パーティ全体の回復量を減らす。"
+      },
+      "charm": {
+        "name": "魅了",
+        "hint": "英雄1人がしばらく味方を攻撃する。"
+      },
+      "grave": {
+        "name": "死者の加護",
+        "hint": "手下は一度よみがえり、ボスはダメージを大きく減らす。聖水か、審判を習得した聖騎士・聖職者が剥がせる。"
+      },
+      "shell": {
+        "name": "殻",
+        "hint": "通常攻撃のダメージを大きく減らす。酸・魔法・貫通が効く。"
+      }
+    }
+  },
+  "mastery": {
+    "village": "村の星 {{count}}/{{total}}",
+    "conquerorHint": "★★★を初めて取ると、同行した英雄それぞれに「{{title}}」の功績が1つたまる({{count}}回で称号)。",
+    "heading": "熟練の星",
+    "star1": "クリア",
+    "star2": "誰も倒れずにクリア",
+    "star3": "{{rule}}でクリア",
+    "won": "獲得済み",
+    "reward": "名声 +{{fame}}",
+    "count": "熟練の星 {{count}}個",
+    "short1": "1つ目の星: クリア",
+    "short2": "2つ目の星: 全員無事にクリア",
+    "short3": "3つ目の星: 条件付きクリア",
+    "testsMet": "受けた試練: {{tests}} (英雄たちが経験を積んだ)",
+    "veteran": "{{test}} {{count}}回",
+    "veteranHint": "この試練で受ける不利 −{{percent}}%",
+    "mock": {
+      "heading": "作戦室の模擬戦",
+      "hint": "ボスの最初のフェーズだけを試しに戦う。報酬・疲労・負傷はなく、薬は持たせた分だけ持っているものとして扱う。",
+      "needGuild": "ギルドが必要だ。",
+      "needStage": "ボスに一度会わないと模擬戦はできない。",
+      "passed": "{{boss}}の最初のフェーズを突破した。",
+      "failed": "{{boss}}のHPを{{dealt}}%削って崩れた。",
+      "run": "{{party}}で模擬戦",
+      "free": "無料 {{count}}回"
+    }
+  },
+  "houseGuide": {
+    "title": "家門の手引き",
+    "why": "難易度{{tier}}からは、ボスの血統の試練を解ける英雄がいないと勝てない。家門に生まれた子がその英雄になる。",
+    "building": "屋敷を建てている。完成すると紋章1段階が開放される。",
+    "expecting": "{{name}}が血統を継ぐ子を身ごもった。生まれるまで待とう。",
+    "growing": "{{name}}が育っている。大人になるまで、プレイ時間であと約{{hours}}時間。ゲームを閉じている間は育たない。",
+    "step": {
+      "open": "家門区画を開く",
+      "marry": "夫婦を成立させる",
+      "found": "家門を興す",
+      "estate": "屋敷を建てる",
+      "child": "血統2段階の子を授かる",
+      "grow": "子を大人に育てる",
+      "trial": "血統の試練のダンジョンをクリア"
+    },
+    "how": {
+      "open": "村をLv{{level}}に上げると開く。",
+      "marry": "下の「縁結び」で2人の英雄の好感度を上げて結婚させる。夫が家門を興す。",
+      "found": "下の「家門を興す」で夫婦を選び、血統と紋章を決める。{{gold}}ゴールドかかる。",
+      "estate": "下の家門カードの「屋敷を建てる」を押す({{estateGold}}ゴールドと木材・石材)。家門の人々のベッドができ、紋章1段階が開放される。",
+      "child": "夫婦が2人とも村にいないと子は授からない。遠征と自動出発のパーティからしばらく外し、空きベッドを残しておこう。",
+      "grow": "子はゲームをしている間に育つ。",
+      "trial": "大人になった子をパーティに入れ、「{{dungeon}}」(難易度{{tier}})に挑む。行き詰まったら、ダンジョン画面で必要な血統を確認できる。"
+    }
+  },
+  "dissolve": {
+    "open": "家門を解散",
+    "ask": "{{name}}家を解散する？",
+    "lose": "屋敷Lv{{estate}}、付属棟、紋章{{stage}}段階の特典が失われ、家門の枠が1つ空く。",
+    "loseBare": "紋章が失われ、家門の枠が1つ空く。",
+    "keep": "英雄、結婚、名前、血統はそのまま。屋敷で寝ていた人は村の家に移る。",
+    "line": "この夫婦と子孫が再び家門を興す場合は、持っている血統({{line}}など)でしか興せない。別の血統がよければ、別の夫婦で興そう。",
+    "back": "戻ってくるもの(屋敷の費用の半分)",
+    "building": "屋敷の工事が終わらないと解散できない。",
+    "beds": "村の家のベッドが{{count}}台足りない。家や宿舎を増やすと解散できる。",
+    "final": "元に戻せない。",
+    "cancel": "そのままにする",
+    "do": "解散する"
+  },
+  "houses": {
+    "ready": "興せる",
+    "pickFounder": "① 名前を押して、家門を興す夫婦を選ぶ。下で② 血統と③ 紋章を選び、④ 一番下のボタンを押せばよい。",
+    "couple": "{{name}} · {{wife}} 夫婦",
+    "noChild": "この夫婦はもう子を授からない",
+    "best": "おすすめ",
+    "answers": "解ける試練: {{trials}}",
+    "bestWhy": "{{line}}がおすすめ: 「{{dungeon}}」の血統の試練({{trials}})を解ける。",
+    "firstChild": "この夫婦の次の子は、この血統の{{level}}段階以上で生まれる。難易度12の試練には2段階が必要だ。",
+    "perkLine": {
+      "house": "{{name}}家 · 紋章{{stage}}段階",
+      "members": "パーティに{{count}}人",
+      "stage": "家門の特典 · 紋章{{stage}}段階",
+      "passive": "パッシブ: {{text}}",
+      "bond": "結束: {{text}}",
+      "bondHint": "結束: 同じ家門をもう1人入れると{{text}}",
+      "bondWith": "結束: 同じ家門と同じパーティなら{{text}}",
+      "skill": "家門スキル「{{name}}」: {{text}}",
+      "skillHint": "家門スキル「{{name}}」: Lv{{level}}以上の一門がいると付く",
+      "skillAt": "家門スキル「{{name}}」: Lv{{level}}で習得",
+      "legacy": "家門の遺産: 家門の遺品の効果を受ける",
+      "secret": "秘技: {{text}}",
+      "next": "次の{{stage}}段階: {{what}}",
+      "needFame": "名声 {{fame}}/{{need}}",
+      "needEstate": "屋敷Lv{{level}}が必要"
+    },
+    "perk": {
+      "title": "家門の特典 (紋章{{stage}}段階)",
+      "s1": "1段階 · 家門パッシブ: {{text}}",
+      "s2": "2段階 · 家門の結束(同じ家門の2人以上が同じパーティ): {{text}}",
+      "s3": "3段階 · 家門スキル「{{name}}」(Lv{{level}}以上の一門): {{text}}",
+      "s4": "4段階 · 家門の遺産: 家門の名が付いた遺品は一門の誰が持っても遺品の効果を発揮し、一世代分強くなる。",
+      "s5": "5段階 · 家門の秘技: {{text}}。血統の試練が現れたら、その試練もこの秘技で解ける。"
+    },
+    "annex": {
+      "locked": "屋敷Lv{{level}}で付属棟を1つ選ぶ。",
+      "pick": "付属棟を1つ選ぶ。選んだ後は変えられない。",
+      "shrine": {
+        "name": "祠堂",
+        "about": "先祖の加護と伝説ボーナスが、この家門では{{v}}倍になる。"
+      },
+      "hall": {
+        "name": "修練場",
+        "about": "一門の訓練経験値 +{{v}}%。家門スキルの威力が1.5倍になる。"
+      },
+      "library": {
+        "name": "血統の書庫",
+        "about": "母親が伝説か優れた英雄のとき、子の血統の強度が上がる確率 +{{v}}%p。"
+      }
+    },
+    "locked": "村Lv{{level}}で家門区画が開く。",
+    "plots": "家門の敷地 {{used}}/{{total}}",
+    "building": "{{name}}家の屋敷を工事中 · {{time}}",
+    "intro": "結婚した男性の英雄が家門を興す。屋敷は家門の人々の寝床になり、紋章の段階は屋敷のレベルを超えられない。同じ家門同士、いとこ同士は結婚しない。",
+    "foundTitle": "家門を興す",
+    "noPlot": "空いた敷地がない。村レベルが上がると敷地が増える。",
+    "noFounder": "家門を興せる英雄がいない。結婚した男性の英雄が必要だ。",
+    "houseOf": "{{name}}家",
+    "founderLine": "{{name}}が家門を興す",
+    "stage": "紋章 {{stage}}/{{max}}段階",
+    "estate": "屋敷 Lv{{level}}/{{max}}",
+    "beds": "屋敷のベッド {{used}}/{{total}}",
+    "fame": "家門の名声 {{fame}}",
+    "fameParts": "出生 {{births}} · 成人 {{adults}} · 武功(難易度の合計) {{feats}} · 伝説 {{legends}}",
+    "capped": "名声は次の段階に届いた。屋敷のレベルを上げると紋章も上がる。",
+    "noEstate": "屋敷がないと紋章は0段階。屋敷を建てると1段階が開放される。",
+    "buildEstate": "屋敷を建てる",
+    "upgradeEstate": "屋敷をLv{{level}}に",
+    "inProgress": "工事中",
+    "estateMax": "屋敷は最高レベル",
+    "pickColor": "紋章の色",
+    "pickPattern": "紋章の図柄",
+    "colorN": "色 {{n}}",
+    "pickBloodline": "家門の血統",
+    "ownLine": "{{name}}はすでに{{line}}の血統を持っているため、家門もその血統でしか興せない。別の血統を選ぶには、夫が血統を持たない夫婦で興そう。",
+    "lineFixed": "血統固定: {{line}} {{level}}段階",
+    "lineFree": "血統を選べる",
+    "bloodlineSoon": "興すと夫婦がともにこの血統を得て、次に生まれる子から受け継がれる(すでに身ごもっている子は除く)。両親の血統が同じなら子は1段階上がり、3段階で能力が覚醒する。選んだ血統は変えられない。",
+    "found": "家門を興す ({{gold}}ゴールド)"
+  },
+  "crest": {
+    "lion": "獅子",
+    "eagle": "鷲",
+    "tree": "樹",
+    "sun": "太陽",
+    "moon": "月",
+    "sword": "剣",
+    "rose": "薔薇",
+    "tower": "塔"
+  },
+  "blood": {
+    "main": "{{line}} {{level}}段階",
+    "side": "副 {{line}} {{level}}段階",
+    "noble": "名門 · {{line}} {{level}}段階",
+    "awakened": "覚醒: {{name}}",
+    "combo": "複合: {{name}}",
+    "ability": {
+      "steel": "鉄の意志",
+      "radiance": "聖光の浄化",
+      "arcane": "秘術の貫通",
+      "hawk": "断ち切る矢",
+      "shadow": "影の歩み",
+      "melody": "澄んだ旋律",
+      "grove": "根の生命",
+      "dragon": "竜の鱗"
+    },
+    "comboName": {
+      "guardOath": "守護の誓い",
+      "dragonBreath": "竜の息吹",
+      "huntersMark": "狩人の標的",
+      "forestSong": "森の歌"
+    }
+  },
+  "match": {
+    "scene": "二人は一杯のお茶を前に、向かい合って座った…",
+    "skip": "結果をすぐ見る",
+    "closer": "{{man}} · {{woman}}、ぐっと親しくなった",
+    "proposed": "{{man}} · {{woman}}、求婚した！",
+    "wed": "{{man}} · {{woman}}、夫婦になった！",
+    "askWed": "二人が結婚を望んでいる。許す？",
+    "more": "あと{{count}}回縁結びをすると求婚する。",
+    "wedHouse": "これで上の「家門を興す」から、この夫婦で家門を興せる。",
+    "wedNext": "二人がともに暮らし始めた。",
+    "accept": "結婚を許す",
+    "again": "もう一度 ({{gold}}ゴールド)",
+    "ok": "確認",
+    "giftPairs": "受け継いだ天賦は代を重ねるごとに1段階強くなる。同じ天賦同士で結ばれると、受け継がれる確率が40%から64%に上がる。",
+    "giftPair": "{{man}} × {{woman}} → {{gift}}",
+    "gift": "天賦 {{name}} {{chance}}%",
+    "bloodClass": "血統職 {{name}} {{chance}}%",
+    "title": "縁結び",
+    "intro": "2人の英雄を選んで{{gold}}ゴールドを払うと、好感度が大きく上がる。十分に高ければすぐに求婚する。ゲームを開いている間だけ行える。",
+    "none": "縁結びできる未婚の男女がいない。",
+    "man": "男性",
+    "woman": "女性",
+    "kin": "同じ家門か近い親戚のため、結婚できない。",
+    "affinity": "好感度 {{value}}",
+    "child": "子の予想",
+    "potential": "潜在力 {{low}}–{{high}}",
+    "main": "{{line}} {{level}}段階 · 強度上昇 {{chance}}%",
+    "noMain": "主血統なし",
+    "side": "副 {{line}} {{level}}段階 · {{chance}}%",
+    "combo": "複合 {{name}} {{chance}}%",
+    "go": "縁結び ({{gold}}ゴールド)"
+  },
+  "perk": {
+    "passive": {
+      "steel": "防御 +{{v}}%",
+      "radiance": "治癒 +{{v}}%",
+      "arcane": "呪文の威力 +{{v}}%(知力で戦う職業)",
+      "hawk": "会心 +{{v}}%",
+      "shadow": "回避 +{{v}}%",
+      "melody": "士気の回復が{{v}}%速い",
+      "grove": "毒・火傷ダメージ −{{v}}%",
+      "dragon": "火傷ダメージ −{{v}}%"
+    },
+    "bond": {
+      "steel": "被ダメージ −{{v}}%",
+      "radiance": "受ける治癒 +{{v}}%",
+      "arcane": "貫通 +{{v}}%",
+      "hawk": "会心ダメージ +{{v}}%",
+      "shadow": "回避 +{{v}}%",
+      "melody": "速度 +{{v}}%",
+      "grove": "行動ごとにパーティ回復(最大HPの{{v}}%)",
+      "dragon": "攻撃 +{{v}}%"
+    },
+    "skill": {
+      "steel": {
+        "name": "鋼の防壁",
+        "text": "パーティの被ダメージ −{{v}}%"
+      },
+      "radiance": {
+        "name": "聖光の祝福",
+        "text": "パーティの聖なるダメージ +{{v}}%"
+      },
+      "arcane": {
+        "name": "秘術の共鳴",
+        "text": "パーティの攻撃 +{{v}}%"
+      },
+      "hawk": {
+        "name": "鷹の眼差し",
+        "text": "パーティの会心 +{{v}}%"
+      },
+      "shadow": {
+        "name": "闇の帳",
+        "text": "敵の命中 −{{v}}%"
+      },
+      "melody": {
+        "name": "前進の歌",
+        "text": "パーティの速度 +{{v}}%"
+      },
+      "grove": {
+        "name": "生命の森",
+        "text": "行動ごとにパーティ回復(最大HPの{{v}}%)"
+      },
+      "dragon": {
+        "name": "竜の威圧",
+        "text": "パーティの攻撃 +{{v}}%、被ダメージ −{{v}}%"
+      }
+    },
+    "secret": {
+      "steel": "ボスの殻を半分無視する",
+      "arcane": "ボスの殻を半分無視する",
+      "radiance": "呪いによる治癒の減少が半分になる",
+      "hawk": "再生するボスへのダメージ +50%",
+      "grove": "再生するボスへのダメージ +50%、呪いによる治癒の減少が半分",
+      "shadow": "標的への一撃のダメージが半分になる",
+      "melody": "魅了にかかる確率が半分になる",
+      "dragon": "激怒したボスから受けるダメージが半分になる"
+    }
+  },
+  "ordeal": {
+    "heading": "血統の試練",
+    "grade": "強度 {{grade}}",
+    "solved": "答えあり",
+    "unsolved": "答えなし — クリア不可",
+    "needs": "答えとなる血統: {{lines}}",
+    "needsClass": "または血統職: {{classes}}",
+    "secret": "紋章5段階の家門の秘技も答えになる",
+    "village": "村で解ける英雄: {{names}}",
+    "nobody": "この試練を解ける英雄はまだ村にいない",
+    "distinct": "強度3の試練では、1つの血統で解ける試練は1つだけ",
+    "ironwall": {
+      "name": "鉄壁",
+      "open": "ボスの受けるダメージが99%減り、通ったダメージも回復する"
+    },
+    "undying": {
+      "name": "不死",
+      "open": "倒れても何度でも立ち上がる"
+    },
+    "deepCurse": {
+      "name": "深い呪い",
+      "open": "ボスが行動するたびにパーティの最大HP −10%、回復が効かない"
+    },
+    "mindControl": {
+      "name": "精神支配",
+      "open": "最も強いパーティメンバーを戦いの最後まで操る"
+    },
+    "shadowVeil": {
+      "name": "影の帳",
+      "open": "標的になった英雄は、ボスの次の行動で倒れる"
+    },
+    "dragonFire": {
+      "name": "竜の炎",
+      "open": "4行動ごとに防げない火炎、次第に熱くなる"
+    }
+  },
+  "bloodline": {
+    "steel": {
+      "name": "鋼",
+      "about": "戦士・聖騎士の血。頑丈な体と折れない意志。"
+    },
+    "radiance": {
+      "name": "聖光",
+      "about": "聖職者・聖騎士の血。治癒と浄化の光。"
+    },
+    "arcane": {
+      "name": "秘術",
+      "about": "魔法使い・錬金術師の血。呪文の力と、見通す知識。"
+    },
+    "hawk": {
+      "name": "鷹の目",
+      "about": "弓使いの血。遠くを見通し、急所を狙う。"
+    },
+    "shadow": {
+      "name": "影",
+      "about": "盗賊・踊り子の血。隠れてかわす身のこなし。"
+    },
+    "melody": {
+      "name": "旋律",
+      "about": "吟遊詩人・踊り子の血。心を守る歌。"
+    },
+    "grove": {
+      "name": "古木",
+      "about": "錬金術師・聖職者の血。粘り強い生命と解毒。"
+    },
+    "dragon": {
+      "name": "竜血",
+      "about": "名門の訪問者だけがもたらす希少な血。火に強い。"
+    }
+  }
+}

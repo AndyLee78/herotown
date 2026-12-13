@@ -1,3 +1,4 @@
+import { LANGUAGES, type Language } from '../languages'
 import { inApp } from '../nativeApp'
 import { xpToNext } from '../../core/hero'
 import { layoutRules } from '../../core/layout'
@@ -1600,7 +1601,7 @@ export function Settings({
   onChatter: (on: boolean) => void
   idle: boolean
   onIdle: (on: boolean) => void
-  onLanguage: (lng: 'en' | 'ko') => void
+  onLanguage: (lng: Language) => void
   onExport: () => void
   onImport: (text: string) => void
   onAction: Act
@@ -1615,12 +1616,9 @@ export function Settings({
     <>
       <h3 className="section-title">{t('label.language')}</h3>
       <div className="row">
-        <button type="button" className={i18n.language === 'ko' ? 'btn gold' : 'btn'} onClick={() => onLanguage('ko')}>
-          {t('action.ko')}
-        </button>
-        <button type="button" className={i18n.language === 'en' ? 'btn gold' : 'btn'} onClick={() => onLanguage('en')}>
-          {t('action.en')}
-        </button>
+        {LANGUAGES.map(({ id, name }) => (
+          <button key={id} type="button" lang={id} className={i18n.language === id ? 'btn gold' : 'btn'} onClick={() => onLanguage(id)}>{name}</button>
+        ))}
       </div>
       <h3 className="section-title">{t('chatter.toggle')}</h3>
       <div className="row">

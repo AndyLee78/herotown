@@ -3,10 +3,9 @@ import { initReactI18next } from 'react-i18next'
 import en from '../locales/en.json'
 import ko from '../locales/ko.json'
 import { resolveParticles } from './josa'
+import { pickLanguage, type Language } from './languages'
 
-const stored = localStorage.getItem('locale')
-const browserKorean = navigator.language.toLowerCase().startsWith('ko')
-const lng = stored === 'en' || stored === 'ko' ? stored : browserKorean ? 'ko' : 'en'
+const lng = pickLanguage(localStorage.getItem('locale'), navigator.languages ?? [navigator.language])
 
 // "이(가)" and the like settle once a name is filled in (Korean only).
 const particles = {
@@ -26,5 +25,20 @@ void i18n.use(initReactI18next).use(particles).init({
   interpolation: { escapeValue: false },
   postProcess: ['josa'],
 })
+
+// Languages beyond the first two load when they are wanted.
+async function load(language: Language): Promise<void> {
+  if (language !== 'ja' || i18n.hasResourceBundle('ja', 'translation')) return
+  const { default: ja } = await import('../locales/ja.json')
+  i18n.addResourceBundle('ja', 'translation', ja)
+}
+
+export async function setLanguage(language: Language): Promise<void> {
+  await load(language)
+  await i18n.changeLanguage(language)
+}
+
+// Until this settles the first screen would show the fallback language.
+export const languageReady: Promise<void> = lng === 'ja' ? setLanguage(lng).catch(() => {}) : Promise.resolve()
 
 export default i18n
