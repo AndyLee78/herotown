@@ -799,7 +799,7 @@ export function migrate(raw: unknown, now: number): GameState {
     return restoreCollection(fromLegacy(record, now))
   }
   if (typeof record.version === 'number' && record.version >= 2 && record.version <= SAVE_VERSION) {
-    const opened = capOldStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version), record.version)
+    const opened = refreshStats(awakenOldHeroes(unequipMisfits(dropUnpaidOrders(fitShrine(normalize(record, now)), record.version)), record.version))
     // Save 36: features already built count as tried (2026-12-02).
     const tried = record.version < 37 ? markBuiltTried(opened) : opened
     // Save 39: what the town had already reached stays open (Docs/unlock.md).
@@ -4408,8 +4408,10 @@ function giftOne(seed: number, visitors: Hero[]): Hero[] {
 // Heroes from before growth (Docs/growth.md) get the awakening their levels
 // would have given, once, so long-raised heroes benefit at once.
 // Save 35 and older: stats past 100 are capped and spread (2026-12-01).
-function capOldStats(state: GameState, version: unknown): GameState {
-  if (typeof version !== 'number' || version >= 36) return state
+// Now on every load: stats follow from age, training and potentials, so a
+// change to the age table reaches every hero at once rather than at their next
+// level, where it would look like a loss (2026-12-14).
+function refreshStats(state: GameState): GameState {
   const recap = (hero: Hero): Hero => ({ ...hero, stats: deriveStats(hero.age, hero.training, hero.potentials, hero) })
   return { ...state, roster: state.roster.map(recap), visitors: state.visitors.map(recap), retirees: (state.retirees ?? []).map((retiree) => ({ ...retiree, hero: recap(retiree.hero) })) }
 }

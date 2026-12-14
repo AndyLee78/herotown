@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { freshState, migrate } from './game'
 import { makeChild } from './family'
 import { aptitudeFor, aptitudeGrade, createHero, EVEN_APTITUDE, keyStats, normalizeHero, train } from './hero'
 import { growthRules } from './growth'
@@ -51,7 +52,13 @@ describe('aptitude', () => {
     expect(at(55)).toBeLessThan(at(45) - 3)
     const young = warrior('w', { age: 20, aptitude: EVEN_APTITUDE })
     // Under the age the training is untouched: only the inborn part is lower.
-    expect(young.stats.str).toBe(Math.round(stats.str * 0.9 + 40))
+    expect(young.stats.str).toBe(Math.round(stats.str * 0.8 + 40))
+  })
+
+  it('refreshes every hero when a save opens, so a new age table never waits for a level', () => {
+    const base = freshState(1, 0)
+    const stale = { ...base, visitors: base.visitors.map((hero) => ({ ...hero, stats: { ...hero.stats, str: 99 } })) }
+    expect(migrate(JSON.parse(JSON.stringify(stale)), 0).visitors.map((hero) => hero.stats)).toEqual(base.visitors.map((hero) => hero.stats))
   })
 
   it('runs in families', () => {

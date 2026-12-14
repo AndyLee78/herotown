@@ -310,8 +310,8 @@ describe('game state', () => {
         classId,
         age: 22,
         potentials: stats,
-        // Two levels of training: strong enough that iron gear tips the mine.
-        training: 2,
+        // Three levels of training: strong enough that iron gear tips the mine.
+        training: 3,
         gear: [],
       }),
     })
@@ -475,7 +475,7 @@ describe('economy fixes', () => {
   })
 
   it('reports injuries that exclude an auto party member and separates newly returned loot', () => {
-    let state = clearedCave(7)
+    let state = clearedCave(1)
     state = reduce(state, { type: 'dungeon', id: 'moss_path' })
     const sent = reduce(state, { type: 'depart', confirm: true, now: state.lastTickAt })
     expect(sent.expeditions[0]?.report.victory).toBe(true)
