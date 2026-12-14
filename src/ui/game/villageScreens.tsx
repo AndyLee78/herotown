@@ -99,8 +99,10 @@ import { canReplay } from '../voxel/replay'
 import { dungeonPreviewUrl } from '../voxel/portrait'
 import { GraveFace, bonusValue } from './heroScreens'
 import { DefeatAnalysisCard } from './analysisViews'
-import { Bar, Chip, CostList, Portrait, Res, SchoolInfo, VaultAmount, Window, affordable, formatEntry, gearGradeClass, gearNameClass, itemLabel, recipeLabel, useNow, vaultKinds, waitLabel } from './kit'
+import { Bar, Chip, CostList, RareConfirm, VaultCost, takesVault, Portrait, Res, SchoolInfo, VaultAmount, Window, affordable, formatEntry, gearGradeClass, gearNameClass, itemLabel, recipeLabel, useNow, vaultKinds, waitLabel } from './kit'
 import { GearOptions, GearTypePicker } from './gearDetails'
+import { recipeById, splitOrder } from '../../core/gear'
+import type { GearType } from '../../core/types'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
 import { STASH_PAGE, Storage } from './storageScreen'
 import { FitCard, SalvageButton } from './smithFit'
@@ -190,6 +192,13 @@ function magicOrderLabel(t: TFunction, save: GameState, order: string): string {
   return hero ? t('magicFit.for', { item: name, name: hero.nickname ?? hero.name }) : name
 }
 
+// A queued piece, and the hero it is made for.
+function smithOrderLabel(t: TFunction, save: GameState, order: string): string {
+  const { heroId } = splitOrder(order)
+  const hero = heroId ? save.roster.find((entry) => entry.id === heroId) : undefined
+  return hero ? t('magicFit.for', { item: recipeLabel(t, order), name: hero.nickname ?? hero.name }) : recipeLabel(t, order)
+}
+
 function WorkshopQueue({ save, building, onAction }: { save: GameState; building: Workshop; onAction: Act }) {
   const { t } = useTranslation()
   const queue = save.automation.queues[building]
@@ -203,8 +212,11 @@ function WorkshopQueue({ save, building, onAction }: { save: GameState; building
         <ol className="plain">
           {queue.map((id, index) => (
             <li key={`${id}-${index}`} className="line">
-              <span>{t('automation.order', { number: index + 1, name: building === 'smith' ? recipeLabel(t, id) : building === 'magic' ? magicOrderLabel(t, save, id) : t(`${prefix}.${id}`) })}</span>
-              <button type="button" className="btn small" onClick={() => onAction({ type: 'dequeue', building, index })}>{t('ui.cancel')}</button>
+              <span>{t('automation.order', { number: index + 1, name: building === 'smith' ? smithOrderLabel(t, save, id) : building === 'magic' ? magicOrderLabel(t, save, id) : t(`${prefix}.${id}`) })}</span>
+              <span className="chips">
+                {building === 'smith' ? <VaultCost cost={recipeById(splitOrder(id).recipeId) ?? {}} /> : null}
+                <button type="button" className="btn small" onClick={() => onAction({ type: 'dequeue', building, index })}>{t('ui.cancel')}</button>
+              </span>
             </li>
           ))}
         </ol>
@@ -1432,6 +1444,8 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
   const [tab, setTab] = useState<'smith' | 'storage'>('smith')
   const [selected, setSelected] = useState<string | null>(null)
   const [stashShown, setStashShown] = useState(STASH_PAGE)
+  // An order that takes essences or spoils waits for a second yes (2026-12-14).
+  const [asking, setAsking] = useState<{ recipeId: string; gearType?: GearType } | null>(null)
   const working = save.smith != null
   const now = useNow(working)
   const recipes = smithRules.recipes.filter((recipe) => recipe.smithLevel < 99)
@@ -1476,7 +1490,7 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
                     className="btn primary"
                     disabled={locked}
                     aria-expanded={selected === recipe.id}
-                    onClick={() => setSelected(selected === recipe.id ? null : recipe.id)}
+                    onClick={() => { setAsking(null); setSelected(selected === recipe.id ? null : recipe.id) }}
                   >
                     {locked ? t('smith.locked', { level: recipe.smithLevel }) : t('gearDetail.choose')}
                   </button>
@@ -1485,10 +1499,18 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
                     disabled={(working && queueFull) || !affordable(recipe, save)}
                     queued={working}
                     onCraft={(gearType) => {
-                      onAction({ type: 'craft', recipeId: recipe.id, gearType, now: gameNow() })
                       setSelected(null)
+                      if (takesVault(recipe)) setAsking({ recipeId: recipe.id, gearType })
+                      else onAction({ type: 'craft', recipeId: recipe.id, gearType, now: gameNow() })
                     }}
                   /> : null}
+                  {asking?.recipeId === recipe.id ? (
+                    <>
+                      <span>{recipeLabel(t, recipe.id, asking.gearType)}</span>
+                      <RareConfirm cost={recipe} save={save} note={t(working ? 'rareCost.queued' : 'rareCost.now')} yes={t('rareCost.make')} disabled={working && queueFull}
+                        onYes={() => { setAsking(null); onAction({ type: 'craft', recipeId: recipe.id, gearType: asking.gearType, now: gameNow() }) }} onNo={() => setAsking(null)} />
+                    </>
+                  ) : null}
                 </article>
               )
             })}

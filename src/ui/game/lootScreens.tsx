@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { raidBoss, type DungeonReport, type GameAction, type GameState, type Gear } from '../../core'
 import { lootRules } from '../../core/data'
 import { canExchange, exchangeCost, gradeOdds, uniqueGear, type LootEntry } from '../../core/loot'
 import { GearOptions } from './gearDetails'
-import { Chip, CostList, affordable, gearNameClass, itemLabel } from './kit'
+import { Chip, CostList, RareConfirm, affordable, gearNameClass, itemLabel } from './kit'
 
 type LootReport = DungeonReport & { foundGear?: Gear[] }
 
@@ -79,6 +80,7 @@ export function LootInbox({ save, onAction }: { save: GameState; onAction: (acti
 export function GearExchange({ save, onAction }: { save: GameState; onAction: (action: GameAction) => void }) {
   const { t } = useTranslation()
   const owned = ownedGear(save)
+  const [asking, setAsking] = useState<string | null>(null)
   return <details className="card fold">
     <summary>{t('loot.exchange')}</summary>
     <div className="grid">{lootRules.uniques.map((def) => {
@@ -89,7 +91,9 @@ export function GearExchange({ save, onAction }: { save: GameState; onAction: (a
         <Chip>{t('loot.owned', { count: owned.filter(({ unique }) => unique === def.id).length })}</Chip>
         <CostList cost={cost} save={save} />
         {!unlocked && 'dungeon' in def ? <span className="muted">{t('loot.locked', { dungeon: t(`dungeon.${def.dungeon}.name`) })}</span> : null}
-        <button type="button" className="btn small" disabled={!unlocked || !affordable(cost, save)} onClick={() => onAction({ type: 'exchange', uniqueId: def.id })}>{t('loot.trade')}</button>
+        {asking === def.id ? (
+          <RareConfirm cost={cost} save={save} note={t('rareCost.trade')} yes={t('loot.trade')} onYes={() => { setAsking(null); onAction({ type: 'exchange', uniqueId: def.id }) }} onNo={() => setAsking(null)} />
+        ) : <button type="button" className="btn small" disabled={!unlocked || !affordable(cost, save)} onClick={() => setAsking(def.id)}>{t('loot.trade')}</button>}
       </article>
     })}</div>
   </details>

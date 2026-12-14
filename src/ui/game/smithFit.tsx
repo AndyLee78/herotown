@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GameAction, GameState } from '../../core/game'
 import { classById } from '../../core/data'
@@ -6,7 +7,7 @@ import { fitNeeds, piecePower, wornPower } from '../../core/smithFit'
 import { isChild } from '../../core/hero'
 import type { Gear } from '../../core/types'
 import { gameNow } from '../clock'
-import { Chip, CostList, affordable, recipeLabel, useGearWait } from './kit'
+import { Chip, CostList, RareConfirm, affordable, recipeLabel, takesVault, useGearWait } from './kit'
 
 // The early smith's job (Docs/smith.md): gear made for a hero who lacks it,
 // put on them as soon as it is done, and melting down what nobody needs.
@@ -25,6 +26,7 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
   const { t } = useTranslation()
   const needs = fitNeeds(save)
   const gearWait = useGearWait(save)
+  const [asking, setAsking] = useState<string | null>(null)
   const queueFull = save.smith != null && save.automation.queues.smith.length >= save.buildings.smith
   return (
     <section className="card column smith-fit">
@@ -56,6 +58,11 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
           )
         }
         if (!recipe) return null
+        const key = `${hero.id}-${slot}-${recipe.id}`
+        const make = () => {
+          setAsking(null)
+          onAction({ type: 'craft', recipeId: recipe.id, gearType: type, forHeroId: hero.id, now: gameNow() })
+        }
         return (
           <div className="smith-fit-row" key={`${hero.id}-${slot}`}>
             <div className="column grow">
@@ -66,9 +73,12 @@ export function FitCard({ save, onAction }: { save: GameState; onAction: (action
                 {wait ? <Chip tone="warn">{t('smithFit.away')}</Chip> : null}
               </span>
               <CostList cost={recipe} save={save} />
+              {asking === key && !making ? (
+                <RareConfirm cost={recipe} save={save} note={t(save.smith ? 'rareCost.queued' : 'rareCost.now')} yes={t('rareCost.make')} disabled={queueFull} onYes={make} onNo={() => setAsking(null)} />
+              ) : null}
             </div>
             <button type="button" className="btn primary small" disabled={making || queueFull || !affordable(recipe, save)}
-              onClick={() => onAction({ type: 'craft', recipeId: recipe.id, gearType: type, forHeroId: hero.id, now: gameNow() })}>
+              onClick={() => (takesVault(recipe) ? setAsking(asking === key ? null : key) : make())}>
               {making ? t('smithFit.making') : t('smithFit.make')}
             </button>
           </div>

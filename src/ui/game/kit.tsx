@@ -162,6 +162,36 @@ export function affordable(cost: Cost, save: GameState): boolean {
   return costParts(cost, save).every(([, amount, have]) => have >= amount)
 }
 
+// Whether a cost takes anything from the vault: essences, shards, spoils.
+export function takesVault(cost: Cost): boolean {
+  return vaultKinds.some((kind) => (cost[kind] ?? 0) > 0)
+}
+
+export function VaultCost({ cost }: { cost: Cost }) {
+  return <>{vaultKinds.map((kind) => (cost[kind] ? <VaultAmount key={kind} kind={kind} amount={cost[kind]} /> : null))}</>
+}
+
+// Asks once more before rare materials are spent: a day's essences went with
+// one tap, and the player thought they had vanished (Docs/smith.md, 2026-12-14).
+export function RareConfirm({ cost, save, note, yes, disabled = false, onYes, onNo }: {
+  cost: Cost; save: GameState; note: string; yes: string; disabled?: boolean; onYes: () => void; onNo: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="column rare-confirm" role="group" aria-label={t('rareCost.ask')}>
+      <strong>{t('rareCost.ask')}</strong>
+      <span className="chips">
+        {vaultKinds.map((kind) => (cost[kind] ? <VaultAmount key={kind} kind={kind} amount={`${save.vault[kind]} → ${save.vault[kind] - cost[kind]}`} /> : null))}
+      </span>
+      <span className="muted small">{note}</span>
+      <div className="chips">
+        <button type="button" className="btn primary small" disabled={disabled || !affordable(cost, save)} onClick={onYes}>{yes}</button>
+        <button type="button" className="btn small" onClick={onNo}>{t('ui.cancel')}</button>
+      </div>
+    </div>
+  )
+}
+
 export function Bar({ value, max, tone = 'good' }: { value: number; max: number; tone?: 'good' | 'warn' | 'bad' | 'info' }) {
   const ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0
   return (

@@ -3951,3 +3951,5 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .hero-card > dl.stats dd { text-align: right; }
 
 .achievement-done summary { cursor: pointer; font-weight: 700; }
+
+.rare-confirm { gap: 6px; padding: 8px 10px; border: 1px solid var(--gold-dark); border-radius: 8px; }
