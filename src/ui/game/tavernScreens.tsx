@@ -6,6 +6,7 @@ import { adRules, adsRemaining, affinityScale, bondOf, bondStage, cheerFor, chee
 import { Bar, Chip, Portrait, Res, useNow, waitLabel, Window } from './kit'
 import { gameNow } from '../clock'
 import { UiIcon } from './icons'
+import { Matchmaking } from './houseScreens'
 
 // A night at the tavern as it was when the cups were raised: who came, and
 // each pair's affinity and stage before (2026-12-10).
@@ -15,7 +16,7 @@ type Night = { ids: string[]; pairs: { a: string; b: string; before: number; sta
 // How long the short scene plays before the results (a tap skips it).
 const SCENE_MS = 2200
 
-export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => void; busy?: boolean; onWatch?: (heroIds: string[], presetId?: string) => void }) {
+export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => GameState | undefined; busy?: boolean; onWatch?: (heroIds: string[], presetId?: string) => void }) {
   const { t, i18n } = useTranslation()
   const [selected, setSelected] = useState<string[]>([])
   // A whole party drinking together (2026-12-11): its members are picked for it.
@@ -182,6 +183,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
       {left === 0 && onWatch ? <p className="muted">{t('tavern.adLeft', { left: adsLeft, total: adRules.tavern.daily })}</p> : null}
       {left === 0 && (!onWatch || adsLeft === 0) ? <p className="muted">{t('result.tavernFull')}</p> : null}
       {save.gold < cost ? <p className="muted">{t('result.poor')}</p> : null}
+      <Matchmaking save={save} onAction={onAction} />
       {night ? createPortal(<NightWindow save={save} night={night} onClose={() => setNight(null)} />, document.body) : null}
     </div>
   )

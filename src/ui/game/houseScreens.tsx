@@ -319,10 +319,11 @@ export function BloodChips({ blood, noble = false }: { blood: Blood | undefined;
 const percent = (value: number) => Math.round(value * 100)
 
 // Matchmaking (Docs/bloodline.md 10): only by hand, so only while the player is here.
+// Any single man and woman may meet, house or not; the tavern shows it too (2026-12-15).
 // The state after an action, so the match can tell how it went.
 type Act = (action: GameAction) => GameState | undefined
 
-function Matchmaking({ save, onAction }: { save: GameState; onAction: Act }) {
+export function Matchmaking({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
   const [meeting, setMeeting] = useState<Meeting | null>(null)
   // Pays for a meeting; the window opens only when it really took place.
