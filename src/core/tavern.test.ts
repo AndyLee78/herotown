@@ -64,27 +64,26 @@ describe('rounds at the tavern', () => {
     expect(gatherLeft(turned)).toBe(tavernRules.sessionsPerSeason[0])
   })
 
-  // Watching an ad opens one more round once the season's are spent, three a day (2026-12-10).
-  it('opens extra rounds for an ad, up to the daily cap', () => {
+  // Watching an ad fills the season's rounds again once they are spent, three a day (2026-12-15).
+  it('refills the rounds for an ad, up to the daily cap', () => {
     let state = town([hero('a'), hero('b')])
-    expect(reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] }).notice).toBe('missing')
-    for (let round = 0; round < tavernRules.sessionsPerSeason[0]!; round += 1) {
+    const full = tavernRules.sessionsPerSeason[0]!
+    expect(reduce(state, { type: 'adReward', placement: 'tavern', now }).notice).toBe('missing')
+    for (let ad = 0; ad < adRules.tavern.daily; ad += 1) {
+      for (let round = 0; round < full; round += 1) {
+        state = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
+      }
+      expect(gatherLeft(state)).toBe(0)
+      const gold = state.gold
+      state = reduce(state, { type: 'adReward', placement: 'tavern', now })
+      expect(state.notice).toBeNull()
+      expect(state.gold).toBe(gold)
+      expect(gatherLeft(state)).toBe(full)
+    }
+    for (let round = 0; round < full; round += 1) {
       state = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
     }
-    for (let ad = 0; ad < adRules.tavern.daily; ad += 1) {
-      const before = bondOf(state, 'a', 'b')
-      const gold = state.gold
-      state = reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
-      expect(state.notice).toBeNull()
-      expect(bondOf(state, 'a', 'b')).toBeGreaterThan(before)
-      expect(state.gold).toBe(gold - tavernRules.cost[0]!)
-      expect(gatherLeft(state)).toBe(0)
-    }
-    expect(reduce(state, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] }).notice).toBe('adLimit')
-    // A failed round does not use up an ad.
-    const poor = reduce({ ...state, gold: 0, ads: { ...state.ads, counts: { ...state.ads.counts, tavern: 0 } } }, { type: 'adReward', placement: 'tavern', now, heroIds: ['a', 'b'] })
-    expect(poor.notice).toBe('poor')
-    expect(poor.ads.counts.tavern).toBe(0)
+    expect(reduce(state, { type: 'adReward', placement: 'tavern', now }).notice).toBe('adLimit')
   })
 
   // A bigger tavern costs more a round and does more (2026-12-10).

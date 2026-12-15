@@ -224,8 +224,8 @@
     "choose": "参加する大人の英雄を{{min}}~{{max}}人選ぼう。",
     "preview": "{{a}} · {{b}} 好感度 {{before}} → {{after}}",
     "gather": "宴席を開く",
-    "adGather": "広告を見て宴席を開く",
-    "adLeft": "今日の広告宴席 {{left}}/{{total}}",
+    "adGather": "広告を見て宴席をもう{{count}}回開ける",
+    "adLeft": "今日の広告 {{left}}/{{total}}",
     "levels": "酒場のレベル別効果",
     "proposeSoon": "季節の変わり目に求婚できる",
     "court": {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Beer } from 'lucide-react'
@@ -16,7 +16,7 @@ type Night = { ids: string[]; pairs: { a: string; b: string; before: number; sta
 // How long the short scene plays before the results (a tap skips it).
 const SCENE_MS = 2200
 
-export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => GameState | undefined; busy?: boolean; onWatch?: (heroIds: string[], presetId?: string) => void }) {
+export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save: GameState; onAction: (action: GameAction) => GameState | undefined; busy?: boolean; onWatch?: () => void }) {
   const { t, i18n } = useTranslation()
   const [selected, setSelected] = useState<string[]>([])
   // A whole party drinking together (2026-12-11): its members are picked for it.
@@ -34,18 +34,6 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   const preview = gatherPreview(save, active)
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
   const cost = tavernCost(save)
-  // An ad round lands once the ad is watched: the night shows when the
-  // tavern's last round changes (2026-12-10).
-  const waiting = useRef<{ night: Night; at: number | undefined } | null>(null)
-  const lastAt = save.tavern?.last?.at
-  useEffect(() => {
-    if (waiting.current && waiting.current.at !== lastAt) {
-      setNight(waiting.current.night)
-      waiting.current = null
-      setSelected([])
-      setPresetId(null)
-    }
-  }, [lastAt])
   if (level < 1) return <p className="banner">{t('result.noTavern')}</p>
   const snapshot = (): Night => ({
     ids: active,
@@ -60,10 +48,8 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
     setPresetId(null)
   }
   const adsLeft = adsRemaining(save, 'tavern', gameNow())
-  const watch = () => {
-    waiting.current = { night: snapshot(), at: lastAt }
-    onWatch?.(active, preset?.id)
-  }
+  // An ad fills the season's rounds again (2026-12-15); the picks stay as they are.
+  const watch = () => onWatch?.()
   const enough = active.length >= tavernRules.minPeople && active.length <= maxPeople && !partyBusy && save.gold >= cost
   const cheer = cheerFor(save)
   const now0 = gameNow()
@@ -175,9 +161,9 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
           {t('tavern.gather')} <Res kind="gold" amount={cost} light />
         </button>
       ) : (
-        // The season's rounds are spent: an ad opens one more, up to the daily cap.
-        <button className="btn gold" type="button" disabled={!enough || adsLeft === 0 || adBusy} onClick={watch}>
-          {t('tavern.adGather')} <Res kind="gold" amount={cost} light />
+        // The season's rounds are spent: an ad fills them again, up to the daily cap.
+        <button className="btn gold" type="button" disabled={adsLeft === 0 || adBusy} onClick={watch}>
+          {t('tavern.adGather', { count: tavernRules.sessionsPerSeason[level - 1] })}
         </button>
       )}
       {left === 0 && onWatch ? <p className="muted">{t('tavern.adLeft', { left: adsLeft, total: adRules.tavern.daily })}</p> : null}

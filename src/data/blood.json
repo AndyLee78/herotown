@@ -46,7 +46,7 @@
   },
   "crestPotential": 2,
   "match": {
-    "gold": 150,
+    "gold": 1000,
     "affinity": 45
   },
   "classChance": 0.25,

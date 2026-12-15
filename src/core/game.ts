@@ -570,7 +570,7 @@ export type GameAction =
   | { type: 'lockSeed'; locked: boolean }
   | { type: 'setSeed'; seed: number }
   | { type: 'reset'; now: number }
-  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string; heroIds?: string[]; presetId?: string }
+  | { type: 'adReward'; placement: AdPlacement; now: number; heroId?: string }
   | { type: 'cancelDrill'; heroId: string }
   | { type: 'repeatDrill'; heroId: string; on: boolean }
   | { type: 'claimGuide' }
@@ -1390,7 +1390,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return declineProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
   }
   if (action.type === 'adReward') {
-    return grantAdReward(state, action.placement, action.now, action.heroId, action.heroIds, action.presetId)
+    return grantAdReward(state, action.placement, action.now, action.heroId)
   }
   return freshState(state.seed, action.now)
 }
@@ -1662,12 +1662,12 @@ function readAds(value: unknown, now: number): AdUses {
   }
 }
 
-function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[], presetId?: string): GameState {
+function grantAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
   const dated = state.ads.date === localDateKey(now) ? state : { ...state, ads: emptyAds(now) }
   if (dated.ads.counts[placement] >= adRules[placement].daily) {
     return { ...dated, notice: 'adLimit' }
   }
-  const rewarded = applyAdReward(dated, placement, now, heroId, heroIds, presetId)
+  const rewarded = applyAdReward(dated, placement, now, heroId)
   if (rewarded.notice) {
     return rewarded
   }
@@ -1680,7 +1680,7 @@ function grantAdReward(state: GameState, placement: AdPlacement, now: number, he
   }
 }
 
-function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string, heroIds?: string[], presetId?: string): GameState {
+function applyAdReward(state: GameState, placement: AdPlacement, now: number, heroId?: string): GameState {
   // An ad fills the hot spring's soaks for the day again once they are spent (2026-12-10).
   if (placement === 'spring') {
     if (state.buildings.spring < 1 || soaksLeft(state, now) > 0) {
@@ -1688,12 +1688,13 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     }
     return { ...state, notice: null, soaks: { day: localDateKey(now), used: 0 } }
   }
-  // An ad opens one more round at the tavern once the season's are spent (2026-12-10).
+  // An ad fills the season's tavern rounds again once they are spent (2026-12-15);
+  // it used to open a single round.
   if (placement === 'tavern') {
-    if (gatherLeft(state) > 0) {
+    if (state.buildings.tavern < 1 || gatherLeft(state) > 0 || !state.tavern) {
       return { ...state, notice: 'missing' }
     }
-    return gather(state, heroIds ?? [], busyHeroIds(state), true, presetId)
+    return { ...state, notice: null, tavern: { ...state.tavern, used: 0 } }
   }
   // With a full roster, new visitors come only for an ad (Docs/growth.md).
   if (placement === 'inn') {

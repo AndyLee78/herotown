@@ -1,10 +1,6 @@
 {
-  "sessionsPerSeason": [
-    2,
-    3,
-    4,
-    5
-  ],
+  "_sessions": "Rounds a season by tavern level 1-4; two more each since 2026-12-15, and an ad fills them again (ads.json tavern.daily times a day).",
+  "sessionsPerSeason": [4, 5, 6, 7],
   "minPeople": 2,
   "maxPeople": 3,
   "_cost": "A round's gold and each pair's base affinity, by tavern level 1-4 (index 0 = level 1). A bigger tavern costs more a round and does more (Docs/tavern.md, 2026-12-10).",
