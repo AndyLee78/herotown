@@ -10,7 +10,7 @@ import { createHero } from './hero'
 import { moraleOf } from './morale'
 import { affinityScale } from './personality'
 import { cheerFor, cheerOf, festivalScale, gatherLeft, gatherPreview, spendCheer, withCheer } from './tavern'
-import { matchPicks } from './family'
+import { fitPicks, matchPicks } from './family'
 import type { Hero, PersonalityId } from './types'
 import { openAll } from './unlocks'
 
@@ -84,6 +84,18 @@ describe('rounds at the tavern', () => {
       state = reduce(state, { type: 'gather', heroIds: ['a', 'b'] })
     }
     expect(reduce(state, { type: 'adReward', placement: 'tavern', now }).notice).toBe('adLimit')
+  })
+
+  // Pairs whose personalities get on, best fit first (2026-12-15).
+  it('lists singles who get on, leaving out poor fits and pairs ready to propose', () => {
+    const woman = hero('w', 'social', { gender: 'female' })
+    const state = town([woman, hero('m1', 'social'), hero('m2', 'loner'), hero('m3', 'social')], 1, {
+      bonds: [{ a: 'm3', b: 'w', affinity: 90 }],
+    })
+    const picks = fitPicks(state, now)
+    expect(picks.map((pick) => pick.manId)).toEqual(['m1'])
+    expect(picks[0]!.fit).toBeCloseTo(affinityScale(state.roster[1]!, woman))
+    expect(picks[0]!.fit).toBeGreaterThan(1)
   })
 
   // A bigger tavern costs more a round and does more (2026-12-10).

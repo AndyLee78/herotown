@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Beer } from 'lucide-react'
-import { adRules, adsRemaining, affinityScale, bondOf, bondStage, cheerFor, cheerOf, combatRules, courtBlock, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, lowMorale, matchPicks, partyDrinkers, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
+import { adRules, adsRemaining, affinityScale, bondOf, bondStage, cheerFor, cheerOf, fitPicks, combatRules, courtBlock, familyRules, gatherLeft, gatherPreview, tavernCost, heroBusy, isChild, lowMorale, matchPicks, partyDrinkers, personalityOf, tavernRules, type BondStage, type GameAction, type GameState, type Hero } from '../../core'
 import { Bar, Chip, Portrait, Res, useNow, waitLabel, Window } from './kit'
 import { gameNow } from '../clock'
 import { UiIcon } from './icons'
@@ -33,6 +33,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   const maxPeople = preset ? combatRules.maxParty : tavernRules.maxPeople
   const preview = gatherPreview(save, active)
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
+  const number2 = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 })
   const cost = tavernCost(save)
   if (level < 1) return <p className="banner">{t('result.noTavern')}</p>
   const snapshot = (): Night => ({
@@ -54,6 +55,8 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   const cheer = cheerFor(save)
   const now0 = gameNow()
   const picks = matchPicks(save, now0)
+  // Pairs whose personalities get on: a round brings them closer faster (2026-12-15).
+  const fits = fitPicks(save, now0)
   const nameOf = (id: string) => save.roster.find((hero) => hero.id === id)?.name ?? '?'
   const pickPair = (ids: string[]) => { setPresetId(null); setSelected(ids) }
   return (
@@ -113,6 +116,27 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
                   {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: Math.round(forecast.bloodClass.chance * 100) })}</Chip> : null}
                   {forecast.gifts.slice(0, 1).map((entry) => <Chip key={entry.gift} tone="warn">{t('tavern.match.gift', { chance: Math.round(entry.chance * 100) })}</Chip>)}
                   <Chip tone="info">{t('tavern.match.affinity', { value: Math.round(bondOf(save, pick.manId, pick.womanId)) })}</Chip>
+                </span>
+                <button type="button" className="btn small" disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{t('tavern.match.pick')}</button>
+              </li>
+            })}
+          </ul>
+        </div>
+      ) : null}
+      {fits.length ? (
+        <div className="card tavern-picks tavern-fits">
+          <h3>{t('tavern.fit.title')}</h3>
+          <p className="muted small">{t('tavern.fit.hint')}</p>
+          <ul className="plain column">
+            {fits.map((pick) => {
+              const busyPair = [pick.manId, pick.womanId].some((id) => adults.some(({ hero, busy }) => hero.id === id && (busy != null || hero.condition === 'dead')))
+              const gain = gatherPreview(save, [pick.manId, pick.womanId])[0]?.affinity ?? 0
+              return <li key={`${pick.manId}|${pick.womanId}`} className="line wrap">
+                <strong>{nameOf(pick.manId)} ♥ {nameOf(pick.womanId)}</strong>
+                <span className="chips">
+                  <Chip tone="good">{t('tavern.fit.fit', { value: number2.format(pick.fit) })}</Chip>
+                  <Chip>{t('tavern.fit.gain', { value: number.format(gain) })}</Chip>
+                  <Chip tone="info">{t('tavern.match.affinity', { value: Math.round(pick.affinity) })}</Chip>
                 </span>
                 <button type="button" className="btn small" disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{t('tavern.match.pick')}</button>
               </li>

@@ -688,6 +688,27 @@ export function matchPicks(state: GameState, now: number, count = 3): MatchPick[
   return picks.sort((a, b) => b.score - a.score || a.manId.localeCompare(b.manId) || a.womanId.localeCompare(b.womanId)).slice(0, count)
 }
 
+// Singles whose personalities get on, so a tavern round brings them closer
+// faster (2026-12-15). Those fewest rounds from a proposal come first: the
+// room left to 85 over the fit. Pairs already at
+// the proposal line or with a proposal waiting need no round and are left out.
+export type FitPick = { manId: string; womanId: string; fit: number; affinity: number }
+export function fitPicks(state: GameState, now: number, count = 4): FitPick[] {
+  const singles = state.roster.filter((hero) => hero.condition !== 'dead' && !isChild(hero))
+  const asked = new Set(state.proposals.flatMap((proposal) => [proposal.a, proposal.b]))
+  const picks: FitPick[] = []
+  for (const woman of singles.filter((hero) => hero.gender === 'female' && !asked.has(hero.id))) {
+    for (const man of singles.filter((hero) => hero.gender === 'male' && !asked.has(hero.id))) {
+      if (!canCourt(man, woman, now)) continue
+      const fit = affinityScale(man, woman)
+      const affinity = bondOf(state, man.id, woman.id)
+      if (fit > 1 && affinity < familyRules.proposeAt) picks.push({ manId: man.id, womanId: woman.id, fit, affinity })
+    }
+  }
+  const rounds = (pick: FitPick) => (familyRules.proposeAt - pick.affinity) / pick.fit
+  return picks.sort((a, b) => rounds(a) - rounds(b) || a.manId.localeCompare(b.manId) || a.womanId.localeCompare(b.womanId)).slice(0, count)
+}
+
 export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {
   const proposal = findProposal(state.proposals, a, b)
   if (!proposal) {
