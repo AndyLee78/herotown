@@ -36,18 +36,21 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   const number2 = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 })
   const cost = tavernCost(save)
   if (level < 1) return <p className="banner">{t('result.noTavern')}</p>
-  const snapshot = (): Night => ({
-    ids: active,
-    pairs: preview.map(({ a, b }) => ({ a, b, before: bondOf(save, a, b), stage: bondStage(save, a, b) })),
-    comforted: active.filter((id) => adults.some(({ hero }) => hero.id === id && lowMorale(hero))),
-    ...(preset ? { party: save.presets.indexOf(preset) + 1 } : {}),
+  const snapshot = (ids: string[], party?: number): Night => ({
+    ids,
+    pairs: gatherPreview(save, ids).map(({ a, b }) => ({ a, b, before: bondOf(save, a, b), stage: bondStage(save, a, b) })),
+    comforted: ids.filter((id) => adults.some(({ hero }) => hero.id === id && lowMorale(hero))),
+    ...(party ? { party } : {}),
   })
-  const gather = () => {
-    setNight(snapshot())
-    onAction({ type: 'gather', heroIds: active, ...(preset ? { presetId: preset.id } : {}) })
+  // The night shows only if the round really took place.
+  const open = (ids: string[], presetId?: string, party?: number) => {
+    const night = snapshot(ids, party)
+    const next = onAction({ type: 'gather', heroIds: ids, ...(presetId ? { presetId } : {}) })
+    if (next && !next.notice) setNight(night)
     setSelected([])
     setPresetId(null)
   }
+  const gather = () => open(active, preset?.id, preset ? save.presets.indexOf(preset) + 1 : undefined)
   const adsLeft = adsRemaining(save, 'tavern', gameNow())
   // An ad fills the season's rounds again (2026-12-15); the picks stay as they are.
   const watch = () => onWatch?.()
@@ -58,7 +61,14 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
   // Pairs whose personalities get on: a round brings them closer faster (2026-12-15).
   const fits = fitPicks(save, now0)
   const nameOf = (id: string) => save.roster.find((hero) => hero.id === id)?.name ?? '?'
-  const pickPair = (ids: string[]) => { setPresetId(null); setSelected(ids) }
+  // A suggested pair goes straight to the round when one can be held (2026-12-17);
+  // with no round or gold left the pair is only picked.
+  const canOpen = left > 0 && save.gold >= cost
+  const pickPair = (ids: string[]) => {
+    if (canOpen) open(ids)
+    else { setPresetId(null); setSelected(ids) }
+  }
+  const pickLabel = canOpen ? <>{t('tavern.match.go')} <Res kind="gold" amount={cost} light /></> : t('tavern.match.pick')
   return (
     <div className="column">
       <div className="banner">
@@ -117,7 +127,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
                   {forecast.gifts.slice(0, 1).map((entry) => <Chip key={entry.gift} tone="warn">{t('tavern.match.gift', { chance: Math.round(entry.chance * 100) })}</Chip>)}
                   <Chip tone="info">{t('tavern.match.affinity', { value: Math.round(bondOf(save, pick.manId, pick.womanId)) })}</Chip>
                 </span>
-                <button type="button" className="btn small" disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{t('tavern.match.pick')}</button>
+                <button type="button" className={canOpen ? 'btn small primary' : 'btn small'} disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{pickLabel}</button>
               </li>
             })}
           </ul>
@@ -138,7 +148,7 @@ export function Tavern({ save, onAction, busy: adBusy = false, onWatch }: { save
                   <Chip>{t('tavern.fit.gain', { value: number.format(gain) })}</Chip>
                   <Chip tone="info">{t('tavern.match.affinity', { value: Math.round(pick.affinity) })}</Chip>
                 </span>
-                <button type="button" className="btn small" disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{t('tavern.match.pick')}</button>
+                <button type="button" className={canOpen ? 'btn small primary' : 'btn small'} disabled={busyPair} onClick={() => pickPair([pick.manId, pick.womanId])}>{pickLabel}</button>
               </li>
             })}
           </ul>

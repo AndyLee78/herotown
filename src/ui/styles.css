@@ -3592,6 +3592,9 @@ button.chip.party-chip:hover { filter: brightness(0.95); }
 .tavern-pick:disabled { opacity: 0.5; cursor: default; }
 .tavern-pick.selected:disabled { opacity: 1; }
 .tavern-sad { display: block; color: #b35a2a; }
+/* Suggested pairs: the button drops below the names on a narrow screen (2026-12-17). */
+.tavern-picks li.line { flex-wrap: wrap; }
+.tavern-picks li.line > .btn { margin-left: auto; flex: none; }
 .tavern-fired { color: var(--good, #2f8a4a); font-weight: 600; }
 .tavern-pick-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .tavern-pick-body strong, .tavern-pick-body .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
