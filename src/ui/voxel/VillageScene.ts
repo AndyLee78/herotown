@@ -230,6 +230,12 @@ const CAMERA_OFFSET = new THREE.Vector3(60, 60, 60)
 const PAN_LIMIT = 9
 // The couple stands this far south of the fountain's centre, past its rim.
 const WEDDING_FRONT = 1.9
+// While a couple says their vows, the others keep out of a ring around them
+// and out of the lane toward the camera, so nobody hides the pair (2026-12-17).
+const WEDDING_SECONDS = 4.5
+const WEDDING_CLEAR = 2.4
+const WEDDING_LANE = 1.3
+const WEDDING_LANE_LENGTH = 7
 // Arranging the town needs every corner of the land in reach (Docs/layout.md L4).
 const PAN_LIMIT_PLACING = 13
 const PICK_RADIUS = 28
@@ -242,6 +248,8 @@ export class VillageScene {
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400)
   private readonly controls: MapControls
   private readonly walkers = new Map<string, Walker>()
+  // The vows being said: where, who and until when (clock time).
+  private wedding: { x: number; z: number; ids: [string, string]; until: number } | null = null
   private readonly lots = new Map<BuildingId, LotView>()
   private readonly actors = new THREE.Group()
   private terrain: THREE.Group | null = null
@@ -835,8 +843,9 @@ export class VillageScene {
       second.root.position.set(PARK.x + 0.45, 0, PARK.z + WEDDING_FRONT)
       first.root.rotation.y = Math.atan2(second.root.position.x - first.root.position.x, second.root.position.z - first.root.position.z)
       second.root.rotation.y = Math.atan2(first.root.position.x - second.root.position.x, first.root.position.z - second.root.position.z)
-      first.timer = 2.6
-      second.timer = 2.6
+      first.timer = WEDDING_SECONDS
+      second.timer = WEDDING_SECONDS
+      this.wedding = { x: PARK.x, z: PARK.z + WEDDING_FRONT, ids: [firstId, secondId], until: this.clock.elapsedTime + WEDDING_SECONDS + 0.5 }
     }
     this.burst(PARK.x, 1.3, PARK.z + WEDDING_FRONT, 'wedding')
   }
@@ -2324,6 +2333,58 @@ export class VillageScene {
     }
   }
 
+  // Whether a spot would hide the couple: near them, or between them and the camera.
+  private hidesWedding(x: number, z: number): boolean {
+    const wedding = this.wedding
+    if (!wedding) return false
+    const dx = x - wedding.x
+    const dz = z - wedding.z
+    if (Math.hypot(dx, dz) < WEDDING_CLEAR) return true
+    // The camera looks from +x +z.
+    const toward = (dx * CAMERA_OFFSET.x + dz * CAMERA_OFFSET.z) / Math.hypot(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
+    const across = Math.abs(dx * CAMERA_OFFSET.z - dz * CAMERA_OFFSET.x) / Math.hypot(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
+    return toward > 0 && toward < WEDDING_LANE_LENGTH && across < WEDDING_LANE
+  }
+
+  // Everyone else steps aside to the nearest clear spot for the vows.
+  private clearWedding(time: number) {
+    const wedding = this.wedding
+    if (!wedding) return
+    if (time > wedding.until) {
+      this.wedding = null
+      return
+    }
+    for (const walker of this.walkers.values()) {
+      if (wedding.ids.includes(walker.id) || !walker.root.visible || !this.canStroll(walker)) continue
+      const here = walker.root.position
+      if (!this.hidesWedding(here.x, here.z) && !this.hidesWedding(walker.target.x, walker.target.z)) continue
+      let best: { x: number; z: number } | null = null
+      let bestDistance = Infinity
+      for (let step = 0; step < 24; step += 1) {
+        const angle = (step / 24) * Math.PI * 2
+        for (const radius of [WEDDING_CLEAR + 0.5, WEDDING_CLEAR + 1.2]) {
+          const x = wedding.x + Math.cos(angle) * radius
+          const z = wedding.z + Math.sin(angle) * radius
+          if (this.hidesWedding(x, z)) continue
+          // Not into the fountain or a building.
+          const spot = new THREE.Vector3(x, 0, z)
+          pushOffObstacles(spot, this.obstacleList)
+          if (Math.hypot(spot.x - x, spot.z - z) > 0.01) continue
+          const distance = Math.hypot(x - here.x, z - here.z)
+          if (distance < bestDistance) {
+            best = { x, z }
+            bestDistance = distance
+          }
+        }
+      }
+      if (!best) continue
+      walker.target.set(best.x, 0, best.z)
+      walker.route = []
+      walker.routeAt = ''
+      walker.state = 'walk'
+    }
+  }
+
   private parkBeside(follower: Walker, leader: Walker, side: number, back = 0) {
     const yaw = leader.root.rotation.y
     // `side` is to the leader's right, `back` behind them.
@@ -2380,6 +2441,7 @@ export class VillageScene {
     }
     const time = this.clock.elapsedTime
     this.steerFamilies()
+    this.clearWedding(time)
     for (const walker of this.walkers.values()) {
       this.step(walker, delta, time)
     }
