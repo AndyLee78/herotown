@@ -138,6 +138,17 @@ function onLand(layout: { land?: Land }, rect: Rect): boolean {
 
 type Ground = Pick<Layout, 'buildings' | 'lodges'> & Partial<Pick<Layout, 'decor' | 'land' | 'estates'>>
 
+// The town wall runs one cell in from the land's edge, so no road goes on the
+// outer two cells: a road there had the wall down its middle (2026-12-18).
+const ROAD_EDGE = 2
+function onRoadEdge(layout: { land?: Land }, x: number, z: number): boolean {
+  const land = landRect(layout.land)
+  return x < land.minX + ROAD_EDGE || x >= land.maxX - ROAD_EDGE || z < land.minZ + ROAD_EDGE || z >= land.maxZ - ROAD_EDGE
+}
+function roadProblem(layout: Ground, x: number, z: number): SpotProblem | null {
+  return rectProblem(layout, '', { x, z, w: 1, d: 1 }) ?? (onRoadEdge(layout, x, z) ? 'outside' : null)
+}
+
 // Everything that takes ground, keyed so a thing can skip itself.
 function solids(layout: Ground): { key: string; rect: Rect }[] {
   return [
@@ -252,7 +263,7 @@ function joinToRoad(layout: Layout, doors: Cell[]): Layout {
   const joined = reachable(layout)
   if (doors.some(([x, z]) => joined.has(key(x, z)))) return layout
   const things = solids(layout)
-  const blocked = (x: number, z: number) => !onLand(layout, { x, z, w: 1, d: 1 }) || things.some((thing) => inside(thing.rect, x, z)) || layout.decor.some((item) => item.x === x && item.z === z)
+  const blocked = (x: number, z: number) => !onLand(layout, { x, z, w: 1, d: 1 }) || onRoadEdge(layout, x, z) || things.some((thing) => inside(thing.rect, x, z)) || layout.decor.some((item) => item.x === x && item.z === z)
   const from = new Map<string, string | null>()
   const queue: Cell[] = []
   for (const [x, z] of doors) {
@@ -290,7 +301,7 @@ function joinToRoad(layout: Layout, doors: Cell[]): Layout {
 export function defaultRoads(layout: Omit<Layout, 'roads'>): Cell[] {
   // The hand-drawn streets first, wherever the ground is free, then a path to any door they miss.
   const things = solids(layout)
-  const streets = (layoutFile.startRoads as Cell[]).filter(([x, z]) => !things.some((thing) => inside(thing.rect, x, z)))
+  const streets = (layoutFile.startRoads as Cell[]).filter(([x, z]) => !things.some((thing) => inside(thing.rect, x, z)) && !onRoadEdge(layout, x, z))
   let next: Layout = { ...layout, roads: streets.map(([x, z]): Cell => [x, z]) }
   next = joinToRoad(next, buildingDoors(next, PARK))
   for (const id of LAYOUT_BUILDINGS) {
@@ -412,14 +423,14 @@ function readEstate(raw: unknown): Estate | null {
   return spot && typeof houseId === 'string' ? { ...spot, houseId } : null
 }
 
-// Roads off the land, on the gate road or under something are dropped.
+// Roads off the land, on the gate road, under something or under the wall are dropped.
 function readRoads(layout: Layout, raw: unknown[]): Cell[] {
   const roads: Cell[] = []
   const laid = new Set<string>()
   for (const cell of raw) {
     if (!Array.isArray(cell) || !Number.isInteger(cell[0]) || !Number.isInteger(cell[1])) continue
     const [x, z] = cell as Cell
-    if (laid.has(key(x, z)) || rectProblem(layout, '', { x, z, w: 1, d: 1 }) != null) continue
+    if (laid.has(key(x, z)) || roadProblem(layout, x, z) != null) continue
     laid.add(key(x, z))
     roads.push([x, z])
   }
@@ -538,7 +549,7 @@ export function removeDecor(state: GameState, decorId: string): GameState {
 
 // Whether a road may go on a cell: on the land, off the gate road, and not under anything.
 export function canLayRoad(layout: Layout, x: number, z: number): boolean {
-  return rectProblem(layout, '', { x, z, w: 1, d: 1 }) == null
+  return roadProblem(layout, x, z) == null
 }
 
 // What stands on a cell (its porch included), for picking on the placement screen.
@@ -645,7 +656,7 @@ export function placeRoad(state: GameState, cells: Cell[]): GameState {
     const [x, z] = cell
     const k = key(x, z)
     if (laid.has(k) || gate.has(k)) continue
-    if (rectProblem(state.layout, '', { x, z, w: 1, d: 1 }) != null) return { ...state, notice: 'badSpot' }
+    if (roadProblem(state.layout, x, z) != null) return { ...state, notice: 'badSpot' }
     laid.add(k)
     fresh.push([x, z])
   }

@@ -113,12 +113,13 @@ describe('roads (L2)', () => {
 
   it('cost gold for each new cell and cannot go under a building', () => {
     const state = { ...freshState(3, now), gold: 100 }
-    const laid = reduce(state, { type: 'placeRoad', cells: [[13, 13], [13, 14], [13, 13]] })
+    const laid = reduce(state, { type: 'placeRoad', cells: [[12, 11], [12, 12], [12, 11]] })
     expect(laid.notice).toBeNull()
     expect(laid.gold).toBe(100 - 2 * layoutRules.roads.gold)
     expect(laid.layout.roads.length).toBe(state.layout.roads.length + 2)
     expect(reduce(state, { type: 'placeRoad', cells: [[0, 0]] }).notice).toBe('badSpot')
-    const taken = reduce(laid, { type: 'removeRoad', cells: [[13, 13]] })
+    expect(reduce(state, { type: 'placeRoad', cells: [[14, 0]] }).notice).toBe('badSpot')
+    const taken = reduce(laid, { type: 'removeRoad', cells: [[12, 11]] })
     expect(taken.layout.roads.length).toBe(laid.layout.roads.length - 1)
     expect(taken.gold).toBe(laid.gold)
   })
@@ -206,7 +207,12 @@ describe('placement screen helpers (L3)', () => {
 
   it('allow road only on free land off the gate road', () => {
     const layout = defaultLayout()
-    expect(canLayRoad(layout, 14, 14)).toBe(true)
+    expect(canLayRoad(layout, 12, 12)).toBe(true)
+    // The two outer cells are left for the town wall (2026-12-18).
+    expect(canLayRoad(layout, 13, 12)).toBe(false)
+    expect(canLayRoad(layout, 12, 13)).toBe(false)
+    expect(canLayRoad(layout, -15, 0)).toBe(false)
+    expect(canLayRoad(layout, -14, 0)).toBe(false)
     expect(canLayRoad(layout, 0, 0)).toBe(false)
     expect(canLayRoad(layout, -1, 12)).toBe(false)
     expect(canLayRoad(layout, 15, 0)).toBe(false)
