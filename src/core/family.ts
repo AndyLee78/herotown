@@ -253,12 +253,18 @@ export function nextAge(age: number): number {
 }
 
 // Play left, in milliseconds, until a child of this age may go out.
+// Turn by turn, as growOlder in game.ts: the very young every turn, older
+// children every childAgeTurns-th (2026-12-18).
 export function playUntilGrown(state: GameState, age: number): number {
-  let birthdays = 0
-  for (let next = age; next < familyRules.adultAge; next = nextAge(next)) birthdays += 1
-  if (birthdays === 0) return 0
-  const turns = birthdays * familyRules.childAgeTurns - (state.aging.turns % familyRules.childAgeTurns)
-  return turns * familyRules.ageEveryMs - state.aging.ms
+  let current = age
+  let turn = state.aging.turns
+  let turns = 0
+  while (current < familyRules.adultAge) {
+    turn += 1
+    turns += 1
+    if (current < familyRules.fastGrowUntil || turn % familyRules.childAgeTurns === 0) current = nextAge(current)
+  }
+  return turns === 0 ? 0 : turns * familyRules.ageEveryMs - state.aging.ms
 }
 
 export function wageCount(state: GameState): number {

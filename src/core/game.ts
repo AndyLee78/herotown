@@ -1846,7 +1846,8 @@ export function liveOn(state: GameState, played: number, now: number, events: Fa
 
 function growOlder(state: GameState): GameState {
   const children = state.aging.turns % familyRules.childAgeTurns === 0
-  const older = (hero: Hero) => (isChild(hero) && !children ? hero : withAge(hero, nextAge(hero.age)))
+  // The very young grow every turn, so a baby reaches school age soon (2026-12-18).
+  const older = (hero: Hero) => (isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
   let roster = state.roster.map(older)
   // A child who reaches deploy age joins the hero lists with a welcome.
   const grownUp = roster.filter((hero, index) => isChild(state.roster[index]!) && !isChild(hero)).map((hero) => hero.id)

@@ -538,7 +538,8 @@ describe('children in the hero lists', () => {
     expect(isChild(grown)).toBe(false)
     const state = { ...town([child, grown]), aging: { ms: familyRules.ageEveryMs - 2000, turns: familyRules.childAgeTurns - 1 } }
     expect(playUntilGrown(state, child.age)).toBe(2000)
-    expect(playUntilGrown(state, 0)).toBe(4 * familyRules.childAgeTurns * familyRules.ageEveryMs + 2000)
+    // Under five a child grows every turn (0 → 3 → 6), then every fourth (2026-12-18).
+    expect(playUntilGrown(state, 0)).toBe(3 * familyRules.childAgeTurns * familyRules.ageEveryMs + 2000)
     expect(reduce(state, { type: 'add', id: 'kid' }).presets[0]?.slots.some((slot) => slot.id === 'kid')).toBe(false)
     const next = reduce(state, { type: 'catchUp', now: now + 3000, live: true })
     expect(next.roster.find((entry) => entry.id === 'kid')?.age).toBe(familyRules.adultAge)

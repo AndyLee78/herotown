@@ -28,6 +28,8 @@
   "_ageComment": "People age only while the player is at the game (2026-12-12): every ageEveryMs of play adults grow a year older and the school gives a lesson; every childAgeTurns-th time children grow childYearsPerYear.",
   "ageEveryMs": 7200000,
   "childAgeTurns": 4,
+  "_fastGrowComment": "Children younger than fastGrowUntil have a birthday every aging turn, not every childAgeTurns-th, so a baby reaches school age (5) in about two turns of play (2026-12-18).",
+  "fastGrowUntil": 5,
   "mourningSeasons": 1,
   "statSpread": 0.1,
   "geniusChance": 0.03,

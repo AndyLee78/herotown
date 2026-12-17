@@ -759,22 +759,27 @@ describe('economy fixes', () => {
     const start = freshState(1, now)
     const hired = reduce(start, { type: 'hire', id: start.visitors[0]?.id ?? '' })
     const hero = hired.roster[0]!
-    const prepared: GameState = { ...hired, roster: [{ ...withAge(hero, 49), arrivedAt: now }, { ...withAge(hero, 2), id: 'kid', arrivedAt: now }] }
+    const prepared: GameState = { ...hired, roster: [{ ...withAge(hero, 49), arrivedAt: now }, { ...withAge(hero, 8), id: 'kid', arrivedAt: now }] }
     const ages = (state: GameState) => state.roster.map(({ age }) => age)
     const away = seasons(prepared, 8)
     expect(away.calendar).toMatchObject({ year: 3, season: 'spring' })
-    expect(ages(away)).toEqual([49, 2])
+    expect(ages(away)).toEqual([49, 8])
     expect(away.aging).toEqual(prepared.aging)
     const once = played(prepared, familyRules.ageEveryMs)
-    expect(ages(once)).toEqual([50, 2])
+    expect(ages(once)).toEqual([50, 8])
     expect(once.roster[0]?.stats).toEqual(withAge(hero, 50).stats)
-    expect(ages(played(once, familyRules.ageEveryMs - 60_000))).toEqual([50, 2])
+    expect(ages(played(once, familyRules.ageEveryMs - 60_000))).toEqual([50, 8])
     // Play before and after a break adds up, and is kept in the save.
     const half = played(once, familyRules.ageEveryMs / 2)
     const loaded = migrate(JSON.parse(JSON.stringify(seasons(half, 1))), now)
     expect(loaded.aging).toEqual({ ms: familyRules.ageEveryMs / 2, turns: 1 })
-    expect(ages(played(loaded, familyRules.ageEveryMs / 2))).toEqual([51, 2])
-    expect(ages(played(prepared, familyRules.ageEveryMs * familyRules.childAgeTurns))).toEqual([53, 2 + familyRules.childYearsPerYear])
+    expect(ages(played(loaded, familyRules.ageEveryMs / 2))).toEqual([51, 8])
+    expect(ages(played(prepared, familyRules.ageEveryMs * familyRules.childAgeTurns))).toEqual([53, 8 + familyRules.childYearsPerYear])
+    // A baby grows every turn until five (2026-12-18).
+    const baby: GameState = { ...prepared, roster: [prepared.roster[0]!, { ...prepared.roster[1]!, ...withAge(prepared.roster[1]!, 0) }] }
+    expect(ages(played(baby, familyRules.ageEveryMs))[1]).toBe(3)
+    expect(ages(played(baby, familyRules.ageEveryMs * 2))[1]).toBe(6)
+    expect(ages(played(baby, familyRules.ageEveryMs * 3))[1]).toBe(6)
   })
 
   it('fills the aged list when an older absence report has none', () => {
