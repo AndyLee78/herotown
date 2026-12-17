@@ -3956,3 +3956,6 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .achievement-done summary { cursor: pointer; font-weight: 700; }
 
 .rare-confirm { gap: 6px; padding: 8px 10px; border: 1px solid var(--gold-dark); border-radius: 8px; }
+/* A locked card's extra hint, such as the oldest child's age, on a line of its own (2026-12-18). */
+.locked-note { flex-wrap: wrap; }
+.locked-note .locked-hint { flex-basis: 100%; padding-left: 20px; font-weight: normal; }

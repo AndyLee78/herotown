@@ -100,6 +100,54 @@ export function buildingStepOpen(state: GameState, id: BuildingId): boolean {
   return step == null || state.buildings[id] > 0 || isOpen(state, step)
 }
 
+// What holds a building's step back, for its locked card (2026-12-18): the
+// card said only "a little more of the story", so players did not know what
+// to do. Followed back through the steps before it to the first thing missing.
+export type NeedKey = keyof Needs
+export type StepBlock =
+  // A step opened earlier waits to be tried first.
+  | { kind: 'try'; step: UnlockId }
+  // Something the village does not have yet.
+  | { kind: 'need'; need: NeedKey; step: UnlockId; value?: number | string; child?: { name: string; age: number } }
+  // Everything is there; new things open a few minutes apart.
+  | { kind: 'soon'; step: UnlockId }
+
+export function buildingBlock(state: GameState, id: BuildingId, now: number): StepBlock | null {
+  const step = BUILDING_STEP[id]
+  return step == null || buildingStepOpen(state, id) ? null : stepBlock(state, step, now, new Set())
+}
+
+function stepBlock(state: GameState, id: UnlockId, now: number, seen: Set<UnlockId>): StepBlock {
+  seen.add(id)
+  const unlocks = state.unlocks ?? {}
+  const step = unlockStep(id)!
+  for (const before of step.after ?? []) {
+    const entry = unlocks[before]
+    if (entry?.triedAt != null || (entry?.openedAt != null && now - entry.openedAt >= unlockPatienceMs)) continue
+    if (entry?.openedAt != null) return { kind: 'try', step: before }
+    if (!seen.has(before)) return stepBlock(state, before, now, seen)
+  }
+  const missing = (Object.keys(step.needs) as NeedKey[]).find((key) => !needsMet(state, { [key]: step.needs[key] } as Needs))
+  if (missing) {
+    const value = step.needs[missing]
+    const block: StepBlock = { kind: 'need', need: missing, step: id, ...(typeof value === 'number' || typeof value === 'string' ? { value } : {}) }
+    if (missing === 'building') {
+      return { ...block, value: villageRules.buildings.find((building) => building.id === value)?.unlockLevel ?? 1 }
+    }
+    if (missing === 'pupil') {
+      // The oldest child, so the player sees how far off school is.
+      const oldest = state.roster.filter((hero) => isChild(hero) && hero.condition !== 'dead').sort((x, y) => y.age - x.age)[0]
+      return { ...block, value: schoolRules.minAge, ...(oldest ? { child: { name: oldest.name, age: oldest.age } } : {}) }
+    }
+    return block
+  }
+  const waiting = unlockSteps.find((entry) => {
+    const mark = unlocks[entry.id]
+    return mark?.openedAt != null && mark.triedAt == null && now - mark.openedAt < unlockPatienceMs
+  })
+  return waiting ? { kind: 'try', step: waiting.id } : { kind: 'soon', step: id }
+}
+
 // The one locked building shown faintly as "coming soon": the earliest in the chain.
 export function nextBuilding(state: GameState): BuildingId | null {
   const step = unlockSteps.find((entry) => !isOpen(state, entry.id) && Object.values(BUILDING_STEP).includes(entry.id))

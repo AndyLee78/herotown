@@ -5,7 +5,7 @@ import { guildHealable } from '../../core/game'
 import { GUILD_AIDS, aidBlock, aidLeft, guildPoints, guildRank, trainingLeftMs, type GuildAid } from '../../core/guildAid'
 import { lifeStages } from '../../core/lifeStage'
 import { layoutRules } from '../../core/layout'
-import { buildingStepOpen, isOpen, nextBuilding } from '../../core/unlocks'
+import { buildingBlock, buildingStepOpen, isOpen, nextBuilding, type StepBlock } from '../../core/unlocks'
 import { upgradePreview, type UpgradeLine } from '../../core/upgradePreview'
 import { MissedChance, type GoTo } from './advice'
 import { potionDetail } from './potionInfo'
@@ -403,7 +403,7 @@ export function Town({
               })()}
               {locked ? (
                 <p className="locked-note">
-                  <Lock size={14} /> {soon ? t('town.soon') : t('town.locked', { level: requiredTown })}
+                  <Lock size={14} /> {soon ? <BlockText block={buildingBlock(save, id, gameNow())} building={id} /> : t('town.locked', { level: requiredTown })}
                 </p>
               ) : capped ? (
                 <p className="muted">{t('town.maxed')}</p>
@@ -1858,6 +1858,26 @@ export function Settings({
       ) : null}
     </>
   )
+}
+
+// Why a building's step has not opened yet, in the player's terms (2026-12-18).
+function BlockText({ block, building }: { block: StepBlock | null; building: BuildingId }) {
+  const { t } = useTranslation()
+  if (!block) return <>{t('town.soon')}</>
+  if (block.kind === 'try') return <>{t('town.block.try', { name: t(`unlock.name.${block.step}`) })}</>
+  if (block.kind === 'soon') return <>{t('town.block.soon')}</>
+  const own = block.step === building
+  const need = t(`town.block.need.${block.need}`, {
+    value: block.value,
+    dungeon: block.need === 'cleared' ? t(`dungeon.${block.value}.name`) : '',
+    level: familyRules.legendLevel,
+    tier: familyRules.legendTier,
+  })
+  return <>
+    {own ? null : <>{t('town.block.first', { name: t(`unlock.name.${block.step}`) })} </>}
+    {need}
+    {block.need === 'pupil' ? <span className="muted locked-hint">{block.child ? t('town.block.child', block.child) : t('town.block.noChild')}</span> : null}
+  </>
 }
 
 export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameState; busy: boolean; onWatch: () => void; onClose: () => void; onGo?: GoTo }) {

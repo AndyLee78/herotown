@@ -591,7 +591,7 @@
     "buildingLevel": "레벨 {{level}}",
     "cost": "골드 {{gold}} · 목재 {{wood}} · 석재 {{stone}} · 철 {{iron}}",
     "maxed": "지금은 더 올릴 수 없다.",
-    "soon": "이야기를 조금 더 진행하면 지을 수 있어요",
+    "block": {"try": "먼저 새로 열린 「{{name}}」부터 해 보면 열린다.", "soon": "곧 열린다. 새 기능은 몇 분 간격으로 하나씩 열린다.", "first": "「{{name}}」 단계가 먼저 열려야 한다.", "need": {"town": "마을 레벨 {{value}}에 열린다.", "building": "마을 레벨 {{value}}에 열린다.", "cleared": "「{{dungeon}}」을 깨면 열린다.", "heroLevel": "Lv{{value}} 영웅이 생기면 열린다.", "hurt": "다친 영웅이 생기면 열린다.", "pupil": "{{value}}살 이상 아이가 마을에 있으면 열린다.", "couple": "결혼할 수 있는 미혼 남녀가 있으면 열린다.", "married": "부부가 한 쌍 생기면 열린다.", "district": "가문 구역이 열리면 열린다.", "special": "특수 던전이 열리면 열린다.", "legend": "전설이 된 영웅이 있으면 열린다. (Lv{{level}} 또는 티어 {{tier}} 던전을 깬 영웅)"}, "child": "가장 큰 아이: {{name}} {{age}}살. 아이는 게임을 하는 동안 자란다.", "noChild": "아직 마을에 아이가 없다."}, "soon": "이야기를 조금 더 진행하면 지을 수 있어요",
     "locked": "마을 레벨 {{level}}에 열린다.",
     "contracts": "의뢰 {{done}}/{{count}}"
   },

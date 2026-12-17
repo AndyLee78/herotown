@@ -3,7 +3,7 @@ import { classById } from './data'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
-import { cardUnlock, isOpen, isTried, layoutUnlocks, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { buildingBlock, cardUnlock, isOpen, isTried, layoutUnlocks, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
 import { villageRules } from './data'
 
 // Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
@@ -198,5 +198,37 @@ describe('placement steps (Docs/layout.md L7)', () => {
     expect(isOpen(kept, 'decor')).toBe(false)
     const decorated = layoutUnlocks({ ...base, layout: { ...base.layout, decor: [{ id: 'decor-1', kind: 'lamp' as const, x: 8, z: -12 }], land: { west: 1, north: 0, east: 0 } } })
     expect(['arrange', 'decor', 'land'].every((id) => isTried(decorated, id))).toBe(true)
+  })
+})
+
+// A locked building says what holds it back (2026-12-18).
+describe('buildingBlock', () => {
+  // Every step before the school tried long ago, the town high enough.
+  const ready = () => {
+    const base = freshState(3, now)
+    const unlocks = Object.fromEntries(unlockSteps.filter((step) => step.id !== 'school').map((step) => [step.id, { openedAt: now - 120 * minute, triedAt: now - 100 * minute }]))
+    return { ...base, fame: fameFor(10), promoted: 10, unlocks }
+  }
+
+  it('names a missing pupil and the oldest child', () => {
+    const state = ready()
+    expect(buildingBlock(state, 'school', now)).toMatchObject({ kind: 'need', need: 'pupil', step: 'school', value: 5 })
+    const child = hero('kid', 'warrior', { age: 3, name: 'Ingolf' })
+    expect(buildingBlock({ ...state, roster: [...state.roster, child] }, 'school', now)).toMatchObject({ need: 'pupil', child: { name: 'Ingolf', age: 3 } })
+    expect(buildingBlock({ ...state, roster: [...state.roster, { ...child, age: 6 }] }, 'school', now)).toMatchObject({ kind: 'soon' })
+  })
+
+  it('points at a step opened but not tried yet, and follows the chain back', () => {
+    const state = ready()
+    const fresh = { ...state, unlocks: { ...state.unlocks, morale: { openedAt: now - minute } } }
+    expect(buildingBlock(fresh, 'school', now)).toEqual({ kind: 'try', step: 'morale' })
+    const { morale: _m, achievements: _a, ...rest } = state.unlocks
+    expect(buildingBlock({ ...state, unlocks: { ...rest, achievements: { openedAt: now - minute } } }, 'school', now)).toEqual({ kind: 'try', step: 'achievements' })
+  })
+
+  it('says nothing for a building already open or standing', () => {
+    const state = ready()
+    expect(buildingBlock(state, 'tavern', now)).toBeNull()
+    expect(buildingBlock({ ...state, buildings: { ...state.buildings, school: 1 } }, 'school', now)).toBeNull()
   })
 })
