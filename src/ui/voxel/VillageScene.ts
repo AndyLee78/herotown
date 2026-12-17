@@ -88,7 +88,7 @@ export type VillageSceneProps = {
   drillIds: string[]
   // Heroes soaking in the hot spring (Docs/spring.md).
   bathIds?: string[]
-  // Retired heroes stroll slowly around the plaza.
+  // Retired heroes stroll slowly, round the plaza or along the roads (2026-12-18).
   retirees: Hero[]
   partyIds: string[]
   selectedId: string | null
@@ -194,8 +194,13 @@ const SOAK_SCALE = 0.8
 // keeps before setting off again or stopping (2026-12-10).
 const PERSONAL_SPACE = 0.56
 // Of the plain strolls a hero takes, the share that go out along the roads
-// instead of round the square.
-const TOWN_STROLL = 0.6
+// instead of round the square. Raised from 0.6 so the town is used, not just
+// the fountain (2026-12-18); retirees take road walks too.
+const TOWN_STROLL = 0.85
+// How many road cells a walker looks at, going to the one with fewest people.
+const ROAD_TRIES = 4
+// People within this distance make a spot crowded.
+const CROWD_RADIUS = 1.7
 const FOLLOW_START = 0.32
 const FOLLOW_STOP = 0.1
 const SPOUSE_SOLO_CHANCE = 0.6
@@ -1965,15 +1970,25 @@ export class VillageScene {
       const front = marketFront()
       const clear = pickClearInArea(front, this.obstacleList, walker.random, avoid)
       walker.target.set(clear.x, 0, clear.z)
-    } else if (walker.kind === 'roster' && walker.random() < 0.07) {
+    } else if (walker.kind === 'roster' && walker.random() < 0.04) {
       // Sightseeing the fountain from its rim, never into the basin.
       const rim = fountainRimSpot(walker.random() * Math.PI * 2, FOUNTAIN_CLEAR + 0.4 + walker.random() * 0.3)
       walker.target.set(rim.x, 0, rim.z)
-    } else if (walker.kind === 'roster' && this.walkGrid && walker.random() < TOWN_STROLL) {
+    } else if (walker.kind !== 'visitor' && this.walkGrid && walker.random() < TOWN_STROLL) {
       // A walk along the roads somewhere in town, so heroes do not all
-      // crowd the square (2026-12-12).
+      // crowd the square (2026-12-12): of a few cells, the emptiest (2026-12-18).
       const cells = [...this.walkGrid]
-      const [x, z] = cells[Math.floor(walker.random() * cells.length)]!.split(',').map(Number) as [number, number]
+      let best: [number, number] | null = null
+      let bestCrowd = Infinity
+      for (let attempt = 0; attempt < ROAD_TRIES; attempt += 1) {
+        const [x, z] = cells[Math.floor(walker.random() * cells.length)]!.split(',').map(Number) as [number, number]
+        const crowd = this.crowdAt(x + 0.5, z + 0.5, walker.id)
+        if (crowd < bestCrowd) {
+          best = [x, z]
+          bestCrowd = crowd
+        }
+      }
+      const [x, z] = best!
       walker.target.set(x + 0.2 + walker.random() * 0.6, 0, z + 0.2 + walker.random() * 0.6)
     } else {
       const area = walker.kind === 'visitor' ? YARD_AREA : plazaArea()
@@ -1981,6 +1996,16 @@ export class VillageScene {
       walker.target.set(clear.x, 0, clear.z)
     }
     this.ensureWalkTarget(walker)
+  }
+
+  // How many others stand near a spot.
+  private crowdAt(x: number, z: number, selfId: string): number {
+    let count = 0
+    for (const other of this.walkers.values()) {
+      if (other.id === selfId || !other.root.visible) continue
+      if (Math.hypot(other.root.position.x - x, other.root.position.z - z) < CROWD_RADIUS) count += 1
+    }
+    return count
   }
 
   // Keep stroll / sightseeing targets outside every village obstacle.
@@ -1994,7 +2019,7 @@ export class VillageScene {
     const roll = walker.random()
     if (personality === 'social' && roll < 0.4) {
       const buddies = [...this.walkers.values()].filter(
-        (other) => other.id !== walker.id && other.kind === 'roster' && this.canStroll(other) && other.root.visible,
+        (other) => other.id !== walker.id && other.kind === 'roster' && this.canStroll(other) && other.root.visible && this.crowdAt(other.root.position.x, other.root.position.z, other.id) < 3,
       )
       if (buddies.length > 0) {
         const buddy = buddies[Math.floor(walker.random() * buddies.length)]!
@@ -2034,7 +2059,9 @@ export class VillageScene {
           other.id !== walker.id &&
           other.root.visible &&
           this.canStroll(other) &&
-          (other.kind === 'retiree' || this.childIds.has(other.id)),
+          (other.kind === 'retiree' || this.childIds.has(other.id)) &&
+          // Not into a crowd (2026-12-18).
+          this.crowdAt(other.root.position.x, other.root.position.z, other.id) < 3,
       )
       if (soft.length > 0) {
         const buddy = soft[Math.floor(walker.random() * soft.length)]!
@@ -2050,7 +2077,7 @@ export class VillageScene {
       walker.target.set(front.x, 0, front.z)
       return true
     }
-    if (personality === 'hotheaded' && roll < 0.35) {
+    if (personality === 'hotheaded' && roll < 0.2) {
       walker.target.set(
         PARK.x + PLAZA.min + walker.random() * (PLAZA.max - PLAZA.min),
         0,
@@ -2654,7 +2681,12 @@ export class VillageScene {
       if (walker.fidget <= 0) {
         walker.fidget = 0.9 + walker.random() * 0.8
         if (walker.random() < 0.4) {
-          this.pickStrollTarget(walker)
+          // A restless turn near where they are, not a fresh pick: a fresh
+          // pick every second kept hotheads round the square (2026-12-18).
+          const angle = walker.random() * Math.PI * 2
+          const step = 1 + walker.random() * 1.5
+          walker.target.set(walker.root.position.x + Math.cos(angle) * step, 0, walker.root.position.z + Math.sin(angle) * step)
+          this.ensureWalkTarget(walker)
         }
       }
     }
