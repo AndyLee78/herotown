@@ -15,7 +15,9 @@ import type { BossTests, DungeonFloor, PartyMember } from './types'
 // Holding earns valour; failing costs supplies and spirits.
 
 export type InvasionResult = { at: number; won: boolean; waves: number; lost?: { gold: number; materials?: GameState['materials'] }; fronts?: [boolean, boolean] }
-export type Invasion = { nextAt: number; defenders: string[]; count: number; wins: number; last?: InvasionResult; defendersB?: string[] }
+// `news`: the last result is not read yet; it shows on a card or in the
+// absence report until the player has seen it (2026-12-18).
+export type Invasion = { nextAt: number; defenders: string[]; count: number; wins: number; last?: InvasionResult; defendersB?: string[]; news?: boolean }
 
 export function warned(state: GameState, now: number): boolean {
   return state.invasion != null && now >= state.invasion.nextAt - endgameRules.invasion.warnMs
@@ -133,7 +135,7 @@ export function resolveInvasion(state: GameState, settle: (state: GameState, rep
       ...next,
       vault,
       roster: next.roster.map((hero) => (proud.has(hero.id) ? feel(hero, 'pride', rules.pride) : hero)),
-      invasion: { ...base, wins: invasion.wins + 1, last: { at: invasion.nextAt, won: true, waves: held, ...(fronts ? { fronts } : {}) } },
+      invasion: { ...base, wins: invasion.wins + 1, news: true, last: { at: invasion.nextAt, won: true, waves: held, ...(fronts ? { fronts } : {}) } },
     }
   }
   // The raiders carry off a share of the gold and materials and leave the town shaken.
@@ -148,6 +150,6 @@ export function resolveInvasion(state: GameState, settle: (state: GameState, rep
     materials,
     roster: next.roster.map((hero) => feel(hero, 'anxiety', -rules.dread)),
     vault: half ? { ...(next.vault ?? freshVault()), valor: (next.vault?.valor ?? 0) + Math.floor((rules.valor + rules.valorPer * invasion.count) / 2) } : next.vault,
-    invasion: { ...base, last: { at: invasion.nextAt, won: false, waves: held, lost: { gold, materials: taken }, ...(fronts ? { fronts } : {}) } },
+    invasion: { ...base, news: true, last: { at: invasion.nextAt, won: false, waves: held, lost: { gold, materials: taken }, ...(fronts ? { fronts } : {}) } },
   }
 }

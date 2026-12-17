@@ -632,6 +632,7 @@ export type GameAction =
   | { type: 'declineProposal'; a: string; b: string; now?: number }
   | { type: 'heardExpecting'; heroId: string }
   | { type: 'heardBirths' }
+  | { type: 'heardInvasion' }
   | { type: 'wish'; now: number }
   | { type: 'brew'; potionId: PotionId; now: number }
   | { type: 'trailChoice'; tripId: string; option: string; now: number }
@@ -1080,8 +1081,12 @@ function apply(state: GameState, action: GameAction): GameState {
     return editPreset(state, action.presetId, (preset) => ({ ...preset, tactics: { ...action.tactics } }))
   }
   if (action.type === 'dismissAbsence') {
-    // Trips that came home while away are in the absence report already.
-    return { ...state, absence: null, returns: [] }
+    // Trips that came home while away are in the absence report already,
+    // and so is an invasion fought meanwhile (2026-12-18).
+    return { ...state, absence: null, returns: [], invasion: heardInvasion(state.invasion) }
+  }
+  if (action.type === 'heardInvasion') {
+    return { ...state, invasion: heardInvasion(state.invasion) }
   }
   if (action.type === 'dismissReturn') {
     return { ...state, returns: action.tripId ? (state.returns ?? []).filter((id) => id !== action.tripId) : [] }
@@ -4249,7 +4254,16 @@ function readInvasion(value: unknown): Invasion | null {
     count: numberOr(record.count, 0),
     wins: numberOr(record.wins, 0),
     ...(record.last && typeof record.last.at === 'number' ? { last: record.last } : {}),
+    // The south gate's parties were dropped on load before (2026-12-18).
+    ...(Array.isArray(record.defendersB) ? { defendersB: record.defendersB.filter((id): id is string => typeof id === 'string').slice(0, endgameRules.invasion.maxDefenders) } : {}),
+    ...(record.news === true ? { news: true } : {}),
   }
+}
+
+function heardInvasion(invasion: Invasion | null): Invasion | null {
+  if (!invasion?.news) return invasion
+  const { news: _news, ...rest } = invasion
+  return rest
 }
 
 function readVault(value: unknown): Vault {

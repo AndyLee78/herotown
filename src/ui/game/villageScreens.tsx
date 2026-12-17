@@ -108,7 +108,7 @@ import { STASH_PAGE, Storage } from './storageScreen'
 import { FitCard, SalvageButton } from './smithFit'
 import { TrinketFitCard } from './magicFit'
 import { josa } from '../josa'
-import { InvasionCard } from './invasion'
+import { InvasionCard, InvasionOutcome } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
 import { Monuments, Prosperity } from './lateTown'
 import { SpecialRewardChips } from './specialDungeons'
@@ -1876,7 +1876,7 @@ export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameStat
       {report.capped ? <p className="muted">{t('absence.capped')}</p> : null}
       <p className="muted">{t('absence.season', { year: report.year, season: t(`season.${report.season}`) })}</p>
       <div className="reward-line">
-        <Res kind="gold" amount={`+${report.goldGained}`} light />
+        <Res kind="gold" amount={report.goldGained < 0 ? `−${-report.goldGained}` : `+${report.goldGained}`} light />
         {(report.wagesPaid ?? 0) > 0 ? <Chip tone="warn">{t('absence.wages', { gold: report.wagesPaid })}</Chip> : null}
       </div>
       {(report.autoRuns ?? 0) > 0 ? <p>{t('absence.auto', { count: report.autoRuns, gold: report.autoGold })}</p> : null}
@@ -1899,6 +1899,12 @@ export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameStat
       {(report.proposals ?? 0) > 0 ? <p>{t('absence.proposals', { count: report.proposals })}</p> : null}
       {(report.births ?? []).length > 0 ? <p>{t('absence.births', { names: (report.births ?? []).join(', ') })}</p> : null}
       {(report.deaths ?? []).length > 0 ? <p>{t('absence.deaths', { names: (report.deaths ?? []).join(', ') })}</p> : null}
+      {/* An invasion fought while away (2026-12-18); closing the report marks it read. */}
+      {save.invasion?.news && save.invasion.last ? <section className={save.invasion.last.won ? 'card column' : 'card column invasion-warning'}>
+        <strong>{t('invasion.newsTitle')}</strong>
+        <span>{t(save.invasion.last.won ? 'invasion.newsWon' : 'invasion.newsLost')}</span>
+        <InvasionOutcome save={save} />
+      </section> : null}
       {hasIncidents ? <section className="card column">
         <strong>{t('incidents.absence.title')}</strong>
         {incidents?.pending ? <span>{t('incidents.absence.pending', { event: t(`incidents.events.${incidents.pending}.title`) })}</span> : null}
@@ -1906,7 +1912,7 @@ export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameStat
       </section> : null}
       {/* What the haul could go to (Docs/onboarding.md). */}
       {onGo ? <MissedChance save={save} now={gameNow()} onGo={onGo} /> : null}
-      {!hasIncidents && report.completed.length === 0 && report.visitors.length === 0 && crafted.length === 0 && (report.aged ?? []).length === 0 && (report.proposals ?? 0) === 0 && (report.births ?? []).length === 0 && (report.deaths ?? []).length === 0 && !report.autoRuns && !report.autoDetails?.gear.length && !report.autoDetails?.injured.length ? <p className="muted">{t('absence.quiet')}</p> : null}
+      {!hasIncidents && !save.invasion?.news && report.completed.length === 0 && report.visitors.length === 0 && crafted.length === 0 && (report.aged ?? []).length === 0 && (report.proposals ?? 0) === 0 && (report.births ?? []).length === 0 && (report.deaths ?? []).length === 0 && !report.autoRuns && !report.autoDetails?.gear.length && !report.autoDetails?.injured.length ? <p className="muted">{t('absence.quiet')}</p> : null}
       <div className="actions">
         {report.adClaimed ? null : (
           <button type="button" className="btn ad" disabled={busy} onClick={onWatch}>

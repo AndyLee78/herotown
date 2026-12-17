@@ -72,6 +72,7 @@ import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
+import { InvasionNews } from './game/invasion'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
 import { buildingMarks, finishedWork } from './game/marks'
 import { constructionName, PlacementPanel, usePlacement } from './game/placement'
@@ -817,6 +818,8 @@ export function App() {
       </div>
       {/* What to do on the left, news and quick actions on the right (2026-12-02). */}
       <div className="corner-cards right">
+        {/* First, so a phone that shows one card here shows this one (2026-12-18). */}
+        {save.absence == null ? <InvasionNews save={save} onAction={apply} onOpen={() => open('town')} /> : null}
         {isOpen(save, 'chapter') ? <ChapterCard save={save} onPick={(choice) => { play('open'); apply({ type: 'closeChapter', choice, now: gameNow() }) }} /> : null}
         {save.buildings.guild > 0 ? <ContractsCard save={save} onOpen={() => open('guild')} /> : null}
         {isOpen(save, 'festival') ? <FestivalCard save={save} onOpen={() => open('festival')} /> : null}

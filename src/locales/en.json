@@ -102,7 +102,7 @@
     "killed": "Defeated this week",
     "onReturn": "This expedition’s damage counts when the party returns. Heroes who fall in the raid come home critical, not dead."
   },
-  "invasion": {
+  "invasion": {"newsTitle": "Invasion result", "newsWon": "The raiders were beaten back and the town is safe!", "newsLost": "The raiders broke through and plundered the town.", "newsOpen": "Open defence", "newsOk": "OK", 
     "leaderTest": "The raiders' leader will test you with: {{tests}}. Set prepared parties on the walls.",
     "twoFronts": "The raiders split over two gates. Each needs its own defenders.",
     "east": "East gate · ",

@@ -15,7 +15,6 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
   const selected = invasion.defenders.filter((id) => save.presets.some((preset) => preset.id === id))
   const south = (invasion.defendersB ?? []).filter((id) => save.presets.some((preset) => preset.id === id))
   const split = twoFronts(invasion)
-  const last = invasion.last
   return <section className={warning ? 'card column invasion-warning' : 'card column'}>
     <strong>{t('invasion.title')}</strong>
     <div className="chips">
@@ -53,19 +52,46 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       </div>
       {south.length === 0 ? <span className="muted">{t('invasion.southFallback')}</span> : null}
     </> : null}
-    {last ? <div className="column">
-      <div className="chips">
-        <Chip tone={last.won ? 'good' : 'bad'}>{t(last.won ? 'invasion.won' : 'invasion.lost', { waves: last.waves, total: rules.waves.length })}</Chip>
-        {last.fronts ? <Chip>{t('invasion.fronts', { east: t(last.fronts[0] ? 'invasion.held' : 'invasion.broken'), south: t(last.fronts[1] ? 'invasion.held' : 'invasion.broken') })}</Chip> : null}
-        {last.won ? <VaultAmount kind="valor" amount={`+${rules.valor + rules.valorPer * Math.max(0, invasion.count - 1)}`} /> : null}
-      </div>
-      {last.lost ? <div className="chips">
-        <Res kind="gold" amount={`−${last.lost.gold}`} light />
-        {last.lost.materials ? MARKET_MATERIALS.map((kind) => {
-          const amount = last.lost?.materials?.[kind] ?? 0
-          return amount > 0 ? <Res key={kind} kind={kind} amount={`−${amount}`} light /> : null
-        }) : <span>{t('invasion.materialLoss', { percent: rules.loss * 100 })}</span>}
-      </div> : null}
-    </div> : null}
+    <InvasionOutcome save={save} />
   </section>
+}
+
+// The last invasion: held or not, how many waves, what it won or cost.
+export function InvasionOutcome({ save }: { save: GameState }) {
+  const { t } = useTranslation()
+  const invasion = save.invasion
+  const last = invasion?.last
+  if (!invasion || !last) return null
+  const rules = endgameRules.invasion
+  return <div className="column">
+    <div className="chips">
+      <Chip tone={last.won ? 'good' : 'bad'}>{t(last.won ? 'invasion.won' : 'invasion.lost', { waves: last.waves, total: rules.waves.length })}</Chip>
+      {last.fronts ? <Chip>{t('invasion.fronts', { east: t(last.fronts[0] ? 'invasion.held' : 'invasion.broken'), south: t(last.fronts[1] ? 'invasion.held' : 'invasion.broken') })}</Chip> : null}
+      {last.won ? <VaultAmount kind="valor" amount={`+${rules.valor + rules.valorPer * Math.max(0, invasion.count - 1)}`} /> : null}
+    </div>
+    {last.lost ? <div className="chips">
+      <Res kind="gold" amount={`−${last.lost.gold}`} light />
+      {last.lost.materials ? MARKET_MATERIALS.map((kind) => {
+        const amount = last.lost?.materials?.[kind] ?? 0
+        return amount > 0 ? <Res key={kind} kind={kind} amount={`−${amount}`} light /> : null
+      }) : <span>{t('invasion.materialLoss', { percent: rules.loss * 100 })}</span>}
+    </div> : null}
+  </div>
+}
+
+// A defence fought while the player was here: told on a card at the side
+// until read (2026-12-18). One fought while away is in the absence report.
+export function InvasionNews({ save, onAction, onOpen }: { save: GameState; onAction: (action: GameAction) => void; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const last = save.invasion?.last
+  if (!save.invasion?.news || !last) return null
+  return <aside className={last.won ? 'proposal invasion-news' : 'proposal invasion-news lost'}>
+    <strong>{t('invasion.newsTitle')}</strong>
+    <p>{t(last.won ? 'invasion.newsWon' : 'invasion.newsLost')}</p>
+    <InvasionOutcome save={save} />
+    <div className="actions">
+      <button type="button" className="btn small" onClick={() => { onAction({ type: 'heardInvasion' }); onOpen() }}>{t('invasion.newsOpen')}</button>
+      <button type="button" className="btn primary small" onClick={() => onAction({ type: 'heardInvasion' })}>{t('invasion.newsOk')}</button>
+    </div>
+  </aside>
 }

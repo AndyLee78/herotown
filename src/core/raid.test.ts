@@ -175,6 +175,20 @@ describe('review 1650b75 fixes', () => {
     expect(reduce(state, { type: 'defend', presetIds: ['p1'], front: 'b' }).invasion).toMatchObject({ defenders: [], defendersB: ['p1'] })
   })
 
+  // A result stays unread until a card or the absence report has shown it (2026-12-18).
+  it('marks a new invasion result unread until it is heard or the absence report closes', () => {
+    const base = town(9)
+    const state = { ...base, invasion: { nextAt: monday, defenders: [], defendersB: ['p2'], count: 1, wins: 0 } }
+    const after = resolveInvasion(state, (current) => current)
+    expect(after.invasion?.news).toBe(true)
+    const saved = migrate(JSON.parse(JSON.stringify(after)), monday)
+    expect(saved.invasion?.news).toBe(true)
+    expect(saved.invasion?.defendersB).toEqual(['p2'])
+    expect(reduce(after, { type: 'heardInvasion' }).invasion?.news).toBeUndefined()
+    expect(reduce({ ...after, absence: null }, { type: 'dismissAbsence' }).invasion?.news).toBeUndefined()
+    expect(reduce(after, { type: 'heardInvasion' }).invasion?.last).toEqual(after.invasion?.last)
+  })
+
   it('lets a party home just before an invasion defend', () => {
     // Invasions ask for about Lv36 now (2026-12-01).
     const base = town(9)
