@@ -4570,6 +4570,8 @@
       "power": "戦闘力順",
       "fatigue": "疲労の少ない順",
       "morale": "士気の高い順",
+      "old": "年上順",
+      "young": "年下順",
       "name": "名前順"
     },
     "fatigue": "疲労 {{value}}",

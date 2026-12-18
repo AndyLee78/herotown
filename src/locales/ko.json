@@ -3947,6 +3947,8 @@
       "power": "전투력순",
       "fatigue": "피로 적은 순",
       "morale": "사기 높은 순",
+      "old": "나이 많은 순",
+      "young": "나이 적은 순",
       "name": "이름순"
     },
     "fatigue": "피로 {{value}}",

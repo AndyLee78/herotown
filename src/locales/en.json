@@ -3947,6 +3947,8 @@
       "power": "Power",
       "fatigue": "Least tired",
       "morale": "Best spirits",
+      "old": "Oldest",
+      "young": "Youngest",
       "name": "Name"
     },
     "fatigue": "Fatigue {{value}}",

@@ -406,9 +406,10 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
 
 // The roster's own filter and order (2026-11-30), as in the party editor.
 type RosterRole = 'all' | 'tank' | 'dps' | 'healer' | 'support'
-type RosterSort = 'level' | 'power' | 'fatigue' | 'morale' | 'name'
+type RosterSort = 'level' | 'power' | 'fatigue' | 'morale' | 'name' | 'old' | 'young'
 const ROSTER_ROLES: RosterRole[] = ['all', 'tank', 'dps', 'healer', 'support']
-const ROSTER_SORTS: RosterSort[] = ['level', 'power', 'fatigue', 'morale', 'name']
+// Age both ways (2026-12-18).
+const ROSTER_SORTS: RosterSort[] = ['level', 'power', 'fatigue', 'morale', 'old', 'young', 'name']
 
 function rosterRoleCounts(heroes: Hero[]): Record<RosterRole, number> {
   const counts: Record<RosterRole, number> = { all: heroes.length, tank: 0, dps: 0, healer: 0, support: 0 }
@@ -424,6 +425,8 @@ function sortRoster(heroes: Hero[], sort: RosterSort): Hero[] {
       case 'fatigue': return hero.fatigue
       case 'morale': return -moraleOf(hero)
       case 'name': return hero.name
+      case 'old': return -hero.age
+      case 'young': return hero.age
       default: return -hero.level
     }
   }
