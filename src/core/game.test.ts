@@ -775,6 +775,13 @@ describe('economy fixes', () => {
     expect(loaded.aging).toEqual({ ms: familyRules.ageEveryMs / 2, turns: 1 })
     expect(ages(played(loaded, familyRules.ageEveryMs / 2))).toEqual([51, 8])
     expect(ages(played(prepared, familyRules.ageEveryMs * familyRules.childAgeTurns))).toEqual([53, 8 + familyRules.childYearsPerYear])
+    // Open but hidden (another window over it): minute ticks still age
+    // people; a gap longer than openGapMs (a phone asleep) does not (2026-12-19).
+    let hidden = prepared
+    for (let left = familyRules.ageEveryMs; left > 0; left -= 60_000) hidden = reduce(hidden, { type: 'catchUp', now: hidden.lastTickAt + 60_000, open: true })
+    expect(ages(hidden)).toEqual([50, 8])
+    const asleep = reduce(prepared, { type: 'catchUp', now: prepared.lastTickAt + timeRules.openGapMs + 1000, open: true })
+    expect(asleep.aging).toEqual(prepared.aging)
     // A baby grows every turn until five (2026-12-18).
     const baby: GameState = { ...prepared, roster: [prepared.roster[0]!, { ...prepared.roster[1]!, ...withAge(prepared.roster[1]!, 0) }] }
     expect(ages(played(baby, familyRules.ageEveryMs))[1]).toBe(3)

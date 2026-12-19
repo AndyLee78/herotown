@@ -317,7 +317,7 @@ export function App() {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
     }, timeRules.tickMs)
     return () => window.clearInterval(timer)
   }, [])
@@ -337,7 +337,7 @@ export function App() {
     }
     const due = Math.max(Math.min(...dueTimes), save.lastTickAt + 1)
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
     }, Math.max(250, due - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save])
@@ -349,7 +349,7 @@ export function App() {
       return
     }
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing() }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
     }, Math.max(250, next - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save?.expeditions])

@@ -563,7 +563,8 @@ export type GameAction =
   | { type: 'dismissCasualties' }
   | { type: 'dismissReturn'; tripId?: string }
   // live: the game is open and in view, so the guild's auto runs wait (2026-12-08).
-  | { type: 'catchUp'; now: number; live?: boolean }
+  // open: the game is running, seen or not (2026-12-19).
+  | { type: 'catchUp'; now: number; live?: boolean; open?: boolean }
   | { type: 'debugGold' }
   | { type: 'refreshVisitors' }
   | { type: 'innRefresh' }
@@ -1095,7 +1096,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, casualties: [] }
   }
   if (action.type === 'catchUp') {
-    return advance(state, action.now, action.live === true)
+    return advance(state, action.now, action.live === true, action.open === true)
   }
   if (action.type === 'debugGold') {
     return { ...state, notice: null, gold: state.gold + progression.debugGold }
@@ -1400,7 +1401,7 @@ function apply(state: GameState, action: GameAction): GameState {
   return freshState(state.seed, action.now)
 }
 
-function advance(state: GameState, now: number, live = false): GameState {
+function advance(state: GameState, now: number, live = false, open = false): GameState {
   const rawElapsed = Math.max(0, now - state.lastTickAt)
   if (rawElapsed === 0) {
     return state
@@ -1408,6 +1409,9 @@ function advance(state: GameState, now: number, live = false): GameState {
   // Auto runs are for time away: while the player is at the game they wait.
   // A long gap between live ticks (a sleeping computer) still counts as away.
   const autoPaused = live && rawElapsed < timeRules.reportAfterMs
+  // People age while the game runs, even when it is out of sight, as
+  // long as its ticks keep coming; a long gap is time away (2026-12-19).
+  const ageing = autoPaused || (open && rawElapsed <= timeRules.openGapMs)
   const capped = rawElapsed > timeRules.maxOfflineMs
   const elapsed = Math.min(rawElapsed, timeRules.maxOfflineMs)
   const effectiveNow = state.lastTickAt + elapsed
@@ -1485,8 +1489,8 @@ function advance(state: GameState, now: number, live = false): GameState {
     for (let at = from - before.intoSeasonMs + (Math.floor(before.intoSeasonMs / hour) + 1) * hour; at <= until; at += hour) {
       next = familyHour(next, at, family, autoPaused)
     }
-    // People grow older only while the player is at the game (2026-12-12).
-    if (autoPaused) next = liveOn(next, piece, until, family)
+    // People grow older only while the game is open (2026-12-12, 2026-12-19).
+    if (ageing) next = liveOn(next, piece, until, family)
     // Widow and unbond at the moment someone left, not when the catch-up ends.
     next = tidyFamily({ ...next, lastTickAt: until }, until)
     // Village incidents start once their step of the chain opens (Docs/unlock.md).

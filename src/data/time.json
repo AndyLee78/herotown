@@ -3,6 +3,8 @@
   "tickMs": 15000,
   "maxOfflineMs": 43200000,
   "reportAfterMs": 3600000,
+  "_openGapComment": "While the game is open but hidden (another window over it, another tab), ticks still come, about once a minute. A gap up to openGapMs between such ticks counts toward ageing; a longer one (a phone asleep, a closed lid) does not (2026-12-19).",
+  "openGapMs": 300000,
   "startYear": 1,
   "seasons": ["spring", "summer", "autumn", "winter"]
 }
