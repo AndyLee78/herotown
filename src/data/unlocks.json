@@ -29,7 +29,7 @@
     { "id": "festival", "act": 4, "after": ["tavern"], "needs": {}, "try": { "actions": ["festival"] }, "screen": "festival", "gold": 30 },
     { "id": "decor", "act": 4, "after": ["arrange"], "needs": {}, "try": { "actions": ["placeDecor"] }, "screen": "place", "gold": 30 },
     { "id": "magic", "act": 4, "after": ["morale"], "needs": { "building": "magic" }, "try": { "actions": ["enchant"] }, "screen": "magic", "gold": 60 },
-    { "id": "school", "act": 4, "after": ["morale"], "needs": { "building": "school", "pupil": true }, "try": { "actions": ["enroll"] }, "screen": "school", "gold": 50 },
+    { "id": "school", "act": 4, "after": ["morale"], "needs": { "building": "school", "pupil": true }, "try": { "actions": ["enroll", "enrollAll"] }, "screen": "school", "gold": 50 },
     { "id": "family", "act": 4, "after": ["morale"], "needs": { "couple": true }, "try": { "check": "married" }, "screen": "roster", "gold": 40 },
 
     { "id": "legends", "act": 5, "after": ["family"], "needs": { "building": "legends", "legend": true }, "try": { "actions": ["enshrine"] }, "screen": "legends", "gold": 50 },

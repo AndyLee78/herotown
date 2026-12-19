@@ -32,6 +32,14 @@ describe('building icons', () => {
     expect(finishedWork(state, state, now)).toEqual([])
   })
 
+  it('marks the school when a special lesson ends, not when a child gives it up', () => {
+    const kid = createHero({ id: 'kid', name: 'kid', gender: 'male', classId: 'warrior', age: 6, potentials: { str: 12, agi: 12, vit: 12, int: 12, wil: 12, wis: 12 }, potential: 50 })
+    const before = town({ roster: [{ ...kid, school: { seasons: 0, special: { stat: 'str', left: 1000, gain: 1, paid: 300 } } }] })
+    const taught = { ...before, roster: [{ ...kid, potentials: { ...kid.potentials, str: 13 }, school: { seasons: 0 } }] }
+    expect(finishedWork(before, taught, now)).toEqual(['school'])
+    expect(finishedWork(before, { ...before, roster: [kid] }, now)).toEqual([])
+  })
+
   it('shows done work only on built buildings, and wishes over the fountain', () => {
     const state = town()
     const marks = buildingMarks(state, now + 24 * 3_600_000, ['alchemy', 'school'])

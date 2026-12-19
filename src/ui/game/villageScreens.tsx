@@ -70,7 +70,8 @@ import { potionsOwned,
   retireeBonus,
   pupils,
   schoolRules,
-  schoolSeats,
+  specialLesson,
+  timeForSpecial,
   seasonKey,
   shrineMorale,
   shrineSlots,
@@ -523,38 +524,48 @@ export function Town({
 
 export function School({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
-  const [editing, setEditing] = useState<string | null>(null)
+  // One form at a time: a child's career or their special lesson.
+  const [editing, setEditing] = useState<{ id: string; form: 'career' | 'special' } | null>(null)
   const level = save.buildings.school
   const children = save.roster.filter((hero) => isChild(hero) && hero.age >= schoolRules.minAge && hero.condition !== 'dead')
   const students = pupils(save)
   const available = children.filter((hero) => !hero.school)
-  const full = students.length >= schoolSeats(save)
+  const lessonHours = schoolRules.special.durationMs / 3_600_000
   return (
     <>
       <div className="banner">
-        <Chip>{t('school.seats', { used: students.length, total: schoolSeats(save) })}</Chip>
         <span>{t('school.tuition', { hours: familyRules.ageEveryMs / 3_600_000 })}</span>
         <Res kind="gold" amount={tuition(save)} />
       </div>
       {level === 0 ? <p className="muted">{t('result.noSchool')}</p> : null}
       <table className="school-effects">
-        <thead><tr><th scope="col">{t('school.level')}</th><th scope="col">{t('school.potential')}</th><th scope="col">{t('school.focusGain')}</th></tr></thead>
+        <thead><tr><th scope="col">{t('school.level')}</th><th scope="col">{t('school.potential')}</th><th scope="col">{t('school.specialGain')}</th></tr></thead>
         <tbody>{schoolRules.potentialPerSeason.map((gain, index) => (
           <tr key={index} aria-current={level === index + 1 ? 'true' : undefined}>
             <th scope="row">{t('ui.level', { level: index + 1 })}</th>
-            <td>+{gain}</td><td>+{schoolRules.focusPerSeason[index]}</td>
+            <td>+{gain}</td><td>+{schoolRules.special.gain[index]}</td>
           </tr>
         ))}</tbody>
       </table>
+      <p className="muted">{t('school.specialHint', { hours: lessonHours })}</p>
       <p className="muted">{t('school.careerHint', { count: schoolRules.careerSeasons })}</p>
       {([['school.students', students], ['school.eligible', available]] as const).map(([title, kids]) => (
         <section key={title}>
           <h3 className="section-title">{t(title, { age: schoolRules.minAge })}</h3>
           {kids.length === 0 ? <p className="muted">{t('school.empty')}</p> : null}
+          {kids === available && kids.length > 1 && level > 0 ? (
+            <button type="button" className="btn primary small" style={{ marginBottom: 10 }} onClick={() => {
+              onAction({ type: 'enrollAll' })
+              setEditing(null)
+            }}>{t('school.enrollAll', { count: kids.length })}</button>
+          ) : null}
           <div className="column">{kids.map((hero) => {
             const seasons = hero.school?.seasons ?? 0
-            const remaining = schoolRules.careerSeasons - seasons
-            const canEdit = level > 0 && (hero.school != null || !full)
+            // Lessons count toward a career only once one is chosen.
+            const remaining = hero.school?.career ? schoolRules.careerSeasons - seasons : 0
+            const special = hero.school?.special
+            const late = hero.school != null && !special && !timeForSpecial(save, hero)
+            const form = editing?.id === hero.id && level > 0 ? editing.form : null
             return (
               <article key={hero.id} className="card">
                 <div className="card-top">
@@ -569,18 +580,28 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
                     {hero.school ? <SchoolInfo hero={hero} /> : null}
                   </div>
                 </div>
-                {hero.school && remaining > 0 ? <p className="muted">{t('school.remaining', { count: remaining })}</p> : null}
+                {remaining > 0 ? <p className="muted">{t('school.remaining', { count: remaining })}</p> : null}
+                {special ? <div className="column">
+                  <div className="chips"><Chip tone="info">{t('school.specialNow', { stat: t(`stat.${special.stat}`), gain: special.gain, time: waitLabel(special.left) })}</Chip></div>
+                  <Bar value={schoolRules.special.durationMs - special.left} max={schoolRules.special.durationMs} />
+                </div> : null}
+                {late ? <p className="muted">{t('school.specialLate', { hours: lessonHours })}</p> : null}
                 <div className="row">
-                  <button type="button" className="btn small" disabled={!canEdit} onClick={() => setEditing(hero.id)}>
+                  <button type="button" className="btn small" disabled={level === 0} onClick={() => setEditing({ id: hero.id, form: 'career' })}>
                     {t(hero.school ? 'school.edit' : 'school.enroll')}
                   </button>
+                  {hero.school && !special ? <button type="button" className="btn small" disabled={level === 0 || late} onClick={() => setEditing({ id: hero.id, form: 'special' })}>{t('school.special')}</button> : null}
                   {hero.school ? <button type="button" className="btn small" onClick={() => {
                     onAction({ type: 'unenroll', heroId: hero.id })
                     setEditing(null)
                   }}>{t('school.leave')}</button> : null}
                 </div>
-                {editing === hero.id && canEdit ? <SchoolPlan key={hero.id} hero={hero} onCancel={() => setEditing(null)} onSave={(focus, career) => {
-                  onAction({ type: 'enroll', heroId: hero.id, focus, career })
+                {form === 'career' ? <CareerForm key={hero.id} hero={hero} onCancel={() => setEditing(null)} onSave={(career) => {
+                  onAction({ type: 'enroll', heroId: hero.id, career })
+                  setEditing(null)
+                }} /> : null}
+                {form === 'special' && hero.school && !special && !late ? <SpecialForm key={hero.id} save={save} hero={hero} onCancel={() => setEditing(null)} onStart={(stat) => {
+                  onAction({ type: 'specialLesson', heroId: hero.id, stat })
                   setEditing(null)
                 }} /> : null}
               </article>
@@ -592,28 +613,43 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
   )
 }
 
-function SchoolPlan({ hero, onSave, onCancel }: { hero: Hero; onSave: (focus: StatKey | null, career: ClassId | null) => void; onCancel: () => void }) {
+function CareerForm({ hero, onSave, onCancel }: { hero: Hero; onSave: (career: ClassId | null) => void; onCancel: () => void }) {
   const { t } = useTranslation()
-  const [focus, setFocus] = useState<StatKey | ''>(hero.school?.focus ?? '')
   const [career, setCareer] = useState<ClassId | ''>(hero.school?.career ?? '')
   return (
     <div className="column">
-      <label className="field">{t('school.focus')}
-        <select value={focus} onChange={(event) => setFocus(event.target.value as StatKey | '')}>
-          <option value="">{t('school.noFocus')}</option>
-          {STAT_KEYS.map((stat) => <option key={stat} value={stat}>{t(`stat.${stat}`)}</option>)}
-        </select>
-      </label>
       <label className="field">{t('school.career')}
         <select value={career} onChange={(event) => setCareer(event.target.value as ClassId | '')}>
-          <option value="">{t('school.noCareer')}</option>
-          {classList.filter((klass) => !klass.bloodline && (!klass.femaleOnly || hero.gender === 'female')).map(({ id }) => <option key={id} value={id}>{t(`class.${id}`)}</option>)}
+          <option value="">{t('school.noCareer', { name: t(`class.${hero.classId}`) })}</option>
+          {classList.filter((klass) => !klass.bloodline && (!klass.femaleOnly || hero.gender === 'female') && (klass.id !== hero.classId || klass.id === career)).map(({ id }) => <option key={id} value={id}>{t(`class.${id}`)}</option>)}
         </select>
       </label>
       <div className="row">
-        <button type="button" className="btn primary small" onClick={() => onSave(focus || null, career || null)}>{t('school.save')}</button>
+        <button type="button" className="btn primary small" onClick={() => onSave(career || null)}>{t(hero.school ? 'school.save' : 'school.enroll')}</button>
         <button type="button" className="btn small" onClick={onCancel}>{t('ui.cancel')}</button>
       </div>
+    </div>
+  )
+}
+
+// A special lesson: pick a stat, pay, and it rises when the time is up (2026-12-20).
+function SpecialForm({ save, hero, onStart, onCancel }: { save: GameState; hero: Hero; onStart: (stat: StatKey) => void; onCancel: () => void }) {
+  const { t } = useTranslation()
+  const [stat, setStat] = useState<StatKey>('str')
+  const { gold, gain } = specialLesson(save)
+  return (
+    <div className="column">
+      <label className="field">{t('school.specialStat')}
+        <select value={stat} onChange={(event) => setStat(event.target.value as StatKey)}>
+          {STAT_KEYS.map((key) => <option key={key} value={key}>{t(`stat.${key}`)} {hero.potentials[key]} → {hero.potentials[key] + gain}</option>)}
+        </select>
+      </label>
+      <p className="muted">{t('school.specialBase')}</p>
+      <div className="row">
+        <button type="button" className="btn primary small" disabled={save.gold < gold} onClick={() => onStart(stat)}>{t('school.specialStart')} <Res kind="gold" amount={gold} /></button>
+        <button type="button" className="btn small" onClick={onCancel}>{t('ui.cancel')}</button>
+      </div>
+      {save.gold < gold ? <p className="muted">{t('result.poor')}</p> : null}
     </div>
   )
 }

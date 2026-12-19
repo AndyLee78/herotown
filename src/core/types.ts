@@ -411,7 +411,7 @@ export type Hero = TitleHistory & {
   interviewed?: number
   prodigy?: boolean
   // A child at school (Docs/school.md).
-  school?: { focus?: StatKey; career?: ClassId; seasons: number; carry: number }
+  school?: { career?: ClassId; seasons: number; special?: { stat: StatKey; left: number; gain: number; paid: number } }
   // Missing on heroes from before personalities: personalityOf derives one from the id.
   personality?: PersonalityId
   // An inborn gift (Docs/identity.md 5a); most heroes have none.

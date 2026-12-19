@@ -63,8 +63,7 @@ export function SchoolInfo({ hero }: { hero: Hero }) {
   const { t } = useTranslation()
   const plan = hero.school
   return <span className="muted">{plan ? t('school.plan', {
-    focus: plan.focus ? t(`stat.${plan.focus}`) : t('school.noFocus'),
-    career: plan.career ? t(`class.${plan.career}`) : t('school.noCareer'),
+    career: plan.career ? t(`class.${plan.career}`) : t('school.noCareer', { name: t(`class.${hero.classId}`) }),
   }) : t('school.notEnrolled')}</span>
 }
 

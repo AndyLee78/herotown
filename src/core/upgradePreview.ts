@@ -47,7 +47,7 @@ function facts(id: BuildingId, level: number): Record<string, number> {
     case 'training':
       return { drills: level, drillTime: minutes(at(trainingRules.sessionMs, level)) }
     case 'school':
-      return { seats: level * schoolRules.seatsPerLevel, lesson: at(schoolRules.potentialPerSeason, level) }
+      return { special: at(schoolRules.special.gain, level), lesson: at(schoolRules.potentialPerSeason, level) }
     case 'market':
       return { sell: pct(at(marketRules.sellRatio, level)) }
     case 'tavern':

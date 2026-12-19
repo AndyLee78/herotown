@@ -16,7 +16,7 @@ import { aidBlock, guildXp, payAid, applyAid } from './guildAid'
 import { deliver, ensureBoard, expeditionSlotsFor, guildLevel, progressClear, readBoard, type GuildBoard } from './guild'
 import { cheer, driftMorale, lowMorale, moraleOf, mourn } from './morale'
 import { arrive, interview, type Interviews } from './scouting'
-import { enroll, graduate, teachSeason, unenroll } from './school'
+import { enroll, enrollAll, graduate, runSpecials, startSpecial, teachSeason, unenroll } from './school'
 import { afterTrip, benchAtDeparture, feel } from './personality'
 import { festivalScale, gather, gatherLeft, spendCheer, withCheer, type Cheer, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
@@ -286,7 +286,8 @@ export type GameNotice =
   | 'interviewed'
   | 'noSchool'
   | 'tooYoung'
-  | 'schoolFull'
+  | 'specialBusy'
+  | 'specialLate'
   | 'career'
   | 'noMarket'
   | 'noMaterial'
@@ -611,7 +612,9 @@ export type GameAction =
   | { type: 'automation'; care?: boolean; drill?: boolean }
   | { type: 'potionTarget'; potionId: PotionId; count: number }
   | { type: 'interview'; id: string }
-  | { type: 'enroll'; heroId: string; focus: StatKey | null; career: ClassId | null }
+  | { type: 'enroll'; heroId: string; career: ClassId | null }
+  | { type: 'enrollAll' }
+  | { type: 'specialLesson'; heroId: string; stat: StatKey }
   | { type: 'unenroll'; heroId: string }
   | { type: 'trade'; material: MaterialName; amount: number }
   | { type: 'sellGear'; gearId: string }
@@ -1232,7 +1235,13 @@ function apply(state: GameState, action: GameAction): GameState {
     return specialOrder(state, action.item)
   }
   if (action.type === 'enroll') {
-    return enroll(state, action.heroId, action.focus, action.career)
+    return enroll(state, action.heroId, action.career)
+  }
+  if (action.type === 'enrollAll') {
+    return enrollAll(state)
+  }
+  if (action.type === 'specialLesson') {
+    return startSpecial(state, action.heroId, action.stat)
   }
   if (action.type === 'unenroll') {
     return unenroll(state, action.heroId)
@@ -1839,7 +1848,8 @@ function moveCalendar(state: GameState, elapsed: number, wages: { paid: number }
 // grow a year older, pupils get a lesson, and the old may pass away; every
 // childAgeTurns-th time the children grow too (2026-12-12).
 export function liveOn(state: GameState, played: number, now: number, events: FamilyEvents): GameState {
-  let next: GameState = { ...state, aging: { ...state.aging, ms: state.aging.ms + played } }
+  // Special lessons end before a birthday that falls in the same stretch.
+  let next: GameState = runSpecials({ ...state, aging: { ...state.aging, ms: state.aging.ms + played } }, played)
   while (next.aging.ms >= familyRules.ageEveryMs) {
     next = { ...next, aging: { ms: next.aging.ms - familyRules.ageEveryMs, turns: next.aging.turns + 1 } }
     next = teachSeason(growOlder(next))

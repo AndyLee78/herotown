@@ -30,6 +30,13 @@ export function finishedWork(before: GameState, after: GameState, now: number): 
   if (ended(before.magic, after.magic, now)) done.push('magic')
   const drilling = new Set(after.drills.map((drill) => `${drill.heroId}:${drill.finishAt}`))
   if (before.drills.some((drill) => drill.finishAt <= now && !drilling.has(`${drill.heroId}:${drill.finishAt}`))) done.push('training')
+  // A special lesson that ended raised its stat; one given up did not (2026-12-20).
+  const taught = before.roster.some((hero) => {
+    const special = hero.school?.special
+    const now = special && after.roster.find((other) => other.id === hero.id)
+    return !!now && !now.school?.special && now.potentials[special.stat] > hero.potentials[special.stat]
+  })
+  if (taught) done.push('school')
   return [...new Set(done)]
 }
 

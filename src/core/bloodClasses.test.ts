@@ -60,7 +60,7 @@ describe('bloodline classes', () => {
     const base = freshState(1, 0)
     const child = person('kid', 'male', 'warrior', { age: 8 })
     const state = { ...base, roster: [child], buildings: { ...base.buildings, school: 1 }, gold: 9999 }
-    expect(reduce(state, { type: 'enroll', heroId: 'kid', focus: null, career: 'guardian' } as never).notice).toBe('career')
+    expect(reduce(state, { type: 'enroll', heroId: 'kid', career: 'guardian' } as never).notice).toBe('career')
   })
 
   it('show in the matchmaking forecast', () => {

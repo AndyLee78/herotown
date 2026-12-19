@@ -21,6 +21,7 @@ const BY_ACTION: Record<string, FeatureId> = {
   enchant: 'magic',
   drill: 'training',
   enroll: 'school',
+  enrollAll: 'school',
   trade: 'market',
   sellGear: 'market',
   sellPotion: 'market',

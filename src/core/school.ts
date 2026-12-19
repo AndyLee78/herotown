@@ -1,28 +1,48 @@
 import { classById, retirementRules, schoolRules } from './data'
+import { playUntilGrown } from './family'
 import { POTENTIAL_MAX } from './growth'
 import type { GameState } from './game'
 import { createHero, isChild } from './hero'
-import type { ClassId, Hero, StatKey } from './types'
+import { STAT_KEYS, type ClassId, type Hero, type StatKey } from './types'
 
-// The school (Docs/school.md): children study a stat, grow their potential
-// and may choose a career they take at their coming of age.
+// The school (Docs/school.md): children grow their potential, may choose a
+// career they take at their coming of age, and take special lessons in a stat
+// for gold. There is room for every child old enough (2026-12-20).
 
-export type Schooling = { focus?: StatKey; career?: ClassId; seasons: number; carry: number }
+// A special lesson under way: the play left, what it gives and what was paid.
+export type SpecialLesson = { stat: StatKey; left: number; gain: number; paid: number }
+export type Schooling = { career?: ClassId; seasons: number; special?: SpecialLesson }
 
-export function schoolSeats(state: GameState): number {
-  return state.buildings.school * schoolRules.seatsPerLevel
+function discounted(state: GameState, gold: number): number {
+  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'school')
+  return Math.round(gold * (1 - (kept ? retirementRules.bonus.school : 0)))
 }
 
 export function tuition(state: GameState): number {
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'school')
-  return Math.round(schoolRules.tuition * (1 - (kept ? retirementRules.bonus.school : 0)))
+  return discounted(state, schoolRules.tuition)
+}
+
+// What a special lesson costs and gives at the school's level.
+export function specialLesson(state: GameState): { gold: number; gain: number } {
+  const { gold, gain } = schoolRules.special
+  const level = Math.max(1, Math.min(gain.length, state.buildings.school)) - 1
+  return { gold: discounted(state, gold[level]!), gain: gain[level]! }
+}
+
+// Whether a special lesson would end before the child comes of age.
+export function timeForSpecial(state: GameState, hero: Hero): boolean {
+  return playUntilGrown(state, hero.age) >= schoolRules.special.durationMs
+}
+
+function eligible(hero: Hero): boolean {
+  return isChild(hero) && hero.condition !== 'dead' && hero.age >= schoolRules.minAge
 }
 
 export function pupils(state: GameState): Hero[] {
   return state.roster.filter((hero) => hero.school != null)
 }
 
-export function enroll(state: GameState, heroId: string, focus: StatKey | null, career: ClassId | null): GameState {
+export function enroll(state: GameState, heroId: string, career: ClassId | null): GameState {
   if (state.buildings.school < 1) {
     return { ...state, notice: 'noSchool' }
   }
@@ -37,19 +57,50 @@ export function enroll(state: GameState, heroId: string, focus: StatKey | null, 
   if (career && (classById(career).bloodline || (classById(career).femaleOnly && child.gender !== 'female'))) {
     return { ...state, notice: 'career' }
   }
-  const already = child.school != null
-  if (!already && pupils(state).length >= schoolSeats(state)) {
-    return { ...state, notice: 'schoolFull' }
-  }
-  // Changing the plan keeps the seasons already studied; a new focus starts
-  // its fraction afresh (review 62e7837).
-  const carry = child.school && child.school.focus === (focus ?? undefined) ? child.school.carry : 0
-  const school: Schooling = { seasons: child.school?.seasons ?? 0, carry, ...(focus ? { focus } : {}), ...(career ? { career } : {}) }
+  // Changing the career keeps the lessons already taken.
+  const { career: _old, ...studied } = child.school ?? { seasons: 0 }
+  const school: Schooling = { ...studied, ...(career ? { career } : {}) }
   return { ...state, notice: null, roster: state.roster.map((hero) => (hero.id === heroId ? { ...hero, school } : hero)) }
 }
 
+// Every child old enough starts school, keeping the class they were born to.
+export function enrollAll(state: GameState): GameState {
+  if (state.buildings.school < 1) return { ...state, notice: 'noSchool' }
+  if (!state.roster.some((hero) => eligible(hero) && !hero.school)) return { ...state, notice: 'missing' }
+  return { ...state, notice: null, roster: state.roster.map((hero) => (eligible(hero) && !hero.school ? { ...hero, school: { seasons: 0 } } : hero)) }
+}
+
+// Leaving in the middle of a special lesson gives its gold back.
 export function unenroll(state: GameState, heroId: string): GameState {
-  return { ...state, notice: null, roster: state.roster.map((hero) => (hero.id === heroId && hero.school ? { ...hero, school: undefined } : hero)) }
+  const refund = state.roster.find((hero) => hero.id === heroId)?.school?.special?.paid ?? 0
+  return { ...state, notice: null, gold: state.gold + refund, roster: state.roster.map((hero) => (hero.id === heroId && hero.school ? { ...hero, school: undefined } : hero)) }
+}
+
+export function startSpecial(state: GameState, heroId: string, stat: StatKey): GameState {
+  if (state.buildings.school < 1) return { ...state, notice: 'noSchool' }
+  const child = state.roster.find((hero) => hero.id === heroId)
+  if (!child?.school || !isChild(child) || child.condition === 'dead' || !STAT_KEYS.includes(stat)) return { ...state, notice: 'missing' }
+  if (child.school.special) return { ...state, notice: 'specialBusy' }
+  if (!timeForSpecial(state, child)) return { ...state, notice: 'specialLate' }
+  const { gold, gain } = specialLesson(state)
+  if (state.gold < gold) return { ...state, notice: 'poor' }
+  const school: Schooling = { ...child.school, special: { stat, left: schoolRules.special.durationMs, gain, paid: gold } }
+  return { ...state, notice: null, gold: state.gold - gold, roster: state.roster.map((hero) => (hero.id === heroId ? { ...hero, school } : hero)) }
+}
+
+// Special lessons run on the same play people age by; one that ends raises
+// its stat for good.
+export function runSpecials(state: GameState, played: number): GameState {
+  if (!state.roster.some((hero) => hero.school?.special)) return state
+  const roster = state.roster.map((hero) => {
+    if (!hero.school?.special) return hero
+    const { special, ...rest } = hero.school
+    const left = special.left - played
+    if (left > 0) return { ...hero, school: { ...rest, special: { ...special, left } } }
+    const potentials = { ...hero.potentials, [special.stat]: hero.potentials[special.stat] + special.gain }
+    return createHero({ ...hero, potentials, school: rest })
+  })
+  return { ...state, roster }
 }
 
 // A season of lessons for every pupil whose tuition the village can pay.
@@ -65,17 +116,10 @@ export function teachSeason(state: GameState, only?: Set<string>): GameState {
       return hero
     }
     gold -= fee
-    const school = { ...hero.school, seasons: hero.school.seasons + 1, carry: hero.school.carry }
+    const school = { ...hero.school, seasons: hero.school.seasons + 1 }
     // Up to 130, never below what the child already has.
     const potential = Math.max(hero.potential, Math.min(POTENTIAL_MAX, hero.potential + schoolRules.potentialPerSeason[level]!))
-    const potentials = { ...hero.potentials }
-    if (school.focus) {
-      school.carry += schoolRules.focusPerSeason[level]!
-      const whole = Math.floor(school.carry)
-      potentials[school.focus] += whole
-      school.carry -= whole
-    }
-    return { ...createHero({ ...hero, potential, potentials }), school }
+    return { ...createHero({ ...hero, potential }), school }
   })
   return { ...state, gold, roster }
 }

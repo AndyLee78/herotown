@@ -1,18 +1,12 @@
 {
   "minAge": 5,
-  "seatsPerLevel": 2,
   "tuition": 15,
-  "potentialPerSeason": [
-    1,
-    1.5,
-    2,
-    2.5
-  ],
-  "focusPerSeason": [
-    0.5,
-    0.75,
-    1,
-    1.25
-  ],
+  "potentialPerSeason": [1, 1.5, 2, 2.5],
+  "_specialComment": "A special lesson (2026-12-20): gold for one stat, by school level. Its time runs on the clock people age by, so a child only fits so many before coming of age.",
+  "special": {
+    "durationMs": 14400000,
+    "gold": [300, 600, 900, 1200],
+    "gain": [1, 2, 3, 4]
+  },
   "careerSeasons": 3
 }
