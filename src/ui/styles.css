@@ -3959,3 +3959,9 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 /* A locked card's extra hint, such as the oldest child's age, on a line of its own (2026-12-18). */
 .locked-note { flex-wrap: wrap; }
 .locked-note .locked-hint { flex-basis: 100%; padding-left: 20px; font-weight: normal; }
+/* The invasion card folds to one line: title, time left, arrow (2026-12-20). */
+.invasion-card > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; list-style: none; }
+.invasion-card > summary::-webkit-details-marker { display: none; }
+.invasion-card > summary::after { content: ''; width: 8px; height: 8px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.invasion-card[open] > summary { margin-bottom: 8px; }
+.invasion-card[open] > summary::after { margin-bottom: -4px; transform: rotate(225deg); }

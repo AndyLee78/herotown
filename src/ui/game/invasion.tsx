@@ -15,12 +15,14 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
   const selected = invasion.defenders.filter((id) => save.presets.some((preset) => preset.id === id))
   const south = (invasion.defendersB ?? []).filter((id) => save.presets.some((preset) => preset.id === id))
   const split = twoFronts(invasion)
-  return <section className={warning ? 'card column invasion-warning' : 'card column'}>
-    <strong>{t('invasion.title')}</strong>
-    <div className="chips">
+  // Folded to its title and the time left; the rest took up the town screen (2026-12-20).
+  return <details className={warning ? 'card invasion-card invasion-warning' : 'card invasion-card'}>
+    <summary>
+      <strong>{t('invasion.title')}</strong>
       <Chip tone={warning ? 'bad' : 'info'}>{t('invasion.next', { time: waitLabel(invasion.nextAt - now) })}</Chip>
-      {warning ? <Chip tone="bad">{t('invasion.warning')}</Chip> : null}
-    </div>
+    </summary>
+    <div className="column">
+    {warning ? <div className="chips"><Chip tone="bad">{t('invasion.warning')}</Chip></div> : null}
     {/* Told days ahead, so the village can prepare (Docs/combat-depth.md 5). */}
     <span className="banner warn">{t('invasion.leaderTest', { tests: testThreats(invasionTest(invasion.count)).map((id) => t(`intel.threat.${id}.name`)).join(' · ') })}</span>
     {split ? <span className="banner warn">{t('invasion.twoFronts')}</span> : null}
@@ -53,7 +55,8 @@ export function InvasionCard({ save, now, onAction }: { save: GameState; now: nu
       {south.length === 0 ? <span className="muted">{t('invasion.southFallback')}</span> : null}
     </> : null}
     <InvasionOutcome save={save} />
-  </section>
+    </div>
+  </details>
 }
 
 // The last invasion: held or not, how many waves, what it won or cost.
