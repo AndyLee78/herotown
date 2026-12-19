@@ -36,7 +36,8 @@ function PresetSelect({ save, value, onChange, exclude }: { save: GameState; val
       {save.presets.map((preset, index) =>
         preset.id === exclude ? null : (
           <option key={preset.id} value={preset.id}>
-            {t('battle.preset', { number: index + 1 })} · {preset.slots.length}
+            {/* Just the party's name: "Party 1 · 5" read as parties 1 and 5 (2026-12-19). */}
+            {t('battle.preset', { number: index + 1 })}
           </option>
         ),
       )}
