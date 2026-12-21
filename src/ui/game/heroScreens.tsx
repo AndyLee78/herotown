@@ -4,6 +4,7 @@ import { aptitudeOf, keyStats, xpToNext } from '../../core/hero'
 import { reviveCost } from '../../core/game'
 import { atLevelCap } from '../../core/growth'
 import { PostPicker } from './posts'
+import { VaultSources } from './vaultSource'
 import { gainXp } from '../../core/dungeon'
 import { passOnXp } from '../../core/mentor'
 import { TitleBadges, DeedProgress } from './titleBadges'
@@ -125,6 +126,7 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       {scouting ? <Chip tone="info">{t('hero.scouting')}</Chip> : null}
       {drilling ? <Chip tone="info">{t('hero.drilling')}</Chip> : null}
       {hero.deaths > 0 ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
+      {canPromote(hero) ? <Chip tone="good">{t('growth.readyChip')}</Chip> : null}
       {retirementAdvised(hero) ? <Chip tone="warn">{t('retire.advised')}</Chip> : null}
     </span>
   )
@@ -202,6 +204,10 @@ function GrowthPanel({ save, hero, editable, onAction }: { save: GameState; hero
             {t('growth.needs', { level: rules.level, bosses: rules.bossKills, now: hero.level, kills: hero.deeds?.bossKills ?? 0 })}
           </span>
           <span className="muted">{t(`growth.effect.${hero.classId}`)}</span>
+          {/* Ready, and what is still missing to pay for it (2026-12-21). */}
+          {ready ? <Chip tone="good">{t('growth.ready')}</Chip> : null}
+          {ready && save.gold < rules.cost.gold ? <span className="muted small">{t('growth.shortGold', { gold: rules.cost.gold - save.gold })}</span> : null}
+          {ready && (save.vault?.valor ?? 0) < rules.cost.valor ? <VaultSources cost={{ valor: rules.cost.valor }} save={save} /> : null}
           {editable ? (
             <button type="button" className="btn gold" disabled={!ready || save.gold < rules.cost.gold || (save.vault?.valor ?? 0) < rules.cost.valor} onClick={() => onAction({ type: 'promoteHero', heroId: hero.id })}>
               {t('growth.promote')} <Res kind="gold" amount={rules.cost.gold} light /> <VaultAmount kind="valor" amount={rules.cost.valor} />
@@ -622,7 +628,8 @@ function HeroDetail({
   const [tab, setTab] = useState<HeroTab>(() => wantedHeroTab() ?? 'gear')
   useEffect(() => {
     const part = wantedHeroPart()
-    if (part) document.querySelector(`.${part}`)?.scrollIntoView({ block: 'center' })
+    // After the screen has opened, or its own scroll reset wins (2026-12-21).
+    if (part) window.setTimeout(() => document.querySelector(`.${part}`)?.scrollIntoView({ block: 'center' }), 150)
     clearHeroTab()
   }, [])
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
@@ -889,6 +896,7 @@ function HeroDetail({
             <span className="muted small">{t(retireRoom.total < 1 ? 'retreat.needBuilt' : 'retreat.needRoom', { total: retireRoom.total })}</span>
           )
         ) : null}
+        {hero.age >= retirementRules.minAge && hero.condition !== 'dead' ? <p className="muted small retire-why">{t('retire.why', { advise: retirementRules.adviseAge })}</p> : null}
         {confirmDismiss ? (
           <>
             <HeirPicker save={save} hero={hero} heir={heir} onHeir={setHeir} />

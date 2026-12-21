@@ -3114,6 +3114,7 @@
     "healing": "Healing"
   },
   "retire": {
+    "why": "Retired heroes draw no wages, live at the retirees' lodge and can help run one building. Stats fall with age, so around {{advise}} is a good time to retire.",
     "advised": "Can retire",
     "action": "Retire",
     "confirm": "Retire {{name}}?",
@@ -3363,6 +3364,9 @@
     "valor": "Valour medals"
   },
   "growth": {
+    "shortGold": "Needs {{gold}} more gold",
+    "ready": "Promotion requirements met",
+    "readyChip": "Can promote",
     "prospect": "Prospect",
     "awakened": "Awakened +{{count}}",
     "hint": "Each level gained with the village awakens potential (from Lv5).",
@@ -4035,6 +4039,11 @@
     "tag": "Worth doing",
     "growthTitle": "How to grow from this",
     "suggest": {
+      "retireFull": "{{name}} is {{age}}, but all {{total}} lodge rooms are taken → upgrade the lodge",
+      "retireBuild": "{{name}} is {{age}} → build the retirees' lodge to let them retire",
+      "retire": "{{name}} is {{age}} → retired, they live at the lodge and help run a building",
+      "promoteShort": "{{name}} can be promoted → see what is missing on the hero's Growth tab",
+      "promote": "{{name}} can be promoted to {{rank}} → Growth tab on the hero screen",
       "achievements": "Achievement rewards to claim: {{count}} → Achievements at the top of Town",
       "house": "You can found the first house → tap here, or the Houses button at the top of Town",
       "estate": "House {{name}} has no estate → build one on the Houses screen",

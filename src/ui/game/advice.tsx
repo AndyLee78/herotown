@@ -22,6 +22,7 @@ export function suggestionText(t: TFunction, entry: Suggestion | Advice): string
     dungeon: typeof params.dungeon === 'string' ? t(`dungeon.${params.dungeon}.name`) : '',
     material: typeof params.material === 'string' ? t(`material.${params.material}`) : '',
     ordeal: typeof params.ordeal === 'string' ? t(`ordeal.${params.ordeal}.name`) : '',
+    rank: typeof params.rank === 'string' ? t(`growth.rank.${params.rank}`) : '',
     lines: typeof params.lines === 'string' ? params.lines.split(',').map((line) => t(`bloodline.${line}.name`)).join(' / ') : '',
   })
 }
@@ -41,6 +42,8 @@ export function SuggestionCard({ save, now, count, onGo }: { save: GameState; no
         <button key={`${entry.id}:${entry.heroId ?? ''}`} type="button" className="advice-row" onClick={() => {
           // The story hand-over is on the growth tab.
           if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
+          if (entry.id === 'promote' || entry.id === 'promoteShort') openHeroTab('growth', 'growth-panel')
+          if (entry.id === 'retire') openHeroTab('gear', 'retire-why')
           onGo(entry.screen, entry.heroId)
         }}>
           <span>{suggestionText(t, entry)}</span>
@@ -85,6 +88,8 @@ export function MissedChance({ save, now, onGo }: { save: GameState; now: number
   return (
     <button type="button" className="missed-chance" onClick={() => {
       if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
+      if (entry.id === 'promote' || entry.id === 'promoteShort') openHeroTab('growth', 'growth-panel')
+      if (entry.id === 'retire') openHeroTab('gear', 'retire-why')
       onGo(entry.screen, entry.heroId)
     }}>
       <Lightbulb size={15} aria-hidden="true" />

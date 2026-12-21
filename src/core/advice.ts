@@ -1,14 +1,15 @@
 import { deliverQuest, questGoal } from './quests'
-import { isOpen, isTried } from './unlocks'
+import { buildingStepOpen, isOpen, isTried } from './unlocks'
 import { startBrew } from './alchemy'
-import { classById, dungeons, lifeRules } from './data'
+import { classById, dungeons, lifeRules, retirementRules } from './data'
 import { startDrill } from './drill'
 import { fitNeeds, wornPower } from './smithFit'
-import { busyHeroIds, dungeonUnlocked, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
+import { busyHeroIds, dungeonUnlocked, retreatRoom, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
 import { canFound, districtOpen, foundHouse, foundingLines, houseRules, startEstate } from './houses'
 import { isOrdeal, ordealLines } from './ordeals'
 import { achievementProgress } from './codex'
 import { canLearn } from './skills'
+import { canPromote, growthRules } from './growth'
 import { canDeploy, isChild } from './hero'
 import { lowMorale } from './morale'
 import { gatherLeft } from './tavern'
@@ -118,6 +119,27 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
   // A house without an estate gives no beds and no crest stage.
   const bare = (state.houses ?? []).find((house) => house.estate === 0)
   if (bare && !state.estateWork && startEstate(state, bare.id, now).notice == null) out.push({ id: 'estate', screen: 'houses', params: { name: bare.name } })
+
+  // A hero ready for promotion (2026-12-21): players did not know it was there.
+  // Short of gold or medals, say what is missing.
+  const rising = adults(state).find(canPromote)
+  if (rising) {
+    const cost = growthRules.promotion.cost
+    const valor = Math.max(0, cost.valor - (state.vault?.valor ?? 0))
+    const gold = Math.max(0, cost.gold - state.gold)
+    out.push({ id: valor > 0 || gold > 0 ? 'promoteShort' : 'promote', screen: 'roster', heroId: rising.id, params: { name: rising.name, rank: rising.classId, valor, gold } })
+  }
+
+  // The oldest hero past the age the game advises retiring (2026-12-21): where
+  // to retire them, or what the retreat lacks first.
+  const elder = home.filter((hero) => hero.age >= retirementRules.adviseAge).sort((a, b) => b.age - a.age)[0]
+  if (elder) {
+    const room = retreatRoom(state)
+    const params = { name: elder.name, age: elder.age }
+    if (room.used < room.total) out.push({ id: 'retire', screen: 'roster', heroId: elder.id, params })
+    else if (room.total < 1 && buildingStepOpen(state, 'retreat')) out.push({ id: 'retireBuild', screen: 'town', params })
+    else if (room.total > 0) out.push({ id: 'retireFull', screen: 'town', params: { ...params, total: room.total } })
+  }
 
   // Rewards already earned (2026-12-12): players forgot the achievements were there.
   if (isOpen(state, 'achievements')) {

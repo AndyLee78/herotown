@@ -189,3 +189,24 @@ describe('growth advice after a bad trip', () => {
     ])
   })
 })
+
+describe('promotion and retirement news (2026-12-21)', () => {
+  it('says a hero can be promoted, or that medals are short', () => {
+    const ready = hero('w', 'warrior', 20, { deeds: { ...hero('w', 'warrior').deeds, bossKills: 10 } as Hero['deeds'] })
+    const state = village({ roster: [ready, hero('c', 'cleric'), hero('m', 'mage')], gold: 5000, vault: { ...village().vault, valor: 100 } })
+    expect(allSuggestions(state, now).find((entry) => entry.id === 'promote')).toMatchObject({ heroId: 'w', params: { rank: 'warrior' } })
+    const poor = { ...state, vault: { ...state.vault, valor: 0 } }
+    expect(allSuggestions(poor, now).find((entry) => entry.id === 'promoteShort')).toMatchObject({ heroId: 'w', params: { valor: 30 } })
+    expect(ids(village())).not.toContain('promote')
+  })
+
+  it('points an old hero at the retreat, or at building it', () => {
+    const old = hero('w', 'warrior', 5, { age: 52 })
+    const state = village({ roster: [old, hero('c', 'cleric'), hero('m', 'mage')] })
+    expect(ids({ ...state, buildings: { ...state.buildings, retreat: 1 } })).toContain('retire')
+    expect(ids({ ...state, buildings: { ...state.buildings, retreat: 0 } })).toContain('retireBuild')
+    const full = { ...state, buildings: { ...state.buildings, retreat: 1 }, retirees: Array.from({ length: 4 }, (_, index) => ({ hero: hero(`r${index}`, 'mage', 5, { age: 60 }), retiredYear: 1, building: null })) }
+    expect(ids(full)).toContain('retireFull')
+    expect(ids(village())).not.toContain('retire')
+  })
+})
