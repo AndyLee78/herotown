@@ -59,7 +59,8 @@ export type EnhanceNeed = { hero: Hero; item: Gear }
 // Worn gear of party heroes worth enhancing (2026-12-21): fine or better and
 // below +3, where it is cheap and nearly sure. A slot the smith or the
 // storage can fill with something better is left out: changing it comes first.
-export function enhanceNeeds(state: GameState): EnhanceNeed[] {
+// `any` keeps those too, to introduce enhancing with (Docs/unlock.md).
+export function enhanceNeeds(state: GameState, any = false): EnhanceNeed[] {
   const recipes = craftableRecipes().filter((recipe) => recipe.smithLevel <= state.buildings.smith && haveSpoils(state, recipe))
   const party = new Set(state.presets.flatMap((preset) => preset.slots.map((slot) => slot.id)))
   const needs: EnhanceNeed[] = []
@@ -69,8 +70,8 @@ export function enhanceNeeds(state: GameState): EnhanceNeed[] {
       const item = hero.gear.find((gear) => gear.slot === slot)
       if (!item || item.grade === 'common' || item.enhance >= smithRules.enhanceMax || !canWield(hero.classId, item)) continue
       const now = piecePower(item)
-      if (recipes.some((recipe) => recipe.slot === slot && recipe[slot === 'weapon' ? 'attack' : 'defense'] > now)) continue
-      if (state.stash.some((other) => other.slot === slot && canWield(hero.classId, other) && piecePower(other) > now)) continue
+      if (!any && recipes.some((recipe) => recipe.slot === slot && recipe[slot === 'weapon' ? 'attack' : 'defense'] > now)) continue
+      if (!any && state.stash.some((other) => other.slot === slot && canWield(hero.classId, other) && piecePower(other) > now)) continue
       needs.push({ hero, item })
     }
   }

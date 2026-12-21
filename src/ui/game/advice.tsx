@@ -65,9 +65,13 @@ export function UnlockCard({ save, step, onGo, onLater }: { save: GameState; ste
   // A building not up yet is the first thing to do.
   const unbuilt = building != null && save.buildings[building] === 0
   const screen = unbuilt ? 'town' : step.screen === 'incident' && !save.incident ? null : step.screen ?? null
+  const go = () => {
+    if (step.id === 'enhance') openSmithEnhance()
+    onGo(screen)
+  }
   return (
     <aside className="guide first-try">
-      <button type="button" className="guide-body" onClick={() => onGo(screen)}>
+      <button type="button" className="guide-body" onClick={go}>
         <span className="guide-tag"><Sparkles size={11} aria-hidden="true" /> {t('unlock.tag')}</span>
         <strong>{t(`unlock.name.${step.id}`)}</strong>
         <span className="first-try-what">{t(`unlock.what.${step.id}`)}</span>
@@ -76,7 +80,7 @@ export function UnlockCard({ save, step, onGo, onLater }: { save: GameState; ste
           {step.gold > 0 ? <Res kind="gold" amount={step.gold} light /> : null}
         </span>
       </button>
-      {screen ? <button type="button" className="btn gold tiny first-try-go" onClick={() => onGo(screen)}>{t('unlock.go')}</button> : null}
+      {screen ? <button type="button" className="btn gold tiny first-try-go" onClick={go}>{t('unlock.go')}</button> : null}
       <button type="button" className="btn tiny advice-close" aria-label={t('unlock.later')} title={t('unlock.later')} onClick={onLater}>×</button>
     </aside>
   )

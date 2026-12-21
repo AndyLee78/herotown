@@ -177,7 +177,9 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
   if (upgrade) out.push({ id: 'smith', screen: 'smith', heroId: upgrade.hero.id, params: { name: upgrade.hero.name } })
 
   // Nothing better to make: the worn piece can still go up (2026-12-21).
-  const enhance = upgrade ? null : enhanceUpgrade(state)
+  // Not beside the card that introduces it (Docs/unlock.md): one place at a time.
+  const introducing = isOpen(state, 'enhance') && !isTried(state, 'enhance')
+  const enhance = upgrade || introducing ? null : enhanceUpgrade(state)
   if (enhance) out.push({ id: 'enhance', screen: 'smith', heroId: enhance.hero.id, params: { name: enhance.hero.nickname ?? enhance.hero.name, level: enhance.item.enhance + 1 } })
 
   if (state.buildings.alchemy > 0 && !state.alchemy && state.automation.queues.alchemy.length === 0) {

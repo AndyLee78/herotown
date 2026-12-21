@@ -4,6 +4,7 @@ import { specialReached, townLevelOf, type BuildingId, type GameState } from './
 import { districtOpen } from './houses'
 import { isLegend } from './family'
 import { livingLegends } from './legends'
+import { enhanceNeeds } from './smithFit'
 import { isChild } from './hero'
 import { defaultLayout, landCount } from './layout'
 
@@ -26,8 +27,10 @@ type Needs = {
   // A hero of the village has become a legend, living, retired or fallen (2026-12-11).
   legend?: boolean
   elder?: boolean
+  // A party hero wears a piece worth enhancing, with the smithy standing (2026-12-21).
+  enhanceable?: boolean
 }
-type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun' | 'treating' | 'legendHall'
+type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun' | 'treating' | 'legendHall' | 'enhanced'
 type Try = { actions?: string[]; check?: Check; view?: boolean }
 export type UnlockStep = { id: string; act: number; after?: string[]; needs: Needs; try: Try; screen?: string; gold: number }
 export type UnlockMark = { openedAt?: number; triedAt?: number }
@@ -40,8 +43,8 @@ export const unlockPatienceMs = file.patienceMin * 60_000
 export const unlockSpacingMs = file.spacingMin * 60_000
 export type UnlockId = string
 
-const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun', 'treating', 'legendHall']
-const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special', 'legend', 'elder']
+const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun', 'treating', 'legendHall', 'enhanced']
+const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special', 'legend', 'elder', 'enhanceable']
 {
   const seen = new Set<string>()
   for (const step of unlockSteps) {
@@ -191,6 +194,7 @@ export function needsMet(state: GameState, needs: Needs): boolean {
   if (needs.legend && !hasLegend(state)) return false
   // Someone old enough to retire (Docs/retreat.md).
   if (needs.elder && !state.roster.some((hero) => hero.age >= retirementRules.minAge && hero.condition !== 'dead')) return false
+  if (needs.enhanceable && (state.buildings.smith < 1 || enhanceNeeds(state, true).length === 0)) return false
   return true
 }
 
@@ -232,6 +236,9 @@ function checkMet(before: GameState, after: GameState, check: Check): boolean {
     // long to come by for a first goal.
     case 'legendHall':
       return after.buildings.legends > 0 && (livingLegends(after).length > 0 || after.graveyard.some((grave) => grave.legend))
+    // Someone who already enhanced something needs no introduction.
+    case 'enhanced':
+      return after.stash.some((item) => item.enhance > 0) || after.roster.some((hero) => hero.gear.some((item) => item.enhance > 0))
     // The temple at work, however it started: with care on in automation it
     // treats the wounded unasked, so no "treat" ever comes (2026-12-10).
     case 'treating':

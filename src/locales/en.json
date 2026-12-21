@@ -600,7 +600,7 @@
     "buildingLevel": "Level {{level}}",
     "cost": "Gold {{gold}} · Wood {{wood}} · Stone {{stone}} · Iron {{iron}}",
     "maxed": "Max level for now.",
-    "block": {"try": "Opens once you try the newly opened “{{name}}” first.", "soon": "Opens soon. New things open one at a time, a few minutes apart.", "first": "The “{{name}}” step has to open first.", "need": {"elder": "Opens once a hero is {{value}} or older.", "town": "Opens at village Lv {{value}}.", "building": "Opens at village Lv {{value}}.", "cleared": "Opens once {{dungeon}} is cleared.", "heroLevel": "Opens once a hero reaches Lv {{value}}.", "hurt": "Opens once a hero is hurt.", "pupil": "Opens once a child aged {{value}} or older lives in the village.", "couple": "Opens once there are single men and women who could marry.", "married": "Opens once a couple marries.", "district": "Opens once the house district opens.", "special": "Opens once special dungeons open.", "legend": "Opens once a hero becomes a legend (Lv {{level}}, or a tier {{tier}} dungeon cleared)."}, "child": "Oldest child: {{name}}, {{age}}. Children grow while you play.", "noChild": "No children in the village yet."}, "soon": "Opens a little further along the story",
+    "block": {"try": "Opens once you try the newly opened “{{name}}” first.", "soon": "Opens soon. New things open one at a time, a few minutes apart.", "first": "The “{{name}}” step has to open first.", "need": {"enhanceable": "Opens once a party hero wears fine or better gear.", "elder": "Opens once a hero is {{value}} or older.", "town": "Opens at village Lv {{value}}.", "building": "Opens at village Lv {{value}}.", "cleared": "Opens once {{dungeon}} is cleared.", "heroLevel": "Opens once a hero reaches Lv {{value}}.", "hurt": "Opens once a hero is hurt.", "pupil": "Opens once a child aged {{value}} or older lives in the village.", "couple": "Opens once there are single men and women who could marry.", "married": "Opens once a couple marries.", "district": "Opens once the house district opens.", "special": "Opens once special dungeons open.", "legend": "Opens once a hero becomes a legend (Lv {{level}}, or a tier {{tier}} dungeon cleared)."}, "child": "Oldest child: {{name}}, {{age}}. Children grow while you play.", "noChild": "No children in the village yet."}, "soon": "Opens a little further along the story",
     "locked": "Unlocks at village Lv {{level}}.",
     "contracts": "Contracts {{done}}/{{count}}"
   },
@@ -4095,6 +4095,7 @@
     "paid": "{{name}} first try: +{{gold}} gold",
     "buildFirst": "Build the {{building}} first",
     "name": {
+      "enhance": "Enhancing gear",
       "retreat": "Retirees' Lodge",
       "arrange": "Arranging the town",
       "decor": "Decor",
@@ -4124,6 +4125,7 @@
       "raid": "Raids and invasions"
     },
     "what": {
+      "enhance": "The smithy makes the gear you already wear stronger for gold and iron. Each level adds 20% of its base attack and defense, and a failure never harms it.",
       "retreat": "You can build a retirees' lodge. Retired heroes now leave the house and live there.",
       "arrange": "Move and turn buildings, lay roads and build lodges beside the house to lay the town out your way.",
       "decor": "Set down flower beds, trees, benches and lamps for charm, which helps rest and festivals.",
@@ -4153,6 +4155,7 @@
       "raid": "Each week parties take turns on a mighty boss. When an invasion comes, defend the town."
     },
     "task": {
+      "enhance": "First goal: enhance a worn piece to make it stronger",
       "retreat": "First goal: look around the retirees' lodge",
       "arrange": "First goal: move a building or lay a road",
       "decor": "First goal: set down one piece of decor",

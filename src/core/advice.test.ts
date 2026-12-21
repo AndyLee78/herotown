@@ -84,6 +84,8 @@ describe('suggestions', () => {
     // At the cheap limit, short of iron, or with the workbench taken: nothing to say.
     expect(ids(at(3))).not.toContain('enhance')
     expect(ids(at(1, { materials: { ...base.materials, iron: 0 } }))).not.toContain('enhance')
+    // Nor while the new-content card introduces it.
+    expect(ids(at(1, { unlocks: { ...base.unlocks, enhance: { openedAt: now } } }))).not.toContain('enhance')
     // The way it points at works: off, onto the bench, and stronger or unharmed after.
     const off = reduce(at(1), { type: 'unequip', heroId: 'w', slot: 'weapon', gearId: 'a' })
     const started = reduce(off, { type: 'enhance', gearId: 'a', now })

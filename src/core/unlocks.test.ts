@@ -3,7 +3,7 @@ import { classById } from './data'
 import { freshState, migrate, reduce, SAVE_VERSION, type GameState } from './game'
 import { createHero } from './hero'
 import type { ClassId, DungeonReport, Hero } from './types'
-import { buildingBlock, cardUnlock, isOpen, isTried, layoutUnlocks, legacyUnlocks, unlockStep, nextUnlock, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
+import { buildingBlock, cardUnlock, isOpen, isTried, layoutUnlocks, legacyUnlocks, unlockStep, nextUnlock, openAll, openable, readUnlocks, unlockPatienceMs, unlockSpacingMs, unlockSteps, waitingUnlocks } from './unlocks'
 import { villageRules } from './data'
 
 // Town level fame thresholds come from the data (Docs/unlock.md U6 raised the early ones).
@@ -105,6 +105,31 @@ describe('unlock chain', () => {
     const grave = { id: 'g', name: 'G', classId: 'warrior' as const, level: 30, clears: [], legend: true }
     expect(isTried(tick({ ...state, graveyard: [grave] }, now + 1000), 'legends')).toBe(true)
     expect(isTried(tick({ ...state, graveyard: [grave], buildings: { ...state.buildings, legends: 0 } }, now + 1000), 'legends')).toBe(false)
+  })
+
+  it('introduces enhancing once a party hero wears a fine piece (2026-12-21)', () => {
+    const base = openAll(freshState(3, now))
+    const { enhance: _gone, ...unlocks } = base.unlocks!
+    const piece = (grade: 'common' | 'fine', enhance = 0) => ({ id: 'g', recipeId: 'fine.mail', slot: 'armor' as const, grade, enhance })
+    const at = now + unlockSpacingMs + 1000
+    const town = (grade: 'common' | 'fine', enhance = 0): GameState => ({
+      ...base, unlocks, gold: 500, materials: { ...base.materials, iron: 50 }, buildings: { ...base.buildings, smith: 1 }, fame: fameFor(5),
+      roster: [hero('a', 'warrior', { gear: [piece(grade, enhance)] })],
+      presets: base.presets.map((preset, index) => (index === 0 ? { ...preset, slots: [{ id: 'a', row: 'front' as const }] } : { ...preset, slots: [] })),
+    })
+    expect(isOpen(tick(town('common'), at), 'enhance')).toBe(false)
+    const open = tick(town('fine'), at)
+    expect(isOpen(open, 'enhance')).toBe(true)
+    expect(cardUnlock(open)?.id).toBe('enhance')
+    const off = reduce(open, { type: 'unequip', heroId: 'a', slot: 'armor', gearId: 'g' })
+    expect(isTried(off, 'enhance')).toBe(false)
+    const started = reduce(off, { type: 'enhance', gearId: 'g', now: at })
+    expect(isTried(started, 'enhance')).toBe(true)
+    expect(started.gold).toBe(off.gold - 20 + 40)
+    // A player who already enhanced something is not shown it.
+    const known = tick(town('fine', 1), at)
+    expect(isTried(known, 'enhance')).toBe(true)
+    expect(cardUnlock(known)).toBeUndefined()
   })
 
   it('counts a step tried before it opens, so it never waits', () => {

@@ -13,6 +13,7 @@
     { "id": "smith", "act": 2, "after": ["chapter"], "needs": { "building": "smith" }, "try": { "actions": ["equip", "craft", "enhance"] }, "screen": "smith", "gold": 40 },
     { "id": "skills", "act": 2, "after": ["chapter"], "needs": { "heroLevel": 3 }, "try": { "actions": ["learn"] }, "screen": "roster", "gold": 20 },
     { "id": "temple", "act": 2, "after": ["chapter"], "needs": { "hurt": true }, "try": { "actions": ["treat", "revive"], "check": "treating" }, "screen": "temple", "gold": 20 },
+    { "id": "enhance", "act": 2, "after": ["smith"], "needs": { "building": "smith", "enhanceable": true }, "try": { "actions": ["enhance"], "check": "enhanced" }, "screen": "smith", "gold": 40 },
     { "id": "auto", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["auto", "idleDepart"] }, "screen": "battle", "gold": 30 },
     { "id": "contracts", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["deliver"], "check": "contract" }, "screen": "guild", "gold": 30 },
     { "id": "retreat", "act": 2, "after": ["chapter"], "needs": { "building": "retreat", "elder": true }, "try": { "view": true }, "screen": "retreat", "gold": 30 },

@@ -5,6 +5,7 @@ import { enhanceChance, enhanceCostFor, enhanceLimit } from '../../core/game'
 import { smithRules } from '../../core/data'
 import { enhanceNeeds, enhancedPower, piecePower } from '../../core/smithFit'
 import type { Gear } from '../../core/types'
+import { isOpen, isTried } from '../../core/unlocks'
 import { gameNow } from '../clock'
 import { Chip, CostList, affordable, gearNameClass, itemLabel, useGearWait, waitLabel } from './kit'
 import { VaultSources, type GoSpecial } from './vaultSource'
@@ -54,12 +55,15 @@ export function EnhanceCard({ save, onAction, onSpecial }: { save: GameState; on
   const off = save.stash.filter((item) => taken.includes(item.id) && item.enhance < enhanceLimit(item))
   // Still to be put back on: in storage or on the workbench.
   const bare = save.stash.some((item) => taken.includes(item.id)) || (save.smith?.gear != null && taken.includes(save.smith.gear.id))
-  const needs = enhanceNeeds(save)
+  // While it is being introduced: the steps lie open and there is always a piece to try.
+  const fresh = isOpen(save, 'enhance') && !isTried(save, 'enhance')
+  const best = enhanceNeeds(save)
+  const needs = fresh && best.length === 0 ? enhanceNeeds(save, true) : best
   return (
     <section className="card column smith-fit enhance-card">
       <strong>{t('enhanceGuide.title')}</strong>
       <span className="muted">{t('enhanceGuide.lead', { percent: Math.round(smithRules.enhanceBonus * 100) })}</span>
-      <details className="fold">
+      <details className="fold" open={fresh || undefined}>
         <summary>{t('enhanceGuide.how')}</summary>
         <ul className="enhance-how">
           <li>{t('enhanceGuide.worn')}</li>
