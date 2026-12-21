@@ -35,7 +35,7 @@ function placeOpen(save: GameState, place: VaultSource['place']): { open: boolea
 }
 
 // Under a cost: each special resource that is short, where to get it, and a way there.
-export function VaultSources({ cost, save, onGo }: { cost: Partial<Record<VaultKey, number>>; save: GameState; onGo?: GoSpecial }) {
+export function VaultSources({ cost, save, onGo }: { cost: { level?: number } & Partial<Record<VaultKey, number>>; save: GameState; onGo?: GoSpecial }) {
   const { t, i18n } = useTranslation()
   const short = vaultKinds.filter((kind) => (cost[kind] ?? 0) > (save.vault[kind] ?? 0))
   if (short.length === 0) return null

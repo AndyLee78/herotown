@@ -51,6 +51,8 @@ export const LOTS: Record<BuildingId, Lot> = {
   fountain: { x: 0, z: 0, w: 2.2, d: 2.2 },
   // South-west of the square, its pool facing the south avenue (Docs/spring.md).
   spring: { x: -3.5, z: 6, w: 3.6, d: 2.6 },
+  // West, south of the training ground; the door looks north (Docs/retreat.md).
+  retreat: { x: -9.5, z: 10.4, w: 3, d: 2.6 },
 }
 
 // The house part of each building's grid spot.
@@ -292,6 +294,12 @@ export function springSeats(count: number): { seats: { x: number; z: number }[];
 export function marketFront(): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const lot = LOTS.market
   return lotArea(lot, -1.1, 0.6, lot.d / 2 + 0.15, lot.d / 2 + 1.35)
+}
+
+// The yard in front of the retirees' lodge, where retirees take the air (Docs/retreat.md).
+export function retreatFront(): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  const lot = LOTS.retreat
+  return lotArea(lot, -1.2, 1.2, lot.d / 2 + 0.2, lot.d / 2 + 1.3)
 }
 
 // Parked spot for the wandering merchant's cart, just beside the stalls.
@@ -1104,6 +1112,9 @@ function drawBuilding(b: Builder, id: BuildingId, lot: Lot, level: number): numb
   }
   if (id === 'spring') {
     return drawSpring(b, w, d, level)
+  }
+  if (id === 'retreat') {
+    return drawRetreat(b, w, d, level)
   }
   if (id === 'smith') {
     const top = house(b, { w, d, h: 1.4 + grow * 0.25, wall: '#9a7a5c', roof: '#6d6d6d', steps: 3 })
@@ -2263,6 +2274,51 @@ function drawSchool(b: Builder, w: number, d: number, level: number): number {
 // Lv2 adds steps and banners; Lv3 adds a gold roof crest and braziers.
 // The hot spring (Docs/spring.md): a bathhouse at the back, a steaming stone
 // pool in front. Lanterns, a fence and a second pool come with the levels.
+// The retirees' cottage (Docs/retreat.md): a low, warm house with a garden
+// that fills out as it grows, Lv1 to Lv5.
+function drawRetreat(b: Builder, w: number, d: number, level: number): number {
+  const grow = level - 1
+  const top = house(b, { w: w * 0.9, d: d * 0.8, h: 1.15 + Math.min(grow, 2) * 0.12, wall: '#efe2c4', roof: '#5f7f5a', timber: true, chimney: level >= 2, steps: 3 })
+  // Porch rail and a rocking chair by the door.
+  b.box(w * 0.9, 0.06, 0.5, '#b89a72', 0, 0.12, d * 0.4 + 0.3)
+  b.box(0.36, 0.06, 0.32, WOOD, w * 0.3, 0.36, d * 0.4 + 0.35).box(0.36, 0.38, 0.06, WOOD, w * 0.3, 0.55, d * 0.4 + 0.2)
+  b.box(0.42, 0.05, 0.08, '#4a3324', w * 0.3, 0.14, d * 0.4 + 0.35)
+  // Flower boxes under the front windows.
+  for (const x of [-w * 0.27, w * 0.27]) {
+    b.box(0.5, 0.12, 0.14, WOOD, x, 0.62, d * 0.4 + 0.1)
+    b.box(0.12, 0.1, 0.1, '#e57a9a', x - 0.14, 0.72, d * 0.4 + 0.1).box(0.12, 0.1, 0.1, '#f2d35b', x + 0.12, 0.72, d * 0.4 + 0.1)
+  }
+  let peak = top
+  if (level >= 2) {
+    // Garden bed and a bench along the yard.
+    b.box(0.9, 0.12, 0.32, '#7a5a3a', -w * 0.3, 0.08, d / 2 + 0.75)
+    for (const [x, color] of [[-0.25, '#e57a9a'], [0, '#ffffff'], [0.25, '#9a7ae5']] as const) b.box(0.14, 0.14, 0.14, color, -w * 0.3 + x, 0.2, d / 2 + 0.75)
+    b.box(0.8, 0.1, 0.26, WOOD, w * 0.28, 0.3, d / 2 + 0.8).box(0.08, 0.26, 0.08, WOOD, w * 0.28 - 0.32, 0.15, d / 2 + 0.8).box(0.08, 0.26, 0.08, WOOD, w * 0.28 + 0.32, 0.15, d / 2 + 0.8)
+  }
+  if (level >= 3) {
+    // A second, smaller wing out the back.
+    b.box(w * 0.55, 0.9, d * 0.35, '#e6d6b4', -w * 0.15, 0.65, -d * 0.5)
+    b.box(w * 0.62, 0.16, d * 0.45, '#5f7f5a', -w * 0.15, 1.18, -d * 0.5)
+    peak = Math.max(peak, 1.3)
+  }
+  if (level >= 4) {
+    // A shade tree at the side.
+    b.box(0.16, 1.1, 0.16, '#6b4a33', w / 2 + 0.15, 0.55, d * 0.1)
+    b.box(0.9, 0.7, 0.9, '#5f9a35', w / 2 + 0.15, 1.35, d * 0.1).box(0.55, 0.4, 0.55, '#6fa83a', w / 2 + 0.15, 1.85, d * 0.1)
+    peak = Math.max(peak, 2.05)
+  }
+  if (level >= 5) {
+    // Lanterns on the porch and a weathervane on the ridge.
+    for (const x of [-w * 0.45, w * 0.45]) {
+      b.box(0.07, 0.7, 0.07, WOOD, x, 0.45, d * 0.4 + 0.45)
+      b.box(0.18, 0.18, 0.18, '#ffd36b', x, 0.88, d * 0.4 + 0.45, { glow: true })
+    }
+    b.box(0.06, 0.5, 0.06, '#7d7a74', 0, top + 0.25, 0).box(0.36, 0.06, 0.06, '#c9a34a', 0, top + 0.5, 0)
+    peak = Math.max(peak, top + 0.55)
+  }
+  return peak
+}
+
 function drawSpring(b: Builder, w: number, d: number, level: number): number {
   const grow = level - 1
   const back = -d / 2 + d * 0.22

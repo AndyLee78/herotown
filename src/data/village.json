@@ -771,6 +771,18 @@
         { "level": 3, "gold": 340, "wood": 70, "stone": 120, "iron": 15, "herb": 60, "ms": 3600000 },
         { "level": 4, "gold": 450, "wood": 260, "stone": 300, "iron": 20, "ms": 5400000, "town": 9, "herb": 120, "crystal": 60, "light": 20 }
       ]
+    },
+    {
+      "id": "retreat",
+      "unlockLevel": 2,
+      "startLevel": 0,
+      "levels": [
+        { "level": 1, "gold": 120, "wood": 60, "stone": 40, "iron": 5, "ms": 900000 },
+        { "level": 2, "gold": 220, "wood": 90, "stone": 80, "iron": 10, "ms": 1800000 },
+        { "level": 3, "gold": 360, "wood": 140, "stone": 140, "iron": 20, "ms": 3600000, "town": 5 },
+        { "level": 4, "gold": 520, "wood": 200, "stone": 220, "iron": 30, "herb": 40, "ms": 5400000, "town": 6 },
+        { "level": 5, "gold": 760, "wood": 300, "stone": 320, "iron": 40, "crystal": 40, "ms": 7200000, "town": 8 }
+      ]
     }
   ]
 }

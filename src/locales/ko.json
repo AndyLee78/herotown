@@ -1,4 +1,5 @@
 {
+  "retreat": {"open": "은퇴자 숙소 가기", "unbuilt": "은퇴자 숙소를 지으면 은퇴한 영웅이 이곳에서 산다.", "rooms": "방 {{used}}/{{total}}", "ready": "은퇴할 수 있는 영웅 {{count}}명 ({{age}}살 이상)", "over": "숙소가 생기기 전에 은퇴한 영웅은 방이 모자라도 그대로 지낸다. 방이 남을 때까지는 새로 은퇴할 수 없다.", "empty": "아직 은퇴한 영웅이 없다.", "needBuilt": "은퇴하려면 은퇴자 숙소가 있어야 한다.", "needRoom": "은퇴자 숙소의 방 {{total}}개가 모두 찼다. 숙소를 올리면 방이 늘어난다.", "rosterNote": "은퇴한 영웅 {{count}}명은 은퇴자 숙소에서 지낸다."},
   "adPrivacy": {"title": "광고 개인정보 설정", "open": "설정 열기"},
   "prepList": {
     "title": "준비도",
@@ -412,6 +413,7 @@
     "reload": "새로고침"
   },
   "screen": {
+    "retreat": "은퇴자 숙소",
     "temple": "신전",
     "codex": "도감",
     "achievements": "업적",
@@ -542,6 +544,7 @@
     "emptyStash": "창고가 비어 있다. 만든 장비는 영웅 화면에서 장착한다."
   },
   "building": {
+    "retreat": "은퇴자 숙소",
     "hall": "마을 회관",
     "inn": "여관",
     "house": "집",
@@ -558,6 +561,7 @@
     "legends": "명예의 전당", "spring": "온천"
   },
   "buildingHint": {
+    "retreat": "은퇴한 영웅이 사는 곳. 은퇴하려면 빈 방이 있어야 하고, 레벨을 올리면 방이 늘어난다.",
     "hall": "마을 레벨과 다음 목표를 보여 준다.",
     "inn": "레벨이 오르면 방문자가 늘고 더 오래 머문다.",
     "house": "침상 수가 고용 상한이다. 휴식이 더 잘 듣는다.",
@@ -584,7 +588,7 @@
   },
   "ultimate": {"tag": "궁극기", "other": "다른 궁극기를 배움", "study": "훈련소에서 배우기 · {{time}}", "studying": "배우는 중 · {{time}} 남음", "needsTraining": "훈련소가 있어야 배운다", "noSlot": "훈련소 자리가 없거나 영웅이 바쁘다", "lesson": "궁극기 수련: {{name}}", "needs": "Lv{{level}} · 갈래 3단계를 모두 배우면", "when": {"turn": "층마다 한 번, 그 층의 {{at}}번째 행동에", "heal": "층마다 한 번, 아군 체력이 {{heal}}% 아래거나 쓰러졌을 때", "shield": "층마다 한 번, 파티 체력이 {{shield}}% 아래거나 보스가 힘을 모을 때"}, "act": {"strike": "적 하나에 ×{{power}} 일격(보스 먼저)", "sweep": "적 모두에 ×{{power}}", "hex": "적 모두에게", "heal": "아군 모두 체력 {{percent}}% 회복", "shield": "아군 모두에게 체력 {{percent}}% 보호막", "rally": "아군 모두"}, "extra": {"stun": "기절(보스 제외)", "slow": "둔화", "weaken": "약화", "burn": "화상 +{{value}}", "dot": "독 +{{value}}", "execute": "체력 {{percent}}% 아래 일반 적은 쓰러뜨림", "raise": "쓰러진 아군을 체력 {{percent}}%로 일으킴", "cleanse": "독·화상·저주 해제", "attack": "이 층 공격력 +{{percent}}%", "crit": "이 층 치명타 +{{percent}}%p", "speed": "행동 게이지 +{{percent}}%", "guard": "이 층 받는 피해 −{{percent}}%", "taunt": "적의 시선을 끎"}, "name": {"warrior": {"ult": {"bastion": "불굴의 방벽", "warcry": "전장의 포효", "cleave": "대지 가르기"}}, "rogue": {"ult": {"miasma": "독안개", "shadowstrike": "그림자 습격", "deathblow": "급소 찌르기"}}, "archer": {"ult": {"deadeye": "필살 저격", "arrowstorm": "화살 폭풍", "trapline": "사냥꾼의 덫"}}, "mage": {"ult": {"meteor": "유성 낙하", "glacier": "빙하 감옥", "surge": "마력 해방"}}, "cleric": {"ult": {"miracle": "기적", "sanctuary": "성역", "judgment": "심판의 빛"}}, "bard": {"ult": {"ballad": "영웅의 노래", "requiem": "안식의 노래", "cacophony": "불협화음"}}, "dancer": {"ult": {"enthrall": "매혹의 춤", "bladestorm": "칼날 폭풍", "tempest": "질풍"}}, "paladin": {"ult": {"holyshield": "신성한 방패", "layhands": "치유의 손", "retribution": "천벌"}}, "alchemist": {"ult": {"panacea": "만능 영약", "detonate": "대폭발", "overdrive": "강화 영약"}}, "guardian": {"ult": {"rampart": "철옹성", "holdfast": "버티기", "shatter": "파쇄"}}, "dragoon": {"ult": {"dragonscale": "용린", "skyfall": "하늘 내려찍기", "dragonbreath": "용의 숨결"}}, "spellblade": {"ult": {"runebreak": "룬 절단", "thunderstorm": "뇌전 폭풍", "manaward": "마력 결계"}}, "tracker": {"ult": {"quarry": "사냥 완수", "thornsnare": "가시 덫", "pack": "몰이 사냥"}}, "nightshade": {"ult": {"deepmist": "깊은 안개", "execution": "그림자 처형", "pitchdark": "칠흑"}}, "apostle": {"ult": {"dawn": "새벽의 기적", "veil": "빛의 장막", "sunspear": "태양의 창"}}, "druid": {"ult": {"rebirth": "재탄생", "barkskin": "나무껍질 갑옷", "strangle": "휘감는 덩굴"}}, "bladesinger": {"ult": {"warsong": "전투 찬가", "swordwaltz": "검무", "reverb": "메아리"}}}, "unlocked": "{{name}}이(가) 궁극기를 배울 수 있다"},
   "spring": {"adRefill": "광고 보고 온천욕 {{count}}번 다시 채우기", "adLeft": "오늘 광고 {{left}}/{{total}}", "open": "온천 가기", "unbuilt": "아직 온천이 없다. 마을 운영에서 지을 수 있다.", "left": "오늘 남은 온천욕 {{left}}/{{total}}", "amount": "한 번에 피로 −{{value}} · {{time}}", "rest": "마을에서 쉴 때 회복 +{{value}}%", "hint": "쉬고 있는 영웅만 들어갈 수 있다. 온천욕을 하는 동안은 원정·훈련에 나갈 수 없고, 끝나면 피로가 빠진다. 온천욕 중에도 쉬는 만큼의 회복은 그대로 된다. 온천욕 횟수는 날짜가 바뀌면 다시 찬다.", "fatigue": "피로 {{value}}", "away": "원정 중", "soak": "온천욕", "soakingTitle": "지금 온천에 있는 영웅 {{count}}/{{total}}명", "full": "온천이 꽉 찼다. 누가 나오면 들어갈 수 있다.", "soaking": "온천욕 중 · {{time}} 남음", "soakingEffect": "끝나면 피로 −{{value}}", "busy": "다른 일 중", "partyFatigue": "평균 피로 {{value}}", "rush": "급탕", "rushHint": "급탕: 자리와 오늘 횟수를 쓰지 않고 피로를 곧바로 모두 없앤다. 아주 비싸다."},
-  "upgrade": {"title": "올리면 (Lv {{level}})", "titleBuild": "지으면 (Lv {{level}})", "fame": "명성 +{{value}}", "unlock": "새로 만들 수 있음: {{names}}", "line": {"springRest": "마을에서 쉴 때 회복 +{{value}}%", "soaks": "하루 온천욕 {{value}}번", "soakAmount": "온천욕 한 번에 피로 −{{value}}", "visitors": "머무는 방문자 {{value}}명", "stay": "방문자 머무는 시간 {{value}}분", "scouts": "계절마다 무료 면담 {{value}}회", "deepScout": "두 번째 면담 가능 (전성기 능력치까지 보기)", "beds": "침대 {{value}}개", "recover": "피로 회복 시간당 {{value}}", "affinity": "계절마다 호감도 +{{value}}", "parties": "동시 출정 파티 {{value}}개", "autoParties": "자동 출정 파티 {{value}}개", "contracts": "계절 의뢰 {{value}}개", "appraisal": "장비 감정 {{value}}", "enhance": "강화 성공률 {{value}}%", "wishEvery": "소원 하나 충전 {{value}}분", "wishCap": "소원 최대 {{value}}개", "wishGold": "소원 하나에 골드 {{value}}", "jackpot": "대박 확률 {{value}}%", "jackpotTimes": "대박 배수 ×{{value}}", "brewTime": "제조 시간 {{value}}%", "craftTime": "제작 시간 {{value}}%", "drills": "동시 훈련 {{value}}명", "drillTime": "훈련 한 번 {{value}}분", "special": "특별 수업 한 번에 능력치 +{{value}}", "lesson": "수업마다 잠재력 +{{value}}", "sell": "판매가 {{value}}%", "gatherings": "계절마다 술자리 {{value}}번", "gatherGold": "술자리 한 번 골드 {{value}}", "gatherAffinity": "술자리 호감도 +{{value}}", "shrines": "사당 자리 {{value}}개", "legendGift": "전설 하나당 자손 잠재력 +{{value}}"}},
+  "upgrade": {"title": "올리면 (Lv {{level}})", "titleBuild": "지으면 (Lv {{level}})", "fame": "명성 +{{value}}", "unlock": "새로 만들 수 있음: {{names}}", "line": {"retreatRoom": "은퇴자 방 {{value}}개", "springRest": "마을에서 쉴 때 회복 +{{value}}%", "soaks": "하루 온천욕 {{value}}번", "soakAmount": "온천욕 한 번에 피로 −{{value}}", "visitors": "머무는 방문자 {{value}}명", "stay": "방문자 머무는 시간 {{value}}분", "scouts": "계절마다 무료 면담 {{value}}회", "deepScout": "두 번째 면담 가능 (전성기 능력치까지 보기)", "beds": "침대 {{value}}개", "recover": "피로 회복 시간당 {{value}}", "affinity": "계절마다 호감도 +{{value}}", "parties": "동시 출정 파티 {{value}}개", "autoParties": "자동 출정 파티 {{value}}개", "contracts": "계절 의뢰 {{value}}개", "appraisal": "장비 감정 {{value}}", "enhance": "강화 성공률 {{value}}%", "wishEvery": "소원 하나 충전 {{value}}분", "wishCap": "소원 최대 {{value}}개", "wishGold": "소원 하나에 골드 {{value}}", "jackpot": "대박 확률 {{value}}%", "jackpotTimes": "대박 배수 ×{{value}}", "brewTime": "제조 시간 {{value}}%", "craftTime": "제작 시간 {{value}}%", "drills": "동시 훈련 {{value}}명", "drillTime": "훈련 한 번 {{value}}분", "special": "특별 수업 한 번에 능력치 +{{value}}", "lesson": "수업마다 잠재력 +{{value}}", "sell": "판매가 {{value}}%", "gatherings": "계절마다 술자리 {{value}}번", "gatherGold": "술자리 한 번 골드 {{value}}", "gatherAffinity": "술자리 호감도 +{{value}}", "shrines": "사당 자리 {{value}}개", "legendGift": "전설 하나당 자손 잠재력 +{{value}}"}},
   "town": {
     "level": "마을 레벨 {{level}}",
     "fame": "명성 {{fame}}. 다음은 {{next}}.",
@@ -596,7 +600,7 @@
     "buildingLevel": "레벨 {{level}}",
     "cost": "골드 {{gold}} · 목재 {{wood}} · 석재 {{stone}} · 철 {{iron}}",
     "maxed": "지금은 더 올릴 수 없다.",
-    "block": {"try": "먼저 새로 열린 「{{name}}」부터 해 보면 열린다.", "soon": "곧 열린다. 새 기능은 몇 분 간격으로 하나씩 열린다.", "first": "「{{name}}」 단계가 먼저 열려야 한다.", "need": {"town": "마을 레벨 {{value}}에 열린다.", "building": "마을 레벨 {{value}}에 열린다.", "cleared": "「{{dungeon}}」을 깨면 열린다.", "heroLevel": "Lv{{value}} 영웅이 생기면 열린다.", "hurt": "다친 영웅이 생기면 열린다.", "pupil": "{{value}}살 이상 아이가 마을에 있으면 열린다.", "couple": "결혼할 수 있는 미혼 남녀가 있으면 열린다.", "married": "부부가 한 쌍 생기면 열린다.", "district": "가문 구역이 열리면 열린다.", "special": "특수 던전이 열리면 열린다.", "legend": "전설이 된 영웅이 있으면 열린다. (Lv{{level}} 또는 티어 {{tier}} 던전을 깬 영웅)"}, "child": "가장 큰 아이: {{name}} {{age}}살. 아이는 게임을 하는 동안 자란다.", "noChild": "아직 마을에 아이가 없다."}, "soon": "이야기를 조금 더 진행하면 지을 수 있어요",
+    "block": {"try": "먼저 새로 열린 「{{name}}」부터 해 보면 열린다.", "soon": "곧 열린다. 새 기능은 몇 분 간격으로 하나씩 열린다.", "first": "「{{name}}」 단계가 먼저 열려야 한다.", "need": {"elder": "{{value}}살 이상 영웅이 생기면 열린다.", "town": "마을 레벨 {{value}}에 열린다.", "building": "마을 레벨 {{value}}에 열린다.", "cleared": "「{{dungeon}}」을 깨면 열린다.", "heroLevel": "Lv{{value}} 영웅이 생기면 열린다.", "hurt": "다친 영웅이 생기면 열린다.", "pupil": "{{value}}살 이상 아이가 마을에 있으면 열린다.", "couple": "결혼할 수 있는 미혼 남녀가 있으면 열린다.", "married": "부부가 한 쌍 생기면 열린다.", "district": "가문 구역이 열리면 열린다.", "special": "특수 던전이 열리면 열린다.", "legend": "전설이 된 영웅이 있으면 열린다. (Lv{{level}} 또는 티어 {{tier}} 던전을 깬 영웅)"}, "child": "가장 큰 아이: {{name}} {{age}}살. 아이는 게임을 하는 동안 자란다.", "noChild": "아직 마을에 아이가 없다."}, "soon": "이야기를 조금 더 진행하면 지을 수 있어요",
     "locked": "마을 레벨 {{level}}에 열린다.",
     "contracts": "의뢰 {{done}}/{{count}}"
   },
@@ -693,6 +697,8 @@
     "autoPartiesHint": "자동 파티가 2개면 선택한 파티와, 영웅이 겹치지 않는 다음 프리셋이 함께 돈다."
   },
   "result": {
+    "retreatFull": "은퇴자 숙소에 빈 방이 없습니다. 숙소를 올리면 방이 늘어납니다.",
+    "noRetreat": "은퇴자 숙소가 있어야 은퇴할 수 있습니다.",
     "victory": "승리",
     "defeat": "패배",
     "emptyParty": "파티가 비어 있습니다.",
@@ -4061,6 +4067,7 @@
     "paid": "{{name}} 첫 시도 보상: 골드 +{{gold}}",
     "buildFirst": "먼저 {{building}}부터 지어 보자",
     "name": {
+      "retreat": "은퇴자 숙소",
       "arrange": "꾸미기",
       "decor": "장식",
       "land": "땅 넓히기",
@@ -4089,6 +4096,7 @@
       "raid": "레이드와 침공"
     },
     "what": {
+      "retreat": "은퇴자 숙소를 지을 수 있다. 은퇴한 영웅은 이제 집을 떠나 이곳에서 산다.",
       "arrange": "건물을 옮기고 돌리고, 길을 깔고, 집 옆에 숙소를 지어 마을을 마음대로 꾸민다.",
       "decor": "꽃밭·나무·벤치·가로등을 놓아 매력을 올린다. 매력은 휴식과 축제를 돕는다.",
       "land": "서쪽·북쪽·동쪽의 땅을 개간해 마을을 넓힌다.",
@@ -4117,6 +4125,7 @@
       "raid": "주마다 강한 우두머리를 여러 파티가 함께 공격한다. 침공이 오면 마을을 지킨다."
     },
     "task": {
+      "retreat": "첫 목표: 은퇴자 숙소 둘러보기",
       "arrange": "첫 목표: 건물 하나를 옮기거나 길 깔기",
       "decor": "첫 목표: 장식 하나 놓기",
       "land": "첫 목표: 땅 한 줄 개간하기",

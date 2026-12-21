@@ -53,6 +53,7 @@ import { housing,
   type Hero,
   magicRules,
   retirementAdvised,
+  retreatRoom,
   retirementRules,
   trinketOf,
   villageRules,
@@ -544,7 +545,7 @@ export function Roster({
           {listed.length === 0 && adults.length > 0 ? <p className="muted">{t('roster.noneInRole')}</p> : null}
         </div>
         {save.roster.some(isChild) ? <p className="muted">{t('hero.childrenElsewhere', { count: save.roster.filter(isChild).length })}</p> : null}
-        {save.retirees.length > 0 ? <Retirees save={save} onAction={onAction} onSelect={onSelect} /> : null}
+        {save.retirees.length > 0 ? <p className="muted">{t('retreat.rosterNote', { count: save.retirees.length })}</p> : null}
         {save.graveyard.length > 0 ? (
           <>
             <h3 className="section-title">{t('label.graveyard')}</h3>
@@ -617,6 +618,7 @@ function HeroDetail({
   const [confirmDismiss, setConfirmDismiss] = useState(false)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [heir, setHeir] = useState('')
+  const retireRoom = retreatRoom(save)
   const [tab, setTab] = useState<HeroTab>(() => wantedHeroTab() ?? 'gear')
   useEffect(() => {
     const part = wantedHeroPart()
@@ -875,16 +877,16 @@ function HeroDetail({
         ) : null}
         {hero.age >= retirementRules.minAge && hero.condition !== 'dead' ? (
           confirmRetire ? (
-            <>
-              <HeirPicker save={save} hero={hero} heir={heir} onHeir={setHeir} />
-              <button type="button" className="btn gold" onClick={() => onAction({ type: 'retire', id: hero.id, ...(heir ? { heirId: heir } : {}) })}>
-                {t('retire.confirm', { name: hero.name })}
-              </button>
-            </>
-          ) : (
+            <button type="button" className="btn gold" onClick={() => onAction({ type: 'retire', id: hero.id })}>
+              {t('retire.confirm', { name: hero.name })}
+            </button>
+          ) : retireRoom.used < retireRoom.total ? (
             <button type="button" className={retirementAdvised(hero) ? 'btn gold' : 'btn'} onClick={() => setConfirmRetire(true)}>
               {t('retire.action')}
             </button>
+          ) : (
+            // Retiring needs a free room at the retreat (2026-12-21).
+            <span className="muted small">{t(retireRoom.total < 1 ? 'retreat.needBuilt' : 'retreat.needRoom', { total: retireRoom.total })}</span>
           )
         ) : null}
         {confirmDismiss ? (
@@ -1184,7 +1186,7 @@ function Inheritance({ save, hero, onAction }: { save: GameState; hero: Hero; on
   )
 }
 
-function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act; onSelect: (id: string) => void }) {
+export function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act; onSelect: (id: string) => void }) {
   const { t } = useTranslation()
   return (
     <>
@@ -1213,7 +1215,7 @@ function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act
                     }
                   >
                     <option value="">{t('retire.noPost')}</option>
-                    {villageRules.buildings.map((building) => {
+                    {villageRules.buildings.filter((building) => retirementRules.bonus[building.id as BuildingId] > 0).map((building) => {
                       const id = building.id as BuildingId
                       const taken = save.retirees.find((other) => other.building === id && other.hero.id !== hero.id)
                       return (

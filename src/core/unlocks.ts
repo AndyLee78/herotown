@@ -1,5 +1,5 @@
 import unlockFile from '../data/unlocks.json'
-import { dungeons, schoolRules, specialDungeons, villageRules } from './data'
+import { dungeons, retirementRules, schoolRules, specialDungeons, villageRules } from './data'
 import { specialReached, townLevelOf, type BuildingId, type GameState } from './game'
 import { districtOpen } from './houses'
 import { isLegend } from './family'
@@ -24,6 +24,7 @@ type Needs = {
   special?: 'weekday' | 'endless' | 'raid'
   // A hero of the village has become a legend, living, retired or fallen (2026-12-11).
   legend?: boolean
+  elder?: boolean
 }
 type Check = 'roster3' | 'returned' | 'twoParties' | 'contract' | 'married' | 'house' | 'trialRun' | 'abyssRun' | 'raidRun' | 'treating'
 type Try = { actions?: string[]; check?: Check; view?: boolean }
@@ -39,7 +40,7 @@ export const unlockSpacingMs = file.spacingMin * 60_000
 export type UnlockId = string
 
 const CHECKS: Check[] = ['roster3', 'returned', 'twoParties', 'contract', 'married', 'house', 'trialRun', 'abyssRun', 'raidRun', 'treating']
-const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special', 'legend']
+const NEED_KEYS = ['town', 'building', 'cleared', 'heroLevel', 'hurt', 'pupil', 'couple', 'married', 'district', 'special', 'legend', 'elder']
 {
   const seen = new Set<string>()
   for (const step of unlockSteps) {
@@ -92,7 +93,7 @@ function special(state: GameState, kind: Needs['special']): boolean {
 // Buildings whose first construction waits for their step (U2).
 const BUILDING_STEP: Partial<Record<BuildingId, UnlockId>> = {
   guild: 'guild', smith: 'smith', training: 'training', market: 'market', alchemy: 'alchemy',
-  tavern: 'tavern', magic: 'magic', school: 'school', legends: 'legends', spring: 'spring',
+  tavern: 'tavern', magic: 'magic', school: 'school', legends: 'legends', spring: 'spring', retreat: 'retreat',
 }
 // A building already standing stays usable and may be raised further.
 export function buildingStepOpen(state: GameState, id: BuildingId): boolean {
@@ -134,6 +135,7 @@ function stepBlock(state: GameState, id: UnlockId, now: number, seen: Set<Unlock
     if (missing === 'building') {
       return { ...block, value: villageRules.buildings.find((building) => building.id === value)?.unlockLevel ?? 1 }
     }
+    if (missing === 'elder') return { ...block, value: retirementRules.minAge }
     if (missing === 'pupil') {
       // The oldest child, so the player sees how far off school is.
       const oldest = state.roster.filter((hero) => isChild(hero) && hero.condition !== 'dead').sort((x, y) => y.age - x.age)[0]
@@ -186,6 +188,8 @@ export function needsMet(state: GameState, needs: Needs): boolean {
   if (needs.district && !districtOpen(state)) return false
   if (needs.special && !special(state, needs.special)) return false
   if (needs.legend && !hasLegend(state)) return false
+  // Someone old enough to retire (Docs/retreat.md).
+  if (needs.elder && !state.roster.some((hero) => hero.age >= retirementRules.minAge && hero.condition !== 'dead')) return false
   return true
 }
 

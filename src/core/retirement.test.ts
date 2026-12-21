@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { familyRules, lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
-import { freshState, migrate, reduce, retireeBonus, retirementAdvised, type GameState } from './game'
+import { freshState, migrate, reduce, retireeBonus, retirementAdvised, retreatRoom, type GameState } from './game'
 import { withAge } from './hero'
 
 const now = 1_700_000_000_000
@@ -11,11 +11,23 @@ function withHero(age: number): { state: GameState; id: string } {
   const hired = reduce(start, { type: 'hire', id: start.visitors[0]?.id ?? '', now })
   const hero = hired.roster[0]
   if (!hero) throw new Error('expected a hero')
-  const aged = { ...hired, roster: [withAge(hero, age)] }
+  const aged = { ...hired, roster: [withAge(hero, age)], buildings: { ...hired.buildings, retreat: 1 } }
   return { state: reduce(aged, { type: 'add', id: hero.id }), id: hero.id }
 }
 
 describe('retirement', () => {
+  it('needs a free room at the retreat (2026-12-21)', () => {
+    const { state, id } = withHero(52)
+    expect(reduce({ ...state, buildings: { ...state.buildings, retreat: 0 } }, { type: 'retire', id }).notice).toBe('noRetreat')
+    expect(retreatRoom(state)).toEqual({ used: 0, total: retirementRules.room[0] })
+    expect(retreatRoom({ ...state, buildings: { ...state.buildings, retreat: 5 } }).total).toBe(20)
+    const old = state.retirees.length === 0 ? Array.from({ length: retirementRules.room[0]! }, (_, index) => ({ hero: { ...state.roster[0]!, id: `old${index}` }, retiredYear: 1, building: null })) : []
+    const full = { ...state, retirees: old }
+    expect(reduce(full, { type: 'retire', id }).notice).toBe('retreatFull')
+    // Those who retired before the retreat stay, even past its rooms.
+    expect(reduce({ ...full, buildings: { ...full.buildings, retreat: 0 } }, { type: 'catchUp', now: full.lastTickAt + 1000, live: true }).retirees).toHaveLength(old.length)
+  })
+
   it('advises retirement from the advise age', () => {
     const { state } = withHero(retirementRules.adviseAge)
     const hero = state.roster[0]

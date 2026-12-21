@@ -15,6 +15,7 @@
     { "id": "temple", "act": 2, "after": ["chapter"], "needs": { "hurt": true }, "try": { "actions": ["treat", "revive"], "check": "treating" }, "screen": "temple", "gold": 20 },
     { "id": "auto", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["auto", "idleDepart"] }, "screen": "battle", "gold": 30 },
     { "id": "contracts", "act": 2, "after": ["guild"], "needs": {}, "try": { "actions": ["deliver"], "check": "contract" }, "screen": "guild", "gold": 30 },
+    { "id": "retreat", "act": 2, "after": ["chapter"], "needs": { "building": "retreat", "elder": true }, "try": { "view": true }, "screen": "retreat", "gold": 30 },
 
     { "id": "training", "act": 3, "after": ["smith"], "needs": { "building": "training" }, "try": { "actions": ["drill"] }, "screen": "training", "gold": 30 },
     { "id": "market", "act": 3, "after": ["smith"], "needs": { "building": "market" }, "try": { "actions": ["trade", "sellGear", "sellPotion", "buyOffer"] }, "screen": "market", "gold": 40 },

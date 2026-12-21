@@ -54,6 +54,7 @@ import { smithStepAt } from '../core/gearAdvice'
 import { Market } from './game/marketScreens'
 import { Tavern } from './game/tavernScreens'
 import { Spring } from './game/springScreen'
+import { Retreat } from './game/retreatScreen'
 import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
@@ -87,7 +88,7 @@ const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default:
 
 const IDLE_MS = 3 * 60_000
 
-type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'spring' | 'houses' | 'settings' | 'festival' | 'codex' | 'achievements'
+type Screen = 'temple' | 'incident' | 'town' | 'inn' | 'roster' | 'battle' | 'smith' | 'alchemy' | 'magic' | 'training' | 'school' | 'guild' | 'house' | 'market' | 'tavern' | 'legends' | 'spring' | 'retreat' | 'houses' | 'settings' | 'festival' | 'codex' | 'achievements'
 type Toast = { id: number; text: string }
 type NewsItem = { key: string; kind: 'town'; level: number; unlocks: BuildingId[]; maxLevel: number } | { key: string; kind: 'skill'; heroId: string; ultimate?: boolean }
 
@@ -119,6 +120,7 @@ const BUILDING_SCREEN: Record<BuildingId, Screen> = {
   legends: 'legends',
   training: 'training',
   spring: 'spring',
+  retreat: 'retreat',
 }
 
 const CONFIRM_NOTICES = new Set<GameNotice>(['seenDeath', 'wornParty', 'fallenInParty', 'restingInParty', 'busyInParty'])
@@ -917,7 +919,7 @@ export function App() {
               {isOpen(save, 'achievements') ? <button type="button" className={readyAchievements ? 'btn gold' : 'btn'} onClick={() => open('achievements')}>{t('screen.achievements')}{readyAchievements ? ` · ${readyAchievements}` : ''}</button> : null}
               {isOpen(save, 'chapter') ? <button type="button" className="btn" onClick={() => setReadingLore(true)}>{t('lore.archive')}</button> : null}
             </div>
-            <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onSpring={() => open('spring')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} onSpecial={goSpecial} />
+            <Town save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('construction')} onAlchemy={() => open('alchemy')} onMagic={() => open('magic')} onTraining={() => open('training')} onSchool={() => open('school')} onGuild={() => open('guild')} onMarket={() => open('market')} onTavern={() => open('tavern')} onLegends={() => open('legends')} onSpring={() => open('spring')} onRetreat={() => open('retreat')} onFestival={() => open('festival')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} onSpecial={goSpecial} />
             </>
           ) : null}
           {screen === 'codex' ? <CodexScreen save={save} /> : null}
@@ -938,6 +940,7 @@ export function App() {
           {screen === 'guild' ? <Guild save={save} onAction={apply} /> : null}
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('tavern')} /> : null}
+          {screen === 'retreat' ? <Retreat save={save} onAction={apply} onSelect={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
           {screen === 'legends' ? <Legends save={save} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}

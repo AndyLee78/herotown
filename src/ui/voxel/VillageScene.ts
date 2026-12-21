@@ -63,6 +63,7 @@ import {
   legendStatuePads,
   lotFront,
   marketFront,
+  retreatFront,
   merchantPark,
   shrinePedestals,
   tavernTableSpot,
@@ -298,6 +299,7 @@ export class VillageScene {
   private merchantWanted = false
   private merchantBooted = false
   private marketOpen = false
+  private retreatOpen = false
   private merchantRoot: THREE.Group | null = null
   private merchantWheels: THREE.Object3D | null = null
   private merchantPerson: THREE.Group | null = null
@@ -601,6 +603,7 @@ export class VillageScene {
       this.playWish(props.wishJackpot)
     }
     this.marketOpen = (props.buildings.market ?? 0) > 0
+    this.retreatOpen = (props.buildings.retreat ?? 0) > 0
     this.trainingOpen = (props.buildings.training ?? 0) > 0
     this.tavernOpen = (props.buildings.tavern ?? 0) > 0
     this.childIds.clear()
@@ -1969,6 +1972,10 @@ export class VillageScene {
     } else if (walker.kind === 'roster' && this.marketOpen && walker.random() < 0.12) {
       const front = marketFront()
       const clear = pickClearInArea(front, this.obstacleList, walker.random, avoid)
+      walker.target.set(clear.x, 0, clear.z)
+    } else if (walker.kind === 'retiree' && this.retreatOpen && walker.random() < 0.6) {
+      // Retirees keep near their lodge, taking the air in its yard (2026-12-21).
+      const clear = pickClearInArea(retreatFront(), this.obstacleList, walker.random, avoid)
       walker.target.set(clear.x, 0, clear.z)
     } else if (walker.kind === 'roster' && walker.random() < 0.04) {
       // Sightseeing the fountain from its rim, never into the basin.

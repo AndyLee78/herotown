@@ -135,7 +135,7 @@ export type SmithJob = {
   finishAt: number
 }
 
-export type BuildingId = 'hall' | 'inn' | 'house' | 'guild' | 'smith' | 'temple' | 'fountain' | 'alchemy' | 'magic' | 'training' | 'school' | 'market' | 'tavern' | 'legends' | 'spring'
+export type BuildingId = 'hall' | 'inn' | 'house' | 'guild' | 'smith' | 'temple' | 'fountain' | 'alchemy' | 'magic' | 'training' | 'school' | 'market' | 'tavern' | 'legends' | 'spring' | 'retreat'
 export type MaterialName = 'wood' | 'stone' | 'iron' | 'bone' | 'herb' | 'crystal'
 
 export type AutoPolicy = 'material' | 'safe' | 'fixed'
@@ -252,6 +252,8 @@ export type GameNotice =
   | 'noSpring'
   | 'noSoaks'
   | 'springFull'
+  | 'noRetreat'
+  | 'retreatFull'
   | 'missing'
   | 'beds'
   | 'building'
@@ -578,7 +580,7 @@ export type GameAction =
   | { type: 'claimGuide' }
   | { type: 'resolveIncident'; choice: string }
   | { type: 'claimAchievement'; id: string }
-  | { type: 'retire'; id: string; heirId?: string }
+  | { type: 'retire'; id: string }
   | { type: 'assignRetiree'; id: string; building: BuildingId | null }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'matchmake'; a: string; b: string; now: number }
@@ -1144,9 +1146,8 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, notice: null, seed: action.seed }
   }
   if (action.type === 'retire') {
-    // Experience may be passed on (2026-11-30); a refused retirement passes nothing.
-    const retired = retireHero(action.heirId ? passOn(state, action.id, action.heirId) : state, action.id)
-    return retired.notice ? retireHero(state, action.id) : retired
+    // Retiring no longer passes experience on (2026-12-21): retirees go to the retreat.
+    return retireHero(state, action.id)
   }
   if (action.type === 'assignRetiree') {
     return assignRetiree(state, action.id, action.building)
@@ -2779,6 +2780,14 @@ export function retireeBonus(state: GameState, building: BuildingId): number {
   return retirementRules.bonus[building]
 }
 
+// The retreat's rooms (Docs/retreat.md): who lives there and how many it holds.
+export function retreatRoom(state: Pick<GameState, 'buildings' | 'retirees'>): { used: number; total: number } {
+  const level = state.buildings.retreat ?? 0
+  const table = retirementRules.room
+  const total = level < 1 ? 0 : table[Math.min(level, table.length) - 1]!
+  return { used: (state.retirees ?? []).length, total }
+}
+
 export function retirementAdvised(hero: Hero): boolean {
   return hero.age >= retirementRules.adviseAge
 }
@@ -2793,6 +2802,14 @@ function retireHero(state: GameState, id: string): GameState {
   }
   if (hero.age < retirementRules.minAge) {
     return { ...state, notice: 'tooYoung' }
+  }
+  // A retiree needs a room at the retreat; those who retired before it stay.
+  const room = retreatRoom(state)
+  if (room.total < 1) {
+    return { ...state, notice: 'noRetreat' }
+  }
+  if (room.used >= room.total) {
+    return { ...state, notice: 'retreatFull' }
   }
   const retiree: Retiree = {
     hero: { ...hero, treatAt: undefined, resurrectAt: undefined },

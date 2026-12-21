@@ -1,6 +1,8 @@
 {
   "minAge": 40,
   "adviseAge": 50,
+  "_room": "Retirees the retreat houses at each level (2026-12-21); retiring needs a free room.",
+  "room": [4, 8, 12, 16, 20],
   "bonus": {
     "hall": 0.15,
     "inn": 5,
@@ -16,6 +18,7 @@
     "market": 0.1,
     "tavern": 0.3,
     "legends": 0.01,
-    "spring": 0.3
+    "spring": 0.3,
+    "retreat": 0
   }
 }

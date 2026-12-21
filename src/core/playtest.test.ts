@@ -201,16 +201,13 @@ describe('passing on experience', () => {
     expect(totalXp(plain.roster.find((entry) => entry.id === 'r')!)).toBe(totalXp(rookie))
   })
 
-  it('passes on when retiring, and nothing when the retirement is refused', () => {
+  it('passes nothing on when retiring (2026-12-21)', () => {
     const elder = { ...hero('e', 'warrior', 15), age: 45 }
     const young = { ...hero('y', 'archer', 3), age: 20 }
     const state = village({ roster: [elder, young] })
-    const retired = reduce(state, { type: 'retire', id: 'e', heirId: 'y' })
+    const retired = reduce({ ...state, buildings: { ...state.buildings, retreat: 1 } }, { type: 'retire', id: 'e' })
     expect(retired.retirees.some(({ hero: entry }) => entry.id === 'e')).toBe(true)
-    expect(totalXp(retired.roster.find((entry) => entry.id === 'y')!)).toBe(totalXp(young) + passOnXp(elder))
-    const tooYoung = reduce(state, { type: 'retire', id: 'y', heirId: 'e' })
-    expect(tooYoung.notice).not.toBeNull()
-    expect(totalXp(tooYoung.roster.find((entry) => entry.id === 'e')!)).toBe(totalXp(elder))
+    expect(totalXp(retired.roster.find((entry) => entry.id === 'y')!)).toBe(totalXp(young))
   })
 })
 
