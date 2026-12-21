@@ -314,7 +314,7 @@ if (familyRules.ageEveryMs <= 0 || !Number.isInteger(familyRules.childAgeTurns) 
 if (retirementRules.minAge > retirementRules.adviseAge) {
   throw new Error('Retirement must be allowed before it is advised')
 }
-if (retirementRules.ability.from >= retirementRules.ability.to || retirementRules.ability.max < 1) {
+if (retirementRules.ability.from >= retirementRules.ability.to || retirementRules.ability.min <= 0 || retirementRules.ability.max < retirementRules.ability.min) {
   throw new Error('A keeper bonus must grow with ability')
 }
 for (const [id, bonus] of Object.entries(retirementRules.bonus)) {

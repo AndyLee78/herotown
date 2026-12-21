@@ -117,7 +117,7 @@ describe('hot spring', () => {
 
   it('soaks harder with a retired keeper', () => {
     const state = town(2, [hero('a', { fatigue: 50 })])
-    const kept = { ...state, retirees: [{ hero: hero('old'), building: 'spring' as const }] } as GameState
+    const kept = { ...state, retirees: [{ hero: hero('old', { stats: { str: 1, agi: 1, vit: 35, int: 1, wil: 1, wis: 35 } }), building: 'spring' as const }] } as GameState
     expect(soakAmount(kept)).toBe(Math.round(springRules.soakAmount[1]! * 1.3))
   })
 

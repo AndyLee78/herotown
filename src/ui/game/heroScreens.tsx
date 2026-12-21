@@ -1201,7 +1201,7 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
   return (
     <>
       <h3 className="section-title">{t('retire.title')}</h3>
-      <p className="muted">{t('retire.hint', { min: retirementRules.minAge, max: retirementRules.ability.max, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
+      <p className="muted">{t('retire.hint', { min: retirementRules.minAge, low: retirementRules.ability.min, high: retirementRules.ability.max, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
       <div className="hero-list">
         {save.retirees.map((retiree) => {
           const hero = retiree.hero

@@ -66,7 +66,7 @@ describe('retirement', () => {
     const { state, id } = withHero(52)
     let retired = reduce(state, { type: 'retire', id })
     retired = reduce(retired, { type: 'assignRetiree', id, building: 'smith' })
-    expect(retireeBonus(retired, 'smith')).toBe(retirementRules.bonus.smith)
+    expect(retireeBonus(retired, 'smith')).toBe(postBonus(retired.retirees[0]!.hero, 'smith'))
     expect(retireeBonus(retired, 'temple')).toBe(0)
     const second = { ...retired, retirees: [...retired.retirees, { ...retired.retirees[0]!, hero: { ...retired.retirees[0]!.hero, id: 'other' }, building: null }] }
     expect(reduce(second, { type: 'assignRetiree', id: 'other', building: 'smith' }).notice).toBe('postTaken')
@@ -77,12 +77,13 @@ describe('retirement', () => {
   it('gives a bigger bonus the better the keeper is at the job (2026-12-21)', () => {
     const { state, id } = withHero(52)
     const retired = reduce(reduce(state, { type: 'retire', id }), { type: 'assignRetiree', id, building: 'temple' })
-    const { from, to, max } = retirementRules.ability
+    const { from, to, min, max } = retirementRules.ability
     const withStats = (value: number, others = 1): GameState => ({ ...retired, retirees: retired.retirees.map((entry) => ({ ...entry, hero: { ...entry.hero, stats: { str: others, agi: others, vit: others, int: others, wis: value, wil: value } } })) })
     const base = retirementRules.bonus.temple
-    // Never less than the plain bonus, never past the cap; only the job's stats count.
-    expect(retireeBonus(withStats(1, 100), 'temple')).toBe(base)
-    expect(retireeBonus(withStats((from + to) / 2), 'temple')).toBeCloseTo(base * (1 + (max - 1) / 2))
+    // Between the two limits; only the job's stats count.
+    expect(retireeBonus(withStats(1, 100), 'temple')).toBeCloseTo(base * min)
+    expect(retireeBonus(withStats(35), 'temple')).toBeCloseTo(base)
+    expect(retireeBonus(withStats((from + to) / 2), 'temple')).toBeCloseTo(base * (min + max) / 2)
     expect(retireeBonus(withStats(100), 'temple')).toBeCloseTo(base * max)
     // It reaches what the building does: a wound heals sooner under a better keeper.
     const healed = (s: GameState) => reduce({ ...s, gold: 9999, buildings: { ...s.buildings, temple: 1 }, roster: [{ ...s.retirees[0]!.hero, id: 'worker', condition: 'injured' as const }] }, { type: 'treat', id: 'worker', now }).roster[0]!.treatAt!

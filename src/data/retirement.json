@@ -3,8 +3,8 @@
   "adviseAge": 50,
   "_room": "Retirees the retreat houses at each level (2026-12-21); retiring needs a free room.",
   "room": [4, 8, 12, 16, 20],
-  "_ability": "A keeper's bonus grows with the average of the job's two stats: 1x at 'from' or less, 'max' times at 'to' (2026-12-21).",
-  "ability": { "from": 15, "to": 75, "max": 2 },
+  "_ability": "A keeper's bonus grows with the average of the job's two stats: 'min' times at 'from' or less, 'max' times at 'to', so 1x is at 35 (2026-12-21).",
+  "ability": { "from": 15, "to": 75, "min": 0.5, "max": 2 },
   "postStats": {
     "hall": ["str", "vit"],
     "inn": ["wis", "wil"],

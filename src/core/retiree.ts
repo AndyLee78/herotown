@@ -15,11 +15,11 @@ export function postAbility(hero: Hero, building: BuildingId): number {
   return keys.length ? keys.reduce((sum, key) => sum + (hero.stats?.[key] ?? 0), 0) / keys.length : 0
 }
 
-// 1 for an unskilled keeper, up to `max` for a master.
+// `min` for an unskilled keeper, up to `max` for a master.
 export function postScale(hero: Hero, building: BuildingId): number {
-  const { from, to, max } = retirementRules.ability
+  const { from, to, min, max } = retirementRules.ability
   const share = Math.max(0, Math.min(1, (postAbility(hero, building) - from) / (to - from)))
-  return 1 + (max - 1) * share
+  return min + (max - min) * share
 }
 
 export function postBonus(hero: Hero, building: BuildingId): number {

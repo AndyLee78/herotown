@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { fountainRules, retirementRules } from './data'
+import { fountainRules } from './data'
+import { postBonus } from './retiree'
 import { chargeFountain, fountainLevel, fountainNextAt, fountainWishes, freshFountain, jackpotChance } from './fountain'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
@@ -79,7 +80,7 @@ describe('lucky fountain', () => {
   it('adds the keeper bonus to the jackpot chance when a retiree runs the fountain', () => {
     const keeper = createHero({ id: 'r', name: 'r', gender: 'male', classId: 'warrior', age: 55, potentials: { str: 9, agi: 9, vit: 9, int: 9, wil: 9, wis: 9 } })
     const state = town({ retirees: [{ hero: keeper, retiredYear: 1, building: 'fountain' }] })
-    expect(jackpotChance(state)).toBeCloseTo(level1.jackpotChance + retirementRules.bonus.fountain)
+    expect(jackpotChance(state)).toBeCloseTo(level1.jackpotChance + postBonus(keeper, 'fountain'), 6)
   })
 
   it('gives older saves a fountain at level 1 with a fresh charge', () => {
