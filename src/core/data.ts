@@ -314,6 +314,14 @@ if (familyRules.ageEveryMs <= 0 || !Number.isInteger(familyRules.childAgeTurns) 
 if (retirementRules.minAge > retirementRules.adviseAge) {
   throw new Error('Retirement must be allowed before it is advised')
 }
+if (retirementRules.ability.from >= retirementRules.ability.to || retirementRules.ability.max < 1) {
+  throw new Error('A keeper bonus must grow with ability')
+}
+for (const [id, bonus] of Object.entries(retirementRules.bonus)) {
+  if (bonus > 0 && (retirementRules.postStats as Record<string, string[]>)[id]?.length !== 2) {
+    throw new Error(`Post ${id} needs two stats`)
+  }
+}
 
 for (const key of ['travelMs', 'returnMs', 'msPerTick', 'presets', 'history'] as const) {
   if (!Number.isInteger(expeditionRules[key]) || expeditionRules[key] < 1) {

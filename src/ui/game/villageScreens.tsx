@@ -399,7 +399,7 @@ export function Town({
                 const keeper = save.retirees.find((retiree) => retiree.building === id)
                 return keeper ? (
                   <Chip tone="good">
-                    {t('retire.keeper', { name: keeper.hero.name })} · {t(`retire.bonus.${id}`, { value: bonusValue(id) })}
+                    {t('retire.keeper', { name: keeper.hero.name })} · {t(`retire.bonus.${id}`, { value: bonusValue(id, keeper.hero) })}
                   </Chip>
                 ) : null
               })()}

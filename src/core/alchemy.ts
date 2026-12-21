@@ -1,4 +1,5 @@
-import { alchemyRules, classById, potionById, retirementRules } from './data'
+import { alchemyRules, classById, potionById } from './data'
+import { retireeBonus } from './retiree'
 import type { GameState } from './game'
 import type { ClassId, PotionId, Supplies } from './types'
 
@@ -15,10 +16,9 @@ export const POTION_IDS: PotionId[] = ['heal', 'antidote', 'tonic', 'clarity', '
 
 export function brewTime(state: GameState, potionId: PotionId): number {
   const potion = potionById(potionId)
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'alchemy')
   // A bigger workshop brews faster (Docs/depth.md 3a), and a retiree keeper faster still.
   const speed = alchemyRules.speedByLevel[Math.max(0, Math.min(alchemyRules.speedByLevel.length, state.buildings.alchemy) - 1)] ?? 1
-  return Math.round((potion?.ms ?? 0) * speed * (1 - (kept ? retirementRules.bonus.alchemy : 0)))
+  return Math.round((potion?.ms ?? 0) * speed * (1 - retireeBonus(state, 'alchemy')))
 }
 
 export function startBrew(state: GameState, potionId: PotionId, now: number): GameState {

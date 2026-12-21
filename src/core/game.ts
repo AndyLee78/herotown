@@ -20,6 +20,7 @@ import { enroll, enrollAll, graduate, runSpecials, startSpecial, teachSeason, un
 import { afterTrip, benchAtDeparture, feel } from './personality'
 import { festivalScale, gather, gatherLeft, spendCheer, withCheer, type Cheer, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
+import { retireeBonus } from './retiree'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
 import { currentRaid, raidVariant, rewardBonus, settleRaid, type Raid } from './raid'
@@ -2772,13 +2773,7 @@ function settleParty(
 
 // ---------- retirement ----------
 
-// The bonus a building gets from the retiree running it, or 0.
-export function retireeBonus(state: GameState, building: BuildingId): number {
-  if (!(state.retirees ?? []).some((retiree) => retiree.building === building)) {
-    return 0
-  }
-  return retirementRules.bonus[building]
-}
+export { retireeBonus }
 
 // The retreat's rooms (Docs/retreat.md): who lives there and how many it holds.
 export function retreatRoom(state: Pick<GameState, 'buildings' | 'retirees'>): { used: number; total: number } {

@@ -1,4 +1,5 @@
-import { magicRules, retirementRules, trinketById } from './data'
+import { magicRules, trinketById } from './data'
+import { retireeBonus } from './retiree'
 import type { GameState } from './game'
 import type { Gear, Hero, TrinketId } from './types'
 
@@ -55,9 +56,8 @@ export function heroTrinkets(hero: Hero): Set<TrinketId> {
 
 export function enchantTime(state: GameState, trinketId: TrinketId): number {
   const trinket = trinketById(trinketId)
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'magic')
   const speed = magicRules.speedByLevel[Math.max(0, Math.min(magicRules.speedByLevel.length, state.buildings.magic) - 1)] ?? 1
-  return Math.round((trinket?.ms ?? 0) * speed * (1 - (kept ? retirementRules.bonus.magic : 0)))
+  return Math.round((trinket?.ms ?? 0) * speed * (1 - retireeBonus(state, 'magic')))
 }
 
 export function startEnchant(state: GameState, order: string, now: number): GameState {

@@ -1,4 +1,5 @@
-import { fountainRules, retirementRules } from './data'
+import { fountainRules } from './data'
+import { retireeBonus } from './retiree'
 import { createRng } from './rng'
 import type { GameState } from './game'
 
@@ -75,8 +76,7 @@ export function fountainNextAt(state: GameState, now: number): number | null {
 }
 
 export function jackpotChance(state: GameState): number {
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'fountain')
-  return fountainLevel(state.buildings.fountain).jackpotChance + (kept ? retirementRules.bonus.fountain : 0)
+  return fountainLevel(state.buildings.fountain).jackpotChance + retireeBonus(state, 'fountain')
 }
 
 export function makeWish(state: GameState, requested: number): GameState {

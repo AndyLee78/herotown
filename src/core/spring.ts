@@ -1,7 +1,8 @@
 // The hot spring (Docs/spring.md, 2026-12-08): heroes in the village shed
 // fatigue faster, and a few times a day one hero may soak it away at once for
 // herbs and gold.
-import { retirementRules, springRules } from './data'
+import { springRules } from './data'
+import { retireeBonus } from './retiree'
 import { isChild } from './hero'
 import type { GameState } from './game'
 import { localDateKey } from './game'
@@ -12,10 +13,6 @@ export type Soaks = { day: string; used: number }
 export type Bath = { heroId: string; finishAt: number; amount: number }
 
 const at = <T>(table: readonly T[], level: number): T => table[Math.max(0, Math.min(table.length, level) - 1)]!
-
-function kept(state: GameState): boolean {
-  return (state.retirees ?? []).some((retiree) => retiree.building === 'spring')
-}
 
 // Extra share of rest for heroes in the village; 0 without a spring.
 export function springRest(state: Pick<GameState, 'buildings'>): number {
@@ -34,7 +31,7 @@ export function soaksLeft(state: GameState, now: number): number {
 // Fatigue one soak takes away; a retired keeper makes it stronger.
 export function soakAmount(state: GameState): number {
   if (state.buildings.spring < 1) return 0
-  return Math.round(at(springRules.soakAmount, state.buildings.spring) * (1 + (kept(state) ? retirementRules.bonus.spring : 0)))
+  return Math.round(at(springRules.soakAmount, state.buildings.spring) * (1 + retireeBonus(state, 'spring')))
 }
 
 export function soakCost(): { gold: number; herb: number } {

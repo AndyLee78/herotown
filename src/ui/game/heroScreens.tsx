@@ -69,6 +69,7 @@ import { classById, progression } from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
 import { enhanceLimit, innRefreshInfo } from '../../core/game'
+import { bestPost, postAbility, postBonus, postScale, postStats } from '../../core/retiree'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
@@ -1200,7 +1201,7 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
   return (
     <>
       <h3 className="section-title">{t('retire.title')}</h3>
-      <p className="muted">{t('retire.hint', { min: retirementRules.minAge, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
+      <p className="muted">{t('retire.hint', { min: retirementRules.minAge, max: retirementRules.ability.max, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
       <div className="hero-list">
         {save.retirees.map((retiree) => {
           const hero = retiree.hero
@@ -1229,13 +1230,14 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
                       const taken = save.retirees.find((other) => other.building === id && other.hero.id !== hero.id)
                       return (
                         <option key={id} value={id} disabled={Boolean(taken) || save.buildings[id] < 1}>
-                          {t(`building.${id}`)} — {t(`retire.bonus.${id}`, { value: bonusValue(id) })}
+                          {t(`building.${id}`)} — {t(`retire.bonus.${id}`, { value: bonusValue(id, hero) })}
                           {taken ? ` (${taken.hero.name})` : ''}
                         </option>
                       )
                     })}
                   </select>
                 </label>
+                <PostFit save={save} hero={hero} building={retiree.building} />
               </span>
             </div>
           )
@@ -1245,13 +1247,28 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
   )
 }
 
+// Which stats the job asks for and how well they do it; without a job, the one that suits them best.
+function PostFit({ save, hero, building }: { save: GameState; hero: Hero; building: BuildingId | null }) {
+  const { t } = useTranslation()
+  const id = building ?? bestPost(save, hero)
+  if (!id) return null
+  const stats = postStats(id).map((key) => t(`stat.${key}`)).join(' · ')
+  return (
+    <span className="muted small">
+      {building
+        ? t('retire.fit', { stats, average: Math.round(postAbility(hero, id)), bonus: t(`retire.bonus.${id}`, { value: bonusValue(id, hero) }), scale: Math.round(postScale(hero, id) * 10) / 10 })
+        : t('retire.suits', { building: t(`building.${id}`), stats, average: Math.round(postAbility(hero, id)) })}
+    </span>
+  )
+}
+
 // Percent for multipliers, plain number for the inn's visitor potential.
-export function bonusValue(id: BuildingId): number {
-  const value = retirementRules.bonus[id]
+export function bonusValue(id: BuildingId, hero: Hero): number {
+  const value = postBonus(hero, id)
   if (id === 'inn') {
     return value
   }
-  return Math.round(value * 100)
+  return Math.round(value * 1000) / 10
 }
 
 // Boss tests the hero has lived through (Docs/combat-depth.md 8-4).

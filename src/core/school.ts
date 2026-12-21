@@ -1,4 +1,5 @@
-import { classById, retirementRules, schoolRules } from './data'
+import { classById, schoolRules } from './data'
+import { retireeBonus } from './retiree'
 import { playUntilGrown } from './family'
 import { POTENTIAL_MAX } from './growth'
 import type { GameState } from './game'
@@ -14,8 +15,7 @@ export type SpecialLesson = { stat: StatKey; left: number; gain: number; paid: n
 export type Schooling = { career?: ClassId; seasons: number; special?: SpecialLesson }
 
 function discounted(state: GameState, gold: number): number {
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'school')
-  return Math.round(gold * (1 - (kept ? retirementRules.bonus.school : 0)))
+  return Math.round(gold * (1 - retireeBonus(state, 'school')))
 }
 
 export function tuition(state: GameState): number {

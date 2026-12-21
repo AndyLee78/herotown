@@ -1,6 +1,7 @@
 import { atLevelCap, canHoldPost, postRules } from './growth'
 import { statueXp } from './monuments'
-import { automationRules, lifeRules, retirementRules, trainingRules, ultimateRules } from './data'
+import { automationRules, lifeRules, trainingRules, ultimateRules } from './data'
+import { retireeBonus } from './retiree'
 import { gainXp } from './dungeon'
 import type { GameState } from './game'
 import { neighbourBonus } from './charm'
@@ -70,8 +71,7 @@ export function drillGold(hero: Hero): number {
 
 export function drillTime(state: GameState): number {
   const level = Math.max(1, Math.min(trainingRules.sessionMs.length, state.buildings.training))
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'training')
-  return Math.round((trainingRules.sessionMs[level - 1] ?? 0) * (1 - (kept ? retirementRules.bonus.training : 0)) * (1 - coaching(state) * postRules.coach.time))
+  return Math.round((trainingRules.sessionMs[level - 1] ?? 0) * (1 - retireeBonus(state, 'training')) * (1 - coaching(state) * postRules.coach.time))
 }
 
 // Calling a hero back from training returns the gold paid (2026-11-30).

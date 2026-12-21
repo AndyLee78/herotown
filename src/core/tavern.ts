@@ -1,4 +1,5 @@
-import { combatRules, retirementRules, tavernRules } from './data'
+import { combatRules, tavernRules } from './data'
+import { retireeBonus } from './retiree'
 import type { GameState } from './game'
 import { isChild } from './hero'
 import { seasonKey } from './nest'
@@ -39,8 +40,7 @@ export function gatherLeft(state: GameState): number {
 // What each pair would gain from a round together.
 export function gatherPreview(state: GameState, heroIds: string[]): { a: string; b: string; affinity: number }[] {
   const heroes = heroIds.map((id) => state.roster.find((hero) => hero.id === id)).filter((hero): hero is Hero => hero != null)
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'tavern')
-  const base = tavernAffinity(state) * (1 + (kept ? retirementRules.bonus.tavern : 0))
+  const base = tavernAffinity(state) * (1 + retireeBonus(state, 'tavern'))
   const pairs: { a: string; b: string; affinity: number }[] = []
   for (let i = 0; i < heroes.length; i += 1) {
     for (let j = i + 1; j < heroes.length; j += 1) {

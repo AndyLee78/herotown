@@ -1,4 +1,5 @@
-import { alchemyRules, lootRules, magicRules, marketRules, retirementRules, smithRules } from './data'
+import { alchemyRules, lootRules, magicRules, marketRules, smithRules } from './data'
+import { retireeBonus } from './retiree'
 import type { GameState, MaterialName } from './game'
 import { neighbourBonus } from './charm'
 import { forgeGear } from './gear'
@@ -78,8 +79,7 @@ export function seasonDeal(state: GameState): { cheap: MaterialName; wanted: Mat
 }
 
 function sellRatio(state: GameState): number {
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'market')
-  return marketRules.sellRatio[level(state)]! * (1 + (kept ? retirementRules.bonus.market : 0))
+  return marketRules.sellRatio[level(state)]! * (1 + retireeBonus(state, 'market'))
 }
 
 // Gold for `amount` units, unit by unit as the price moves.

@@ -3114,12 +3114,14 @@
     "healing": "Healing"
   },
   "retire": {
-    "why": "Retired heroes draw no wages, live at the retirees' lodge and can help run one building. Stats fall with age, so around {{advise}} is a good time to retire.",
+    "fit": "{{stats}} average {{average}} → {{bonus}} (×{{scale}})",
+    "suits": "Best suited to: {{building}} ({{stats}} average {{average}})",
+    "why": "Retired heroes draw no wages, live at the retirees' lodge and can help run one building; the higher their stats, the more they help. Stats fall with age, so around {{advise}} is a good time to retire.",
     "advised": "Can retire",
     "action": "Retire",
     "confirm": "Retire {{name}}?",
     "title": "Retired heroes",
-    "hint": "Retirees stay in the village without wages. Each can run one building. People age only while you play: adults grow a year older every {{hours}} h of play and can retire from {{min}}.",
+    "hint": "Retirees stay in the village without wages. Each can run one building. The higher the stats the job asks for, the bigger the bonus, up to {{max}} times. People age only while you play: adults grow a year older every {{hours}} h of play and can retire from {{min}}.",
     "since": "Retired in year {{year}}",
     "post": "Runs",
     "noPost": "Unassigned",

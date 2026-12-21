@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { familyRules, lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
+import { bestPost, postBonus } from './retiree'
 import { freshState, migrate, reduce, retireeBonus, retirementAdvised, retreatRoom, type GameState } from './game'
 import { withAge } from './hero'
 
@@ -71,6 +72,25 @@ describe('retirement', () => {
     expect(reduce(second, { type: 'assignRetiree', id: 'other', building: 'smith' }).notice).toBe('postTaken')
     const moved = reduce(retired, { type: 'assignRetiree', id, building: null })
     expect(retireeBonus(moved, 'smith')).toBe(0)
+  })
+
+  it('gives a bigger bonus the better the keeper is at the job (2026-12-21)', () => {
+    const { state, id } = withHero(52)
+    const retired = reduce(reduce(state, { type: 'retire', id }), { type: 'assignRetiree', id, building: 'temple' })
+    const { from, to, max } = retirementRules.ability
+    const withStats = (value: number, others = 1): GameState => ({ ...retired, retirees: retired.retirees.map((entry) => ({ ...entry, hero: { ...entry.hero, stats: { str: others, agi: others, vit: others, int: others, wis: value, wil: value } } })) })
+    const base = retirementRules.bonus.temple
+    // Never less than the plain bonus, never past the cap; only the job's stats count.
+    expect(retireeBonus(withStats(1, 100), 'temple')).toBe(base)
+    expect(retireeBonus(withStats((from + to) / 2), 'temple')).toBeCloseTo(base * (1 + (max - 1) / 2))
+    expect(retireeBonus(withStats(100), 'temple')).toBeCloseTo(base * max)
+    // It reaches what the building does: a wound heals sooner under a better keeper.
+    const healed = (s: GameState) => reduce({ ...s, gold: 9999, buildings: { ...s.buildings, temple: 1 }, roster: [{ ...s.retirees[0]!.hero, id: 'worker', condition: 'injured' as const }] }, { type: 'treat', id: 'worker', now }).roster[0]!.treatAt!
+    expect(healed(withStats(100))).toBeLessThan(healed(withStats(1)))
+    // The inn's visitor potential stays whole, and the free job that suits them best is found.
+    expect(Number.isInteger(postBonus(withStats(40).retirees[0]!.hero, 'inn'))).toBe(true)
+    const free = { ...withStats(60), buildings: { ...retired.buildings, temple: 1, smith: 1, inn: 0 } }
+    expect(bestPost(free, free.retirees[0]!.hero)).toBe('temple')
   })
 
   it('speeds building, treatment and rest, and raises enhance odds', () => {

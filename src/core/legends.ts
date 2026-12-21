@@ -1,4 +1,5 @@
-import { legendsRules, retirementRules } from './data'
+import { legendsRules } from './data'
+import { retireeBonus } from './retiree'
 import { ancestorsOf, isLegend } from './family'
 import type { GameState } from './game'
 import type { Gear, Hero } from './types'
@@ -27,8 +28,7 @@ export function blessing(state: GameState, hero: Hero): number {
   if (lvl < 1 || !ancestorsOf(state, hero.id, 3).some((ancestor) => isLegendId(state, ancestor.id))) {
     return 0
   }
-  const kept = (state.retirees ?? []).some((retiree) => retiree.building === 'legends')
-  return legendsRules.blessing[lvl - 1]! + (kept ? retirementRules.bonus.legends : 0)
+  return legendsRules.blessing[lvl - 1]! + retireeBonus(state, 'legends')
 }
 
 export function shrineSlots(state: GameState): number {
