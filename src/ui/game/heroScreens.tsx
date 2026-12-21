@@ -13,7 +13,7 @@ import { GradeBadge, KeyStats } from './aptitude'
 import { clearHeroTab, wantedHeroPart, wantedHeroTab, type HeroTab } from './heroTab'
 import { PartyChips, PartyMark } from './heroParty'
 import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { isOpen, isTried } from '../../core/unlocks'
 import { useTranslation } from 'react-i18next'
 import { housing,
@@ -627,6 +627,14 @@ function HeroDetail({
   const [heir, setHeir] = useState('')
   const retireRoom = retreatRoom(save)
   const [tab, setTab] = useState<HeroTab>(() => wantedHeroTab() ?? 'gear')
+  // A retiree hands gear down right where it is worn (2026-12-21).
+  const [handing, setHanding] = useState<string | null>(null)
+  const retired = save.retirees.some((entry) => entry.hero.id === hero.id)
+  const handButton = (item: Gear) => retired && item.recipeId !== 'starter' ? (
+    <button type="button" className="btn small" aria-expanded={handing === item.id} onClick={() => setHanding(handing === item.id ? null : item.id)}>
+      {t(handing === item.id ? 'action.close' : 'heirloom.bequeath')}
+    </button>
+  ) : null
   useEffect(() => {
     const part = wantedHeroPart()
     // After the screen has opened, or its own scroll reset wins (2026-12-21).
@@ -743,8 +751,10 @@ function HeroDetail({
                       {open ? t('action.close') : t(worn ? 'ui.swap' : 'ui.equip')}
                     </button>
                   ) : null}
+                  {worn ? handButton(worn) : null}
                 </li>
               </ul>
+              {worn && retired && handing === worn.id ? <HandDown save={save} hero={hero} item={worn} onAction={onAction} /> : null}
               {open ? (
                 <div className="gear-spares">
                   <span className="gear-spares-title">{spares.length > 0 ? t('hero.spares', { count: spares.length }) : t('hero.noSpares')}</span>
@@ -805,7 +815,7 @@ function HeroDetail({
             }
             const id = trinketOf(item)
             return (
-              <li key={item.id} className="line trinket-line">
+              <Fragment key={item.id}><li className="line trinket-line">
                 <span>
                   <strong className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</strong>
                         <GearOptions item={item} />
@@ -816,7 +826,9 @@ function HeroDetail({
                     {t('ui.unequip')}
                   </button>
                 ) : null}
+                {handButton(item)}
               </li>
+              {retired && handing === item.id ? <li><HandDown save={save} hero={hero} item={item} onAction={onAction} /></li> : null}</Fragment>
             )
           })}
           {inRoster
@@ -864,7 +876,6 @@ function HeroDetail({
       </> : null}
       {tab === 'records' ? <>
         {showFamily ? <FamilyPanel hero={hero} save={save} now={now} showBlood={showBlood} onSelect={onSelect} onOpenTree={onOpenTree} /> : null}
-        {save.retirees.some(({ hero: retiree }) => retiree.id === hero.id) ? <Inheritance save={save} hero={hero} onAction={onAction} /> : null}
         <Chronicle hero={hero} />
       </> : null}
 
@@ -1165,37 +1176,25 @@ function pairCouples(row: TreeNode[]): TreeNode[][] {
   return groups
 }
 
-// Retired heroes: who they were, and the building each one runs.
-function Inheritance({ save, hero, onAction }: { save: GameState; hero: Hero; onAction: Act }) {
+// Who gets a retiree's piece of gear: a descendant, or the stash (Docs/tavern.md).
+function HandDown({ save, hero, item, onAction }: { save: GameState; hero: Hero; item: Gear; onAction: Act }) {
   const { t } = useTranslation()
-  const [selected, setSelected] = useState<string | null>(null)
   const heirs = save.roster.filter((entry) => isHeir(save, entry.id, hero.id) && entry.condition !== 'dead')
   const busy = busyHeroIds(save)
-  function give(item: Gear, toId: string | null) {
-    onAction({ type: 'bequeath', retireeId: hero.id, gearId: item.id, toId })
-    setSelected(null)
-  }
-  const gifts = hero.gear.filter(({ recipeId }) => recipeId !== 'starter')
-  if (!gifts.length) return null
+  const give = (toId: string | null) => onAction({ type: 'bequeath', retireeId: hero.id, gearId: item.id, toId })
   return (
-    <div className="column">
-      {gifts.map((item) => <div key={item.id} className="card column">
-        <div className="line">
-          <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
-          <GearOptions item={item} />
-          <button className="btn small" type="button" aria-expanded={selected === item.id} onClick={() => setSelected(selected === item.id ? null : item.id)}>{t('heirloom.bequeath')}</button>
-        </div>
-        {selected === item.id ? <div className="row">
-          {heirs.length === 0 ? <span className="muted">{t('heirloom.noHeirs')}</span> : null}
-          {heirs.map((heir) => <button className="btn small" type="button" key={heir.id} disabled={busy.has(heir.id)}
-            onClick={() => give(item, heir.id)}>{heir.name}{busy.has(heir.id) ? ` · ${t('house.busy')}` : ''}</button>)}
-          <button className="btn small" type="button" onClick={() => give(item, null)}>{t('heirloom.stash')}</button>
-        </div> : null}
-      </div>)}
+    <div className="gear-spares">
+      {heirs.length === 0 ? <span className="muted">{t('heirloom.noHeirs')}</span> : null}
+      <div className="row">
+        {heirs.map((heir) => <button className="btn small" type="button" key={heir.id} disabled={busy.has(heir.id)}
+          onClick={() => give(heir.id)}>{heir.name}{busy.has(heir.id) ? ` · ${t('house.busy')}` : ''}</button>)}
+        <button className="btn small" type="button" onClick={() => give(null)}>{t('heirloom.stash')}</button>
+      </div>
     </div>
   )
 }
 
+// Retired heroes: who they were, and the building each one runs.
 export function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act; onSelect: (id: string) => void }) {
   const { t } = useTranslation()
   return (
