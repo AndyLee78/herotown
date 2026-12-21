@@ -254,6 +254,10 @@ export const schoolRules = schoolFile
 export const marketRules = marketFile
 export const tavernRules = tavernFile
 export const legendsRules = legendsFile
+// Heirlooms on display must not hold everyone at high morale for good (Docs/legends.md).
+if (moraleFile.base + Math.max(...legendsRules.shrineSlots) * legendsRules.shrineWorth.max * legendsRules.shrineMorale >= moraleFile.high) {
+  throw new Error('A full display must leave resting morale below the high mark')
+}
 export const springRules = springFile
 export const ultimateRules = ultimatesFile as Omit<typeof ultimatesFile, 'ultimates'> & { ultimates: import('./types').UltimateDef[] }
 

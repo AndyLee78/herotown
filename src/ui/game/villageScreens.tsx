@@ -72,6 +72,8 @@ import { potionsOwned,
   timeForSpecial,
   seasonKey,
   shrineMorale,
+  displayFame,
+  displayMorale,
   shrineSlots,
   smithRules,
   timeRules,
@@ -833,7 +835,8 @@ export function Legends({ save, onAction }: { save: GameState; onAction: Act }) 
   }
   const onDisplay = save.shrine?.gear ?? []
   const slots = shrineSlots(save)
-  const stash = save.stash.filter((gear) => gear.heirloom)
+  // The pieces that lift spirits most come first (2026-12-21).
+  const stash = save.stash.filter((gear) => gear.heirloom).sort((a, b) => displayMorale(b) - displayMorale(a))
   // What the hall is for and how a hero becomes a legend (2026-12-11): the
   // screen opened on the table with no word on either.
   const firstLegendDungeons = dungeons.filter((dungeon) => dungeon.tier === familyRules.legendTier && !('special' in dungeon && dungeon.special))
@@ -886,16 +889,16 @@ export function Legends({ save, onAction }: { save: GameState; onAction: Act }) 
       ))}
       <section>
         <h3 className="section-title">{t('legends.display', { used: onDisplay.length, slots })}</h3>
-        <p className="muted">{t('legends.displayHint', { fame: legendsRules.shrineFame, morale: legendsRules.shrineMorale, current: shrineMorale(save) })}</p>
+        <p className="muted">{t('legends.displayHint', { current: shrineMorale(save) })}</p>
         {onDisplay.length === 0 ? <p className="muted">{t('legends.noDisplay')}</p> : null}
         <ul className="plain">{onDisplay.map((gear) => <li key={gear.id} className="line">
-          <div className="column gear-entry"><span className={gearNameClass(gear)}>{itemLabel(t, gear, 'warrior')}</span><GearOptions item={gear} /></div>
+          <div className="column gear-entry"><span className={gearNameClass(gear)}>{itemLabel(t, gear, 'warrior')}</span><GearOptions item={gear} /><span className="muted small">{t('legends.worth', { morale: displayMorale(gear) })}</span></div>
           <button type="button" className="btn small" onClick={() => onAction({ type: 'unshrine', gearId: gear.id })}>{t('legends.withdraw')}</button>
         </li>)}</ul>
         <h3 className="section-title">{t('legends.spare')}</h3>
         {stash.length === 0 ? <p className="muted">{t('legends.noSpare')}</p> : null}
         <ul className="plain">{stash.map((gear) => <li key={gear.id} className="line">
-          <div className="column gear-entry"><span className={gearNameClass(gear)}>{itemLabel(t, gear, 'warrior')}</span><GearOptions item={gear} /></div>
+          <div className="column gear-entry"><span className={gearNameClass(gear)}>{itemLabel(t, gear, 'warrior')}</span><GearOptions item={gear} /><span className="muted small">{displayFame(save, gear) > 0 ? t('legends.worthFirst', { morale: displayMorale(gear), fame: displayFame(save, gear) }) : t('legends.worth', { morale: displayMorale(gear) })}</span></div>
           <button type="button" className="btn small" disabled={onDisplay.length >= slots} onClick={() => onAction({ type: 'enshrine', gearId: gear.id })}>{t('legends.place')}</button>
         </li>)}</ul>
       </section>

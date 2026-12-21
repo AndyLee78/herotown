@@ -23,6 +23,14 @@
     6,
     8
   ],
+  "_shrineWorth": "How many times the plain morale and fame one heirloom on display is worth: its grade (a trinket has none, so its own figure), plus each enhance level, plus each generation past the first, up to max. Eight at the max leave spirits resting at 84, just short of the high-morale bonus at 85 (2026-12-21).",
+  "shrineWorth": {
+    "grade": { "common": 0.5, "fine": 1, "rare": 1.5, "epic": 2, "legend": 2.5 },
+    "trinket": 1,
+    "perEnhance": 0.05,
+    "perGeneration": 0.25,
+    "max": 3
+  },
   "shrineFame": 5,
   "shrineMorale": 1
 }

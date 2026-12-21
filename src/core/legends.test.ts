@@ -5,7 +5,7 @@ import { legendBonus } from './family'
 import { freshState, migrate, reduce, type GameState, type Grave } from './game'
 import { forgeGear } from './gear'
 import { createHero } from './hero'
-import { blessing, livingLegends, shrineMorale, shrineSlots } from './legends'
+import { blessing, displayFame, displayMorale, heirloomWorth, livingLegends, shrineMorale, shrineSlots } from './legends'
 import { driftMorale, moraleOf } from './morale'
 import type { Hero } from './types'
 
@@ -60,14 +60,34 @@ describe('heirlooms on display', () => {
     expect(reduce(state, { type: 'enshrine', gearId: 'plain' }).notice).toBe('missing')
     state = reduce(state, { type: 'enshrine', gearId: 'h1' })
     expect(state.shrine?.gear.map((gear) => gear.id)).toEqual(['h1'])
-    expect(state.fame).toBe(town(1).fame + legendsRules.shrineFame)
-    expect(shrineMorale(state)).toBe(legendsRules.shrineMorale)
+    expect(state.fame).toBe(town(1).fame + displayFame(town(1), heirloom))
+    expect(shrineMorale(state)).toBe(displayMorale(heirloom))
     const settled = driftMorale(hero('a', { morale: 10 }), 1000, moraleRules.base + shrineMorale(state))
-    expect(moraleOf(settled)).toBe(moraleRules.base + legendsRules.shrineMorale)
+    expect(moraleOf(settled)).toBe(moraleRules.base + displayMorale(heirloom))
     state = reduce(state, { type: 'unshrine', gearId: 'h1' })
     expect(state.stash.some((gear) => gear.id === 'h1')).toBe(true)
     const again = reduce(state, { type: 'enshrine', gearId: 'h1' })
     expect(again.fame).toBe(state.fame)
+  })
+
+  it('is worth more the better the piece and the older the line (2026-12-21)', () => {
+    const rules = legendsRules.shrineWorth
+    const piece = (extra: Partial<typeof heirloom>) => ({ ...heirloom, enhance: 0, ...extra })
+    const line = (generations: number) => ({ ...heirloom.heirloom, generations })
+    expect(heirloomWorth(piece({ grade: 'common' }))).toBe(0.5)
+    expect(heirloomWorth(piece({ grade: 'fine' }))).toBe(1)
+    expect(heirloomWorth(piece({ grade: 'epic', enhance: 5 }))).toBe(2.25)
+    expect(heirloomWorth(piece({ grade: 'rare', heirloom: line(3) }))).toBe(2)
+    expect(heirloomWorth(piece({ grade: 'legend', enhance: 10, heirloom: line(3) }))).toBe(rules.max)
+    expect(heirloomWorth(piece({ grade: 'common', slot: 'trinket' }))).toBe(rules.trinket)
+    const fine = piece({ id: 'f', grade: 'fine' })
+    const epic = piece({ id: 'e', grade: 'epic' })
+    let state = town(1, { stash: [fine, epic] })
+    const fame = state.fame
+    for (const id of ['f', 'e']) state = reduce(state, { type: 'enshrine', gearId: id })
+    expect(shrineMorale(state)).toBe(3)
+    expect(state.fame).toBe(fame + 15)
+    expect(displayFame(state, epic)).toBe(0)
   })
 
   it('has room for a few by hall level', () => {
@@ -92,7 +112,7 @@ describe('review 4c3aec1 fixes', () => {
     const opened = migrate(JSON.parse(JSON.stringify(saved)), now)
     expect(opened.shrine?.gear.map((gear) => gear.id)).toEqual(['a', 'b'])
     expect(opened.stash.map((gear) => gear.id)).toContain('c')
-    expect(shrineMorale(opened)).toBe(2 * legendsRules.shrineMorale)
+    expect(shrineMorale(opened)).toBe(2 * displayMorale(relic('a')))
   })
 
   it('lifts no spirits without the hall', () => {

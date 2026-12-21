@@ -36,10 +36,29 @@ export function shrineSlots(state: GameState): number {
   return lvl < 1 ? 0 : legendsRules.shrineSlots[lvl - 1]!
 }
 
+// How many times the plain morale and fame a piece is worth on display: by
+// grade, enhancing and the generations it has passed through (2026-12-21).
+export function heirloomWorth(item: Gear): number {
+  const rules = legendsRules.shrineWorth
+  const grade = item.slot === 'trinket' ? rules.trinket : rules.grade[item.grade]
+  const worth = grade + item.enhance * rules.perEnhance + Math.max(0, (item.heirloom?.generations ?? 1) - 1) * rules.perGeneration
+  return Math.min(rules.max, Math.round(worth * 100) / 100)
+}
+
+export function displayMorale(item: Gear): number {
+  return heirloomWorth(item) * legendsRules.shrineMorale
+}
+
+// Fame for putting a piece on display; 0 once it has been honoured.
+export function displayFame(state: Pick<GameState, 'shrine'>, item: Gear): number {
+  return state.shrine?.honoured.includes(item.id) ? 0 : Math.round(heirloomWorth(item) * legendsRules.shrineFame)
+}
+
 // Each heirloom on display raises the level spirits settle back to.
 export function shrineMorale(state: GameState): number {
   // Only while the hall stands, and only as many as it has room for (review 4c3aec1).
-  return Math.min(state.shrine?.gear.length ?? 0, shrineSlots(state)) * legendsRules.shrineMorale
+  const sum = (state.shrine?.gear ?? []).slice(0, shrineSlots(state)).reduce((total, item) => total + displayMorale(item), 0)
+  return Math.round(sum * 100) / 100
 }
 
 // A loaded display with more pieces than the hall has room for sends the
@@ -70,7 +89,7 @@ export function enshrine(state: GameState, gearId: string): GameState {
   return {
     ...state,
     notice: null,
-    fame: state.fame + (first ? legendsRules.shrineFame : 0),
+    fame: state.fame + displayFame(state, item),
     stash: state.stash.filter((gear) => gear.id !== gearId),
     shrine: { gear: [...shrine.gear, item], honoured: first ? [...shrine.honoured, item.id] : shrine.honoured },
   }
