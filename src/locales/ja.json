@@ -3982,6 +3982,8 @@
     "valor": "武勇の勲章"
   },
   "growth": {
+    "done": {"title": "昇格おめでとう!", "skip": "飛ばして結果を見る", "gifts": "昇格の効果", "rankGift": "戦闘でいつも発揮される", "potential": "全潜在力 +{{count}}", "potentialHint": "生まれ持った力が伸び、能力値がすぐに上がる", "power": "戦闘力 {{before}} → {{after}}", "ok": "おめでとう!"},
+    "rankEffect": "昇格の効果: {{effect}}",
     "shortGold": "ゴールドがあと{{gold}}必要だ",
     "ready": "昇格の条件を満たした",
     "readyChip": "昇格できる",

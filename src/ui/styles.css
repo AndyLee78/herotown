@@ -3969,3 +3969,55 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 /* How enhancing works (Docs/smith.md, 2026-12-21). */
 .enhance-card .smith-fit-row > .btn { flex: none; }
 .enhance-how { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; }
+
+/* A hero's promotion: light, sparks and the new rank, then what it gave (Docs/growth.md, 2026-12-21). */
+.promo-scene { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-height: 330px; padding: 18px 0 14px; border: 0; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #6a4a8c, #2c1d42 72%); color: #fff6dd; font: inherit; cursor: pointer; overflow: hidden; }
+.promo-scene > strong { font-size: 1.25rem; }
+.promo-stage { position: relative; display: grid; place-items: center; width: 220px; height: 210px; }
+.promo-face { position: relative; display: grid; place-items: center; align-self: center; width: 120px; height: 120px; margin: 14px auto 0; }
+.promo-face .portrait { position: relative; width: 104px; height: 104px; border: 4px solid #f0c04a; box-shadow: 0 0 0 4px rgba(255, 236, 170, 0.45), 0 6px 18px rgba(0, 0, 0, 0.3); }
+.promo-rays { position: absolute; inset: -46px; border-radius: 50%; background: repeating-conic-gradient(rgba(250, 205, 90, 0.75) 0 11deg, transparent 11deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.promo-crown { position: absolute; top: -20px; left: 50%; margin-left: -15px; color: #9a6a10; fill: #ffd45c; }
+.promo-result .promo-face { margin: 30px auto 10px; }
+.promo-result .promo-rays { inset: -28px; }
+.promo-ranks { position: relative; display: grid; place-items: center; min-height: 44px; }
+.promo-ranks > * { grid-area: 1 / 1; white-space: nowrap; }
+.promo-old { font-size: 1.05rem; opacity: 0; }
+.promo-new { font-size: 1.75rem; font-weight: 800; color: #ffd45c; text-shadow: 0 2px 0 #6b3f08, 0 0 18px rgba(255, 212, 92, 0.7); }
+.promo-sparks { position: absolute; left: 50%; top: 50%; }
+.promo-sparks i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 2px; background: #ffe08a; opacity: 0; }
+.promo-sparks i:nth-child(3n) { background: #ff9fb0; }
+.promo-sparks i:nth-child(3n + 1) { background: #9fe0ff; }
+.promo-names { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.promo-names > strong { font-size: 1.2rem; }
+.promo-step { display: inline-flex; align-items: center; gap: 6px; }
+.promo-step b { font-size: 1.15rem; color: #a8650c; }
+.promo-gifts { display: flex; flex-direction: column; gap: 6px; }
+.promo-gift { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; background: #fff3d1; border: 2px solid #e6c36a; border-radius: 10px; }
+.promo-gift svg { flex: none; color: #c98a14; fill: #ffd45c; }
+.promo-gift span { display: flex; flex-direction: column; min-width: 0; }
+.promo-gift strong::first-letter { text-transform: uppercase; }
+.promo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.promo-stats > div { padding: 5px 4px; text-align: center; background: var(--paper-2); border-radius: 8px; }
+.promo-stats dt { font-size: 0.75rem; color: var(--muted); }
+.promo-stats dd { margin: 0; font-size: 0.9rem; white-space: nowrap; }
+.promo-stats b { color: #2f8a4a; }
+.promo-power { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .promo-rays { animation: promo-turn 16s linear infinite; }
+  .promo-scene .promo-rays { animation: promo-turn 9s linear infinite, promo-rays 0.6s ease-out 1.3s both; }
+  .promo-scene .portrait { animation: promo-rise 1.3s ease-in both, promo-glow 0.7s ease-out 1.3s; }
+  .promo-scene .promo-crown { animation: promo-crown 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) 1.55s both; }
+  .promo-old { animation: promo-old 1.3s ease-in both; }
+  .promo-new { animation: promo-new 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) 1.3s both; }
+  .promo-sparks i { animation: promo-spark 1.3s ease-out 1.3s both; }
+  .promo-result { animation: tavern-pop 0.25s ease-out; }
+}
+@keyframes promo-turn { to { rotate: 360deg; } }
+@keyframes promo-rays { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes promo-rise { 0% { transform: translateY(26px); filter: brightness(0.75); } 70% { transform: translateY(0); filter: brightness(1.2); } 100% { transform: scale(0.94); filter: brightness(2.4); } }
+@keyframes promo-glow { 0% { transform: scale(1.22); filter: brightness(2.4); } 100% { transform: scale(1); filter: brightness(1); } }
+@keyframes promo-crown { from { opacity: 0; transform: translateY(-46px) rotate(-18deg); } to { opacity: 1; transform: none; } }
+@keyframes promo-old { 0%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.6); } }
+@keyframes promo-new { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes promo-spark { 0% { opacity: 1; transform: rotate(var(--turn)) translateY(-30px) scale(1.3); } 100% { opacity: 0; transform: rotate(var(--turn)) translateY(calc(var(--far) * -1)) scale(0.4); } }

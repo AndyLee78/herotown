@@ -198,7 +198,7 @@ function GrowthPanel({ save, hero, editable, onAction }: { save: GameState; hero
         {hero.promoted ? <Chip tone="warn">{t(`growth.rank.${hero.classId}`)}</Chip> : null}
       </div>
       <p className="muted">{t(hero.prospect ? 'growth.hintProspect' : hero.age >= growthRules.awaken.oldAge ? 'growth.hintOld' : 'growth.hint')}</p>
-      {!hero.promoted ? (
+      {hero.promoted ? <span className="muted">{t('growth.rankEffect', { effect: t(`growth.effect.${hero.classId}`) })}</span> : (
         <div className="column">
           <strong>{t('growth.promotion', { rank: t(`growth.rank.${hero.classId}`) })}</strong>
           <span className="muted">
@@ -215,7 +215,7 @@ function GrowthPanel({ save, hero, editable, onAction }: { save: GameState; hero
             </button>
           ) : null}
         </div>
-      ) : null}
+      )}
     </div>
   )
 }

@@ -3369,6 +3369,8 @@
     "valor": "Valour medals"
   },
   "growth": {
+    "done": {"title": "Promoted!", "skip": "Skip to the result", "gifts": "What the promotion gives", "rankGift": "Always active in battle", "potential": "All potentials +{{count}}", "potentialHint": "Greater natural gifts raise stats at once", "power": "Power {{before}} → {{after}}", "ok": "Congratulations!"},
+    "rankEffect": "Promotion bonus: {{effect}}",
     "shortGold": "Needs {{gold}} more gold",
     "ready": "Promotion requirements met",
     "readyChip": "Can promote",

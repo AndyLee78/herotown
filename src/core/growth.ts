@@ -181,3 +181,8 @@ export const postRules = rules.posts
 export function canHoldPost(hero: Pick<Hero, 'level' | 'condition'>, post: Post | 'captain'): boolean {
   return hero.condition !== 'dead' && hero.level >= rules.posts[post].minLevel
 }
+
+// The class's own gift out of the promotion line, which opens with the potential all classes gain.
+export function promotionGift(line: string): string {
+  return line.split(' · ').slice(1).join(' · ') || line
+}

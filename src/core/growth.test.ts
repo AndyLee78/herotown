@@ -4,7 +4,7 @@ import { gainXp } from './dungeon'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHeroUnit } from './combat'
 import { drillTime, drillXp } from './drill'
-import { arrivalLevel, awaken, awakenTop, trimAwakening, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, realizedShare, refreshPrice, rollPotential } from './growth'
+import { arrivalLevel, awaken, awakenTop, trimAwakening, postRules, growthRules, hireCost, levelLimit, mainStats, promotionEffect, promotionGift, realizedShare, refreshPrice, rollPotential } from './growth'
 import { createHero, generateHero, xpToNext } from './hero'
 import { createRng } from './rng'
 import { heroSkillEffects } from './skills'
@@ -147,6 +147,17 @@ describe('awakening and promotion', () => {
     const loaded = migrate(saved, now)
     expect(loaded.roster[0]!.potentials[first!]).toBe(trimmed.potentials[first!])
     expect(migrate(JSON.parse(JSON.stringify(loaded)), now).roster[0]!.potentials).toEqual(loaded.roster[0]!.potentials)
+  })
+
+  it('names each class gift apart from the potential every class gains, in every language (2026-12-21)', async () => {
+    for (const lang of ['ko', 'en', 'ja']) {
+      const { growth } = (await import(`../locales/${lang}.json`)).default as { growth: { effect: Record<string, string> } }
+      for (const id of Object.keys(growthRules.promotion.effects)) {
+        const line = growth.effect[id]!
+        expect(promotionGift(line), `${lang} ${id}`).not.toBe(line)
+        expect(promotionGift(line).length, `${lang} ${id}`).toBeGreaterThan(3)
+      }
+    }
   })
 
   it('promotes a seasoned hero for valour and gold, once', () => {

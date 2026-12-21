@@ -3369,6 +3369,8 @@
     "valor": "용맹 훈장"
   },
   "growth": {
+    "done": {"title": "승급 축하!", "skip": "넘기고 결과 보기", "gifts": "승급 효과", "rankGift": "전투에서 늘 적용된다", "potential": "모든 잠재력 +{{count}}", "potentialHint": "타고난 힘이 커져 능력치가 바로 오른다", "power": "전투력 {{before}} → {{after}}", "ok": "축하해!"},
+    "rankEffect": "승급 효과: {{effect}}",
     "shortGold": "골드 {{gold}}이(가) 더 필요하다",
     "ready": "승급 조건을 채웠다",
     "readyChip": "승급 가능",

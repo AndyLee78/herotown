@@ -74,6 +74,7 @@ import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
+import { PromotionWindow, type PromotionNews } from './game/promotion'
 import { InvasionNews } from './game/invasion'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
 import { buildingMarks, finishedWork } from './game/marks'
@@ -165,6 +166,8 @@ export function App() {
   // Cards for a new town level and for heroes who can learn a skill (2026-11-30).
   const [news, setNews] = useState<NewsItem[]>([])
   const [picking, setPicking] = useState(false)
+  // A hero just promoted: the scene and what it gave (2026-12-21).
+  const [promotion, setPromotion] = useState<PromotionNews | null>(null)
   // The picker closes itself when the last reward is taken; so does the flag.
   const rewardsLeft = (save?.rewardChoices ?? []).length
   useEffect(() => {
@@ -431,6 +434,11 @@ export function App() {
     }
     if (action.type === 'build' && next.construction && !current.construction) {
       play('build')
+    }
+    if (action.type === 'promoteHero') {
+      const before = current.roster.find((hero) => hero.id === action.heroId)
+      const after = next.roster.find((hero) => hero.id === action.heroId)
+      if (before && after?.promoted && !before.promoted) setPromotion({ before, after })
     }
     if (townLevelOf(next).level > beforeLevel) {
       play('levelUp')
@@ -1013,6 +1021,7 @@ export function App() {
           onClose={() => { play('close'); setPicking(false) }}
         />
       ) : null}
+      {promotion ? <PromotionWindow news={promotion} onClose={() => { play('close'); setPromotion(null) }} /> : null}
       <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} onGo={(next, heroId) => { apply({ type: 'dismissAbsence' }); goTo(next, heroId) }} /> : null}
       {(save.casualties ?? []).length > 0 && save.absence == null && confirm == null && !save.firstHero ? (
@@ -1091,7 +1100,7 @@ export function App() {
           </div>
         ) : null}
         {/* Waits for the return report and other questions to be read first. */}
-        {save.absence == null && confirm == null && screen !== 'achievements' ? (
+        {save.absence == null && confirm == null && promotion == null && screen !== 'achievements' ? (
           <AchievementPop entries={told} onClose={achievementNews.clear}
             onOpen={() => { achievementNews.clear(); open('achievements') }}
             onClaim={() => { achievementNews.clear(); told.forEach((entry) => apply({ type: 'claimAchievement', id: entry.id })) }} />
