@@ -1,9 +1,9 @@
 {
-  "joint": { "minSlots": 2, "pool": 4, "goldShare": 1.5, "valor": 5, "fame": 10 },
+  "joint": { "minSlots": 2, "pool": 4, "goldShare": 1.5, "valor": 10, "fame": 10 },
   "challenge": {
     "minCleared": 3,
     "count": 3,
-    "valor": 3,
+    "valor": 5,
     "goldShare": 1,
     "youngAge": 25,
     "maxSize": 3,
