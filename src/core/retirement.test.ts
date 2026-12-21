@@ -3,6 +3,7 @@ import { familyRules, lifeRules, retirementRules, smithRules, timeRules, village
 import { bestPost, postBonus } from './retiree'
 import { freshState, migrate, reduce, retireeBonus, retirementAdvised, retreatRoom, type GameState } from './game'
 import { withAge } from './hero'
+import { sendOffNotes } from './sendOff'
 
 const now = 1_700_000_000_000
 
@@ -27,6 +28,26 @@ describe('retirement', () => {
     expect(reduce(full, { type: 'retire', id }).notice).toBe('retreatFull')
     // Those who retired before the retreat stay, even past its rooms.
     expect(reduce({ ...full, buildings: { ...full.buildings, retreat: 0 } }, { type: 'catchUp', now: full.lastTickAt + 1000, live: true }).retirees).toHaveLength(old.length)
+  })
+
+  it('sends a retiree away for good: room, gear, coach and marriage (2026-12-21)', () => {
+    const { state, id } = withHero(52)
+    const partner = { ...state.roster[0]!, id: 'partner', name: 'Partner', spouseId: id, gear: [] }
+    const gear = { ...state.roster[0]!.gear[0]!, id: 'kept', recipeId: 'ironSword' }
+    const old = { ...state.roster[0]!, spouseId: 'partner', level: 60, gear: [...state.roster[0]!.gear, gear] }
+    const home: GameState = { ...state, roster: [partner], retirees: [{ hero: old, retiredYear: 1, building: 'inn' }], posts: { coach: id } }
+    expect(sendOffNotes(home, id)).toEqual({ notes: ['legend', 'spouse', 'post', 'coach'], gear: 1 })
+    const after = reduce(home, { type: 'sendOff', id })
+    expect(after.retirees).toEqual([])
+    expect(retreatRoom(after).used).toBe(0)
+    expect(after.graveyard).toEqual(home.graveyard)
+    expect(after.posts?.coach).toBeUndefined()
+    expect(after.stash.length).toBe(home.stash.length + 1)
+    expect(after.stash.at(-1)?.heirloom?.ownerId).toBe(id)
+    expect(after.roster[0]?.spouseId).toBeUndefined()
+    // Only retirees, and only once.
+    expect(reduce(after, { type: 'sendOff', id }).notice).toBe('missing')
+    expect(reduce(home, { type: 'sendOff', id: 'partner' }).notice).toBe('missing')
   })
 
   it('advises retirement from the advise age', () => {

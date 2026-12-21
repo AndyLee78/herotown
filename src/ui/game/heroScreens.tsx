@@ -71,6 +71,7 @@ import { lowMorale, moraleOf } from '../../core/morale'
 import { enhanceLimit, innRefreshInfo } from '../../core/game'
 import { bestPost, postAbility, postBonus, postScale, postStats } from '../../core/retiree'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
+import { sendOffNotes } from '../../core/sendOff'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
 import { josa } from '../josa'
@@ -1237,12 +1238,37 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
                   </select>
                 </label>
                 <PostFit save={save} hero={hero} building={retiree.building} />
+                <SendOff save={save} hero={hero} onAction={onAction} />
               </span>
             </div>
           )
         })}
       </div>
     </>
+  )
+}
+
+// Sending a retiree away for good: asks once more, with what the town loses.
+function SendOff({ save, hero, onAction }: { save: GameState; hero: Hero; onAction: Act }) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return <button type="button" className="btn tiny send-off-open" onClick={() => setAsking(true)}>{t('retreat.sendOff.action')}</button>
+  }
+  const { notes, gear } = sendOffNotes(save, hero.id)
+  return (
+    <div className="send-off" role="group" aria-label={t('retreat.sendOff.ask', { name: hero.name })}>
+      <strong>{t('retreat.sendOff.ask', { name: hero.name })}</strong>
+      <ul>
+        {notes.map((note) => <li key={note} className={note === 'legend' || note === 'expecting' ? 'warn' : undefined}>{t(`retreat.sendOff.note.${note}`)}</li>)}
+        {gear > 0 ? <li>{t('retreat.sendOff.gear', { count: gear })}</li> : null}
+        <li>{t('retreat.sendOff.forever')}</li>
+      </ul>
+      <div className="row">
+        <button type="button" className="btn small" onClick={() => setAsking(false)}>{t('retreat.sendOff.cancel')}</button>
+        <button type="button" className="btn small danger" onClick={() => onAction({ type: 'sendOff', id: hero.id })}>{t('retreat.sendOff.confirm')}</button>
+      </div>
+    </div>
   )
 }
 

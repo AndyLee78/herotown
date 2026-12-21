@@ -1,5 +1,5 @@
 {
-  "retreat": {"open": "Go to the lodge", "unbuilt": "Build the retirees' lodge and retired heroes will live there.", "rooms": "Rooms {{used}}/{{total}}", "ready": "{{count}} can retire (age {{age}}+)", "over": "Heroes who retired before the lodge stay even without rooms. No one new can retire until a room is free.", "empty": "No one has retired yet.", "needBuilt": "Retiring needs a retirees' lodge.", "needRoom": "All {{total}} rooms at the retirees' lodge are taken. Upgrade it for more.", "rosterNote": "{{count}} retired heroes live at the retirees' lodge."},
+  "retreat": {"sendOff": {"action": "Send away", "ask": "Send {{name}} away from the village?", "cancel": "Keep them", "confirm": "Send away", "forever": "Once gone, they never come back.", "gear": "Gear left in the storage as heirlooms: {{count}}", "left": "{{name}} has left the village.", "full": "Every room is taken. Upgrade the lodge or send a retiree away to free one.", "note": {"legend": "This hero is a legend. Sent away now, they will not be kept in the hall of fame and their descendants lose the blessing.", "expecting": "Expecting a child. The unborn child leaves too.", "spouse": "Their spouse stays in the village alone.", "child": "They have children here. Their name leaves the family tree.", "post": "The building they look after loses their help.", "coach": "The training ground loses its coach."}}, "open": "Go to the lodge", "unbuilt": "Build the retirees' lodge and retired heroes will live there.", "rooms": "Rooms {{used}}/{{total}}", "ready": "{{count}} can retire (age {{age}}+)", "over": "Heroes who retired before the lodge stay even without rooms. No one new can retire until a room is free.", "empty": "No one has retired yet.", "needBuilt": "Retiring needs a retirees' lodge.", "needRoom": "All {{total}} rooms at the retirees' lodge are taken. Upgrade it or send a retiree away.", "rosterNote": "{{count}} retired heroes live at the retirees' lodge."},
   "adPrivacy": {"title": "Ad privacy", "open": "Open settings"},
   "prepList": {
     "title": "Readiness",
@@ -700,7 +700,7 @@
     "autoPartiesHint": "With two auto parties, the chosen preset and the next non-overlapping preset both run."
   },
   "result": {
-    "retreatFull": "The retirees' lodge has no free room. Upgrade it for more rooms.",
+    "retreatFull": "The retirees' lodge has no free room. Upgrade it or send a retiree away.",
     "noRetreat": "You need a retirees' lodge before anyone can retire.",
     "victory": "Victory",
     "defeat": "Defeat",

@@ -23,6 +23,7 @@ export function Retreat({ save, onAction, onSelect }: { save: GameState; onActio
         <Chip tone={room.used >= room.total ? 'warn' : 'good'}>{t('retreat.rooms', { used: room.used, total: room.total })}</Chip>
         {ready > 0 ? <Chip>{t('retreat.ready', { count: ready, age: retirementRules.minAge })}</Chip> : null}
       </div>
+      {room.total > 0 && room.used >= room.total ? <p className="muted small">{t('retreat.sendOff.full')}</p> : null}
       {room.used > room.total ? <p className="muted small">{t('retreat.over')}</p> : null}
       {save.retirees.length > 0 ? <Retirees save={save} onAction={onAction} onSelect={onSelect} /> : <p className="muted">{t('retreat.empty')}</p>}
     </div>

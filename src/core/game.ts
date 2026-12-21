@@ -1,3 +1,4 @@
+import { sendOff } from './sendOff'
 import { buyDungeonIntel, monsterStage, readBestiary, readIntel, studyReport } from './intel'
 import { awardStars, masteryRules, mockCost, mockFight, readMastery, readMock, starsOf, type Mastery, type MockState } from './mastery'
 import { addTrials, testsMet } from './veteran'
@@ -583,6 +584,7 @@ export type GameAction =
   | { type: 'claimAchievement'; id: string }
   | { type: 'retire'; id: string }
   | { type: 'assignRetiree'; id: string; building: BuildingId | null }
+  | { type: 'sendOff'; id: string }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'matchmake'; a: string; b: string; now: number }
   | { type: 'seenAdults' }
@@ -1152,6 +1154,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'assignRetiree') {
     return assignRetiree(state, action.id, action.building)
+  }
+  if (action.type === 'sendOff') {
+    return sendOff(state, action.id)
   }
   if (action.type === 'claimGuide') {
     return claimGuide(state)

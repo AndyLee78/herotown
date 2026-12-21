@@ -435,6 +435,10 @@ export function App() {
     if (action.type === 'build' && next.construction && !current.construction) {
       play('build')
     }
+    if (action.type === 'sendOff' && next.retirees.length < current.retirees.length) {
+      const gone = current.retirees.find((entry) => entry.hero.id === action.id)
+      pushToast(t('retreat.sendOff.left', { name: gone?.hero.name ?? '' }))
+    }
     if (action.type === 'promoteHero') {
       const before = current.roster.find((hero) => hero.id === action.heroId)
       const after = next.roster.find((hero) => hero.id === action.heroId)
