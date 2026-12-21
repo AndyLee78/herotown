@@ -93,6 +93,20 @@ describe('unlock chain', () => {
     expect(isOpen(tick({ ...state, roster: [hero('a', 'warrior', { level: 30 })] }, at), 'legends')).toBe(true)
   })
 
+  it('tries the hall of fame with a legend in it, not an heirloom (2026-12-21)', () => {
+    const open = { openedAt: now }
+    const base = freshState(3, now)
+    const legend = hero('a', 'warrior', { level: 30, age: 45 })
+    const state: GameState = { ...base, unlocks: { ...base.unlocks, legends: open }, roster: [legend, hero('b', 'cleric')], buildings: { ...base.buildings, legends: 1, retreat: 1 } }
+    expect(isTried(tick(state, now + 1000), 'legends')).toBe(false)
+    const retired = reduce(state, { type: 'retire', id: 'a' })
+    expect(isTried(retired, 'legends')).toBe(true)
+    expect(retired.gold - state.gold).toBe(50)
+    const grave = { id: 'g', name: 'G', classId: 'warrior' as const, level: 30, clears: [], legend: true }
+    expect(isTried(tick({ ...state, graveyard: [grave] }, now + 1000), 'legends')).toBe(true)
+    expect(isTried(tick({ ...state, graveyard: [grave], buildings: { ...state.buildings, legends: 0 } }, now + 1000), 'legends')).toBe(false)
+  })
+
   it('counts a step tried before it opens, so it never waits', () => {
     const state = tick({ ...freshState(3, now), roster: [hero('a', 'warrior', { spouseId: 'b' }), hero('b', 'cleric', { gender: 'male', spouseId: 'a' })] }, now + 1000)
     expect(isTried(state, 'family')).toBe(true)
