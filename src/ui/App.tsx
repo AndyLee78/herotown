@@ -1,4 +1,5 @@
 import { Clock, Hammer, Menu, MessageCircle, Moon, PictureInPicture2, X } from 'lucide-react'
+import type { Gear } from '../core/types'
 import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -58,7 +59,7 @@ import { Retreat } from './game/retreatScreen'
 import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
-import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
+import { itemLabel, Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { Houses } from './game/houseScreens'
 import { loadGame, storeGame } from './storage'
@@ -380,6 +381,20 @@ export function App() {
     setToasts((list) => [...list.slice(-2), { id, text }])
     window.setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), 3500)
   }
+
+  // How an enhancement ended: it used to finish without a word (2026-12-21).
+  const enhancing = useRef<Gear | null>(null)
+  const enhanceJob = save?.smith?.kind === 'enhance' ? save.smith.gear ?? null : null
+  useEffect(() => {
+    const was = enhancing.current
+    enhancing.current = enhanceJob
+    if (!was || enhanceJob?.id === was.id) return
+    const piece = saveRef.current?.stash.find((item) => item.id === was.id)
+    if (!piece) return
+    const name = itemLabel(t, piece, 'warrior')
+    pushToast(t(piece.enhance > was.enhance ? 'enhanceGuide.success' : 'enhanceGuide.failed', { name }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enhanceJob?.id])
 
   const warnedInvasion = useRef<number | undefined>(undefined)
   const invasionWarning = save && warned(save, gameNow()) ? save.invasion?.nextAt : undefined

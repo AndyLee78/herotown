@@ -3965,3 +3965,7 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .invasion-card > summary::after { content: ''; width: 8px; height: 8px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .invasion-card[open] > summary { margin-bottom: 8px; }
 .invasion-card[open] > summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+
+/* How enhancing works (Docs/smith.md, 2026-12-21). */
+.enhance-card .smith-fit-row > .btn { flex: none; }
+.enhance-how { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; }

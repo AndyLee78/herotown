@@ -7,6 +7,7 @@ import type { UnlockStep } from '../../core/unlocks'
 import type { DungeonReport, GameState } from '../../core'
 import { Res } from './kit'
 import { openHeroTab } from './heroTab'
+import { openSmithEnhance } from './smithPart'
 
 // What to do next, first tries and growth advice (Docs/onboarding.md,
 // 2026-12-02): new players kept sending parties out and never found the
@@ -44,6 +45,7 @@ export function SuggestionCard({ save, now, count, onGo }: { save: GameState; no
           if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
           if (entry.id === 'promote' || entry.id === 'promoteShort') openHeroTab('growth', 'growth-panel')
           if (entry.id === 'retire') openHeroTab('gear', 'retire-why')
+          if (entry.id === 'enhance') openSmithEnhance()
           onGo(entry.screen, entry.heroId)
         }}>
           <span>{suggestionText(t, entry)}</span>
@@ -90,6 +92,7 @@ export function MissedChance({ save, now, onGo }: { save: GameState; now: number
       if (entry.id === 'quest') openHeroTab('growth', 'quest-panel')
       if (entry.id === 'promote' || entry.id === 'promoteShort') openHeroTab('growth', 'growth-panel')
       if (entry.id === 'retire') openHeroTab('gear', 'retire-why')
+      if (entry.id === 'enhance') openSmithEnhance()
       onGo(entry.screen, entry.heroId)
     }}>
       <Lightbulb size={15} aria-hidden="true" />
@@ -113,7 +116,10 @@ export function GrowthAdvice({ save, report, onGo }: { save: GameState; report: 
           return (
             <li key={`${entry.id}:${index}`}>
               {entry.screen ? (
-                <button type="button" className="advice-row" onClick={() => onGo(entry.screen!)}>
+                <button type="button" className="advice-row" onClick={() => {
+                  if (entry.id === 'enhanceGear') openSmithEnhance()
+                  onGo(entry.screen!)
+                }}>
                   <span>{text}</span>
                   <ChevronRight size={15} aria-hidden="true" />
                 </button>

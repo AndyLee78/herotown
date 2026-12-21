@@ -3472,6 +3472,15 @@ export function enhanceLimit(gear: Gear): number {
   return (smithRules.lateEnhance.grades as string[]).includes(gear.grade) ? smithRules.lateEnhance.max : smithRules.enhanceMax
 }
 
+// The chance the next level takes. Past the table the last chance holds
+// (review c89e043). Past +3 the late table takes over, lower with each step
+// (Docs/endgame.md 4d).
+export function enhanceChance(state: GameState, gear: Gear): number {
+  const table = smithRules.successByLevel
+  const late = gear.enhance >= smithRules.enhanceMax ? smithRules.lateEnhance.chance[gear.enhance - smithRules.enhanceMax] ?? 0 : null
+  return Math.min(1, (late ?? table[Math.min(state.buildings.smith, table.length - 1)] ?? 0) + retireeBonus(state, 'smith'))
+}
+
 export function enhanceCostFor(gear: Gear): Cost & { ms: number } {
   if (gear.enhance < smithRules.enhanceMax) {
     return smithRules.enhanceCost
@@ -3570,12 +3579,7 @@ function finishSmith(state: GameState, now: number, crafted: string[]): GameStat
   if (!job.gear) {
     return { ...state, smith: null, craftNonce }
   }
-  // Past the table the last chance holds (review c89e043). Past +3 the late
-  // table takes over, lower with each step (Docs/endgame.md 4d).
-  const table = smithRules.successByLevel
-  const late = job.gear.enhance >= smithRules.enhanceMax ? smithRules.lateEnhance.chance[job.gear.enhance - smithRules.enhanceMax] ?? 0 : null
-  const chance = Math.min(1, (late ?? table[Math.min(state.buildings.smith, table.length - 1)] ?? 0) + retireeBonus(state, 'smith'))
-  const success = rng.next() < chance
+  const success = rng.next() < enhanceChance(state, job.gear)
   const gear = success ? { ...job.gear, enhance: job.gear.enhance + 1 } : job.gear
   return {
     ...state,

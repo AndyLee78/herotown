@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { allSuggestions, growthAdvice, missedChance, skillNewsShown, suggestions } from './advice'
 import { achievementProgress, sumRewards } from './codex'
-import { classById, villageRules } from './data'
+import { classById, smithRules, villageRules } from './data'
 import { untriedFeatures } from './firstTry'
-import { freshState, migrate, reduce, type GameState } from './game'
+import { enhanceChance, freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { houseRules } from './houses'
-import { fitNeeds } from './smithFit'
+import { enhanceNeeds, fitNeeds } from './smithFit'
 import type { ClassId, DungeonReport, Gear, Hero } from './types'
 import { openAll } from './unlocks'
 
@@ -67,6 +67,29 @@ describe('suggestions', () => {
     const rich = { ...before, vault: { ...before.vault, flame: 16, frost: 16 } }
     expect(fitNeeds(rich).length).toBeGreaterThan(0)
     expect(ids(rich)).toContain('smith')
+  })
+
+  it('points at enhancing worn gear when nothing better can be made (2026-12-21)', () => {
+    const base = village()
+    const piece = (id: string, slot: 'weapon' | 'armor', enhance: number): Gear => ({ id, recipeId: slot === 'weapon' ? 'fine.blade' : 'fine.mail', slot, grade: 'fine', enhance })
+    const recipes = smithRules.recipes.filter((recipe) => recipe.grade === 'fine')
+    const weapon = recipes.find((recipe) => recipe.slot === 'weapon')!
+    const armor = recipes.find((recipe) => recipe.slot === 'armor')!
+    const at = (enhance: number, extra: Partial<GameState> = {}) => {
+      const roster = [hero('w', 'warrior', 5, { gear: [{ ...piece('a', 'weapon', enhance), recipeId: weapon.id }, { ...piece('b', 'armor', 3), recipeId: armor.id }] })]
+      return { ...base, gold: 9999, materials: { ...base.materials, iron: 999 }, buildings: { ...base.buildings, smith: 2 }, roster, ...extra }
+    }
+    expect(enhanceNeeds(at(1)).map((need) => need.item.id)).toEqual(['a'])
+    expect(allSuggestions(at(1), now).find((entry) => entry.id === 'enhance')).toMatchObject({ screen: 'smith', heroId: 'w', params: { level: 2 } })
+    // At the cheap limit, short of iron, or with the workbench taken: nothing to say.
+    expect(ids(at(3))).not.toContain('enhance')
+    expect(ids(at(1, { materials: { ...base.materials, iron: 0 } }))).not.toContain('enhance')
+    // The way it points at works: off, onto the bench, and stronger or unharmed after.
+    const off = reduce(at(1), { type: 'unequip', heroId: 'w', slot: 'weapon', gearId: 'a' })
+    const started = reduce(off, { type: 'enhance', gearId: 'a', now })
+    expect(started.smith?.kind).toBe('enhance')
+    expect(ids(started)).not.toContain('enhance')
+    expect(enhanceChance(off, off.stash.find((item) => item.id === 'a')!)).toBe(smithRules.successByLevel[2])
   })
 
   it('suggests the smith when it can make something better than what a party hero wears', () => {

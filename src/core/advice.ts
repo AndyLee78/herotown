@@ -1,10 +1,10 @@
 import { deliverQuest, questGoal } from './quests'
 import { buildingStepOpen, isOpen, isTried } from './unlocks'
 import { startBrew } from './alchemy'
-import { classById, dungeons, lifeRules, retirementRules } from './data'
+import { classById, dungeons, lifeRules, retirementRules, smithRules } from './data'
 import { startDrill } from './drill'
-import { fitNeeds, wornPower } from './smithFit'
-import { busyHeroIds, dungeonUnlocked, retreatRoom, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
+import { enhanceNeeds, fitNeeds, wornPower } from './smithFit'
+import { busyHeroIds, dungeonUnlocked, enhanceCostFor, gearLocked, retreatRoom, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
 import { canFound, districtOpen, foundHouse, foundingLines, houseRules, startEstate } from './houses'
 import { isOrdeal, ordealLines } from './ordeals'
 import { achievementProgress } from './codex'
@@ -61,6 +61,15 @@ function smithUpgrade(state: GameState, now: number): { hero: Hero; recipeId: st
     if (!best || gain > best.gain) best = { hero, recipeId: recipe.id, gain }
   }
   return best ? { hero: best.hero, recipeId: best.recipeId } : null
+}
+
+// Worn gear that can come off and be enhanced now, with the smith idle.
+function enhanceUpgrade(state: GameState) {
+  if (state.buildings.smith < 1 || state.smith || state.automation.queues.smith.length > 0) return null
+  return enhanceNeeds(state).find(({ hero, item }) => {
+    const cost = enhanceCostFor(item)
+    return !gearLocked(state, hero.id) && state.gold >= cost.gold && state.materials.iron >= cost.iron
+  }) ?? null
 }
 
 function canBuild(state: GameState, id: BuildingId, now: number): boolean {
@@ -167,6 +176,10 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
   const upgrade = smithUpgrade(state, now)
   if (upgrade) out.push({ id: 'smith', screen: 'smith', heroId: upgrade.hero.id, params: { name: upgrade.hero.name } })
 
+  // Nothing better to make: the worn piece can still go up (2026-12-21).
+  const enhance = upgrade ? null : enhanceUpgrade(state)
+  if (enhance) out.push({ id: 'enhance', screen: 'smith', heroId: enhance.hero.id, params: { name: enhance.hero.nickname ?? enhance.hero.name, level: enhance.item.enhance + 1 } })
+
   if (state.buildings.alchemy > 0 && !state.alchemy && state.automation.queues.alchemy.length === 0) {
     const stock = Object.values(state.potions ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)
     if (stock < 3 && startBrew(state, 'heal', now).notice == null) out.push({ id: 'alchemy', screen: 'alchemy' })
@@ -202,7 +215,7 @@ export function suggestions(state: GameState, now: number, count = 3): Suggestio
 
 // The suggestions that spend what has piled up: shown on reports so a player
 // who only sends parties out sees what the haul is for.
-const SPENDING = new Set(['smith', 'alchemy', 'newBuilding', 'build', 'deliver', 'training'])
+const SPENDING = new Set(['smith', 'enhance', 'alchemy', 'newBuilding', 'build', 'deliver', 'training'])
 export function missedChance(state: GameState, now: number): Suggestion | null {
   return allSuggestions(state, now).find((entry) => SPENDING.has(entry.id)) ?? null
 }
@@ -238,6 +251,8 @@ export function growthAdvice(state: GameState, report: DungeonReport): Advice[] 
     // Plain gear past the first tiers.
     if (dungeon.tier >= 3 && party.some((hero) => worstGrade(hero, 'weapon') <= 0 || worstGrade(hero, 'armor') <= 0)) {
       out.push({ id: 'oldGear', screen: state.buildings.smith > 0 ? 'smith' : 'town' })
+    } else if (dungeon.tier >= 3 && state.buildings.smith > 0 && enhanceNeeds(state).some(({ hero }) => ids.has(hero.id))) {
+      out.push({ id: 'enhanceGear', screen: 'smith', params: { max: smithRules.enhanceMax } })
     }
   }
   const used = Object.values(report.potionsUsed ?? {}).reduce((sum, count) => sum + (count ?? 0), 0)

@@ -68,7 +68,7 @@ import { canWield } from '../../core/gear'
 import { classById, progression } from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
-import { innRefreshInfo } from '../../core/game'
+import { enhanceLimit, innRefreshInfo } from '../../core/game'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
@@ -732,6 +732,7 @@ function HeroDetail({
                       <span className={gearNameClass(worn)}>{itemLabel(t, worn, hero.classId, heirloomBonus(save, hero, worn))}</span>
                       <GearOptions item={worn} />
                       {worn.options?.length ? <span className="muted">{t('gearDetail.takeOff')}</span> : null}
+                      {inRoster && save.buildings.smith > 0 && worn.enhance < enhanceLimit(worn) ? <span className="muted small">{t('enhanceGuide.heroHint', { current: worn.enhance, max: enhanceLimit(worn) })}</span> : null}
                     </div>
                   ) : (
                     <span className="muted">{t(`hero.slotEmpty.${slot}`)}</span>

@@ -45,7 +45,6 @@ import { potionsOwned,
   dungeons,
   enchantTime,
   endgameRules,
-  enhanceCostFor,
   enhanceLimit,
   expeditionSlots,
   fountainLevel,
@@ -67,7 +66,6 @@ import { potionsOwned,
   moraleRules,
   partyLevel,
   population,
-  retireeBonus,
   pupils,
   schoolRules,
   specialLesson,
@@ -106,6 +104,7 @@ import { recipeById, splitOrder } from '../../core/gear'
 import type { GearType } from '../../core/types'
 import { GearExchange, LootInbox, ReportLoot } from './lootScreens'
 import { STASH_PAGE, Storage } from './storageScreen'
+import { EnhanceButton, EnhanceCard, EnhanceInfo } from './enhanceCard'
 import { FitCard, SalvageButton } from './smithFit'
 import { TrinketFitCard } from './magicFit'
 import { josa } from '../josa'
@@ -1504,10 +1503,11 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
       <p className="banner">
         <UiIcon name="smith" size={18} />
         {t('smith.level', { level: save.buildings.smith })} ·{' '}
-        {save.smith ? t('smith.working', { name: recipeLabel(t, save.smith.recipeId, save.smith.gearType ?? save.smith.gear?.type), time: waitLabel(save.smith.finishAt - now) }) : t('smith.idle')}
+        {save.smith ? t(save.smith.kind === 'enhance' ? 'enhanceGuide.working' : 'smith.working', { name: recipeLabel(t, save.smith.recipeId, save.smith.gearType ?? save.smith.gear?.type), time: waitLabel(save.smith.finishAt - now) }) : t('smith.idle')}
       </p>
       <WorkshopQueue save={save} building="smith" onAction={onAction} />
       <FitCard save={save} onAction={onAction} />
+      <EnhanceCard save={save} onAction={onAction} onSpecial={onSpecial} />
       <GearExchange save={save} onAction={onAction} />
       <div className="split wide-right">
         <div>
@@ -1562,19 +1562,15 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
           {smithStash.length === 0 ? <p className="muted">{t('hint.emptyStash')}</p> : null}
           <ul className="plain gear-grid narrow">
             {[...smithStash].reverse().slice(0, stashShown).map((item) => {
-              const cost = enhanceCostFor(item)
               const limit = enhanceLimit(item)
               const canEnhance = item.slot !== 'trinket' && item.enhance < limit
-              const lateChance = smithRules.lateEnhance.chance[item.enhance - smithRules.enhanceMax]
               const canChange = !item.unique && (item.options?.length ?? 0) > 0
               return <li key={item.id} className="card column">
                 <span className={gearNameClass(item)}>{itemLabel(t, item, 'warrior')}</span>
                 {item.slot !== 'trinket' ? <Chip>{t('lateSmith.progress', { current: item.enhance, max: limit })}</Chip> : null}
                 {canEnhance ? <>
-                  {lateChance != null ? <span>{t('lateSmith.chance', { chance: Math.round(Math.min(1, lateChance + retireeBonus(save, 'smith')) * 100) })}</span> : null}
-                  <CostList cost={cost} save={save} />
-                  <button type="button" className="btn small" disabled={working || save.buildings.smith < 1 || !affordable(cost, save)}
-                    onClick={() => onAction({ type: 'enhance', gearId: item.id, now: gameNow() })}>{t('lateSmith.enhance', { level: item.enhance + 1 })}</button>
+                  <EnhanceInfo save={save} item={item} />
+                  <EnhanceButton save={save} item={item} onAction={onAction} onSpecial={onSpecial} />
                 </> : null}
                 <SalvageButton save={save} item={item} onAction={onAction} />
                 {canChange ? <div className="column">
