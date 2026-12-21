@@ -54,6 +54,21 @@ describe('guild support desk', () => {
     expect([next.notice, guildPoints(next)]).toEqual(['missing', 50])
   })
 
+  it('sells a few valor medals a season (2026-12-21)', () => {
+    const { cost, perSeason } = guildRules.aid.valor
+    let state = town(50)
+    const had = state.vault.valor
+    for (let turn = 0; turn < perSeason; turn += 1) state = reduce(state, { type: 'guildAid', aid: 'valor', now })
+    expect(state.vault.valor).toBe(had + perSeason * guildRules.aidValor)
+    expect([guildPoints(state), state.guild!.record]).toEqual([50 - perSeason * cost, 50])
+    const more = reduce(state, { type: 'guildAid', aid: 'valor', now })
+    expect([more.notice, more.vault.valor]).toEqual(['aidUsed', state.vault.valor])
+    expect(aidLeft(migrate(JSON.parse(JSON.stringify(state)), now)!, 'valor')).toBe(0)
+    const nextYear = { ...state, calendar: { ...state.calendar, year: state.calendar.year + 1 } }
+    expect(reduce(nextYear, { type: 'guildAid', aid: 'valor', now }).vault.valor).toBe(state.vault.valor + guildRules.aidValor)
+    expect(reduce(town(cost - 1), { type: 'guildAid', aid: 'valor', now }).notice).toBe('guildPoints')
+  })
+
   it('adds one weekday trial, fresh or used', () => {
     const fresh = town(50)
     const before = trialsLeft(fresh, now)

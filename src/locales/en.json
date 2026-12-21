@@ -35,7 +35,7 @@
     "weekday": "{{name}}: weekday trials ({{days}})",
     "abyss": "{{name}}: the Abyss",
     "raid": "{{name}}: raids",
-    "squad": "{{name}}: weekly operations and invasions",
+    "squad": "{{name}}: weekly operations, invasions and guild support",
     "event": "{{name}}: seasonal events",
     "opens": "from town Lv{{level}}",
     "makes": "What this essence makes",
@@ -641,6 +641,7 @@
       "earned": "The guild is now a “{{name}}”! A new flag flies on its roof."
     },
     "aid": {
+      "valor": {"name": "Valour medal", "effect": "Get {{count}} Valour medal. Used to promote heroes, reroll gear options and trade for unique gear. (You have {{have}})"},
       "use": "Use {{count}} pts",
       "left": "{{left}}/{{total}} this season",
       "running": "{{time}} left",

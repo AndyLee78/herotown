@@ -607,7 +607,7 @@ export type GameAction =
   | { type: 'deliver'; contractId: string }
   // The guild's support desk (Docs/guild.md, 2026-12-13).
   | { type: 'guildAid'; aid: 'reroll'; contractId: string; now: number }
-  | { type: 'guildAid'; aid: 'trial' | 'training'; now: number }
+  | { type: 'guildAid'; aid: 'trial' | 'training' | 'valor'; now: number }
   | { type: 'guildAid'; aid: 'heal'; heroId: string; now: number }
   | { type: 'guildAid'; aid: 'call'; classId: ClassId; now: number }
   | { type: 'festival' }

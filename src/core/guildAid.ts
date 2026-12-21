@@ -2,14 +2,14 @@ import { endgameRules, guildRules, timeRules } from './data'
 import { localDateKey, townLevelOf, type GameState } from './game'
 import { emptyBoard, rerollContract, type GuildBoard } from './guild'
 import { seasonKey } from './nest'
-import { trialBank } from './trials'
+import { freshVault, trialBank } from './trials'
 
 // The guild's support desk (Docs/guild.md, 2026-12-13): every finished contract
 // is also a point to spend. The record itself never goes down, so spending
 // never holds back the guild's level or its title.
 
-export type GuildAid = 'reroll' | 'trial' | 'heal' | 'call' | 'training'
-export const GUILD_AIDS: readonly GuildAid[] = ['reroll', 'trial', 'heal', 'call', 'training']
+export type GuildAid = 'reroll' | 'trial' | 'heal' | 'call' | 'training' | 'valor'
+export const GUILD_AIDS: readonly GuildAid[] = ['reroll', 'trial', 'heal', 'call', 'training', 'valor']
 
 export const guildPoints = (state: GameState) => Math.max(0, (state.guild?.record ?? 0) - (state.guild?.spent ?? 0))
 
@@ -57,12 +57,17 @@ export function giveTrial(state: GameState, now: number): GameState | null {
   return { ...state, trials }
 }
 
-export function applyAid(state: GameState, aid: 'reroll' | 'trial' | 'training', now: number, contractId?: string): GameState {
+export function applyAid(state: GameState, aid: 'reroll' | 'trial' | 'training' | 'valor', now: number, contractId?: string): GameState {
   const block = aidBlock(state, aid, now)
   if (block) return { ...state, notice: block }
   if (aid === 'training') {
     const paid = payAid(state, aid)
     return { ...paid, guild: { ...paid.guild!, trainingUntil: now + timeRules.seasonMs } }
+  }
+  // A few valor medals a season, a steady income beside the week's operations (2026-12-21).
+  if (aid === 'valor') {
+    const vault = state.vault ?? freshVault()
+    return payAid({ ...state, vault: { ...vault, valor: vault.valor + guildRules.aidValor } }, aid)
   }
   const next = aid === 'trial' ? giveTrial(state, now) : rerollContract(state, contractId ?? '')
   return next ? payAid(next, aid) : { ...state, notice: 'missing' }

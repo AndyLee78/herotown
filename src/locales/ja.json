@@ -38,7 +38,7 @@
     "weekday": "{{name}}: 曜日ダンジョン({{days}})",
     "abyss": "{{name}}: 深淵",
     "raid": "{{name}}: レイド",
-    "squad": "{{name}}: 今週の作戦・侵攻防衛",
+    "squad": "{{name}}: 今週の作戦・侵攻防衛・ギルド支援所",
     "event": "{{name}}: 季節イベント",
     "opens": "村Lv{{level}}から",
     "makes": "この精髄で作れるもの",
@@ -920,6 +920,7 @@
       "earned": "ギルドが「{{name}}」の称号を得た！屋根に新しいフラッグが掲げられた。"
     },
     "aid": {
+      "valor": {"name": "武勇の勲章", "effect": "武勇の勲章を{{count}}個もらう。英雄の昇格、装備オプションの変更、固有装備の交換に使う。(現在{{have}}個)"},
       "use": "{{count}}pt使う",
       "left": "今季 {{left}}/{{total}}回",
       "running": "残り {{time}}",

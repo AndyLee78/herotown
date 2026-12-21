@@ -35,7 +35,7 @@
     "weekday": "{{name}}: 요일 던전 ({{days}})",
     "abyss": "{{name}}: 심연",
     "raid": "{{name}}: 레이드",
-    "squad": "{{name}}: 이번 주 작전·침공 방어",
+    "squad": "{{name}}: 이번 주 작전·침공 방어·길드 지원소",
     "event": "{{name}}: 계절 이벤트",
     "opens": "마을 Lv{{level}}부터",
     "makes": "이 정수로 만들 것",
@@ -641,6 +641,7 @@
       "earned": "길드가 「{{name}}」 칭호를 얻었다! 지붕에 새 깃발이 걸렸다."
     },
     "aid": {
+      "valor": {"name": "용맹 훈장", "effect": "용맹 훈장 {{count}}개를 받는다. 영웅 승급과 장비 옵션 다시 굴리기, 고유 장비 교환에 쓴다. (지금 {{have}}개)"},
       "use": "{{count}}점 쓰기",
       "left": "이번 계절 {{left}}/{{total}}번",
       "running": "{{time}} 남음",

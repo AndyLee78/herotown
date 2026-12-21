@@ -1268,7 +1268,7 @@ function GuildSupport({ save, onAction }: { save: GameState; onAction: Act }) {
   const patient = hurt.find((hero) => hero.id === heroId) ?? hurt[0]
   const running = trainingLeftMs(save, now)
   const ask = (aid: GuildAid) => {
-    if (aid === 'trial' || aid === 'training') onAction({ type: 'guildAid', aid, now })
+    if (aid === 'trial' || aid === 'training' || aid === 'valor') onAction({ type: 'guildAid', aid, now })
     if (aid === 'heal' && patient) onAction({ type: 'guildAid', aid, heroId: patient.id, now })
     if (aid === 'call') onAction({ type: 'guildAid', aid, classId, now })
   }
@@ -1288,7 +1288,7 @@ function GuildSupport({ save, onAction }: { save: GameState; onAction: Act }) {
               ? running > 0 ? <Chip tone="good">{t('guild.aid.running', { time: waitLabel(running) })}</Chip> : null
               : <Chip tone={aidLeft(save, aid) > 0 ? 'info' : 'bad'}>{t('guild.aid.left', { left: aidLeft(save, aid), total: guildRules.aid[aid].perSeason })}</Chip>}
           </div>
-          <p className="muted">{t(`guild.aid.${aid}.effect`, { percent: Math.round(guildRules.trainingXp * 100) })}</p>
+          <p className="muted">{t(`guild.aid.${aid}.effect`, { percent: Math.round(guildRules.trainingXp * 100), count: guildRules.aidValor, have: save.vault?.valor ?? 0 })}</p>
           {aid === 'reroll' ? null : <div className="guild-aid-row">
             {aid === 'heal' && patient && !block ? <select className="sort" value={patient.id} aria-label={t('guild.aid.heal.pick')} onChange={(event) => setHeroId(event.target.value)}>
               {hurt.map((hero) => <option key={hero.id} value={hero.id}>{hero.nickname ?? hero.name} · {t(`condition.${hero.condition}`)}</option>)}
