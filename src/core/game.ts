@@ -583,7 +583,7 @@ export type GameAction =
   | { type: 'resolveIncident'; choice: string }
   | { type: 'claimAchievement'; id: string }
   | { type: 'retire'; id: string }
-  | { type: 'assignRetiree'; id: string; building: BuildingId | null }
+  | { type: 'assignRetiree'; id: string; building: BuildingId | null; swap?: boolean }
   | { type: 'sendOff'; id: string }
   | { type: 'acceptProposal'; a: string; b: string; now?: number }
   | { type: 'matchmake'; a: string; b: string; now: number }
@@ -1153,7 +1153,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return retireHero(state, action.id)
   }
   if (action.type === 'assignRetiree') {
-    return assignRetiree(state, action.id, action.building)
+    return assignRetiree(state, action.id, action.building, action.swap)
   }
   if (action.type === 'sendOff') {
     return sendOff(state, action.id)
@@ -2824,18 +2824,22 @@ function retireHero(state: GameState, id: string): GameState {
   })
 }
 
-// One retiree per building; null takes them off their post.
-function assignRetiree(state: GameState, id: string, building: BuildingId | null): GameState {
+// One retiree per building; null takes them off their post. With `swap` whoever
+// holds the post steps down (2026-12-22).
+function assignRetiree(state: GameState, id: string, building: BuildingId | null, swap = false): GameState {
   if (!state.retirees.some((retiree) => retiree.hero.id === id)) {
     return { ...state, notice: 'missing' }
   }
-  if (building && state.retirees.some((retiree) => retiree.building === building && retiree.hero.id !== id)) {
+  if (building && !swap && state.retirees.some((retiree) => retiree.building === building && retiree.hero.id !== id)) {
     return { ...state, notice: 'postTaken' }
   }
   return {
     ...state,
     notice: null,
-    retirees: state.retirees.map((retiree) => (retiree.hero.id === id ? { ...retiree, building } : retiree)),
+    retirees: state.retirees.map((retiree) => {
+      if (retiree.hero.id === id) return { ...retiree, building }
+      return building && retiree.building === building ? { ...retiree, building: null } : retiree
+    }),
   }
 }
 

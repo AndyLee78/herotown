@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { familyRules, lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
-import { bestPost, postBonus } from './retiree'
+import { bestPost, betterKeeper, compareKeepers, comparePosts, postBonus, shownBonus } from './retiree'
 import { freshState, migrate, reduce, retireeBonus, retirementAdvised, retreatRoom, type GameState } from './game'
 import { withAge } from './hero'
 import { sendOffNotes } from './sendOff'
@@ -91,8 +91,36 @@ describe('retirement', () => {
     expect(retireeBonus(retired, 'temple')).toBe(0)
     const second = { ...retired, retirees: [...retired.retirees, { ...retired.retirees[0]!, hero: { ...retired.retirees[0]!.hero, id: 'other' }, building: null }] }
     expect(reduce(second, { type: 'assignRetiree', id: 'other', building: 'smith' }).notice).toBe('postTaken')
+    // Asked to swap, the keeper steps down and the other takes over (2026-12-22).
+    const swapped = reduce(second, { type: 'assignRetiree', id: 'other', building: 'smith', swap: true })
+    expect(swapped.notice).toBeNull()
+    expect(swapped.retirees.map((retiree) => retiree.building)).toEqual([null, 'smith'])
     const moved = reduce(retired, { type: 'assignRetiree', id, building: null })
     expect(retireeBonus(moved, 'smith')).toBe(0)
+  })
+
+  it('compares retirees with the keepers of today (2026-12-22)', () => {
+    const { state } = withHero(52)
+    const person = (id: string, value: number) => ({ ...state.roster[0]!, id, stats: { str: value, agi: value, vit: value, int: value, wil: value, wis: value } })
+    const town: GameState = { ...state, buildings: { ...state.buildings, smith: 1, temple: 1, magic: 0 }, retirees: [
+      { hero: person('low', 20), retiredYear: 1, building: 'smith' },
+      { hero: person('high', 75), retiredYear: 1, building: 'temple' },
+      { hero: person('free', 45), retiredYear: 1, building: null },
+    ] }
+    const smith = compareKeepers(town, 'smith')
+    expect(smith.map((entry) => entry.hero.id)).toEqual(['high', 'free', 'low'])
+    expect(smith[2]).toMatchObject({ own: true, gain: 0 })
+    expect(smith[1]!.gain).toBeCloseTo(shownBonus(town.retirees[2]!.hero, 'smith') - shownBonus(town.retirees[0]!.hero, 'smith'), 5)
+    // Only someone without a post is suggested, and only when it helps.
+    expect(betterKeeper(town, 'smith')?.hero.id).toBe('free')
+    expect(betterKeeper(town, 'temple')).toBeNull()
+    const posts = comparePosts(town, town.retirees[2]!.hero)
+    expect(posts.some((entry) => entry.building === 'magic')).toBe(false)
+    const at = (building: string) => posts.find((entry) => entry.building === building)!
+    expect(at('temple').gain).toBeLessThan(0)
+    expect(at('smith').gain).toBeGreaterThan(0)
+    expect(posts.indexOf(at('smith'))).toBeLessThan(posts.indexOf(at('temple')))
+    expect(comparePosts(town, town.retirees[0]!.hero)[0]).toMatchObject({ building: 'smith', own: true })
   })
 
   it('gives a bigger bonus the better the keeper is at the job (2026-12-21)', () => {

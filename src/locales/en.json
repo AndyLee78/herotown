@@ -3117,6 +3117,7 @@
     "healing": "Healing"
   },
   "retire": {
+    "compare": {"move": "Moving to another building leaves {{building}} with no one in charge.", "open": "Compare and assign", "close": "Close", "own": "In charge", "vacant": "No one yet", "same": "No change", "up": "▲{{value}} vs now", "down": "▼{{value}} vs now", "take": "Assign", "swap": "Replace", "rest": "Stand down", "average": "{{stats}} average {{value}}", "busy": "Runs: {{building}}", "better": "{{name}} is free: ▲{{value}} vs now", "fill": "{{name}} is free: ▲{{value}}", "hint": "Tap a building to see who does its job best. When replaced, the current keeper rests, and any building the new one ran is left empty.", "view": {"people": "By retiree", "buildings": "By building"}},
     "fit": "{{stats}} average {{average}} → {{bonus}} (×{{scale}})",
     "suits": "Best suited to: {{building}} ({{stats}} average {{average}})",
     "why": "Retired heroes draw no wages, live at the retirees' lodge and can help run one building; the higher their stats, the more they help. Stats fall with age, so around {{advise}} is a good time to retire.",

@@ -57,7 +57,6 @@ import { housing,
   retreatRoom,
   retirementRules,
   trinketOf,
-  villageRules,
   type BuildingId,
 } from '../../core'
 import { GiftBadge, SkillTree } from './identity'
@@ -69,7 +68,8 @@ import { classById, progression } from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
 import { enhanceLimit, innRefreshInfo } from '../../core/game'
-import { bestPost, postAbility, postBonus, postScale, postStats } from '../../core/retiree'
+import { bestPost, postAbility, postScale, postStats, shownBonus } from '../../core/retiree'
+import { PostBoard, PostChoice } from './postCompare'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { sendOffNotes } from '../../core/sendOff'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
@@ -1198,11 +1198,17 @@ function HandDown({ save, hero, item, onAction }: { save: GameState; hero: Hero;
 // Retired heroes: who they were, and the building each one runs.
 export function Retirees({ save, onAction, onSelect }: { save: GameState; onAction: Act; onSelect: (id: string) => void }) {
   const { t } = useTranslation()
+  const [view, setView] = useState<'people' | 'buildings'>('people')
   return (
     <>
       <h3 className="section-title">{t('retire.title')}</h3>
       <p className="muted">{t('retire.hint', { min: retirementRules.minAge, low: retirementRules.ability.min, high: retirementRules.ability.max, hours: familyRules.ageEveryMs / 3_600_000 })}</p>
-      <div className="hero-list">
+      <div className="tabs retire-tabs" role="tablist">
+        {(['people', 'buildings'] as const).map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}>{t(`retire.compare.view.${item}`)}</button>
+        ))}
+      </div>
+      {view === 'buildings' ? <><p className="muted small">{t('retire.compare.hint')}</p><PostBoard save={save} onAction={onAction} /></> : <div className="hero-list">
         {save.retirees.map((retiree) => {
           const hero = retiree.hero
           return (
@@ -1216,34 +1222,14 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
                   <Chip>{t('ui.level', { level: hero.level })}</Chip>
                   <Chip>{t('retire.since', { year: retiree.retiredYear })}</Chip>
                 </span>
-                <label className="field">
-                  <span>{t('retire.post')}</span>
-                  <select
-                    value={retiree.building ?? ''}
-                    onChange={(event) =>
-                      onAction({ type: 'assignRetiree', id: hero.id, building: event.target.value === '' ? null : (event.target.value as BuildingId) })
-                    }
-                  >
-                    <option value="">{t('retire.noPost')}</option>
-                    {villageRules.buildings.filter((building) => retirementRules.bonus[building.id as BuildingId] > 0).map((building) => {
-                      const id = building.id as BuildingId
-                      const taken = save.retirees.find((other) => other.building === id && other.hero.id !== hero.id)
-                      return (
-                        <option key={id} value={id} disabled={Boolean(taken) || save.buildings[id] < 1}>
-                          {t(`building.${id}`)} — {t(`retire.bonus.${id}`, { value: bonusValue(id, hero) })}
-                          {taken ? ` (${taken.hero.name})` : ''}
-                        </option>
-                      )
-                    })}
-                  </select>
-                </label>
+                <PostChoice save={save} hero={hero} building={retiree.building} onAction={onAction} />
                 <PostFit save={save} hero={hero} building={retiree.building} />
                 <SendOff save={save} hero={hero} onAction={onAction} />
               </span>
             </div>
           )
         })}
-      </div>
+      </div>}
     </>
   )
 }
@@ -1289,11 +1275,7 @@ function PostFit({ save, hero, building }: { save: GameState; hero: Hero; buildi
 
 // Percent for multipliers, plain number for the inn's visitor potential.
 export function bonusValue(id: BuildingId, hero: Hero): number {
-  const value = postBonus(hero, id)
-  if (id === 'inn') {
-    return value
-  }
-  return Math.round(value * 1000) / 10
+  return shownBonus(hero, id)
 }
 
 // Boss tests the hero has lived through (Docs/combat-depth.md 8-4).
