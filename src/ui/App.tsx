@@ -42,7 +42,6 @@ import { rewardedAds } from './ads'
 import { inApp, shareSave, useBackButton } from './nativeApp'
 import { addGameOffset, gameNow, offsetSteps, resetGameOffset } from './clock'
 import { setLanguage } from './i18n'
-import { josa } from './josa'
 import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens'
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
 import { AchievementPop, FirstAchievementCard, useAchievementNews } from './game/achievementNews'
@@ -60,7 +59,7 @@ import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { itemLabel, Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
-import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, House, Legends, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
+import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, HallScreen, House, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { Houses } from './game/houseScreens'
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
@@ -70,6 +69,9 @@ import { FIRST_BOSS_DUNGEON, loreDue } from '../core/lore'
 import { LoreArchive, StoryWindow } from './game/storyScreens'
 import { CloudConflictWindow } from './game/cloudScreens'
 import { CasualtyAlert } from './game/casualtyAlert'
+import type { HallView } from './game/graveyard'
+import { PassingWindow } from './game/passingWindow'
+import { passingNews } from '../core/passing'
 import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
@@ -178,6 +180,7 @@ export function App() {
   const seen = useRef<{ level: number; points: Record<string, number>; ready: Record<string, boolean> } | null>(null)
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
+  const [hallView, setHallView] = useState<HallView>('legends')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [battleView, setBattleView] = useState<BattleView>('dungeons')
   const [readingLore, setReadingLore] = useState(false)
@@ -589,7 +592,6 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [merchantArrival])
 
-  const knownGraves = useRef<Set<string> | null>(null)
   // Hero chatter in the village (Docs/chatter.md), on unless turned off in the settings.
   const [chatterOn, setChatterOn] = useState(() => {
     try {
@@ -612,25 +614,9 @@ export function App() {
   }, [t])
   // Cloud save (Docs/cloud-save.md): a save brought down from the cloud replaces this one.
   const cloud = useCloudSync(save, useCallback((loaded: GameState) => {
-    knownGraves.current = new Set(loaded.graveyard.map(({ id }) => id))
     resetAchievementNews.current()
     setSave(loaded)
   }, []))
-  const graveyard = save?.graveyard
-  useEffect(() => {
-    if (!graveyard) return
-    const previous = knownGraves.current
-    knownGraves.current = new Set(graveyard.map(({ id }) => id))
-    if (previous) {
-      const korean = i18n.language.startsWith('ko')
-      for (const { id, name, age } of graveyard) {
-        if (previous.has(id)) continue
-        const passed = t('family.passed', { name: korean ? josa(name, '이') : name, age: age ?? '?' })
-        pushToast(`${passed}\n${t('morale.grief')}`)
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graveyard])
 
   const jumpClock = (ms: number) => {
     const base = gameNow()
@@ -682,6 +668,13 @@ export function App() {
     if (next === 'battle') {
       setReportUnseen(false)
     }
+    if (next === 'legends') {
+      setHallView('legends')
+    }
+  }
+  const openGraves = () => {
+    open('legends')
+    setHallView('graves')
   }
   // The smith and town send the player to the special dungeon that gives what is short (2026-12-08).
   const goSpecial: GoSpecial = (place) => {
@@ -720,9 +713,11 @@ export function App() {
   const comingBuilding = nextBuilding(save)
   const buildingLabels = Object.fromEntries(villageRules.buildings.map((building) => [building.id, buildingStepOpen(save, building.id as BuildingId) || comingBuilding === building.id ? t(`building.${building.id}`) : ''])) as Record<BuildingId, string>
   // The coming-of-age welcome waits until the absence report is closed.
-  const welcoming = save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
+  // A death is told first, whether it came while playing or away (2026-12-24).
+  const grieving = save.absence == null && confirm == null && !save.firstHero && passingNews(save).length > 0
+  const welcoming = !grieving && save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
   const newStep = cardUnlock(save, unlockLater)
-  const covered = screen != null || save.absence != null || confirm != null || welcoming
+  const covered = screen != null || save.absence != null || confirm != null || welcoming || grieving
   const away = new Set(save.expeditions.flatMap((expedition) => expedition.heroIds))
   if (save.scout) {
     away.add(save.scout.heroId)
@@ -762,7 +757,7 @@ export function App() {
   const screenBuilding = screen === 'town' ? undefined : (Object.keys(BUILDING_SCREEN) as BuildingId[]).find((id) => BUILDING_SCREEN[id] === screen)
 
   // A farewell or a retirement waits until nothing covers the village (Docs/ceremony.md).
-  const villageClear = screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !save.absence && !save.firstHero
+  const villageClear = screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !grieving && !save.absence && !save.firstHero
     && !loreDue(save) && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !(picking && (save.rewardChoices ?? []).length > 0)
   ceremonies.ready.current = villageClear
 
@@ -975,7 +970,7 @@ export function App() {
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (
-            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')}
+            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onGraves={openGraves}
               onParty={(presetId) => { apply({ type: 'preset', id: presetId }); setBattleView('dungeons'); openBattleTab('prep'); open('battle') }} />
           ) : null}
           {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} onOpen={open} /> : null}
@@ -989,7 +984,7 @@ export function App() {
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('tavern')} /> : null}
           {screen === 'retreat' ? <Retreat save={save} onAction={apply} onSelect={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
-          {screen === 'legends' ? <Legends save={save} onAction={apply} /> : null}
+          {screen === 'legends' ? <HallScreen save={save} view={hallView} onView={setHallView} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'settings' ? (
             <Settings
@@ -1022,7 +1017,6 @@ export function App() {
               onImport={(text) => {
                 try {
                   const imported = importSave(text, gameNow())
-                  knownGraves.current = new Set(imported.graveyard.map(({ id }) => id))
                   setSave(imported)
                   setFileNotice(null)
                 } catch (error) {
@@ -1048,7 +1042,15 @@ export function App() {
       {promotion ? <PromotionWindow news={promotion} onClose={() => { play('close'); setPromotion(null) }} /> : null}
       <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} onGo={(next, heroId) => { apply({ type: 'dismissAbsence' }); goTo(next, heroId) }} /> : null}
-      {(save.casualties ?? []).length > 0 && save.absence == null && confirm == null && !save.firstHero ? (
+      {grieving && !placing.active && promotion == null ? (
+        <PassingWindow
+          save={save}
+          onGraves={() => { apply({ type: 'dismissPassings' }); openGraves() }}
+          onRetreat={() => { apply({ type: 'dismissPassings' }); open('retreat') }}
+          onClose={() => { play('close'); apply({ type: 'dismissPassings' }) }}
+        />
+      ) : null}
+      {(save.casualties ?? []).length > 0 && !grieving && save.absence == null && confirm == null && !save.firstHero ? (
         <CasualtyAlert
           save={save}
           onTemple={() => { apply({ type: 'dismissCasualties' }); open('temple') }}
@@ -1063,7 +1065,7 @@ export function App() {
         // Only while the picker is really open: taking the last reward closes it
         // without resetting the flag, which hid every later report (2026-12-01).
         const pickerOpen = picking && (save.rewardChoices ?? []).length > 0
-        if (!record || save.absence != null || confirm != null || save.firstHero || (save.casualties ?? []).length > 0 || pickerOpen) return null
+        if (!record || grieving || save.absence != null || confirm != null || save.firstHero || (save.casualties ?? []).length > 0 || pickerOpen) return null
         const choice = (save.rewardChoices ?? []).find((entry) => entry.at === record.finishedAt && entry.dungeonId === record.dungeonId)
         const close = () => { play('close'); apply({ type: 'dismissReturn', tripId: record.tripId }) }
         return (
@@ -1088,7 +1090,7 @@ export function App() {
       {(() => {
         // The village's story (Docs/lore.md), one beat at a time, once nothing else is open.
         const beat = loreDue(save)
-        return beat && !save.firstHero && save.absence == null && confirm == null && screen == null ? (
+        return beat && !grieving && !save.firstHero && save.absence == null && confirm == null && screen == null ? (
           <StoryWindow
             save={save}
             beat={beat}
@@ -1125,7 +1127,7 @@ export function App() {
           </div>
         ) : null}
         {/* Waits for the return report and other questions to be read first. */}
-        {save.absence == null && confirm == null && promotion == null && !ceremonies.showing && screen !== 'achievements' ? (
+        {save.absence == null && !grieving && confirm == null && promotion == null && !ceremonies.showing && screen !== 'achievements' ? (
           <AchievementPop entries={told} onClose={achievementNews.clear}
             onOpen={() => { achievementNews.clear(); open('achievements') }}
             onClaim={() => { achievementNews.clear(); told.forEach((entry) => apply({ type: 'claimAchievement', id: entry.id })) }} />

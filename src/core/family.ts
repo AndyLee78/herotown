@@ -1,6 +1,7 @@
 import type { Departed } from './departed'
 import { chronicle } from './chronicle'
 import { lifeStages, stageAt } from './lifeStage'
+import { addPassings, passingOf } from './passing'
 import { classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
@@ -866,13 +867,15 @@ export function passAway(state: GameState, events: FamilyEvents, now = state.las
   // What they leave behind goes to the stash as heirlooms (Docs/tavern.md).
   const departed = new Set(graves.map((grave) => grave.id))
   const leaving = [...state.roster, ...state.retirees.map((retiree) => retiree.hero)].filter((hero) => departed.has(hero.id))
-  const heirlooms = leaving.flatMap((hero) => bequeathed(state, hero, hero.gear))
+  const left = leaving.map((hero) => ({ hero, gear: bequeathed(state, hero, hero.gear) }))
+  const heirlooms = left.flatMap(({ gear }) => gear)
+  const passings = addPassings(state, left.map(({ hero, gear }) => passingOf(state, hero, now, gear)))
   // Leaving the roster also takes them out of saved parties.
   const gone = new Set(graves.map((grave) => grave.id))
   const presets = state.presets.map((preset) => ({ ...preset, slots: preset.slots.filter((slot) => !gone.has(slot.id)) }))
   const auto = { ...state.auto, party: state.auto.party.filter((slot) => !gone.has(slot.id)) }
   // The family grieves at once (Docs/morale.md).
-  return { ...state, roster: mourn(roster, graves, state.bonds), retirees, presets, auto, graveyard: [...state.graveyard, ...graves], stash: [...state.stash, ...heirlooms] }
+  return { ...state, roster: mourn(roster, graves, state.bonds), retirees, presets, auto, graveyard: [...state.graveyard, ...graves], stash: [...state.stash, ...heirlooms], passings }
 }
 
 export function hallOfFame(state: GameState): Grave[] {

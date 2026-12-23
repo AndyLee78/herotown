@@ -12,7 +12,7 @@ import { QuestPanel } from './questPanel'
 import { GradeBadge, KeyStats } from './aptitude'
 import { clearHeroTab, wantedHeroPart, wantedHeroTab, type HeroTab } from './heroTab'
 import { PartyChips, PartyMark } from './heroParty'
-import { ChevronLeft, Clock, Hourglass, Sparkles, Swords } from 'lucide-react'
+import { ChevronLeft, Clock, Sparkles } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { isOpen, isTried } from '../../core/unlocks'
 import { useTranslation } from 'react-i18next'
@@ -510,6 +510,7 @@ export function Roster({
   busy,
   onWatch,
   onParty,
+  onGraves,
 }: {
   save: GameState
   selectedId: string | null
@@ -517,6 +518,7 @@ export function Roster({
   onAction: Act
   busy: boolean
   onWatch: () => void
+  onGraves?: () => void
   // Opens a party on the expedition screen (2026-12-10).
   onParty?: (presetId: string) => void
 }) {
@@ -555,33 +557,12 @@ export function Roster({
         </div>
         {save.roster.some(isChild) ? <p className="muted">{t('hero.childrenElsewhere', { count: save.roster.filter(isChild).length })}</p> : null}
         {save.retirees.length > 0 ? <p className="muted">{t('retreat.rosterNote', { count: save.retirees.length })}</p> : null}
+        {/* The graveyard itself is a tab of the hall of fame (2026-12-24). */}
         {save.graveyard.length > 0 ? (
-          <>
-            <h3 className="section-title">{t('label.graveyard')}</h3>
-            <ul className="plain">
-              {save.graveyard.map((grave) => (
-                <li key={grave.id} className={grave.legend ? 'grave legend' : 'grave'}>
-                  <GraveFace grave={grave} />
-                  <span className="hero-row-body">
-                    <TitleBadges hero={grave} />
-                    <strong>{grave.family ? `${grave.name} · ${grave.family}` : grave.name}</strong>
-                    <span className="chips">
-                      <Chip tone="info">{t(`class.${grave.classId}`)}</Chip>
-                      <Chip>{t('ui.level', { level: grave.level })}</Chip>
-                      {grave.year != null ? <Chip>{t('family.year', { year: grave.year })}</Chip> : null}
-                      {grave.age != null ? <Chip>{t('hero.age', { age: grave.age })}</Chip> : null}
-                      {grave.cause ? (
-                        <Chip tone={grave.cause === 'battle' ? 'bad' : 'warn'}>
-                          {grave.cause === 'battle' ? <Swords size={12} /> : <Hourglass size={12} />}
-                          {t(`family.cause.${grave.cause}`)}
-                        </Chip>
-                      ) : null}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
+          <p className="muted roster-graves">
+            {t('roster.gravesNote', { count: save.graveyard.length })}
+            {onGraves ? <button type="button" className="btn tiny" onClick={onGraves}>{t('passing.graves')}</button> : null}
+          </p>
         ) : null}
       </div>
       <div className="detail-pane">

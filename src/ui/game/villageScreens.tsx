@@ -13,7 +13,7 @@ import { potionDetail } from './potionInfo'
 import type { CloudStatus } from '../cloud'
 import { CloudCard } from './cloudScreens'
 import { PostPicker } from './posts'
-import { TitleBadges, TitleAwards } from './titleBadges'
+import { TitleAwards } from './titleBadges'
 import { Lock } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { IconSheet, UiIcon } from './icons'
@@ -88,7 +88,6 @@ import { potionsOwned,
   type DungeonReport,
   type GameAction,
   type GameState,
-  type Grave,
   type Hero,
   type StatKey,
   splitTrinketOrder,
@@ -111,6 +110,7 @@ import { EnhanceButton, EnhanceCard, EnhanceInfo } from './enhanceCard'
 import { FitCard, SalvageButton } from './smithFit'
 import { TrinketFitCard } from './magicFit'
 import { josa } from '../josa'
+import { Graveyard, type HallView } from './graveyard'
 import { InvasionCard, InvasionOutcome } from './invasion'
 import { EliteMonsters, GiftBadge } from './identity'
 import { Monuments, Prosperity } from './lateTown'
@@ -299,7 +299,6 @@ export function Town({
 }) {
   const { t } = useTranslation()
   const [census, setCensus] = useState(false)
-  const [hall, setHall] = useState(false)
   const level = townLevelOf(save)
   const people = population(save)
   const kids = save.roster.filter(isChild).sort((a, b) => b.age - a.age)
@@ -335,8 +334,8 @@ export function Town({
               {t('family.population')}
             </button>
           ) : null}
-          {isOpen(save, 'legends') || save.buildings.legends > 0 ? (
-            <button type="button" className="chip" onClick={() => save.buildings.legends > 0 ? onLegends() : setHall(true)}>
+          {isOpen(save, 'legends') || save.buildings.legends > 0 || save.graveyard.length > 0 ? (
+            <button type="button" className="chip" onClick={onLegends}>
               {t('family.hall')}
             </button>
           ) : null}
@@ -518,7 +517,6 @@ export function Town({
           ) : null}
         </Window>
       ) : null}
-      {hall ? <Hall save={save} onClose={() => setHall(false)} /> : null}
       <Monuments save={save} onAction={onAction} />
       <LootInbox save={save} onAction={onAction} />
       {Object.values(save.vault).some((amount) => amount > 0) ? (
@@ -825,7 +823,26 @@ export function ComingOfAge({ save, onView, onClose }: { save: GameState; onView
   )
 }
 
-export function Legends({ save, onAction }: { save: GameState; onAction: Act }) {
+// The hall of fame's two tabs (2026-12-24): the legends, and everyone who died.
+// Until its step opens (Docs/unlock.md) only the graveyard shows.
+export function HallScreen({ save, view, onView, onAction }: { save: GameState; view: HallView; onView: (view: HallView) => void; onAction: Act }) {
+  const { t } = useTranslation()
+  if (!isOpen(save, 'legends') && save.buildings.legends === 0) return <Graveyard save={save} />
+  return (
+    <div className="column">
+      <div className="tabs" role="tablist" aria-label={t('family.hall')}>
+        {(['legends', 'graves'] as const).map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => onView(item)}>
+            {t(`legends.tab.${item}`)}{item === 'graves' && save.graveyard.length ? ` ${save.graveyard.length}` : ''}
+          </button>
+        ))}
+      </div>
+      {view === 'graves' ? <Graveyard save={save} /> : <Legends save={save} onAction={onAction} />}
+    </div>
+  )
+}
+
+function Legends({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
   const dead = hallOfFame(save).map((grave) => ({ kind: 'grave' as const, person: grave }))
   const living = livingLegends(save).map((hero) => ({ kind: 'living' as const, person: hero }))
@@ -890,7 +907,7 @@ export function Legends({ save, onAction }: { save: GameState; onAction: Act }) 
           })}
         </section>
       ))}
-      <section>
+      {slots > 0 ? <section>
         <h3 className="section-title">{t('legends.display', { used: onDisplay.length, slots })}</h3>
         <p className="muted">{t('legends.displayHint', { current: shrineMorale(save) })}</p>
         {onDisplay.length === 0 ? <p className="muted">{t('legends.noDisplay')}</p> : null}
@@ -904,43 +921,8 @@ export function Legends({ save, onAction }: { save: GameState; onAction: Act }) 
           <div className="column gear-entry"><span className={gearNameClass(gear)}>{itemLabel(t, gear, 'warrior')}</span><GearOptions item={gear} /><span className="muted small">{displayFame(save, gear) > 0 ? t('legends.worthFirst', { morale: displayMorale(gear), fame: displayFame(save, gear) }) : t('legends.worth', { morale: displayMorale(gear) })}</span></div>
           <button type="button" className="btn small" disabled={onDisplay.length >= slots} onClick={() => onAction({ type: 'enshrine', gearId: gear.id })}>{t('legends.place')}</button>
         </li>)}</ul>
-      </section>
+      </section> : null}
     </div>
-  )
-}
-
-function Hall({ save, onClose }: { save: GameState; onClose: () => void }) {
-  const { t } = useTranslation()
-  const groups = new Map<string, Grave[]>()
-  for (const grave of hallOfFame(save)) {
-    const house = grave.family ?? grave.name
-    groups.set(house, [...(groups.get(house) ?? []), grave])
-  }
-  return (
-    <Window title={t('family.hall')} onClose={onClose} small>
-      {groups.size === 0 ? <p className="empty">{t('family.hallEmpty')}</p> : null}
-      {[...groups.entries()].map(([house, graves]) => (
-        <section key={house}>
-          <h3 className="section-title">{house}</h3>
-          {graves.map((grave) => (
-            <article key={grave.id} className="grave legend">
-              <GraveFace grave={grave} />
-              <span className="hero-row-body">
-                <strong>{grave.name}</strong><TitleBadges hero={grave} />
-                <span className="chips">
-                  <Chip tone="info">{t(`class.${grave.classId}`)}</Chip>
-                  <Chip>{t('ui.level', { level: grave.level })}</Chip>
-                  {grave.age != null ? <Chip>{t('hero.age', { age: grave.age })}</Chip> : null}
-                </span>
-                <span className="muted">
-                  {grave.clears.length > 0 ? grave.clears.map((id) => t(`dungeon.${id}.name`)).join(', ') : t('family.noClears')}
-                </span>
-              </span>
-            </article>
-          ))}
-        </section>
-      ))}
-    </Window>
   )
 }
 

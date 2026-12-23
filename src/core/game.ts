@@ -45,6 +45,7 @@ import { canExchange, dungeonLoot, exchangeCost, uniqueById, uniqueGear, type Lo
 import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
+import { addPassings, heardPassings, passingOf, readPassings, type Passing } from './passing'
 import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, dissolveHouse, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
@@ -406,6 +407,8 @@ export type GameState = {
   dungeonId: string
   absence: AbsenceReport | null
   casualties?: Casualty[]
+  // Deaths for good the player has not read about yet (2026-12-24).
+  passings?: Passing[]
   // Trips sent by hand that came home and whose report the player has not
   // seen yet, by trip id (2026-12-01).
   returns?: string[]
@@ -569,6 +572,7 @@ export type GameAction =
   | { type: 'autoParty' }
   | { type: 'dismissAbsence' }
   | { type: 'dismissCasualties' }
+  | { type: 'dismissPassings' }
   | { type: 'dismissReturn'; tripId?: string }
   // live: the game is open and in view, so the guild's auto runs wait (2026-12-08).
   // open: the game is running, seen or not (2026-12-19).
@@ -1104,6 +1108,9 @@ function apply(state: GameState, action: GameAction): GameState {
   }
   if (action.type === 'dismissReturn') {
     return { ...state, returns: action.tripId ? (state.returns ?? []).filter((id) => id !== action.tripId) : [] }
+  }
+  if (action.type === 'dismissPassings') {
+    return heardPassings(state)
   }
   if (action.type === 'dismissCasualties') {
     return { ...state, casualties: [] }
@@ -2714,7 +2721,7 @@ function settleParty(
   dungeonId: string,
   // Hand-sent and idle trips turn experience nobody can take into valor (2026-12-01).
   toValor = false,
-): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex' | 'casualties' | 'vault' | 'mentorXp'> {
+): Pick<GameState, 'roster' | 'graveyard' | 'stash' | 'codex' | 'casualties' | 'passings' | 'vault' | 'mentorXp'> {
   const rng = createRng(seed + 17)
   const partyIds = new Set(heroIds)
   // The statue of heroes speeds learning (Docs/endgame.md 4d).
@@ -2727,6 +2734,7 @@ function settleParty(
   const roster: Hero[] = []
   const graveyard = [...state.graveyard]
   const stash = [...state.stash]
+  const gone: Passing[] = []
   for (const hero of state.roster) {
     if (!partyIds.has(hero.id)) {
       roster.push(hero)
@@ -2739,7 +2747,9 @@ function settleParty(
     if (outcome.grave) {
       graveyard.push(recordGraveFriends(state, outcome.grave, now))
       // What survived the fall comes home as an heirloom (Docs/tavern.md).
-      stash.push(...bequeathed(state, hero, outcome.left ?? []))
+      const left = bequeathed(state, hero, outcome.left ?? [])
+      stash.push(...left)
+      gone.push(passingOf(state, hero, now, left, dungeonId))
     }
   }
   // Grief lands when the party comes home with the news; several losses on
@@ -2778,7 +2788,7 @@ function settleParty(
     if (kind) fallen.push({ heroId: hero.id, name: hero.nickname ?? hero.name, kind, dungeonId, at: now })
   }
   const casualties = fallen.length ? [...(state.casualties ?? []), ...fallen].slice(-CASUALTY_KEEP) : state.casualties
-  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report), casualties, vault, mentorXp }
+  return { roster: lost.length ? mourn(roster, lost, state.bonds) : roster, graveyard, stash, codex: recordEncounter(state.codex, report), casualties, passings: addPassings(state, gone), vault, mentorXp }
 }
 
 // ---------- retirement ----------
@@ -3769,6 +3779,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     roster: validHeroes(record.roster) ? record.roster.map((hero) => withRecovery(hero, now)) : [],
     graveyard: Array.isArray(record.graveyard) ? (record.graveyard as Grave[]).filter(Boolean).map(grave => ({ ...grave, deeds: undefined, titles: undefined, titleDates: undefined, ...readTitles(grave) })) : [],
     departed: readDeparted(record.departed),
+    passings: readPassings(record.passings),
     // Gear on the anvil is read like stored gear (review 3ad100c).
     smith: isSmith(record.smith) ? { ...record.smith, gear: record.smith.gear ? normalizeGear(record.smith.gear, 'warrior') : null } : null,
     stash: Array.isArray(record.stash) ? (record.stash as Partial<Gear>[]).map((item) => normalizeGear(item, 'warrior')) : [],

@@ -2938,6 +2938,15 @@ button.chip {
 .hero-line-bottom .dot.bad { color: #c8473d; }
 .hero-line .warn-dot { position: absolute; top: 4px; right: 4px; }
 
+/* Who passed away (2026-12-24). */
+.passing { padding: 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper-2); }
+.passing.legend { border-color: var(--gold-dark); background: rgba(244, 189, 58, 0.16); }
+.passing-head { display: flex; align-items: center; gap: 10px; }
+.passing-head .portrait-img { filter: sepia(0.55) saturate(0.6); }
+.passing-facts { margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.passing-post { font-weight: 800; }
+.roster-graves { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
 /* Casualty alert (2026-12-01). */
 .casualty-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .casualty-list li { display: flex; align-items: center; gap: 8px; }
