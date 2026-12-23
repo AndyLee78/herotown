@@ -338,21 +338,22 @@ describe('a long absence (UX pass 2026-11-30)', () => {
   })
 })
 
-describe('five parties (2026-11-30)', () => {
-  it('gives five presets, and fills an older save of three up to five', () => {
+describe('six parties, five out at once (2026-12-23)', () => {
+  it('gives six presets, and fills an older save of five up to six', () => {
     const start = 1_700_000_000_000
     const base = freshState(4, start)
-    expect(base.presets.map((preset) => preset.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
-    const old = JSON.parse(JSON.stringify({ ...base, presets: base.presets.slice(0, 3).map((preset, index) => index === 0 ? { ...preset, slots: [{ id: 'x', row: 'front' }] } : preset), version: 34 }))
+    expect(base.presets.map((preset) => preset.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p6'])
+    const old = JSON.parse(JSON.stringify({ ...base, presets: base.presets.slice(0, 5).map((preset, index) => index === 0 ? { ...preset, slots: [{ id: 'x', row: 'front' }] } : preset), version: 34 }))
     const loaded = migrate(old, start)
-    expect(loaded.presets).toHaveLength(5)
+    expect(loaded.presets).toHaveLength(6)
     expect(loaded.presets[0]?.slots).toEqual([{ id: 'x', row: 'front' }])
+    expect(loaded.presets[5]).toEqual(base.presets[5])
   })
 
-  it('lets the guild send five and the house hold five parties and their children', () => {
+  it('lets the guild send five and the house hold all six parties', () => {
     expect(expeditionSlots(5)).toBe(5)
     expect(bedCount(1)).toBe(5)
     expect(bedCount(6)).toBe(38)
-    expect(bedCount(6)).toBeGreaterThan(5 * 5)
+    expect(bedCount(6)).toBeGreaterThan(6 * 5)
   })
 })
