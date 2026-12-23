@@ -56,6 +56,60 @@ export function PostChoice({ save, hero, building, onAction }: { save: GameState
   )
 }
 
+// Every retiree ranked for one building, to put to work or swap in.
+function KeeperList({ save, building: id, onAction }: { save: GameState; building: BuildingId; onAction: Act }) {
+  const { t } = useTranslation()
+  const bonus = useBonusText()
+  const ranked = compareKeepers(save, id)
+  const keeper = ranked.find((entry) => entry.own)
+  const stats = postStats(id).map((key) => t(`stat.${key}`)).join(' · ')
+  return (
+    <ol className="plain post-list">
+      {ranked.map((entry) => (
+        <li key={entry.hero.id} className={entry.own ? 'post-row own' : 'post-row'}>
+          <Portrait hero={entry.hero} />
+          <span className="post-body">
+            <span className="post-head"><strong>{entry.hero.name}</strong>{entry.own ? <Chip tone="info">{t('retire.compare.own')}</Chip> : keeper ? <Gain gain={entry.gain} /> : null}</span>
+            <span>{bonus(id, entry.value)}</span>
+            <span className="muted small">
+              {t('retire.compare.average', { stats, value: Math.round(postAbility(entry.hero, id)) })}
+              {entry.own ? null : ` · ${entry.post ? t('retire.compare.busy', { building: t(`building.${entry.post}`) }) : t('retire.noPost')}`}
+            </span>
+          </span>
+          {entry.own
+            ? <button type="button" className="btn tiny" onClick={() => onAction({ type: 'assignRetiree', id: entry.hero.id, building: null })}>{t('retire.compare.rest')}</button>
+            : <button type="button" className={entry.gain > 0 && entry.post == null ? 'btn tiny gold' : 'btn tiny'} onClick={() => onAction({ type: 'assignRetiree', id: entry.hero.id, building: id, ...(keeper ? { swap: true } : {}) })}>{t(keeper ? 'retire.compare.swap' : 'retire.compare.take')}</button>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// At the top of a building's own screen (2026-12-23): who looks after it, what
+// that gives, and the same list to change them on the spot.
+export function KeeperBar({ save, building, onAction }: { save: GameState; building: BuildingId; onAction: Act }) {
+  const { t } = useTranslation()
+  const bonus = useBonusText()
+  const [open, setOpen] = useState(false)
+  if (!save.retirees.length || !openPosts(save).includes(building)) return null
+  const keeper = save.retirees.find((retiree) => retiree.building === building)?.hero
+  const better = betterKeeper(save, building)
+  return (
+    <section className="keeper-bar" aria-label={t('retire.bar.title')}>
+      <div className="keeper-now">
+        {keeper ? <Portrait hero={keeper} /> : null}
+        <span className="post-body">
+          <span className="post-head"><span className="muted small">{t('retire.bar.title')}</span>{keeper ? <strong>{keeper.name}</strong> : <strong>{t('retire.compare.vacant')}</strong>}</span>
+          {keeper ? <span>{bonus(building, shownBonus(keeper, building))}</span> : null}
+          {better && !open ? <span><Chip tone="good">{t(keeper ? 'retire.compare.better' : 'retire.compare.fill', { name: better.hero.name, value: better.gain })}</Chip></span> : null}
+        </span>
+        <button type="button" className={!keeper && !open ? 'btn tiny gold' : 'btn tiny'} aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'retire.compare.close' : keeper ? 'retire.bar.change' : 'retire.compare.take')}</button>
+      </div>
+      {open ? <KeeperList save={save} building={building} onAction={onAction} /> : null}
+    </section>
+  )
+}
+
 // Every building with its keeper; opened, every retiree ranked for it.
 export function PostBoard({ save, onAction }: { save: GameState; onAction: Act }) {
   const { t } = useTranslation()
@@ -79,24 +133,7 @@ export function PostBoard({ save, onAction }: { save: GameState; onAction: Act }
               <span aria-hidden="true">{open === id ? '▲' : '▼'}</span>
             </button>
             {open === id ? (
-              <ol className="plain post-list">
-                {ranked.map((entry) => (
-                  <li key={entry.hero.id} className={entry.own ? 'post-row own' : 'post-row'}>
-                    <Portrait hero={entry.hero} />
-                    <span className="post-body">
-                      <span className="post-head"><strong>{entry.hero.name}</strong>{entry.own ? <Chip tone="info">{t('retire.compare.own')}</Chip> : keeper ? <Gain gain={entry.gain} /> : null}</span>
-                      <span>{bonus(id, entry.value)}</span>
-                      <span className="muted small">
-                        {t('retire.compare.average', { stats, value: Math.round(postAbility(entry.hero, id)) })}
-                        {entry.own ? null : ` · ${entry.post ? t('retire.compare.busy', { building: t(`building.${entry.post}`) }) : t('retire.noPost')}`}
-                      </span>
-                    </span>
-                    {entry.own
-                      ? <button type="button" className="btn tiny" onClick={() => onAction({ type: 'assignRetiree', id: entry.hero.id, building: null })}>{t('retire.compare.rest')}</button>
-                      : <button type="button" className={entry.gain > 0 && entry.post == null ? 'btn tiny gold' : 'btn tiny'} onClick={() => onAction({ type: 'assignRetiree', id: entry.hero.id, building: id, ...(keeper ? { swap: true } : {}) })}>{t(keeper ? 'retire.compare.swap' : 'retire.compare.take')}</button>}
-                  </li>
-                ))}
-              </ol>
+              <KeeperList save={save} building={id} onAction={onAction} />
             ) : null}
           </li>
         )

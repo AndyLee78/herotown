@@ -1,3 +1,4 @@
+import { KeeperBar } from './postCompare'
 import { LANGUAGES, type Language } from '../languages'
 import { inApp } from '../nativeApp'
 import { openClasses, xpToNext } from '../../core/hero'
@@ -398,6 +399,8 @@ export function Town({
               <p className="muted">{t(`buildingHint.${id}`)}</p>
               {id === 'fountain' ? <FountainFacts save={save} /> : null}
               {(() => {
+                // These two have no screen of their own, so their keeper is changed here (2026-12-23).
+                if (id === 'hall' || id === 'fountain') return <KeeperBar save={save} building={id} onAction={onAction} />
                 const keeper = save.retirees.find((retiree) => retiree.building === id)
                 return keeper ? (
                   <Chip tone="good">

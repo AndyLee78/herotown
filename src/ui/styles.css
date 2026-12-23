@@ -4076,4 +4076,10 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .post-building { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 12px; }
 .post-fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px; border: 0; background: none; font: inherit; font-size: 0.9rem; color: inherit; cursor: pointer; }
+.keeper-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 8px 10px; background: var(--paper-2); border: 2px solid var(--line); border-radius: 12px; font-size: 0.9rem; }
+.keeper-now { display: flex; align-items: center; gap: 10px; }
+.keeper-now .portrait { width: 42px; height: 42px; flex: none; }
+.keeper-now > .btn { flex: none; }
+.keeper-bar .post-row { background: var(--paper); }
+.keeper-bar .post-row.own { background: #e3eefb; }
 .hero-row.retiree { align-items: flex-start; }

@@ -3709,6 +3709,7 @@
     "healing": "治癒量"
   },
   "retire": {
+    "bar": {"title": "建物の担当", "change": "変える"},
     "compare": {"move": "別の建物に移すと、今の建物({{building}})は担当がいなくなる。", "open": "くらべて任せる", "close": "閉じる", "own": "今の担当", "vacant": "担当なし", "same": "差なし", "up": "今より▲{{value}}", "down": "今より▼{{value}}", "take": "任せる", "swap": "交代", "rest": "休ませる", "average": "{{stats}}の平均{{value}}", "busy": "{{building}}を担当中", "better": "休み中の{{name}}: 今より▲{{value}}", "fill": "休み中の{{name}}: 任せると▲{{value}}", "hint": "建物を押すと、その仕事が得意な順に引退者が並ぶ。交代すると今の担当は休み、新しい担当がいた建物は空く。", "view": {"people": "引退者別", "buildings": "建物別にくらべる"}},
     "fit": "{{stats}}の平均{{average}} → {{bonus}}({{scale}}倍)",
     "suits": "向いている仕事: {{building}}({{stats}}の平均{{average}})",
@@ -4060,7 +4061,7 @@
   "posts": {
     "none": "任せない",
     "rule": "Lv{{level}}以上、遠征中は休み",
-    "coachRule": "引退した英雄のうちLv{{level}}以上",
+    "coachApart": "建物の担当とは別の役目。1人の引退者が両方を受け持てる。", "coachRule": "引退した英雄のうちLv{{level}}以上",
     "coachNone": "引退した英雄がいない。英雄を引退させると教官を任せられる。",
     "captain": {
       "name": "主将",

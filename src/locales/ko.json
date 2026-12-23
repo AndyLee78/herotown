@@ -3118,6 +3118,7 @@
     "healing": "치유량"
   },
   "retire": {
+    "bar": {"title": "건물 담당", "change": "바꾸기"},
     "compare": {"move": "다른 건물로 옮기면 지금 맡은 건물({{building}})은 담당이 없어진다.", "open": "비교하고 맡기기", "close": "접기", "own": "지금 담당", "vacant": "비어 있음", "same": "차이 없음", "up": "지금보다 ▲{{value}}", "down": "지금보다 ▼{{value}}", "take": "맡기기", "swap": "교대", "rest": "쉬게 하기", "average": "{{stats}} 평균 {{value}}", "busy": "{{building}} 담당 중", "better": "쉬는 {{name}}: 지금보다 ▲{{value}}", "fill": "쉬는 {{name}}: 맡으면 ▲{{value}}", "hint": "건물을 누르면 그 일을 잘하는 순서로 은퇴자를 보여 준다. 교대하면 지금 담당은 쉬고, 새 담당이 맡던 건물은 빈다.", "view": {"people": "은퇴자별", "buildings": "건물별 비교"}},
     "fit": "{{stats}} 평균 {{average}} → {{bonus}} ({{scale}}배)",
     "suits": "어울리는 일: {{building}} ({{stats}} 평균 {{average}})",
@@ -3447,7 +3448,7 @@
   "posts": {
     "none": "맡기지 않음",
     "rule": "Lv{{level}} 이상, 원정 중에는 쉰다",
-    "coachRule": "은퇴한 영웅 중 Lv{{level}} 이상",
+    "coachApart": "건물 담당과는 다른 자리다. 한 은퇴자가 둘 다 맡을 수 있다.", "coachRule": "은퇴한 영웅 중 Lv{{level}} 이상",
     "coachNone": "은퇴한 영웅이 없다. 영웅을 은퇴시키면 교관을 맡길 수 있다.",
     "captain": {
       "name": "주장",

@@ -3118,6 +3118,7 @@
     "healing": "Healing"
   },
   "retire": {
+    "bar": {"title": "Building keeper", "change": "Change"},
     "compare": {"move": "Moving to another building leaves {{building}} with no one in charge.", "open": "Compare and assign", "close": "Close", "own": "In charge", "vacant": "No one yet", "same": "No change", "up": "▲{{value}} vs now", "down": "▼{{value}} vs now", "take": "Assign", "swap": "Replace", "rest": "Stand down", "average": "{{stats}} average {{value}}", "busy": "Runs: {{building}}", "better": "{{name}} is free: ▲{{value}} vs now", "fill": "{{name}} is free: ▲{{value}}", "hint": "Tap a building to see who does its job best. When replaced, the current keeper rests, and any building the new one ran is left empty.", "view": {"people": "By retiree", "buildings": "By building"}},
     "fit": "{{stats}} average {{average}} → {{bonus}} (×{{scale}})",
     "suits": "Best suited to: {{building}} ({{stats}} average {{average}})",
@@ -3447,7 +3448,7 @@
   "posts": {
     "none": "Nobody",
     "rule": "Lv{{level}}+, rests while away",
-    "coachRule": "A retired hero of Lv{{level}}+",
+    "coachApart": "A separate job from the building keeper. One retiree can hold both.", "coachRule": "A retired hero of Lv{{level}}+",
     "coachNone": "No retired heroes yet. Retire a hero to make them coach.",
     "captain": {
       "name": "Captain",

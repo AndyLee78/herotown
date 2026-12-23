@@ -75,6 +75,7 @@ import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { PromotionWindow, type PromotionNews } from './game/promotion'
+import { KeeperBar } from './game/postCompare'
 import { CeremonyCaption, PartingToast, useCeremonies } from './game/ceremony'
 import { InvasionNews } from './game/invasion'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
@@ -757,6 +758,9 @@ export function App() {
     battle: reportUnseen || save.expeditions.length > 0 || freshViews.length > 0,
   }
 
+  // The building whose own screen is open; the town screen shows its keepers on the cards.
+  const screenBuilding = screen === 'town' ? undefined : (Object.keys(BUILDING_SCREEN) as BuildingId[]).find((id) => BUILDING_SCREEN[id] === screen)
+
   // A farewell or a retirement waits until nothing covers the village (Docs/ceremony.md).
   const villageClear = screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !save.absence && !save.firstHero
     && !loreDue(save) && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !(picking && (save.rewardChoices ?? []).length > 0)
@@ -953,6 +957,7 @@ export function App() {
           onClose={() => { play('close'); setScreen(null) }}
           footer={screen === 'battle' && (isOpen(save, 'trials') || isOpen(save, 'raid')) ? <BattleViewTabs view={battleView} onView={setBattleView} views={(['dungeons', 'special', 'raid'] as const).filter((view) => view === 'dungeons' || isOpen(save, view === 'special' ? 'trials' : 'raid'))} fresh={freshViews} /> : undefined}
         >
+          {screenBuilding ? <KeeperBar key={screenBuilding} save={save} building={screenBuilding} onAction={apply} /> : null}
           {screen === 'town' ? (
             <>{townBadgeLabel ? <p className="banner town-alerts">{t('townBadge.heading', { items: townBadgeLabel })}</p> : null}<div className="chips">
               {save.incident ? <button type="button" className="btn" onClick={() => open('incident')}><MessageCircle size={19} aria-hidden="true" /> {t('incidents.badge')}</button> : null}

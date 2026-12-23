@@ -25,6 +25,7 @@ export function PostPicker({ save, post, onAction }: { save: GameState; post: Po
         </select>
       </label>
       <span className="muted">{t(`posts.${post}.effect`)} · {post === 'coach' ? t('posts.coachRule', { level: rules.minLevel }) : t('posts.rule', { level: rules.minLevel })}</span>
+      {post === 'coach' ? <span className="muted">{t('posts.coachApart')}</span> : null}
       {post === 'coach' && choices.length === 0 ? <span className="muted">{t('posts.coachNone')}</span> : null}
     </div>
   )
