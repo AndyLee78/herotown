@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildMonuments, buildPromoteFx, buildProsperityDecor, buildTownDecor } from './world'
+import { buildMonuments, buildPromoteFx, buildProsperityDecor, buildTownDecor, townWall } from './world'
 
 describe('town decor', () => {
   it('stays empty below level 8 and grows for 8–10', () => {
@@ -28,5 +28,25 @@ describe('town decor', () => {
     expect(buildProsperityDecor(10).children.length).toBeGreaterThan(0)
     expect(buildProsperityDecor(20).children.length).toBeGreaterThan(0)
     expect(buildProsperityDecor(30).children.length).toBeGreaterThan(0)
+  })
+
+  it('closes every corner of the wall, whatever the size of the land', () => {
+    for (let grown = 0; grown <= 12; grown += 1) {
+      const edge = { minX: -13.4 - (grown % 4), maxX: 13.4 + grown, minZ: -13.4, maxZ: 13.4 + grown * 0.5 }
+      const pieces = townWall(edge)
+      const along = (axis: 'x' | 'z', size: 'w' | 'd', other: 'x' | 'z', at: number) => pieces
+        .filter((piece) => Math.abs(piece[other] - at) < 0.01)
+        .map((piece) => [piece[axis] - piece[size] / 2, piece[axis] + piece[size] / 2] as const)
+        .sort((a, b) => a[0] - b[0])
+      const gaps = (spans: (readonly [number, number])[]) => spans.slice(1).map((span, index) => span[0] - spans[index]![1])
+      for (const spans of [along('x', 'w', 'z', edge.minZ), along('z', 'd', 'x', edge.minX), along('z', 'd', 'x', edge.maxX)]) {
+        expect(Math.max(...gaps(spans))).toBeLessThan(0.16)
+        expect(Math.min(...gaps(spans))).toBeGreaterThan(-0.01)
+      }
+      // The south side opens once, for the gate.
+      const south = gaps(along('x', 'w', 'z', edge.maxZ)).filter((gap) => gap > 0.16)
+      expect(south).toHaveLength(1)
+      expect(south[0]).toBeGreaterThan(4)
+    }
   })
 })

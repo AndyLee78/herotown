@@ -1527,6 +1527,36 @@ export function pickClearSpots(preferred: readonly (readonly [number, number])[]
   return picked
 }
 
+export type WallPiece = { x: number; z: number; w: number; d: number; post?: boolean }
+
+const WALL_THICK = 0.28
+const WALL_POST = 0.56
+const WALL_GAP = 0.15
+// Half the opening left in the south wall for the gate.
+const GATE_HALF = 2.07
+
+// The wall round the town: a post on each corner and pieces shared out evenly
+// between them, so no size of land leaves a hole at a corner (2026-12-23).
+export function townWall(edge: { minX: number; maxX: number; minZ: number; maxZ: number }): WallPiece[] {
+  const { minX, maxX, minZ, maxZ } = edge
+  const pieces: WallPiece[] = []
+  const run = (from: number, to: number, place: (middle: number, length: number) => WallPiece) => {
+    const count = Math.max(1, Math.round((to - from) / 1.2))
+    const step = (to - from) / count
+    for (let i = 0; i < count; i += 1) pieces.push(place(from + step * (i + 0.5), step - WALL_GAP))
+  }
+  const post = WALL_POST / 2 - WALL_GAP / 2
+  const across = (z: number) => (x: number, w: number): WallPiece => ({ x, z, w, d: WALL_THICK })
+  const down = (x: number) => (z: number, d: number): WallPiece => ({ x, z, w: WALL_THICK, d })
+  run(minX + post, maxX - post, across(minZ))
+  run(minX + post, -GATE_HALF, across(maxZ))
+  run(GATE_HALF, maxX - post, across(maxZ))
+  run(minZ + post, maxZ - post, down(minX))
+  run(minZ + post, maxZ - post, down(maxX))
+  for (const x of [minX, maxX]) for (const z of [minZ, maxZ]) pieces.push({ x, z, w: WALL_POST, d: WALL_POST, post: true })
+  return pieces
+}
+
 // Late-town look for levels 8–10 (Docs/endgame.md 4b): hall flags, a low
 // perimeter with the south gate left open, lanterns on the road, and a spire.
 // Rebuild only when the town level changes.
@@ -1550,33 +1580,17 @@ export function buildTownDecor(townLevel: number): THREE.Group {
   if (townLevel >= 9) {
     const wall = '#8d8680'
     const cap = '#6e675f'
-    const y = 0.45
     const h = 0.9
-    // North, east, west stretches; south leaves a gap at the gate. The
-    // wall follows the land as it grows (Docs/layout.md L6).
-    const edge = landEdge(1.6)
-    // A building on the edge stands in for its stretch of wall.
-    for (let x = edge.minX + 0.4; x <= edge.maxX - 0.4; x += 1.2) {
-      if (!openGround(x, edge.minZ)) continue
-      b.box(1.05, h, 0.28, wall, x, y, edge.minZ)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.minZ)
-    }
-    for (let z = edge.minZ + 0.9; z <= edge.maxZ - 0.9; z += 1.2) {
-      for (const x of [edge.minX, edge.maxX]) {
-        if (!openGround(x, z)) continue
-        b.box(0.28, h, 1.05, wall, x, y, z)
-        b.box(0.36, 0.12, 1.05, cap, x, y + h / 2 + 0.04, z)
-      }
-    }
-    for (let x = edge.minX + 0.4; x <= -2.6; x += 1.2) {
-      if (!openGround(x, edge.maxZ)) continue
-      b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
-    }
-    for (let x = 2.6; x <= edge.maxX - 0.4; x += 1.2) {
-      if (!openGround(x, edge.maxZ)) continue
-      b.box(1.05, h, 0.28, wall, x, y, edge.maxZ)
-      b.box(1.05, 0.12, 0.36, cap, x, y + h / 2 + 0.04, edge.maxZ)
+    // The wall follows the land as it grows (Docs/layout.md L6). A building
+    // on the edge stands in for its stretch of wall.
+    for (const piece of townWall(landEdge(1.6))) {
+      if (!openGround(piece.x, piece.z)) continue
+      const tall = piece.post ? h + 0.22 : h
+      b.box(piece.w, tall, piece.d, wall, piece.x, tall / 2, piece.z)
+      // The cap overhangs the wall's sides, and a post's all round.
+      const lipX = piece.post || piece.w < piece.d ? 0.08 : 0
+      const lipZ = piece.post || piece.d < piece.w ? 0.08 : 0
+      b.box(piece.w + lipX, 0.12, piece.d + lipZ, cap, piece.x, tall + 0.04, piece.z)
     }
     // Lantern posts along the south road toward the gate.
     for (const z of [3.5, 6.2, 9.0, 11.2]) {
