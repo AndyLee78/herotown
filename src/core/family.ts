@@ -1,3 +1,4 @@
+import type { Departed } from './departed'
 import { chronicle } from './chronicle'
 import { lifeStages, stageAt } from './lifeStage'
 import { classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
@@ -894,9 +895,9 @@ export function legendBonus(state: GameState, family: string): number {
   return Math.min(legendsRules.legendPotentialMax[hall - 1]!, (familyLegends(state, family).length + living) * legendsRules.legendPotential[hall - 1]!)
 }
 
-export type Ancestor = { id: string; name: string; gender?: Gender; living: boolean; hero?: Hero; grave?: Grave; generation: number }
+export type Ancestor = { id: string; name: string; gender?: Gender; living: boolean; hero?: Hero; grave?: Grave; departed?: Departed; generation: number }
 
-// Parents, grandparents and so on, living or in the graveyard (nearest first).
+// Parents, grandparents and so on, living, in the graveyard or gone from town (nearest first).
 export function ancestorsOf(state: GameState, id: string, depth = 3): Ancestor[] {
   const living = residents(state)
   const find = (key: string): { parents?: [string, string]; ancestor: Ancestor | null } => {
@@ -907,6 +908,10 @@ export function ancestorsOf(state: GameState, id: string, depth = 3): Ancestor[]
     const grave = state.graveyard.find((entry) => entry.id === key)
     if (grave) {
       return { parents: grave.parents, ancestor: { id: grave.id, name: grave.name, gender: grave.gender, living: false, grave, generation: 0 } }
+    }
+    const departed = state.departed?.find((entry) => entry.id === key)
+    if (departed) {
+      return { parents: departed.parents, ancestor: { id: departed.id, name: departed.name, gender: departed.gender, living: false, departed, generation: 0 } }
     }
     return { ancestor: null }
   }

@@ -1,4 +1,5 @@
 import { sendOff } from './sendOff'
+import { readDeparted, recordDeparture, type Departed } from './departed'
 import { buyDungeonIntel, monsterStage, readBestiary, readIntel, studyReport } from './intel'
 import { awardStars, masteryRules, mockCost, mockFight, readMastery, readMock, starsOf, type Mastery, type MockState } from './mastery'
 import { addTrials, testsMet } from './veteran'
@@ -385,6 +386,8 @@ export type GameState = {
   nextVisitorAt: number
   warning: 'wages' | null
   graveyard: Grave[]
+  // Family who left town, kept for the family tree (2026-12-23). Absent until someone does.
+  departed?: Departed[]
   seed: number
   seedLocked: boolean
   visitorNonce: number
@@ -910,7 +913,9 @@ function apply(state: GameState, action: GameAction): GameState {
     }
     // Experience may be passed on first (Docs/inn.md, 2026-11-30).
     const handed = action.heirId ? passOn(state, action.id, action.heirId) : state
-    return dropFromPresets({ ...handed, notice: null, roster: handed.roster.filter((hero) => hero.id !== action.id) })
+    const leaver = handed.roster.find((hero) => hero.id === action.id)
+    const noted = leaver ? recordDeparture(handed, leaver) : handed
+    return dropFromPresets({ ...noted, notice: null, roster: noted.roster.filter((hero) => hero.id !== action.id) })
   }
   if (action.type === 'craft') {
     const order = orderId(action.recipeId, action.gearType, action.forHeroId)
@@ -3763,6 +3768,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
       : base.visitors,
     roster: validHeroes(record.roster) ? record.roster.map((hero) => withRecovery(hero, now)) : [],
     graveyard: Array.isArray(record.graveyard) ? (record.graveyard as Grave[]).filter(Boolean).map(grave => ({ ...grave, deeds: undefined, titles: undefined, titleDates: undefined, ...readTitles(grave) })) : [],
+    departed: readDeparted(record.departed),
     // Gear on the anvil is read like stored gear (review 3ad100c).
     smith: isSmith(record.smith) ? { ...record.smith, gear: record.smith.gear ? normalizeGear(record.smith.gear, 'warrior') : null } : null,
     stash: Array.isArray(record.stash) ? (record.stash as Partial<Gear>[]).map((item) => normalizeGear(item, 'warrior')) : [],

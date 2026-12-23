@@ -71,6 +71,7 @@ import { enhanceLimit, innRefreshInfo } from '../../core/game'
 import { bestPost, postAbility, postScale, postStats, shownBonus } from '../../core/retiree'
 import { PostBoard, PostChoice } from './postCompare'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
+import { absentKin, type AbsentKin, type Departed } from '../../core/departed'
 import { sendOffNotes } from '../../core/sendOff'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
@@ -961,6 +962,7 @@ function FamilyPanel({
 }) {
   const { t } = useTranslation()
   const family = familyOf(save, hero.id)
+  const absent = absentKin(save, hero)
   const bonds = topBonds(save, hero.id, 3)
   const house = hero.family ?? family.children.find((child) => child.family)?.family ?? null
   return (
@@ -982,8 +984,8 @@ function FamilyPanel({
         <p className="muted">{t('family.legends', { count: familyLegends(save, house).length, bonus: legendBonus(save, house) })}</p>
       ) : null}
       <FamilyLine label={t('family.spouse')} people={family.spouse ? [family.spouse] : []} empty={t('family.noSpouse')} onSelect={onSelect} />
-      <FamilyLine label={t('family.parents')} people={family.parents} empty={t('family.noParents')} onSelect={onSelect} />
-      <FamilyLine label={t('family.children')} people={family.children} empty={t('family.noChildren')} onSelect={onSelect} />
+      <FamilyLine label={t('family.parents')} people={family.parents} absent={absent.parents} empty={t('family.noParents')} onSelect={onSelect} />
+      <FamilyLine label={t('family.children')} people={family.children} absent={absent.children} empty={t('family.noChildren')} onSelect={onSelect} />
       {hero.expecting ? (
         <p className="chips">
           <Chip tone="info">{t('family.due')}</Chip>
@@ -1023,17 +1025,19 @@ function FamilyPanel({
   )
 }
 
-function FamilyLine({ label, people, empty, onSelect }: { label: string; people: Hero[]; empty: string; onSelect: (id: string) => void }) {
+function FamilyLine({ label, people, absent = [], empty, onSelect }: { label: string; people: Hero[]; absent?: AbsentKin[]; empty: string; onSelect: (id: string) => void }) {
+  const { t } = useTranslation()
   return (
     <p className="line">
       <span className="muted">{label}</span>
-      {people.length === 0 ? <span className="muted">{empty}</span> : null}
+      {people.length + absent.length === 0 ? <span className="muted">{empty}</span> : null}
       <span className="chips">
         {people.map((person) => (
           <button key={person.id} type="button" className="btn tiny" onClick={() => onSelect(person.id)}>
             {person.family ? `${person.name} · ${person.family}` : person.name}
           </button>
         ))}
+        {absent.map((person) => <Chip key={person.id}>{person.family ? `${person.name} · ${person.family}` : person.name} ({t(person.left ? 'family.left' : 'family.stone')})</Chip>)}
       </span>
     </p>
   )
@@ -1046,6 +1050,7 @@ type TreeNode = {
   spouseId?: string
   hero?: Hero
   grave?: Grave
+  departed?: Departed
 }
 
 function FamilyTree({ save, house, onSelect, onClose }: { save: GameState; house: string; onSelect: (id: string) => void; onClose: () => void }) {
@@ -1063,13 +1068,14 @@ function FamilyTree({ save, house, onSelect, onClose }: { save: GameState; house
                 <button
                   key={node.id}
                   type="button"
-                  className={node.grave ? 'tree-person gone' : 'tree-person'}
+                  className={node.grave || node.departed ? 'tree-person gone' : 'tree-person'}
                   disabled={node.hero == null}
                   onClick={() => node.hero && onSelect(node.hero.id)}
                 >
-                  {node.hero ? <Portrait hero={node.hero} /> : node.grave ? <GraveFace grave={node.grave} /> : null}
+                  {node.hero ? <Portrait hero={node.hero} /> : node.grave ?? node.departed ? <GraveFace grave={(node.grave ?? node.departed)!} /> : null}
                   <span>{node.name}</span>
                   {node.grave ? <span className="tree-stone">{t('family.stone')}</span> : null}
+                  {node.departed ? <span className="tree-stone">{t('family.left')}</span> : null}
                 </button>
               ))}
             </div>
@@ -1092,6 +1098,11 @@ function treeNodes(save: GameState, house: string): TreeNode[] {
       nodes.set(grave.id, { id: grave.id, name: grave.name, parents: grave.parents, spouseId: grave.spouseId, grave })
     }
   }
+  const addDeparted = (departed: Departed) => {
+    if (!nodes.has(departed.id)) {
+      nodes.set(departed.id, { id: departed.id, name: departed.name, parents: departed.parents, spouseId: departed.spouseId, departed })
+    }
+  }
   for (const hero of houseMembers(residents(save), house)) {
     addHero(hero)
   }
@@ -1104,6 +1115,8 @@ function treeNodes(save: GameState, house: string): TreeNode[] {
         addHero(ancestor.hero)
       } else if (ancestor.grave) {
         addGrave(ancestor.grave)
+      } else if (ancestor.departed) {
+        addDeparted(ancestor.departed)
       }
     }
   }
@@ -1112,10 +1125,16 @@ function treeNodes(save: GameState, house: string): TreeNode[] {
       addGrave(grave)
     }
   }
+  // Whoever left town keeps their place, with or without children (2026-12-23).
+  for (const departed of save.departed ?? []) {
+    if ((departed.family ?? departed.name) === house || (departed.spouseId && nodes.has(departed.spouseId))) {
+      addDeparted(departed)
+    }
+  }
   return [...nodes.values()]
 }
 
-export function GraveFace({ grave }: { grave: Grave }) {
+export function GraveFace({ grave }: { grave: Pick<Grave, 'id' | 'classId' | 'gender' | 'age' | 'genes'> }) {
   const src = useMemo(() => {
     const face = {
       id: grave.id,

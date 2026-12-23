@@ -11,11 +11,11 @@ import type { Gear, Hero } from './types'
 
 export type Heirloom = { ownerId: string; ownerName: string; family?: string; generations: number; comforted?: string[] }
 
-// Parents, grandparents and great-grandparents, living or buried.
+// Parents, grandparents and great-grandparents, living, buried or gone from town.
 function ancestorIds(state: GameState, heroId: string): Set<string> {
   const people = [...state.roster, ...(state.retirees ?? []).map((retiree) => retiree.hero)]
   const parentsOf = (id: string): string[] =>
-    people.find((hero) => hero.id === id)?.parents ?? state.graveyard.find((grave) => grave.id === id)?.parents ?? []
+    people.find((hero) => hero.id === id)?.parents ?? state.graveyard.find((grave) => grave.id === id)?.parents ?? state.departed?.find((entry) => entry.id === id)?.parents ?? []
   const found = new Set<string>()
   let frontier = parentsOf(heroId)
   for (let depth = 0; depth < 3 && frontier.length > 0; depth += 1) {

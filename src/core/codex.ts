@@ -94,7 +94,7 @@ export function restoreCollection(state: GameState): GameState {
 
 // The longest line of parents and children on record. Someone whose parents
 // are on no list any more still counts as their child.
-function generations(people: (GameState['graveyard'][number] | GameState['roster'][number])[]) {
+function generations(people: { id: string; parents?: [string, string] }[]) {
   const ids = new Map(people.map((hero) => [hero.id, hero]))
   const depth = new Map<string, number>()
   const walk = (id: string): number => {
@@ -161,7 +161,7 @@ export function achievementProgress(state: GameState, townLevel: number) {
     houses: state.houses.length,
     marriage: Number(people.some((hero) => hero.spouseId || ('widowedAt' in hero && hero.widowedAt != null))),
     birth: Number(people.some(({ parents }) => parents?.length)),
-    generations: generations(people),
+    generations: generations([...people, ...(state.departed ?? [])]),
     legends: state.graveyard.filter(({ legend }) => legend).length,
     // Mastery stars across the village (Docs/combat-depth.md 8-5).
     stars: totalStars(state.mastery),

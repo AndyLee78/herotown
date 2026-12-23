@@ -706,7 +706,7 @@ function hoursUntilGrown(save: GameState, age: number): number {
 }
 
 function parentNames(save: GameState, hero: Hero): string {
-  const everyone = [...save.roster, ...save.retirees.map((retiree) => retiree.hero), ...save.graveyard]
+  const everyone = [...save.roster, ...save.retirees.map((retiree) => retiree.hero), ...save.graveyard, ...(save.departed ?? [])]
   return (hero.parents ?? []).flatMap((id) => everyone.find((entry) => entry.id === id)?.name ?? []).join(', ')
 }
 

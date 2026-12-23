@@ -1,5 +1,6 @@
 import { isLegend } from './family'
 import type { GameState } from './game'
+import { recordDeparture } from './departed'
 import { bequeathed } from './heirloom'
 
 // Sending a retiree away for good, to free a room (Docs/retreat.md, 2026-12-21).
@@ -24,7 +25,7 @@ export function sendOffNotes(state: GameState, id: string): { notes: SendOffNote
   return { notes, gear: hero.gear.filter(kept).length }
 }
 
-// They leave the village, not for the graveyard. Bonds and marriages that
+// They leave the village, not for the graveyard; the family tree keeps the name. Bonds and marriages that
 // point at them are cleared after every action (tidyFamily).
 export function sendOff(state: GameState, id: string): GameState {
   const retiree = state.retirees.find((entry) => entry.hero.id === id)
@@ -32,7 +33,7 @@ export function sendOff(state: GameState, id: string): GameState {
   const left = bequeathed(state, retiree.hero, retiree.hero.gear)
   const posts = state.posts?.coach === id ? { ...state.posts, coach: undefined } : state.posts
   return {
-    ...state,
+    ...recordDeparture(state, retiree.hero),
     notice: null,
     retirees: state.retirees.filter((entry) => entry !== retiree),
     stash: left.length > 0 ? [...state.stash, ...left] : state.stash,
