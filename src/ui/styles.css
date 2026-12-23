@@ -1724,6 +1724,40 @@ input[type='range'] {
   pointer-events: auto;
 }
 
+/* ---------- farewells and retirements (Docs/ceremony.md) ---------- */
+
+.ceremony-caption {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(186px + var(--safe-bottom, 0px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 18px;
+  text-align: center;
+  color: #fff8e4;
+  background: rgb(58 40 28 / 82%);
+  border-radius: 14px;
+  pointer-events: none;
+  animation: pop 0.3s ease-out;
+}
+
+.ceremony-caption strong,
+.ceremony-caption span {
+  display: block;
+}
+
+/* The cards step aside while the village says goodbye or celebrates. */
+.corner-cards {
+  transition: opacity 0.25s ease;
+}
+
+.in-ceremony .corner-cards {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* ---------- phones ---------- */
 
 @media (max-width: 760px) {

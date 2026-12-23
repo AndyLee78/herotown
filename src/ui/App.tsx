@@ -75,6 +75,7 @@ import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
 import { PromotionWindow, type PromotionNews } from './game/promotion'
+import { CeremonyCaption, PartingToast, useCeremonies } from './game/ceremony'
 import { InvasionNews } from './game/invasion'
 import { SuggestionCard, UnlockCard, type GoTo } from './game/advice'
 import { buildingMarks, finishedWork } from './game/marks'
@@ -409,6 +410,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invasionWarning])
 
+  const ceremonies = useCeremonies()
   const apply = (action: GameAction) => {
     const current = saveRef.current
     if (!current) {
@@ -437,7 +439,12 @@ export function App() {
     }
     if (action.type === 'sendOff' && next.retirees.length < current.retirees.length) {
       const gone = current.retirees.find((entry) => entry.hero.id === action.id)
-      pushToast(t('retreat.sendOff.left', { name: gone?.hero.name ?? '' }))
+      if (gone) ceremonies.add({ kind: 'farewell', from: 'retiree', hero: gone.hero })
+    }
+    if ((action.type === 'dismiss' || action.type === 'retire') && next.roster.length < current.roster.length) {
+      const gone = current.roster.find((hero) => hero.id === action.id)
+      // The dead do not walk out.
+      if (gone && gone.condition !== 'dead') ceremonies.add({ kind: action.type === 'retire' ? 'retire' : 'farewell', from: 'roster', hero: gone })
     }
     if (action.type === 'promoteHero') {
       const before = current.roster.find((hero) => hero.id === action.heroId)
@@ -750,6 +757,11 @@ export function App() {
     battle: reportUnseen || save.expeditions.length > 0 || freshViews.length > 0,
   }
 
+  // A farewell or a retirement waits until nothing covers the village (Docs/ceremony.md).
+  const villageClear = screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !save.absence && !save.firstHero
+    && !loreDue(save) && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !(picking && (save.rewardChoices ?? []).length > 0)
+  ceremonies.ready.current = villageClear
+
   const village = (
     <Suspense fallback={<div className="village-canvas" />}>
       <VillageView
@@ -799,12 +811,15 @@ export function App() {
         festival={save.festival && save.festival.season === `${save.calendar.year}-${save.calendar.season}` ? save.festival.kind : null}
         onWish={() => apply({ type: 'wish', now: gameNow() })}
         active
+        leaving={ceremonies.leaving}
+        ceremony={ceremonies.showing}
+        onCeremonyEnd={ceremonies.end}
       />
     </Suspense>
   )
 
   return (
-    <div className={placing.active ? 'game placing' : 'game'}>
+    <div className={placing.active ? 'game placing' : ceremonies.showing && villageClear ? 'game in-ceremony' : 'game'}>
       {mini.win ? (
         <div className="village-canvas mini-away">
           <p>{t('mini.away')}</p>
@@ -1094,6 +1109,7 @@ export function App() {
       ) : null}
       {confirm ? <ConfirmDepart notice={confirm} onCancel={() => { play('close'); setConfirm(null) }} onConfirm={() => apply({ type: 'depart', presetId: pendingPreset.current, confirm: true, now: gameNow() })} /> : null}
 
+      {ceremonies.showing && villageClear ? <CeremonyCaption view={ceremonies.showing} /> : null}
       <div className="toasts" aria-live="polite">
         {updateReady ? (
           <div className="toast update">
@@ -1104,11 +1120,12 @@ export function App() {
           </div>
         ) : null}
         {/* Waits for the return report and other questions to be read first. */}
-        {save.absence == null && confirm == null && promotion == null && screen !== 'achievements' ? (
+        {save.absence == null && confirm == null && promotion == null && !ceremonies.showing && screen !== 'achievements' ? (
           <AchievementPop entries={told} onClose={achievementNews.clear}
             onOpen={() => { achievementNews.clear(); open('achievements') }}
             onClaim={() => { achievementNews.clear(); told.forEach((entry) => apply({ type: 'claimAchievement', id: entry.id })) }} />
         ) : null}
+        {ceremonies.fresh && screen != null ? <PartingToast partings={ceremonies.waiting} onGo={() => { play('close'); setScreen(null) }} /> : null}
         {toasts.map((toast) => (
           <div key={toast.id} className="toast">
             {toast.text}

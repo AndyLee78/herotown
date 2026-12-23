@@ -4,7 +4,7 @@ import type { BuildingId, Hero } from '../core'
 import type { Layout } from '../core/layout'
 import type { PlacementInput, PlacementView } from './voxel/placement'
 import { portraitUrl } from './voxel/portrait'
-import { VillageScene } from './voxel/VillageScene'
+import { VillageScene, type CeremonyView, type VillageSceneProps } from './voxel/VillageScene'
 
 const CHAT_MIN_MS = 9_000
 const CHAT_SPREAD_MS = 7_000
@@ -50,6 +50,10 @@ type Props = {
   guildRank: number
   invasion: { warned: boolean; at: number; last: { at: number; won: boolean } | null } | null
   onWish: () => void
+  // Leaving town and retiring (Docs/ceremony.md).
+  leaving?: VillageSceneProps['leaving']
+  ceremony?: CeremonyView | null
+  onCeremonyEnd?: () => void
 }
 
 // If the browser takes the village's WebGL context away (too many contexts,
@@ -60,7 +64,7 @@ export function VillageView(props: Props) {
   return <VillageCanvas key={generation} {...props} onLost={() => setGeneration((value) => value + 1)} />
 }
 
-function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, bathIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, marks, layout, placement, onPlace, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, guildRank, onWish, onLost }: Props & { onLost: () => void }) {
+function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, bathIds, retirees, partyIds, selectedId, onSelect, onPickBuilding, villageLabel, buildings, constructing, buildingLabels, marks, layout, placement, onPlace, expeditions, active, graves, district, wishes, wishCap, wishAt, wishJackpot, merchant, tavernRound, festival, legends, shrine, townLevel, invasion, monuments, prosperity, guildRank, onWish, leaving, ceremony, onCeremonyEnd, onLost }: Props & { onLost: () => void }) {
   const onLostRef = useRef(onLost)
   onLostRef.current = onLost
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -73,6 +77,8 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, bathIds, re
   const seenWish = useRef<number | null | undefined>(undefined)
   const onWishRef = useRef(onWish)
   onWishRef.current = onWish
+  const onCeremonyEndRef = useRef(onCeremonyEnd)
+  onCeremonyEndRef.current = onCeremonyEnd
   const speakRef = useRef(speak)
   speakRef.current = speak
   const activeRef = useRef(active)
@@ -97,6 +103,7 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, bathIds, re
       () => onWishRef.current(),
       () => onLostRef.current(),
     )
+    scene.onCeremonyEnd = () => onCeremonyEndRef.current?.()
     sceneRef.current = scene
     return () => {
       scene.dispose()
@@ -161,6 +168,8 @@ function VillageCanvas({ speak, roster, visitors, awayIds, drillIds, bathIds, re
       prosperity,
       guildRank,
       invasion,
+      leaving,
+      ceremony,
     })
   })
 

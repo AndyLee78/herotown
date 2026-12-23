@@ -17,6 +17,7 @@ export const SOUND_NAMES = [
   'return',
   'wish',
   'jackpot',
+  'applause',
 ] as const
 
 export type SoundName = (typeof SOUND_NAMES)[number]
@@ -215,6 +216,13 @@ function voice(context: AudioContext, output: GainNode, name: SoundName, start: 
       blip(context, output, start + 0.16, 784, 0.1, 'triangle', 0.16)
       blip(context, output, start + 0.24, 1046, 0.12, 'triangle', 0.18)
       blip(context, output, start + 0.36, 1318, 0.28, 'triangle', 0.18)
+      break
+    case 'applause':
+      // Many hands clapping, swelling and dying away.
+      for (let i = 0; i < 46; i += 1) {
+        const at = Math.random() * 2.6
+        noise(context, output, start + at, 0.035, 0.015 + Math.sin((at / 2.6) * Math.PI) * 0.045)
+      }
       break
     default:
       break

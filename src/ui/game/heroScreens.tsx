@@ -626,6 +626,12 @@ function HeroDetail({
   const [confirmDismiss, setConfirmDismiss] = useState(false)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [heir, setHeir] = useState('')
+  // Another hero is asked about afresh: the last one's confirm button stayed up (2026-12-23).
+  useEffect(() => {
+    setConfirmDismiss(false)
+    setConfirmRetire(false)
+    setHeir('')
+  }, [hero.id])
   const retireRoom = retreatRoom(save)
   const [tab, setTab] = useState<HeroTab>(() => wantedHeroTab() ?? 'gear')
   // A retiree hands gear down right where it is worn (2026-12-21).

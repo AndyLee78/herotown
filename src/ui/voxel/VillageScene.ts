@@ -74,13 +74,60 @@ import {
   type MonumentStages,
 } from './world'
 import { buildEnemy } from './enemies'
+import {
+  APPROACH,
+  LINE_UP_SECONDS,
+  RETIRE_SECONDS,
+  ROAD_OUT,
+  ROW_GAP,
+  TURN_AFTER,
+  WALK_SPEED,
+  WAVE_SECONDS,
+  abreast,
+  cheerPose,
+  clapPose,
+  columnSlot,
+  gateTrack,
+  honourCentre,
+  honourSlot,
+  lineSpots,
+  onTrack,
+  pickCrowd,
+  ringSpots,
+  wavePose,
+  type CeremonyKind,
+  type Spot,
+  type Track,
+} from './ceremony'
 import { standingScenery, type Cell, type Layout } from '../../core/layout'
 import { PlacementLayer, type PlacementInput, type PlacementView } from './placement'
 
 type LegendProp = { id: string; name: string; classId: string; gender?: string; genes?: unknown }
 type ShrineProp = { id: string; slot: string; grade: string }
 
+// Heroes leaving town or retiring together, and what is said (Docs/ceremony.md).
+export type CeremonyView = { id: number; kind: CeremonyKind; heroes: Hero[]; own: string[]; crowd: string[] }
+
+type Ceremony = {
+  kind: CeremonyKind
+  time: number
+  cast: Map<string, { index: number }>
+  crowd: Map<string, { spot: Spot; style: number }>
+  track: Track | null
+  // How far the front row has walked, and since when it has waved at the gate.
+  walked: number
+  waved: number
+  centre: Spot
+  bursts: number
+  spoken: number
+  labels: THREE.Sprite[]
+  view: CeremonyView
+}
+
 export type VillageSceneProps = {
+  // Heroes who left but have not walked out yet: they stay in sight until then.
+  leaving?: { hero: Hero; kind: 'roster' | 'retiree' }[]
+  ceremony?: CeremonyView | null
   roster: Hero[]
   visitors: Hero[]
   // Heroes out on an expedition: they walk out of town and back in.
@@ -148,7 +195,8 @@ type Walker = {
   // in the hot spring's pool.
   // toastWalk → toast: a tavern round (Docs/tavern.md).
   // promote: gather in the plaza for a town promotion (Docs/endgame.md 4b).
-  state: 'idle' | 'walk' | 'gather' | 'pack' | 'leave' | 'gone' | 'arrive' | 'vow' | 'drill' | 'toastWalk' | 'toast' | 'promote'
+  // ceremony: leaving town, retiring, or cheering for whoever does (Docs/ceremony.md).
+  state: 'idle' | 'walk' | 'gather' | 'pack' | 'leave' | 'gone' | 'arrive' | 'vow' | 'drill' | 'toastWalk' | 'toast' | 'promote' | 'ceremony'
   away: boolean
   soaking?: boolean
   // Which seat in the hot spring's pool (springSeats).
@@ -256,6 +304,12 @@ export class VillageScene {
   private readonly walkers = new Map<string, Walker>()
   // The vows being said: where, who and until when (clock time).
   private wedding: { x: number; z: number; ids: [string, string]; until: number } | null = null
+  private readonly leavingIds = new Set<string>()
+  private ceremony: Ceremony | null = null
+  private ceremonySeen: number | null = null
+  onCeremonyEnd: (() => void) | null = null
+  // The view gliding to a ceremony and back; a finger on the village stops it.
+  private glide: { x: number; z: number; zoom: number; home: { x: number; z: number; zoom: number }; back: boolean } | null = null
   private readonly lots = new Map<BuildingId, LotView>()
   private readonly actors = new THREE.Group()
   private terrain: THREE.Group | null = null
@@ -404,6 +458,7 @@ export class VillageScene {
     this.controls.maxZoom = 3.5
     this.controls.target.set(0, 0, 0)
     this.controls.update()
+    this.controls.addEventListener('start', () => { this.glide = null })
 
     canvas.addEventListener('pointerdown', this.handleDown)
     canvas.addEventListener('pointerup', this.handleUp)
@@ -586,7 +641,10 @@ export class VillageScene {
       ...living.map((hero) => ({ hero, kind: 'roster' as const })),
       ...props.visitors.map((hero) => ({ hero, kind: 'visitor' as const })),
       ...props.retirees.map((hero) => ({ hero, kind: 'retiree' as const })),
+      ...(props.leaving ?? []),
     ])
+    this.leavingIds.clear()
+    for (const { hero } of props.leaving ?? []) this.leavingIds.add(hero.id)
     this.paces = new Map(living.map((hero) => [hero.id, PACE[hero.condition]]))
     this.syncAway(new Set(props.awayIds))
     this.syncDrills(new Set(props.drillIds), new Set(props.bathIds ?? []))
@@ -627,6 +685,10 @@ export class VillageScene {
       this.setMarker(walker, walker.kind === 'roster' && party.has(walker.id))
     }
     this.select(props.selectedId, living)
+    if (props.ceremony && props.ceremony.id !== this.ceremonySeen) {
+      this.ceremonySeen = props.ceremony.id
+      this.startCeremony(props.ceremony, props.roster)
+    }
   }
 
   setActive(active: boolean) {
@@ -856,6 +918,257 @@ export class VillageScene {
       this.wedding = { x: PARK.x, z: PARK.z + WEDDING_FRONT, ids: [firstId, secondId], until: this.clock.elapsedTime + WEDDING_SECONDS + 0.5 }
     }
     this.burst(PARK.x, 1.3, PARK.z + WEDDING_FRONT, 'wedding')
+  }
+
+  // Leavers and retirees take their places at once, like a couple does; the
+  // others hurry in from nearby (Docs/ceremony.md, 2026-12-23).
+  private startCeremony(view: CeremonyView, roster: Hero[]) {
+    if (this.ceremony) this.finishCeremony(false)
+    const cast = view.heroes.map((hero) => this.walkers.get(hero.id)).filter((walker): walker is Walker => walker != null)
+    if (!cast.length) {
+      this.onCeremonyEnd?.()
+      return
+    }
+    const count = cast.length
+    const open = (x: number, z: number) => isWalkable(x, z, this.obstacleList, 0.2)
+    const farewell = view.kind === 'farewell'
+    const from = { x: PARK.x, z: PARK.z + 2.6 }
+    const track = farewell
+      ? gateTrack(this.walkGrid ? roadRoute(this.walkGrid, from, { x: GATE.x, z: GATE.z - 1.5 }) : null, from, GATE)
+      : null
+    const centre = track ? onTrack(track, track.total - 2.7) : honourCentre(PARK)
+    const ceremony: Ceremony = {
+      kind: view.kind,
+      time: 0,
+      cast: new Map(cast.map((walker, index) => [walker.id, { index }])),
+      crowd: new Map(),
+      track,
+      walked: track ? Math.max(0.3, track.total - APPROACH) : 0,
+      waved: 0,
+      centre: { x: centre.x, z: centre.z },
+      bursts: 0,
+      spoken: 0,
+      labels: [],
+      view,
+    }
+    for (const walker of cast) {
+      walker.state = 'ceremony'
+      walker.leanOn = null
+      walker.route = []
+      walker.root.visible = true
+      const spot = this.castSpot(ceremony, walker.id)
+      walker.root.position.set(spot.x, 0, spot.z)
+      walker.root.rotation.y = farewell ? Math.atan2(spot.dx, spot.dz) : Math.PI / 4
+      // A bundle on the back for the road.
+      if (farewell) this.setLoad(walker, true)
+    }
+    // Names over a few; over a long column they would only pile up.
+    if (count <= 6) {
+      for (const walker of cast) {
+        const hero = view.heroes.find((entry) => entry.id === walker.id)
+        const label = makeLabel(hero?.nickname ?? hero?.name ?? '', 0.36)
+        label.position.y = walker.rig.height + 0.32 + (ceremony.labels.length % 2) * 0.3
+        walker.root.add(label)
+        ceremony.labels.push(label)
+      }
+    }
+    const family = new Set<string>()
+    for (const hero of view.heroes) {
+      if (hero.spouseId) family.add(hero.spouseId)
+      for (const id of hero.parents ?? []) family.add(id)
+    }
+    for (const hero of roster) {
+      if (hero.parents?.some((id) => ceremony.cast.has(id))) family.add(hero.id)
+    }
+    const people = [...this.walkers.values()]
+      .filter((walker) => walker.kind !== 'visitor' && walker.root.visible && !this.leavingIds.has(walker.id) && !walker.leanOn && this.canStroll(walker))
+      .map((walker) => ({ id: walker.id, walker, x: walker.root.position.x, z: walker.root.position.z }))
+    const spots = track ? lineSpots(track, count, open) : ringSpots(ceremony.centre, count, open)
+    pickCrowd(people, family, ceremony.centre, spots.length).forEach(({ walker }, index) => {
+      const spot = spots[index]!
+      const here = walker.root.position
+      const away = Math.hypot(here.x - spot.x, here.z - spot.z)
+      if (away > 3.2) {
+        // Too far to come in time: seen hurrying up the last steps.
+        const out = Math.hypot(spot.x - centre.x, spot.z - centre.z) || 1
+        here.set(spot.x + ((spot.x - centre.x) / out) * 1.8, 0, spot.z + ((spot.z - centre.z) / out) * 1.8)
+        pushOffObstacles(here, this.obstacleList)
+      }
+      walker.state = 'ceremony'
+      walker.route = []
+      walker.solo = 0
+      ceremony.crowd.set(walker.id, { spot, style: family.has(walker.id) ? 2 : index % 5 === 3 ? 1 : 0 })
+    })
+    for (const entry of [...this.speeches]) this.dropSpeech(entry)
+    this.ceremony = ceremony
+    const home = this.glide?.home ?? { x: this.controls.target.x, z: this.controls.target.z, zoom: this.camera.zoom }
+    // For a farewell, nearer the gate: they walk on past it.
+    const focus = track ? onTrack(track, track.total - 0.3) : ceremony.centre
+    this.glide = { x: focus.x, z: focus.z, zoom: Math.max(this.canvas.clientWidth < this.canvas.clientHeight ? 1.7 : 1.25, this.camera.zoom), home, back: false }
+  }
+
+  private castSpot(ceremony: Ceremony, id: string): Spot & { dx: number; dz: number } {
+    const { index } = ceremony.cast.get(id)!
+    const count = ceremony.cast.size
+    if (!ceremony.track) return { ...honourSlot(index, count, ceremony.centre), dx: 1, dz: 1 }
+    const slot = columnSlot(index, count)
+    const at = onTrack(ceremony.track, ceremony.walked - slot.back)
+    return { x: at.x - at.dz * slot.side, z: at.z + at.dx * slot.side, dx: at.dx, dz: at.dz }
+  }
+
+  private stepCeremony(delta: number) {
+    const ceremony = this.ceremony
+    if (!ceremony) return
+    ceremony.time += delta
+    const { time, centre, view } = ceremony
+    if (time > LINE_UP_SECONDS + ceremony.bursts * 1.7 && ceremony.bursts < 4) {
+      const side = ceremony.bursts % 2 ? 1.1 : -1.1
+      this.burst(centre.x + side, 1.5, centre.z - side * 0.4, view.kind === 'retire' && ceremony.bursts % 2 === 0 ? 'promote' : 'festival')
+      ceremony.bursts += 1
+    }
+    // Someone in the crowd first, then whoever is leaving or retiring.
+    const cast = [...ceremony.cast.keys()]
+    const crowd = [...ceremony.crowd.keys()]
+    const cues: [number, string | undefined, string | undefined][] = [
+      [LINE_UP_SECONDS - 0.6, crowd[0], view.crowd[0]],
+      [LINE_UP_SECONDS + 1.6, cast[0], view.own[0]],
+      [LINE_UP_SECONDS + 3.8, crowd[Math.min(3, crowd.length - 1)], view.crowd[1]],
+    ]
+    if (cast.length > 1) cues.push([LINE_UP_SECONDS + (ceremony.track ? 6 : 4.8), cast[cast.length - 1], view.own[1]])
+    const cue = cues[ceremony.spoken]
+    if (cue && time > cue[0]) {
+      ceremony.spoken += 1
+      if (cue[1] && cue[2]) {
+        // One voice at a time.
+        for (const entry of [...this.speeches]) this.dropSpeech(entry)
+        this.say(cue[1], cue[2])
+      }
+    }
+    const track = ceremony.track
+    if (!track) {
+      if (time > RETIRE_SECONDS) this.finishCeremony(true)
+      return
+    }
+    if (time < LINE_UP_SECONDS) return
+    const turn = track.total + TURN_AFTER
+    if (ceremony.walked < turn) {
+      ceremony.walked = Math.min(turn, ceremony.walked + WALK_SPEED * delta)
+    } else if (ceremony.waved < WAVE_SECONDS) {
+      ceremony.waved += delta
+    } else {
+      ceremony.walked += WALK_SPEED * 1.15 * delta
+      const rows = Math.ceil(ceremony.cast.size / abreast(ceremony.cast.size)) - 1
+      if (ceremony.walked - rows * ROW_GAP > track.total + ROAD_OUT) this.finishCeremony(true)
+    }
+  }
+
+  private stepCeremonyWalker(walker: Walker, delta: number, time: number) {
+    const ceremony = this.ceremony
+    const role = ceremony?.crowd.get(walker.id)
+    const position = walker.root.position
+    if (!ceremony || (!role && !ceremony.cast.has(walker.id))) {
+      walker.state = 'idle'
+      walker.timer = 1
+      return
+    }
+    const { rig, phase } = walker
+    if (role) {
+      const dx = role.spot.x - position.x
+      const dz = role.spot.z - position.z
+      const distance = Math.hypot(dx, dz)
+      if (distance > 0.08) {
+        const step = Math.min(distance, 1.9 * delta)
+        position.x += (dx / distance) * step
+        position.z += (dz / distance) * step
+        // Not round the obstacles for ever: the spot itself is always clear.
+        if (ceremony.time < LINE_UP_SECONDS + 1.5) pushOffObstacles(position, this.obstacleList)
+        walker.root.rotation.y = turnToward(walker.root.rotation.y, Math.atan2(dx, dz), delta * 9)
+        walkPose(rig, time, phase, 1.4)
+        return
+      }
+      // Eyes on whoever walks past, or on the middle of the square.
+      const front = [...ceremony.cast.keys()][0]!
+      const look = ceremony.track ? this.castSpot(ceremony, front) : ceremony.centre
+      walker.root.rotation.y = turnToward(walker.root.rotation.y, Math.atan2(look.x - position.x, look.z - position.z), delta * 6)
+      idlePose(rig, time, phase)
+      const leaving = ceremony.track != null && ceremony.waved >= WAVE_SECONDS
+      if (role.style === 1) cheerPose(rig, time, phase)
+      else if (role.style === 2 || (leaving && phase > 5)) wavePose(rig, time, phase)
+      else clapPose(rig, time, phase)
+      return
+    }
+    const spot = this.castSpot(ceremony, walker.id)
+    if (!ceremony.track) {
+      // Wave, a bow of thanks, then wave again.
+      walker.root.rotation.y = turnToward(walker.root.rotation.y, Math.PI / 4, delta * 6)
+      idlePose(rig, time, phase)
+      const bow = ceremony.time - (LINE_UP_SECONDS + 2.2)
+      if (bow > 0 && bow < 1.6) rig.group.rotation.x = Math.sin((bow / 1.6) * Math.PI) * 0.45
+      else if (ceremony.time > 0.8) wavePose(rig, time, phase)
+      return
+    }
+    const ease = Math.min(1, delta * 7)
+    position.x += (spot.x - position.x) * ease
+    position.z += (spot.z - position.z) * ease
+    const heading = Math.atan2(spot.dx, spot.dz)
+    const waving = ceremony.waved > 0 && ceremony.waved < WAVE_SECONDS
+    const standing = ceremony.time < LINE_UP_SECONDS || waving
+    walker.root.rotation.y = turnToward(walker.root.rotation.y, waving ? heading + Math.PI : heading, delta * 6)
+    if (standing) {
+      idlePose(rig, time, phase)
+      if (waving) wavePose(rig, time, phase)
+    } else {
+      walkPose(rig, time, phase, WALK_SPEED)
+    }
+    const past = ceremony.walked - columnSlot(ceremony.cast.get(walker.id)!.index, ceremony.cast.size).back - ceremony.track.total
+    if (past > ROAD_OUT) walker.root.visible = false
+  }
+
+  private finishCeremony(tell: boolean) {
+    const ceremony = this.ceremony
+    if (!ceremony) return
+    this.ceremony = null
+    for (const label of ceremony.labels) {
+      label.removeFromParent()
+      disposeTree(label)
+    }
+    for (const walker of this.walkers.values()) {
+      if (walker.state !== 'ceremony') continue
+      if (ceremony.cast.has(walker.id) && ceremony.track) {
+        // Out of town: gone until the page forgets them.
+        walker.state = 'gone'
+        walker.root.visible = false
+        continue
+      }
+      walker.state = 'idle'
+      walker.timer = 0.6 + walker.random() * 1.6
+      if (ceremony.cast.has(walker.id) && this.retreatOpen) {
+        // Off to their new home.
+        const clear = pickClearInArea(retreatFront(), this.obstacleList, walker.random)
+        walker.target.set(clear.x, 0, clear.z)
+        this.ensureWalkTarget(walker)
+        walker.state = 'walk'
+      }
+    }
+    if (this.glide) this.glide = { ...this.glide, ...this.glide.home, back: true }
+    if (tell) this.onCeremonyEnd?.()
+  }
+
+  private stepGlide(delta: number) {
+    const glide = this.glide
+    if (!glide) return
+    if (this.placement) {
+      this.glide = null
+      return
+    }
+    const ease = Math.min(1, delta * 2.6)
+    const target = this.controls.target
+    const shift = new THREE.Vector3((glide.x - target.x) * ease, 0, (glide.z - target.z) * ease)
+    target.add(shift)
+    this.camera.position.add(shift)
+    this.camera.zoom += (glide.zoom - this.camera.zoom) * ease
+    this.camera.updateProjectionMatrix()
+    if (glide.back && Math.abs(glide.zoom - this.camera.zoom) < 0.01 && Math.hypot(glide.x - target.x, glide.z - target.z) < 0.05) this.glide = null
   }
 
   private playBirth(id: string) {
@@ -1879,6 +2192,8 @@ export class VillageScene {
 
   // Heroes free to talk: in town, seen, and not busy with a scene.
   chatCandidates(): string[] {
+    // Nobody chats over a farewell or a celebration.
+    if (this.ceremony) return []
     const talking = new Set(this.speeches.map((entry) => entry.walker.id))
     return [...this.walkers.values()]
       .filter((walker) => walker.kind !== 'retiree' && walker.root.visible && (walker.state === 'idle' || walker.state === 'walk' || walker.state === 'drill') && !talking.has(walker.id))
@@ -1909,7 +2224,7 @@ export class VillageScene {
 
   private placeSpeech(entry: { walker: Walker; sprite: THREE.Sprite }) {
     const { walker, sprite } = entry
-    const lift = walker.mood ? 1.35 : walker.marker ? 0.75 : 0.45
+    const lift = this.ceremony?.cast.has(walker.id) ? 1.25 : walker.mood ? 1.35 : walker.marker ? 0.75 : 0.45
     sprite.position.set(walker.root.position.x, walker.rig.height + lift, walker.root.position.z)
   }
 
@@ -2476,6 +2791,7 @@ export class VillageScene {
     const time = this.clock.elapsedTime
     this.steerFamilies()
     this.clearWedding(time)
+    this.stepCeremony(delta)
     for (const walker of this.walkers.values()) {
       this.step(walker, delta, time)
     }
@@ -2494,6 +2810,7 @@ export class VillageScene {
     this.stepPromoteFx(delta, time)
     this.stepInvasion(delta, time)
     this.stepBursts(delta)
+    this.stepGlide(delta)
     this.controls.update()
     this.clampPan()
     this.renderer.render(this.scene, this.camera)
@@ -2521,6 +2838,10 @@ export class VillageScene {
         walker.root.visible = false
         return
       }
+    }
+    if (walker.state === 'ceremony') {
+      this.stepCeremonyWalker(walker, delta, time)
+      return
     }
     if (walker.state === 'vow') {
       idlePose(walker.rig, time, walker.phase)
@@ -2790,7 +3111,7 @@ export class VillageScene {
     }
     // Limits are kept from the starting land's edge (15) and move out with it;
     // the family district is part of the land now (Docs/layout.md L9).
-    const limit = this.placement ? PAN_LIMIT_PLACING : PAN_LIMIT
+    const limit = this.placement || this.glide ? PAN_LIMIT_PLACING : PAN_LIMIT
     const margin = 15 - limit
     const east = LAND.maxX - margin
     const x = Math.max(LAND.minX + margin, Math.min(east, target.x))
@@ -2870,7 +3191,7 @@ export class VillageScene {
     let best: Walker | null = null
     let bestDistance = PICK_RADIUS
     for (const walker of this.walkers.values()) {
-      if (walker.kind !== 'roster' || !walker.root.visible) {
+      if (walker.kind !== 'roster' || !walker.root.visible || this.leavingIds.has(walker.id)) {
         continue
       }
       point.copy(walker.root.position).setY(walker.rig.height * 0.5).project(this.camera)
