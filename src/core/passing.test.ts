@@ -61,6 +61,18 @@ describe('news of a hero who passed away', () => {
     expect(reduce(after, { type: 'dismissPassings' }).casualties).toEqual([])
   })
 
+  it('keeps their story, personality and nickname on the stone, through a save', () => {
+    const base = town()
+    const story = [{ at: now - 9000, kind: 'joined' as const, params: { age: 20, level: 1 } }]
+    const after = later({ ...base, retirees: base.retirees.map((entry) => ({ ...entry, hero: { ...entry.hero, nickname: 'Gramps', chronicle: story } })) })
+    const kept = { nickname: 'Gramps', personality: 'timid', chronicle: story }
+    expect(after.graveyard[0]).toMatchObject(kept)
+    expect(migrate(JSON.parse(JSON.stringify(after)), now + 2000).graveyard[0]).toMatchObject(kept)
+    const broken = { ...after, graveyard: [{ ...after.graveyard[0], nickname: 3, personality: 'nobody', chronicle: 'x' }] }
+    const read = migrate(JSON.parse(JSON.stringify(broken)), now + 2000).graveyard[0]
+    expect([read?.nickname, read?.personality, read?.chronicle]).toEqual([undefined, undefined, undefined])
+  })
+
   it('reads older saves and drops broken entries', () => {
     const base = town()
     expect(migrate(JSON.parse(JSON.stringify(base)), now).passings).toBeUndefined()

@@ -6,7 +6,7 @@ import { addTrials, testsMet } from './veteran'
 import { attemptOf, readResearch, recordAttempt } from './analysis'
 import { loreFromCleared, markLore, readLore, type LoreBeat } from './lore'
 import { meetsRule, readSquad, refreshSquad, settleSquad, type Squad } from './squad'
-import { chronicle, chronicleTrip, cleanNickname } from './chronicle'
+import { chronicle, chronicleTrip, cleanNickname, readLifeStory, type LifeStory } from './chronicle'
 import { atLevelCap, awaken as awakenLevels, levelLimit, oldLevelLimit, trimAwakening, canPromote, growthRules, hireCost, innDayKey, nextInnDay, promote as promoteGrowth, refreshPrice, type RefreshPrice, canHoldPost, postRules, type Post } from './growth'
 import { recordTripTitles, readTitleLog, readTitles, validTitle } from './titles'
 import { chargeFountain, freshFountain, makeWish, readFountain, upgradeFountain, type FountainState } from './fountain'
@@ -229,7 +229,7 @@ export type Retiree = {
   building: BuildingId | null
 }
 
-export type Grave = import('./types').TitleHistory & {
+export type Grave = import('./types').TitleHistory & LifeStory & {
   diedAt?: number
   friends?: string[]
   id: string
@@ -3777,7 +3777,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
       ? openStays(record.visitors.map((hero) => withRecovery(knownBefore18(record, hero), now)), now, visitorStay(innLevel(record, base)))
       : base.visitors,
     roster: validHeroes(record.roster) ? record.roster.map((hero) => withRecovery(hero, now)) : [],
-    graveyard: Array.isArray(record.graveyard) ? (record.graveyard as Grave[]).filter(Boolean).map(grave => ({ ...grave, deeds: undefined, titles: undefined, titleDates: undefined, ...readTitles(grave) })) : [],
+    graveyard: Array.isArray(record.graveyard) ? (record.graveyard as Grave[]).filter(Boolean).map(grave => ({ ...grave, deeds: undefined, titles: undefined, titleDates: undefined, ...readTitles(grave), ...readLifeStory(grave) })) : [],
     departed: readDeparted(record.departed),
     passings: readPassings(record.passings),
     // Gear on the anvil is read like stored gear (review 3ad100c).

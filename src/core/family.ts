@@ -827,6 +827,10 @@ export function graveFor(hero: Hero, cause: 'battle' | 'oldAge', year?: number):
   if (hero.parents) grave.parents = [hero.parents[0], hero.parents[1]]
   if (hero.spouseId != null) grave.spouseId = hero.spouseId
   if (isLegend(hero)) grave.legend = true
+  // Their story stays on the stone (2026-12-24).
+  if (hero.personality) grave.personality = hero.personality
+  if (hero.nickname) grave.nickname = hero.nickname
+  if (hero.chronicle?.length) grave.chronicle = hero.chronicle
   return grave
 }
 

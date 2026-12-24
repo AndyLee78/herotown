@@ -4622,6 +4622,17 @@
     "morale": "士気 {{value}}",
     "noneInRole": "この役割の英雄がいない。"
   },
+  "grave": {
+    "back": "墓地へ",
+    "heading": "英雄の歩み",
+    "story": "歩みを見る",
+    "ended": "{{age}}歳で世を去った · {{cause}}",
+    "endedPlain": "世を去った",
+    "friends": "親しい友",
+    "unknown": "記録なし",
+    "noStory": "昔に世を去った英雄なので、歩みの記録は残っていない。",
+    "clears": "クリアしたダンジョン ({{count}})"
+  },
   "passing": {
     "title": "この世を去った英雄",
     "retired": "引退者",

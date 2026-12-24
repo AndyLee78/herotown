@@ -181,6 +181,7 @@ export function App() {
   saveRef.current = save
   const [screen, setScreen] = useState<Screen | null>(null)
   const [hallView, setHallView] = useState<HallView>('legends')
+  const [graveId, setGraveId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [battleView, setBattleView] = useState<BattleView>('dungeons')
   const [readingLore, setReadingLore] = useState(false)
@@ -670,11 +671,13 @@ export function App() {
     }
     if (next === 'legends') {
       setHallView('legends')
+      setGraveId(null)
     }
   }
-  const openGraves = () => {
+  const openGraves = (id: string | null = null) => {
     open('legends')
     setHallView('graves')
+    setGraveId(id)
   }
   // The smith and town send the player to the special dungeon that gives what is short (2026-12-08).
   const goSpecial: GoSpecial = (place) => {
@@ -970,7 +973,7 @@ export function App() {
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (
-            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onGraves={openGraves}
+            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onGraves={() => openGraves()}
               onParty={(presetId) => { apply({ type: 'preset', id: presetId }); setBattleView('dungeons'); openBattleTab('prep'); open('battle') }} />
           ) : null}
           {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} onOpen={open} /> : null}
@@ -984,7 +987,7 @@ export function App() {
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('tavern')} /> : null}
           {screen === 'retreat' ? <Retreat save={save} onAction={apply} onSelect={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
-          {screen === 'legends' ? <HallScreen save={save} view={hallView} onView={setHallView} onAction={apply} /> : null}
+          {screen === 'legends' ? <HallScreen save={save} view={hallView} onView={(view) => { setHallView(view); setGraveId(null) }} graveId={graveId} onGrave={setGraveId} onHero={(id) => { setSelectedId(id); open('roster') }} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'settings' ? (
             <Settings
@@ -1045,7 +1048,7 @@ export function App() {
       {grieving && !placing.active && promotion == null ? (
         <PassingWindow
           save={save}
-          onGraves={() => { apply({ type: 'dismissPassings' }); openGraves() }}
+          onGraves={(id) => { apply({ type: 'dismissPassings' }); openGraves(id) }}
           onRetreat={() => { apply({ type: 'dismissPassings' }); open('retreat') }}
           onClose={() => { play('close'); apply({ type: 'dismissPassings' }) }}
         />

@@ -3998,6 +3998,17 @@
     "morale": "사기 {{value}}",
     "noneInRole": "이 역할의 영웅이 없다."
   },
+  "grave": {
+    "back": "묘지로",
+    "heading": "일대기",
+    "story": "일대기 보기",
+    "ended": "{{age}}세로 세상을 떠났다 · {{cause}}",
+    "endedPlain": "세상을 떠났다",
+    "friends": "친한 벗",
+    "unknown": "기록 없음",
+    "noStory": "예전에 떠난 영웅이라 일대기를 남겨 두지 못했다.",
+    "clears": "클리어한 던전 ({{count}})"
+  },
   "passing": {
     "title": "세상을 떠난 영웅",
     "retired": "은퇴자",

@@ -3998,6 +3998,17 @@
     "morale": "Morale {{value}}",
     "noneInRole": "No heroes in this role."
   },
+  "grave": {
+    "back": "Back to the graveyard",
+    "heading": "Life story",
+    "story": "Read their story",
+    "ended": "Passed away at {{age}} · {{cause}}",
+    "endedPlain": "Passed away",
+    "friends": "Close friends",
+    "unknown": "None recorded",
+    "noStory": "This hero left before life stories were kept.",
+    "clears": "Dungeons cleared ({{count}})"
+  },
   "passing": {
     "title": "A Hero Has Passed Away",
     "retired": "Retired",

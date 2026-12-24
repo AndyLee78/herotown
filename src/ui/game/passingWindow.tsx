@@ -8,17 +8,17 @@ import { Chip, Window, gearNameClass, itemLabel } from './kit'
 
 // Who died since the player last looked (Docs/generations.md, 2026-12-24):
 // a passing toast was easy to miss, and nothing told of the empty post.
-export function PassingWindow({ save, onGraves, onRetreat, onClose }: { save: GameState; onGraves: () => void; onRetreat: () => void; onClose: () => void }) {
+export function PassingWindow({ save, onGraves, onRetreat, onClose }: { save: GameState; onGraves: (id?: string) => void; onRetreat: () => void; onClose: () => void }) {
   const { t } = useTranslation()
   const news = passingNews(save)
   const vacant = news.some((entry) => entry.vacant || entry.coach)
   return (
     <Window title={t('passing.title')} icon={<Flower2 size={22} color="#6b4a7a" aria-hidden="true" />} onClose={onClose} small>
       <div className="column">
-        {news.map((entry) => <PassingCard key={entry.id} entry={entry} />)}
+        {news.map((entry) => <PassingCard key={entry.id} entry={entry} onStory={() => onGraves(entry.id)} />)}
         <div className="actions">
           {vacant && save.buildings.retreat > 0 ? <button type="button" className="btn gold" onClick={onRetreat}>{t('passing.retreat')}</button> : null}
-          <button type="button" className="btn" onClick={onGraves}>{t('passing.graves')}</button>
+          <button type="button" className="btn" onClick={() => onGraves()}>{t('passing.graves')}</button>
           <button type="button" className={vacant ? 'btn' : 'btn primary'} onClick={onClose}>{t('passing.ok')}</button>
         </div>
       </div>
@@ -26,10 +26,11 @@ export function PassingWindow({ save, onGraves, onRetreat, onClose }: { save: Ga
   )
 }
 
-function PassingCard({ entry }: { entry: PassingNews }) {
+function PassingCard({ entry, onStory }: { entry: PassingNews; onStory: () => void }) {
   const { t, i18n } = useTranslation()
   const { grave, gear, family, friends } = entry
-  const name = i18n.language.startsWith('ko') ? josa(grave.name, '이') : grave.name
+  const called = grave.nickname ?? grave.name
+  const name = i18n.language.startsWith('ko') ? josa(called, '이') : called
   const place = entry.dungeonId ? t(entry.dungeonId === 'invasion' ? 'casualty.invasion' : `dungeon.${entry.dungeonId}.name`) : ''
   const names = (people: { name: string; nickname?: string }[]) => people.map((hero) => hero.nickname ?? hero.name).join(', ')
   return (
@@ -37,7 +38,7 @@ function PassingCard({ entry }: { entry: PassingNews }) {
       <div className="passing-head">
         <GraveFace grave={grave} />
         <span className="hero-row-body">
-          <strong>{place ? t('casualty.line.lost', { name: grave.name, place }) : t('family.passed', { name, age: grave.age ?? '?' })}</strong>
+          <strong>{place ? t('casualty.line.lost', { name: called, place }) : t('family.passed', { name, age: grave.age ?? '?' })}</strong>
           <span className="chips">
             <Chip tone="info">{t(`class.${grave.classId}`)}</Chip>
             <Chip>{t('ui.level', { level: grave.level })}</Chip>
@@ -55,6 +56,7 @@ function PassingCard({ entry }: { entry: PassingNews }) {
         {friends.length ? <li>{t('passing.friends', { names: names(friends) })}</li> : null}
         {family.length || friends.length ? <li className="muted small">{t('morale.grief')}</li> : null}
       </ul>
+      <div className="passing-more"><button type="button" className="btn tiny" onClick={onStory}>{t('grave.story')}</button></div>
     </article>
   )
 }

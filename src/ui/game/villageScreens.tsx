@@ -825,9 +825,10 @@ export function ComingOfAge({ save, onView, onClose }: { save: GameState; onView
 
 // The hall of fame's two tabs (2026-12-24): the legends, and everyone who died.
 // Until its step opens (Docs/unlock.md) only the graveyard shows.
-export function HallScreen({ save, view, onView, onAction }: { save: GameState; view: HallView; onView: (view: HallView) => void; onAction: Act }) {
+export function HallScreen({ save, view, onView, graveId, onGrave, onHero, onAction }: { save: GameState; view: HallView; onView: (view: HallView) => void; graveId: string | null; onGrave: (id: string | null) => void; onHero: (id: string) => void; onAction: Act }) {
   const { t } = useTranslation()
-  if (!isOpen(save, 'legends') && save.buildings.legends === 0) return <Graveyard save={save} />
+  const graves = <Graveyard save={save} graveId={graveId} onGrave={onGrave} onHero={onHero} />
+  if (!isOpen(save, 'legends') && save.buildings.legends === 0) return graves
   return (
     <div className="column">
       <div className="tabs" role="tablist" aria-label={t('family.hall')}>
@@ -837,7 +838,7 @@ export function HallScreen({ save, view, onView, onAction }: { save: GameState; 
           </button>
         ))}
       </div>
-      {view === 'graves' ? <Graveyard save={save} /> : <Legends save={save} onAction={onAction} />}
+      {view === 'graves' ? graves : <Legends save={save} onAction={onAction} />}
     </div>
   )
 }

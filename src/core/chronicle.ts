@@ -1,3 +1,4 @@
+import { personalityRules } from './data'
 import type { Hero } from './types'
 
 // A hero's own chronicle (Docs/growth.md, 2026-11-30): the moments the player
@@ -32,6 +33,18 @@ export function chronicleTrip(before: Hero, after: Hero, dungeonId: string, at: 
     next = chronicle(next, 'fell', at, { dungeon: dungeonId })
   }
   return next
+}
+
+// What the graveyard tells of a hero besides the grave's own facts
+// (Docs/legends.md, 2026-12-24). Older graves never kept it.
+export type LifeStory = Pick<Hero, 'chronicle' | 'nickname'> & { personality?: Hero['personality'] }
+
+export function readLifeStory(raw: LifeStory): LifeStory {
+  return {
+    chronicle: readChronicle(raw.chronicle),
+    nickname: cleanNickname(raw.nickname),
+    personality: personalityRules.ids.some((id) => id === raw.personality) ? raw.personality : undefined,
+  }
 }
 
 export function readChronicle(value: unknown): ChronicleEntry[] | undefined {

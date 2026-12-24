@@ -160,7 +160,8 @@ function HeroMarks({ hero, onAction }: { hero: Hero; onAction: Act }) {
 }
 
 // The moments lived with this hero, newest first (2026-11-30).
-function Chronicle({ hero }: { hero: Hero }) {
+// For a hero who died, `ending` closes the story and `heading` names it.
+export function Chronicle({ hero, ending, heading }: { hero: Pick<Hero, 'chronicle' | 'classId'>; ending?: { at?: number; text: string }; heading?: string }) {
   const { t, i18n } = useTranslation()
   const entries = [...(hero.chronicle ?? [])].reverse()
   const text = (entry: ChronicleEntry) => {
@@ -172,10 +173,16 @@ function Chronicle({ hero }: { hero: Hero }) {
     return t(`chronicle.${entry.kind}`, { ...params, rank: t(`growth.rank.${hero.classId}`) })
   }
   return (
-    <details className="card chronicle" open={entries.length > 0 && entries.length <= 6}>
-      <summary>{t('chronicle.heading', { count: entries.length })}</summary>
-      {entries.length === 0 ? <p className="muted">{t('chronicle.empty')}</p> : null}
+    <details className="card chronicle" open={ending != null || (entries.length > 0 && entries.length <= 6)}>
+      <summary>{heading ?? t('chronicle.heading', { count: entries.length })}</summary>
+      {entries.length === 0 && !ending ? <p className="muted">{t('chronicle.empty')}</p> : null}
       <ul className="plain">
+        {ending ? (
+          <li className="chronicle-line">
+            {ending.at != null ? <span className="muted">{new Date(ending.at).toLocaleDateString(i18n.language)}</span> : null}
+            <strong>{ending.text}</strong>
+          </li>
+        ) : null}
         {entries.map((entry, index) => (
           <li key={`${entry.at}-${index}`} className="chronicle-line">
             <span className="muted">{new Date(entry.at).toLocaleDateString(i18n.language)}</span>
