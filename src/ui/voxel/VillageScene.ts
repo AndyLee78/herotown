@@ -13,6 +13,8 @@ import {
   type PersonalityId,
 } from '../../core'
 import { buildBody, buildCharacter, idlePose, walkPose, type Rig } from './character'
+import { Crowd } from './crowd'
+import { FramePace } from './framePace'
 import { Builder, disposeTree, makeBadge, makeLabel, makeSpeech } from './kit'
 import { gearStyleKey, gearStyleOf, hashString, lookFor, lookKey, seeded } from './look'
 import { buildMoodBubble, idleSeconds, strollPace, type MoodKind } from './mood'
@@ -312,6 +314,9 @@ export class VillageScene {
   private glide: { x: number; z: number; zoom: number; home: { x: number; z: number; zoom: number }; back: boolean } | null = null
   private readonly lots = new Map<BuildingId, LotView>()
   private readonly actors = new THREE.Group()
+  // Everyone's bodies, drawn together instead of part by part.
+  private readonly crowd = new Crowd()
+  private readonly pace = new FramePace()
   private terrain: THREE.Group | null = null
   private wilds: THREE.Group | null = null
   private terrainKey: string | null = null
@@ -439,7 +444,7 @@ export class VillageScene {
     sun.shadow.normalBias = 0.02
     this.scene.add(sun, sun.target)
 
-    this.scene.add(this.actors)
+    this.scene.add(this.actors, this.crowd.group)
     this.syncTerrain(undefined)
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.42, 0.54, 28),
@@ -459,6 +464,7 @@ export class VillageScene {
     this.controls.target.set(0, 0, 0)
     this.controls.update()
     this.controls.addEventListener('start', () => { this.glide = null })
+    this.controls.addEventListener('change', () => this.pace.stir())
 
     canvas.addEventListener('pointerdown', this.handleDown)
     canvas.addEventListener('pointerup', this.handleUp)
@@ -725,6 +731,7 @@ export class VillageScene {
     this.clearProsperity()
     this.clearLegendStatues()
     this.clearShrine()
+    this.crowd.dispose()
     freeOwnMaterials(this.scene)
     disposeTree(this.scene)
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
@@ -2029,6 +2036,7 @@ export class VillageScene {
 
   private syncWalkers(entries: { hero: Hero; kind: Walker['kind'] }[]) {
     const seen = new Set<string>()
+    let changed = false
     for (const { hero, kind } of entries) {
       seen.add(hero.id)
       const look = lookFor(hero)
@@ -2045,6 +2053,7 @@ export class VillageScene {
         existing.rig = buildCharacter(look, style)
         existing.root.add(existing.rig.group)
         existing.key = key
+        changed = true
         if (existing.kind !== kind) {
           existing.kind = kind
           this.placeIn(existing, kind === 'visitor' ? YARD_AREA : plazaArea())
@@ -2093,6 +2102,7 @@ export class VillageScene {
       walker.root.rotation.y = random() * Math.PI * 2
       this.actors.add(walker.root)
       this.walkers.set(hero.id, walker)
+      changed = true
       this.touchMood(walker, hero)
     }
     for (const [id, walker] of this.walkers) {
@@ -2106,8 +2116,10 @@ export class VillageScene {
         this.actors.remove(walker.root)
         disposeTree(walker.root)
         this.walkers.delete(id)
+        changed = true
       }
     }
+    if (changed) this.crowd.rebuild([...this.walkers.values()].map((walker) => ({ root: walker.root, body: walker.rig.group })))
   }
 
   private touchMood(walker: Walker, hero: Hero) {
@@ -2782,8 +2794,11 @@ export class VillageScene {
     for (const walker of free) pushOffObstacles(walker.root.position, this.obstacleList)
   }
 
-  private readonly tick = () => {
+  private readonly tick = (now: number) => {
     this.frame = this.host.requestAnimationFrame(this.tick)
+    if (!this.pace.due(now, this.placement != null || this.glide != null)) {
+      return
+    }
     const delta = Math.min(this.clock.getDelta(), 0.05)
     if (!this.active || this.canvas.ownerDocument.hidden) {
       return
@@ -3139,6 +3154,7 @@ export class VillageScene {
   }
 
   private readonly handleDown = (event: PointerEvent) => {
+    this.pace.stir()
     this.downAt = [event.clientX, event.clientY]
     const view = this.placement
     if (!view) return
