@@ -11,6 +11,7 @@ import { achievementProgress } from './codex'
 import { canLearn } from './skills'
 import { canPromote, growthRules } from './growth'
 import { canDeploy, isChild } from './hero'
+import { lifeStages } from './lifeStage'
 import { lowMorale } from './morale'
 import { gatherLeft } from './tavern'
 import type { DungeonReport, GearGrade, Hero } from './types'
@@ -111,6 +112,14 @@ function learnable(hero: Hero): boolean {
   return hero.skillPoints > 0 && classById(hero.classId).skills.some((skill) => canLearn(hero, skill.id))
 }
 
+// Whether to point at a promotion: only up to the end of the mature years
+// (2026-12-24). Past them the medals serve a younger hero better; the
+// promotion itself stays open to any age.
+const PROMOTE_UNTIL = lifeStages.find((stage) => stage.id === 'mature')!.max
+export function promotionAdvised(hero: Hero): boolean {
+  return canPromote(hero) && hero.age <= PROMOTE_UNTIL
+}
+
 // Every suggestion that applies now, most useful first.
 export function allSuggestions(state: GameState, now: number): Suggestion[] {
   const out: Suggestion[] = []
@@ -131,7 +140,7 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
 
   // A hero ready for promotion (2026-12-21): players did not know it was there.
   // Short of gold or medals, say what is missing.
-  const rising = adults(state).find(canPromote)
+  const rising = adults(state).find(promotionAdvised)
   if (rising) {
     const cost = growthRules.promotion.cost
     const valor = Math.max(0, cost.valor - (state.vault?.valor ?? 0))

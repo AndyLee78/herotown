@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { allSuggestions, growthAdvice, missedChance, skillNewsShown, suggestions } from './advice'
+import { canPromote } from './growth'
 import { achievementProgress, sumRewards } from './codex'
 import { classById, smithRules, villageRules } from './data'
 import { untriedFeatures } from './firstTry'
@@ -223,6 +224,17 @@ describe('promotion and retirement news (2026-12-21)', () => {
     const poor = { ...state, vault: { ...state.vault, valor: 0 } }
     expect(allSuggestions(poor, now).find((entry) => entry.id === 'promoteShort')).toMatchObject({ heroId: 'w', params: { valor: 30 } })
     expect(ids(village())).not.toContain('promote')
+  })
+
+  it('stops pointing at a promotion after the mature years, and looks to the next hero', () => {
+    const deeds = { ...hero('w', 'warrior').deeds, bossKills: 10 } as Hero['deeds']
+    const aged = (id: string, age: number) => hero(id, 'warrior', 20, { age, deeds })
+    const told = (...roster: Hero[]) => allSuggestions(village({ roster, gold: 5000, vault: { ...village().vault, valor: 100 } }), now).find((entry) => entry.id === 'promote')?.heroId
+    expect(told(aged('a', 39))).toBe('a')
+    expect(told(aged('a', 40))).toBeUndefined()
+    expect(told(aged('a', 60), aged('b', 28))).toBe('b')
+    // Still allowed, just not urged.
+    expect(canPromote(aged('a', 60))).toBe(true)
   })
 
   it('points an old hero at the retreat, or at building it', () => {

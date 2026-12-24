@@ -70,6 +70,7 @@ import { lowMorale, moraleOf } from '../../core/morale'
 import { enhanceLimit, innRefreshInfo } from '../../core/game'
 import { bestPost, postAbility, postScale, postStats, shownBonus } from '../../core/retiree'
 import { PostBoard, PostChoice } from './postCompare'
+import { promotionAdvised } from '../../core/advice'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
 import { absentKin, type AbsentKin, type Departed } from '../../core/departed'
 import { sendOffNotes } from '../../core/sendOff'
@@ -129,7 +130,7 @@ function HeroChips({ hero, scouting = false, drilling = false }: { hero: Hero; s
       {scouting ? <Chip tone="info">{t('hero.scouting')}</Chip> : null}
       {drilling ? <Chip tone="info">{t('hero.drilling')}</Chip> : null}
       {hero.deaths > 0 ? <Chip tone="bad">{t('hero.seenDeath')}</Chip> : null}
-      {canPromote(hero) ? <Chip tone="good">{t('growth.readyChip')}</Chip> : null}
+      {promotionAdvised(hero) ? <Chip tone="good">{t('growth.readyChip')}</Chip> : null}
       {retirementAdvised(hero) ? <Chip tone="warn">{t('retire.advised')}</Chip> : null}
     </span>
   )
