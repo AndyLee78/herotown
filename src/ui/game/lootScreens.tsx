@@ -8,7 +8,7 @@ import { Chip, CostList, RareConfirm, affordable, gearNameClass, itemLabel } fro
 
 type LootReport = DungeonReport & { foundGear?: Gear[] }
 
-function ownedGear(save: GameState) {
+export function ownedGear(save: GameState) {
   return [...save.stash, ...save.roster.flatMap(({ gear }) => gear), ...save.retirees.flatMap(({ hero }) => hero.gear),
     ...(save.shrine?.gear ?? []), ...(save.smith?.gear ? [save.smith.gear] : [])]
 }

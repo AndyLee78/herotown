@@ -7,6 +7,7 @@ import { GrowthAdvice, MissedChance, type GoTo } from './advice'
 import { ChevronRight } from 'lucide-react'
 import { TrailResult } from './trailCard'
 import { QuestReport } from './questPanel'
+import { RaidResult } from './raidGear'
 import { DefeatAnalysisCard } from './analysisViews'
 import { gameNow } from '../clock'
 
@@ -72,11 +73,13 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
   const { t } = useTranslation()
   const gained = record.gained
   const trial = record.defeatReason === 'ordeal'
+  // Two raid parties can bring the boss down together though neither won alone.
+  const won = record.victory || record.raid?.kind === 'felled'
   const materials = Object.entries(gained?.materials ?? {}).filter(([, amount]) => (amount ?? 0) > 0) as [keyof GameState['materials'], number][]
   return (
     <Window title={t('returnReport.title', { dungeon: t(`dungeon.${record.dungeonId}.name`) })} onClose={onClose} small>
       <div className="row">
-        <Chip tone={record.victory ? 'good' : 'bad'}>{t(record.victory ? 'returnReport.win' : 'returnReport.lose')}</Chip>
+        <Chip tone={won ? 'good' : 'bad'}>{t(won ? 'returnReport.win' : 'returnReport.lose')}</Chip>
         {gained ? (
           <span className="growth-gained">
             <Res kind="gold" amount={gained.gold} light />
@@ -86,6 +89,7 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
           </span>
         ) : null}
       </div>
+      {record.raid ? <RaidResult outcome={record.raid} /> : null}
       <ul className="growth-list">
         {(record.growth ?? []).map((entry) => <GrowthLine key={entry.id} save={save} entry={entry} xp={record.xp} strain={record.conditions.some((item) => item.id === entry.id && item.strain)} />)}
       </ul>
@@ -93,8 +97,8 @@ export function ReturnReport({ save, record, left, onRewards, onClose, onGo }: {
       {record.tests?.length ? <p className="muted small">{t('mastery.testsMet', { tests: record.tests.map((id) => t(`intel.threat.${id}.name`)).join(', ') })}</p> : null}
       {/* A bloodline trial lost the trip: gear and tactics would not have helped, so only its answer is named (2026-12-12). */}
       {trial ? <p>{t('defeat.ordeal', { ordeals: (record.openOrdeals?.ids ?? []).map((id) => t(`ordeal.${id}.name`)).join(', ') })}</p> : null}
-      {!record.victory && !trial ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
-      {!record.victory && !trial ? <GearShort save={save} record={record} onGo={onGo} /> : null}
+      {!won && !trial ? <DefeatAnalysisCard save={save} report={record} compact /> : null}
+      {!won && !trial ? <GearShort save={save} record={record} onGo={onGo} /> : null}
       {record.trail ? <TrailResult outcome={record.trail} /> : null}
       {record.quests?.length ? <QuestReport events={record.quests} /> : null}
       {/* A hero lost or badly hurt: how to grow from it; otherwise what the haul is for (2026-12-02). */}

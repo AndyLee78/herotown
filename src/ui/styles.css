@@ -4095,3 +4095,16 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .keeper-bar .post-row { background: var(--paper); }
 .keeper-bar .post-row.own { background: #e3eefb; }
 .hero-row.retiree { align-items: flex-start; }
+
+/* The raid's prizes and its own gear, and what a raid trip came to (2026-12-25). */
+.raid-prizes, .raid-result, .raid-unique { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.raid-prize { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; font-size: 0.86rem; }
+.raid-prize.now { border-color: var(--gold-dark); background: #fff6d8; }
+.raid-prize.done { opacity: 0.55; }
+.raid-miss { display: inline-flex; align-items: center; gap: 4px; }
+.raid-unique { padding: 10px; border: 2px solid var(--line); border-radius: 12px; align-items: flex-start; }
+.raid-unique-main { font-weight: 700; }
+.raid-set { display: flex; flex-direction: column; gap: 2px; }
+.raid-trade { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.raid-result { margin: 8px 0; padding: 10px; border: 2px solid var(--line); border-radius: 12px; }
+.raid-result.felled { border-color: var(--gold-dark); background: #fff6d8; }

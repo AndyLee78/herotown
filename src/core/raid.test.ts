@@ -3,7 +3,7 @@ import { endgameRules, villageRules } from './data'
 import { freshState, migrate, reduce, type GameState } from './game'
 import { createHero } from './hero'
 import { resolveInvasion, warned } from './invasion'
-import { currentRaid, raidBoss, raidWeek, settleRaid } from './raid'
+import { currentRaid, raidBoss, raidMissValor, raidOutcome, raidWeek, settleRaid } from './raid'
 import type { Hero } from './types'
 import { openAll } from './unlocks'
 
@@ -221,5 +221,65 @@ describe('review 1eeb27b fixes', () => {
     const week = raidWeek(monday)
     const old = JSON.parse(JSON.stringify({ ...town(8), version: 25, raid: { week, bossId: raidBoss(week).id, hp: 0, max: 10_000, killed: true } })) as Record<string, unknown>
     expect(migrate(old, monday).raid).toMatchObject({ tier: 2, killed: false, hp: null })
+  })
+})
+
+describe('what a raid trip came to (2026-12-25)', () => {
+  const week = raidWeek(monday)
+  const boss = raidBoss(week)
+  const raid = (tier: number, hp: number) => ({ week, bossId: boss.id, hp, max: 10_000, killed: false, tier })
+  const home = monday + 60_000
+
+  it('pays medals exactly when no unique drops, more on later tiers', () => {
+    let missed = 0
+    for (const tier of [1, 2, 3]) {
+      for (let nonce = 0; nonce < 40; nonce += 1) {
+        const before = { ...town(9), craftNonce: nonce, raid: raid(tier, 100) }
+        const after = settleRaid(before, week, 100, 0, 10_000, home, tier)
+        const found = after.stash.length > before.stash.length
+        expect(after.vault.valor - before.vault.valor).toBe(found ? 0 : raidMissValor(tier))
+        const told = raidOutcome(before, after, { week, tier, left: 0, max: 10_000 }, home)
+        expect(told).toMatchObject({ kind: 'felled', dealt: 100, hp: 0 })
+        expect(told.unique != null).toBe(found)
+        expect(told.valor).toBe(found ? undefined : raidMissValor(tier))
+        if (!found) missed += 1
+      }
+    }
+    expect(missed).toBeGreaterThan(0)
+    expect(missed).toBeLessThan(120)
+    expect(raidMissValor(1)).toBeLessThan(raidMissValor(3))
+  })
+
+  it('tells the damage left on the boss', () => {
+    const before = { ...town(9), raid: raid(2, 6000) }
+    const after = settleRaid(before, week, 6000, 4500, 10_000, home, 2)
+    expect(after.vault).toEqual(before.vault)
+    expect(raidOutcome(before, after, { week, tier: 2, left: 4500, max: 10_000 }, home)).toEqual({ tier: 2, kind: 'hit', dealt: 1500, hp: 4500, max: 10_000 })
+    // The first party of a tier meets a boss at full health.
+    const fresh = { ...town(9), raid: { ...raid(2, 0), hp: null, max: null } }
+    const hurt = settleRaid(fresh, week, null, 7000, 10_000, home, 2)
+    expect(raidOutcome(fresh, hurt, { week, tier: 2, left: 7000, max: 10_000 }, home)).toMatchObject({ kind: 'hit', dealt: 3000, hp: 7000 })
+  })
+
+  it('says when the party fell before it met the boss', () => {
+    const before = { ...town(9), raid: raid(1, 6000) }
+    expect(settleRaid(before, week, 6000, undefined, undefined, home, 1)).toBe(before)
+    expect(raidOutcome(before, before, { week, tier: 1 }, home)).toMatchObject({ kind: 'unmet', dealt: 0 })
+  })
+
+  it('says when another party got there first, or the week was over', () => {
+    const next = { ...town(9), raid: { ...raid(2, 0), hp: null, max: null } }
+    expect(settleRaid(next, week, 100, 0, 10_000, home, 1)).toBe(next)
+    expect(raidOutcome(next, next, { week, tier: 1, max: 10_000 }, home).kind).toBe('late')
+    const late = monday + 7 * 86_400_000
+    expect(raidOutcome(next, next, { week, tier: 2, max: 10_000 }, late).kind).toBe('over')
+  })
+
+  it('goes on the report of the trip', () => {
+    let state: GameState = { ...town(9), dungeonId: 'raid' }
+    state = reduce(state, { type: 'depart', presetId: 'p1', confirm: true, now: monday })
+    const trip = state.expeditions[0]!
+    state = reduce(state, { type: 'catchUp', now: trip.returnAt + 1000 })
+    expect(state.history[0]!.raid).toMatchObject({ tier: 1, max: trip.raid!.max ?? expect.any(Number) })
   })
 })

@@ -577,6 +577,8 @@ export type DungeonReport = {
   trail?: import('./trail').TrailOutcome
   // Hero quests that began, moved or ended on this trip (Docs/quests.md).
   quests?: import('./quests').QuestEvent[]
+  // What a raid trip did to the week's boss (Docs/endgame.md, 2026-12-25).
+  raid?: import('./raid').RaidOutcome
   // Traps met on the way, in dungeons that have them.
   traps?: { sprung: number; disarmed: number }
   // The nest's affixes on this trip (Docs/depth.md 3d).

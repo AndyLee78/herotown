@@ -1,5 +1,5 @@
 import { raidLoot } from './loot'
-import { endgameRules } from './data'
+import { endgameRules, lootRules } from './data'
 import type { DungeonVariant } from './dungeon'
 import type { GameState } from './game'
 import type { BossTests } from './types'
@@ -108,7 +108,7 @@ export function settleRaid(state: GameState, week: string, start: number | null,
   // The next tier opens at once the same week; after the last the raid is done.
   const next = tier < tiers.length ? { ...raid, hp: null, max: null, killed: false, tier: tier + 1 } : { ...raid, hp: 0, max, killed: true }
   // The boss may leave one of its uniques (Docs/identity.md 5c).
-  return raidLoot(
+  const looted = raidLoot(
     {
       ...state,
       vault,
@@ -120,4 +120,32 @@ export function settleRaid(state: GameState, week: string, start: number | null,
     tier,
     { at: returnAt ?? state.lastTickAt, ...(trip ? { trip } : {}) },
   )
+  // No unique this time: medals toward trading for one (2026-12-25).
+  return looted.stash.length > state.stash.length ? looted : { ...looted, vault: { ...looted.vault, valor: looted.vault.valor + raidMissValor(tier) } }
+}
+
+export function raidMissValor(tier: number): number {
+  return lootRules.raidMissValor[tier - 1] ?? 0
+}
+
+// What a raid party's trip came to, for its return report (2026-12-25): the
+// boss felled, worn down, never reached past its minions, already felled by
+// another party, or its week over.
+export type RaidOutcome = { tier: number; kind: 'felled' | 'hit' | 'unmet' | 'late' | 'over'; dealt: number; hp: number; max: number; unique?: string; valor?: number }
+
+export function raidOutcome(before: GameState, after: GameState, trip: { week: string; tier?: number; left?: number; max?: number }, returnAt: number): RaidOutcome {
+  const tier = trip.tier ?? 1
+  const raid = before.raid
+  const max = trip.max ?? raid?.max ?? 0
+  const none = { tier, dealt: 0, hp: 0, max }
+  if (!raid || raid.week !== trip.week || raidWeek(returnAt) !== trip.week) return { ...none, kind: 'over' }
+  if (raid.killed || (raid.tier ?? 1) !== tier) return { ...none, kind: 'late' }
+  if (trip.left == null) return { ...none, kind: 'unmet' }
+  const had = raid.hp ?? max
+  if (after.raidKills > before.raidKills) {
+    const unique = after.stash.length > before.stash.length ? after.stash.at(-1)?.unique : undefined
+    return { tier, kind: 'felled', dealt: had, hp: 0, max, ...(unique ? { unique } : { valor: raidMissValor(tier) }) }
+  }
+  const hp = after.raid?.hp ?? had
+  return { tier, kind: 'hit', dealt: had - hp, hp, max }
 }

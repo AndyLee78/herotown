@@ -5,6 +5,7 @@ import { ESSENCES, MARKET_MATERIALS, abyssFloors, abyssShards, currentRaid, dung
 import { Bar, Chip, Res, VaultAmount, vaultKinds, waitLabel } from './kit'
 import { lootRules } from '../../core/data'
 import { attachReportLoot } from './lootScreens'
+import { RaidUniques } from './raidGear'
 import { SquadBoard } from './squadScreens'
 import { EssenceUses } from './vaultSource'
 import { festivalLeftMs } from './festivalCard'
@@ -183,14 +184,19 @@ export function RaidCard({ save, now, onSelect }: { save: GameState; now: number
       {raid.tier > 1 && !raid.killed ? <Chip tone="good">{t('raid.unlocked', { tier: raid.tier })}</Chip> : null}
       {raid.killed ? <Chip tone="good">{t('raid.killed')}</Chip> : null}
     </div>
-    <div className="chips">{endgameRules.raid.tiers.map(({ spoils }, index) => (
-      <span className="chips" key={index}>{t('raid.tier', { tier: index + 1 })} <VaultAmount kind={boss.spoil as VaultKey} amount={`+${spoils}`} /></span>
-    ))}</div>
-    <div className="column">
-      <strong>{t('loot.raidUnique')}</strong>
-      <span>{lootRules.uniques.filter((def) => 'raid' in def && def.raid === boss.id).map(({ id }) => t(`unique.${id}`)).join(' · ')}</span>
-      <span className="chips">{lootRules.raidUniqueChance.map((chance, index) => <Chip key={index}>{t('raid.tier', { tier: index + 1 })} · {chance * 100}%</Chip>)}</span>
+    <div className="raid-prizes">
+      <strong>{t('raid.prizes')}</strong>
+      <span className="muted small">{t('raid.prizesHint')}</span>
+      {endgameRules.raid.tiers.map(({ spoils }, index) => (
+        <div className={raid.killed || index + 1 < raid.tier ? 'raid-prize done' : index + 1 === raid.tier ? 'raid-prize now' : 'raid-prize'} key={index}>
+          <b>{t('raid.tier', { tier: index + 1 })}</b>
+          <VaultAmount kind={boss.spoil as VaultKey} amount={`+${spoils}`} />
+          <span>{t('raid.uniqueChance', { percent: Math.round((lootRules.raidUniqueChance[index] ?? 0) * 100) })}</span>
+          <span className="raid-miss">{t('raid.miss')} <VaultAmount kind="valor" amount={`+${lootRules.raidMissValor[index] ?? 0}`} /></span>
+        </div>
+      ))}
     </div>
+    {onSelect ? <RaidUniques save={save} bossId={boss.id} /> : null}
     {locked ? <p className="muted">{t('special.unlock', { level: endgameRules.raid.unlockTown })}</p> : null}
     {!locked && !raid.killed ? <p className="muted">{t('raid.onReturn')}</p> : null}
     {onSelect && !locked && !raid.killed ? <button type="button" className="btn primary" onClick={() => onSelect('raid')}>{t('battle.prepare')}</button> : null}

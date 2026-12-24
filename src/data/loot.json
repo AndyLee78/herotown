@@ -21,6 +21,7 @@
   },
   "uniqueChance": 0.04,
   "raidUniqueChance": [0.25, 0.4, 0.6],
+  "raidMissValor": [5, 8, 12],
   "uniques": [
     { "id": "gravecleaver", "dungeon": "barrow", "slot": "weapon", "base": "epic.blade", "grade": "epic", "set": "gravekeeper", "effect": { "holy": 0.15 }, "cost": { "valor": 40 }, "value": 300 },
     { "id": "cryptcrown", "dungeon": "sunken_crypt", "slot": "trinket", "grade": "epic", "set": "gravekeeper", "effect": { "holy": 0.1, "healTaken": 0.1 }, "cost": { "valor": 50 }, "value": 300 },

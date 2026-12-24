@@ -25,7 +25,7 @@ import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
 import { retireeBonus } from './retiree'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
-import { currentRaid, raidVariant, rewardBonus, settleRaid, type Raid } from './raid'
+import { currentRaid, raidOutcome, raidVariant, rewardBonus, settleRaid, type Raid } from './raid'
 import { resolveInvasion, setDefenders, type Invasion } from './invasion'
 import { buyEvent, eventBlock, settleEvent, spendEvent, type EventState } from './events'
 import { lighthousePotential, monumentStage, raiseMonument, statueXp, type MonumentId } from './monuments'
@@ -3184,6 +3184,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
     ...(titlesEarned.length ? { titlesEarned } : {}),
     ...(trail ? { trail } : {}),
     ...(questEvents.length ? { quests: questEvents } : {}),
+    ...(expedition.raid ? { raid: raidOutcome(special, raided, expedition.raid, expedition.returnAt) } : {}),
     tripId: expedition.id,
     growth,
     ...(stars?.fresh.length ? { stars: stars.fresh } : {}),
