@@ -46,7 +46,7 @@ import { applyReport, DEFAULT_TACTICS, gainXp, runDungeon } from './dungeon'
 import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isChild, generateVisitors, normalizeHero, restHero, withAge, createHero, deriveStats, takenNames, xpToNext, xpToReach } from './hero'
 import { nobleBlood } from './blood'
 import { addPassings, heardPassings, passingOf, readPassings, type Passing } from './passing'
-import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
+import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, firstborn, firstbornAge, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
 import { chooseAnnex, homeOf, houseRules, joinHouse, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, dissolveHouse, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
@@ -1884,13 +1884,15 @@ export function liveOn(state: GameState, played: number, now: number, events: Fa
 function growOlder(state: GameState): GameState {
   const children = state.aging.turns % familyRules.childAgeTurns === 0
   // The very young grow every turn, so a baby reaches school age soon (2026-12-18).
-  const older = (hero: Hero) => (isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
+  // The village's first child grows faster still (2026-12-26).
+  const first = firstborn(state)?.id
+  const older = (hero: Hero) => (hero.id === first ? withAge(hero, firstbornAge(hero.age)) : isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
   let roster = state.roster.map(older)
   // A child who reaches deploy age joins the hero lists with a welcome.
   const grownUp = roster.filter((hero, index) => isChild(state.roster[index]!) && !isChild(hero)).map((hero) => hero.id)
   // Pupils coming of age get the lesson of the season just ended, then leave
   // school, maybe for the career they chose (Docs/school.md, review 62e7837).
-  const lastLesson = teachSeason({ ...state, roster }, new Set(grownUp))
+  const lastLesson = teachSeason({ ...state, roster }, { only: new Set(grownUp), first })
   roster = lastLesson.roster.map((hero) => (grownUp.includes(hero.id) ? graduate(hero) : hero))
   state = { ...state, gold: lastLesson.gold }
   const proud = roster.filter((hero) => grownUp.includes(hero.id)).flatMap((hero) => hero.parents ?? [])

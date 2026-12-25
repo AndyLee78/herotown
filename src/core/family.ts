@@ -254,17 +254,39 @@ export function nextAge(age: number): number {
   return age < familyRules.adultAge ? Math.min(familyRules.adultAge, age + familyRules.childYearsPerYear) : age + 1
 }
 
+// The first child ever born in the village, while it grows: it grows faster,
+// so a new player soon sees what a new generation is (2026-12-26). Once one
+// born here has grown up, or lies in the graveyard, there is none.
+export function firstborn(state: GameState): Hero | undefined {
+  const gone = [...state.retirees.map((retiree) => retiree.hero), ...state.graveyard, ...(state.departed ?? [])]
+  if (gone.some((person) => person.parents)) return undefined
+  const born = state.roster.filter((hero) => hero.parents)
+  if (born.some((hero) => hero.age >= familyRules.adultAge)) return undefined
+  // The oldest; of twins, whoever joined the list first.
+  return born.reduce<Hero | undefined>((first, hero) => (first && first.age >= hero.age ? first : hero), undefined)
+}
+
+export function firstbornAge(age: number): number {
+  return Math.min(familyRules.adultAge, age + familyRules.firstborn.yearsPerTurn)
+}
+
+// Play left until this child may go out, the firstborn's pace included.
+export function playLeftToGrow(state: GameState, hero: Hero): number {
+  return playUntilGrown(state, hero.age, firstborn(state)?.id === hero.id)
+}
+
 // Play left, in milliseconds, until a child of this age may go out.
 // Turn by turn, as growOlder in game.ts: the very young every turn, older
 // children every childAgeTurns-th (2026-12-18).
-export function playUntilGrown(state: GameState, age: number): number {
+export function playUntilGrown(state: GameState, age: number, first = false): number {
   let current = age
   let turn = state.aging.turns
   let turns = 0
   while (current < familyRules.adultAge) {
     turn += 1
     turns += 1
-    if (current < familyRules.fastGrowUntil || turn % familyRules.childAgeTurns === 0) current = nextAge(current)
+    if (first) current = firstbornAge(current)
+    else if (current < familyRules.fastGrowUntil || turn % familyRules.childAgeTurns === 0) current = nextAge(current)
   }
   return turns === 0 ? 0 : turns * familyRules.ageEveryMs - state.aging.ms
 }

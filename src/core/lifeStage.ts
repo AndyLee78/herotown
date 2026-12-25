@@ -1,5 +1,5 @@
 import { ageBands, ageMultiplier, familyRules } from './data'
-import { playUntilGrown } from './family'
+import { playLeftToGrow } from './family'
 import type { GameState } from './game'
 import { keyStats, withAge } from './hero'
 import { STAT_KEYS, type Hero, type StatKey } from './types'
@@ -37,9 +37,10 @@ export function stageChange(hero: Hero): { stat: StatKey; by: number }[] {
 }
 
 // Play left, in milliseconds, until the next stage.
-export function playUntilStage(state: GameState, age: number): number {
+export function playUntilStage(state: GameState, hero: Hero): number {
+  const { age } = hero
   const next = nextStage(age)
   if (!next) return 0
-  if (age < familyRules.adultAge) return playUntilGrown(state, age)
+  if (age < familyRules.adultAge) return playLeftToGrow(state, hero)
   return (next.min - age) * familyRules.ageEveryMs - state.aging.ms
 }

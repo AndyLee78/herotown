@@ -38,7 +38,7 @@ import {
   nextStageFame,
   partyHouses,
   perkOf,
-  playUntilGrown,
+  playLeftToGrow,
   plotCount,
   trialsOf,
   type AnnexId,
@@ -144,7 +144,7 @@ function HouseGuideCard({ save }: { save: GameState }) {
   const how = (id: string) => {
     if (id === 'child' && expecting) return t('houseGuide.expecting', { name: expecting.name })
     if (id === 'estate' && save.estateWork) return t('houseGuide.building')
-    if (id === 'grow' && heir) return t('houseGuide.growing', { name: heir.name, hours: Math.ceil(playUntilGrown(save, heir.age) / 3_600_000) })
+    if (id === 'grow' && heir) return t('houseGuide.growing', { name: heir.name, hours: Math.ceil(playLeftToGrow(save, heir) / 3_600_000) })
     const estate = estateCost(1)
     return t(`houseGuide.how.${id}`, { level: houseRules.unlockTown, gold: houseRules.found.gold, estateGold: estate?.gold ?? 0, dungeon: t(`dungeon.${FIRST_TRIAL.id}.name`), tier: FIRST_TRIAL.tier })
   }

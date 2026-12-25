@@ -41,7 +41,7 @@ export function LifeStageCard({ hero, save, inRoster }: { hero: Hero; save: Game
     <p className="small">{t(`lifeStage.about.${stage.id}`)}</p>
     <p className="muted small">{t('lifeStage.peak', { class: t(`class.${hero.classId}`), stat: t(`stat.${peak.stat}`), stage: t(`family.band.${peak.stage.id}`), ages: ages(peak.stage) })}</p>
     {living && next ? <div className="life-stage-next">
-      <span className="small">{t('lifeStage.next', { stage: t(`family.band.${next.id}`), age: next.min, hours: Math.max(1, Math.ceil(playUntilStage(save, hero.age) / 3_600_000)) })}</span>
+      <span className="small">{t('lifeStage.next', { stage: t(`family.band.${next.id}`), age: next.min, hours: Math.max(1, Math.ceil(playUntilStage(save, hero) / 3_600_000)) })}</span>
       {change.length > 0 ? <span className="chips">{change.map(({ stat, by }) => <Chip key={stat} tone={by > 0 ? 'good' : 'bad'}>{t(`stat.${stat}`)} {by > 0 ? `+${by}` : `−${-by}`}</Chip>)}</span> : null}
     </div> : null}
   </section>

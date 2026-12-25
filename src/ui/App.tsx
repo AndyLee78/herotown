@@ -20,6 +20,8 @@ import { guildRank,
   merchantHere,
   importSave,
   lowMorale,
+  firstborn,
+  playLeftToGrow,
   isChild,
   reduce,
   residents,
@@ -1355,6 +1357,7 @@ function BirthCard({ save, onAction }: { save: GameState; onAction: (action: Gam
           <div key={baby.id}>
             <div className="proposal-people"><span><Portrait hero={baby} />{baby.name}</span></div>
             <p>{mother && father ? t('family.birthText', { a: mother.name, b: father.name, name: baby.name }) : t('family.birthAlone', { name: baby.name })}</p>
+            {firstborn(save)?.id === baby.id ? <p className="birth-first">{t('family.birthFirst', { hours: Math.ceil(playLeftToGrow(save, baby) / 3_600_000) })}</p> : null}
             {father?.nursing ? <p className="muted">{t('family.birthNursing', { name: father.name })} {t('family.nursingLeft', { time: waitLabel(Math.max(0, father.nursing.untilAt - gameNow())) })}</p> : null}
           </div>
         )

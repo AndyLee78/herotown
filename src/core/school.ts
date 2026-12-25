@@ -1,6 +1,6 @@
-import { classById, schoolRules } from './data'
+import { classById, familyRules, schoolRules } from './data'
 import { retireeBonus } from './retiree'
-import { playUntilGrown } from './family'
+import { firstborn, playLeftToGrow } from './family'
 import { POTENTIAL_MAX } from './growth'
 import type { GameState } from './game'
 import { createHero, isChild } from './hero'
@@ -29,9 +29,19 @@ export function specialLesson(state: GameState): { gold: number; gain: number } 
   return { gold: discounted(state, gold[level]!), gain: gain[level]! }
 }
 
+// The village's first child learns as fast as it grows (2026-12-26).
+function lessonPace(state: GameState, heroId: string): number {
+  return firstborn(state)?.id === heroId ? familyRules.firstborn.lessonsPerTurn : 1
+}
+
+// The play a stretch of special study takes this child.
+export function specialPlay(state: GameState, hero: Hero, study: number): number {
+  return study / lessonPace(state, hero.id)
+}
+
 // Whether a special lesson would end before the child comes of age.
 export function timeForSpecial(state: GameState, hero: Hero): boolean {
-  return playUntilGrown(state, hero.age) >= schoolRules.special.durationMs
+  return playLeftToGrow(state, hero) >= specialPlay(state, hero, schoolRules.special.durationMs)
 }
 
 function eligible(hero: Hero): boolean {
@@ -95,7 +105,7 @@ export function runSpecials(state: GameState, played: number): GameState {
   const roster = state.roster.map((hero) => {
     if (!hero.school?.special) return hero
     const { special, ...rest } = hero.school
-    const left = special.left - played
+    const left = special.left - played * lessonPace(state, hero.id)
     if (left > 0) return { ...hero, school: { ...rest, special: { ...special, left } } }
     const potentials = { ...hero.potentials, [special.stat]: hero.potentials[special.stat] + special.gain }
     return createHero({ ...hero, potentials, school: rest })
@@ -104,7 +114,7 @@ export function runSpecials(state: GameState, played: number): GameState {
 }
 
 // A season of lessons for every pupil whose tuition the village can pay.
-export function teachSeason(state: GameState, only?: Set<string>): GameState {
+export function teachSeason(state: GameState, { only, first = firstborn(state)?.id }: { only?: Set<string>; first?: string | undefined } = {}): GameState {
   if (state.buildings.school < 1) {
     return state
   }
@@ -115,10 +125,12 @@ export function teachSeason(state: GameState, only?: Set<string>): GameState {
     if (!hero.school || gold < fee || (only && !only.has(hero.id))) {
       return hero
     }
-    gold -= fee
-    const school = { ...hero.school, seasons: hero.school.seasons + 1 }
+    // The firstborn takes several lessons a turn, as many as can be paid.
+    const lessons = hero.id === first ? Math.min(familyRules.firstborn.lessonsPerTurn, fee > 0 ? Math.floor(gold / fee) : Infinity) : 1
+    gold -= fee * lessons
+    const school = { ...hero.school, seasons: hero.school.seasons + lessons }
     // Up to 130, never below what the child already has.
-    const potential = Math.max(hero.potential, Math.min(POTENTIAL_MAX, hero.potential + schoolRules.potentialPerSeason[level]!))
+    const potential = Math.max(hero.potential, Math.min(POTENTIAL_MAX, hero.potential + schoolRules.potentialPerSeason[level]! * lessons))
     return { ...createHero({ ...hero, potential }), school }
   })
   return { ...state, gold, roster }

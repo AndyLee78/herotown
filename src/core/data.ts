@@ -311,6 +311,9 @@ if (!Number.isInteger(familyRules.childYearsPerYear) || familyRules.childYearsPe
   throw new Error('Children must age at least one year per year')
 }
 
+if (![familyRules.firstborn.yearsPerTurn, familyRules.firstborn.lessonsPerTurn].every((value) => Number.isInteger(value) && value >= 1)) {
+  throw new Error('Firstborn rules must be whole numbers of one or more')
+}
 if (familyRules.ageEveryMs <= 0 || !Number.isInteger(familyRules.childAgeTurns) || familyRules.childAgeTurns < 1) {
   throw new Error('Birthdays need a positive time of play and a whole number of turns for children')
 }

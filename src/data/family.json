@@ -30,6 +30,8 @@
   "childAgeTurns": 4,
   "_fastGrowComment": "Children younger than fastGrowUntil have a birthday every aging turn, not every childAgeTurns-th, so a baby reaches school age (5) in about two turns of play (2026-12-18).",
   "fastGrowUntil": 5,
+  "_firstbornComment": "The first child ever born in the village grows yearsPerTurn every aging turn, so a new player sees a grown child after 4 to 6 hours of play instead of a day (2026-12-26). lessonsPerTurn lets it learn at school as fast as it grows: ten lessons and as much special study as any other child who starts at five.",
+  "firstborn": { "yearsPerTurn": 5, "lessonsPerTurn": 5 },
   "mourningSeasons": 1,
   "statSpread": 0.1,
   "geniusChance": 0.03,

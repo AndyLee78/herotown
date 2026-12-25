@@ -18,7 +18,9 @@ function child(id: string, age: number, gender: 'male' | 'female' = 'male'): Her
 
 function town(roster: Hero[], school = 1): GameState {
   const base = freshState(5, now)
-  return { ...base, tried: [...FEATURES], gold: 1000, roster, buildings: { ...base.buildings, school } }
+  // An elder child grew up and left, so nobody here is the fast-growing first (firstborn.test.ts).
+  const elder = { ...child('elder', 30), year: 1 }
+  return { ...base, departed: [elder], tried: [...FEATURES], gold: 1000, roster, buildings: { ...base.buildings, school } }
 }
 
 describe('enrolment', () => {

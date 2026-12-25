@@ -33,6 +33,6 @@ describe('life stages', () => {
 
   it('counts the play left', () => {
     const state = { ...freshState(1, 0), aging: { ...freshState(1, 0).aging, ms: 1000 } }
-    expect(playUntilStage(state, 30)).toBe(2 * familyRules.ageEveryMs - 1000)
+    expect(playUntilStage(state, hero('warrior', 30))).toBe(2 * familyRules.ageEveryMs - 1000)
   })
 })

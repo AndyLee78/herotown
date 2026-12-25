@@ -35,7 +35,8 @@ import { potionsOwned,
   canDeploy,
   classList,
   isChild,
-  playUntilGrown,
+  firstborn,
+  playLeftToGrow,
   drillCaughtUp,
   drillFatigueCut,
   drillGold,
@@ -70,6 +71,7 @@ import { potionsOwned,
   pupils,
   schoolRules,
   specialLesson,
+  specialPlay,
   timeForSpecial,
   seasonKey,
   shrineMorale,
@@ -505,7 +507,7 @@ export function Town({
                       <GiftBadge hero={kid} compact />
                       <span className="chips">
                         <Chip>{t('family.kidAge', { age: kid.age })}</Chip>
-                        <Chip tone="info">{t('family.kidYears', { hours: hoursUntilGrown(save, kid.age) })}</Chip>
+                        <Chip tone="info">{t('family.kidYears', { hours: hoursUntilGrown(save, kid) })}</Chip>
                       </span>
                       {parentNames(save, kid) ? <span className="muted">{t('family.kidParents', { names: parentNames(save, kid) })}</span> : null}
                       <SchoolInfo hero={kid} />
@@ -537,6 +539,7 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
   const children = save.roster.filter((hero) => isChild(hero) && hero.age >= schoolRules.minAge && hero.condition !== 'dead')
   const students = pupils(save)
   const available = children.filter((hero) => !hero.school)
+  const first = firstborn(save)?.id
   const lessonHours = schoolRules.special.durationMs / 3_600_000
   return (
     <>
@@ -555,6 +558,7 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
         ))}</tbody>
       </table>
       <p className="muted">{t('school.specialHint', { hours: lessonHours })}</p>
+      {first ? <p className="muted">{t('school.firstborn', { count: familyRules.firstborn.lessonsPerTurn })}</p> : null}
       <p className="muted">{t('school.careerHint', { count: schoolRules.careerSeasons })}</p>
       {([['school.students', students], ['school.eligible', available]] as const).map(([title, kids]) => (
         <section key={title}>
@@ -581,7 +585,8 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
                     <strong>{hero.name}</strong>
                     <div className="chips">
                       <Chip>{t('hero.age', { age: hero.age })}</Chip>
-                      <Chip>{t('family.kidYears', { hours: hoursUntilGrown(save, hero.age) })}</Chip>
+                      <Chip>{t('family.kidYears', { hours: hoursUntilGrown(save, hero) })}</Chip>
+                      {first === hero.id ? <Chip tone="good">{t('family.firstborn')}</Chip> : null}
                       {hero.school ? <Chip>{t('school.attended', { count: seasons })}</Chip> : null}
                     </div>
                     {hero.school ? <SchoolInfo hero={hero} /> : null}
@@ -589,10 +594,10 @@ export function School({ save, onAction }: { save: GameState; onAction: Act }) {
                 </div>
                 {remaining > 0 ? <p className="muted">{t('school.remaining', { count: remaining })}</p> : null}
                 {special ? <div className="column">
-                  <div className="chips"><Chip tone="info">{t('school.specialNow', { stat: t(`stat.${special.stat}`), gain: special.gain, time: waitLabel(special.left) })}</Chip></div>
+                  <div className="chips"><Chip tone="info">{t('school.specialNow', { stat: t(`stat.${special.stat}`), gain: special.gain, time: waitLabel(specialPlay(save, hero, special.left)) })}</Chip></div>
                   <Bar value={schoolRules.special.durationMs - special.left} max={schoolRules.special.durationMs} />
                 </div> : null}
-                {late ? <p className="muted">{t('school.specialLate', { hours: lessonHours })}</p> : null}
+                {late ? <p className="muted">{t('school.specialLate', { hours: Number((specialPlay(save, hero, schoolRules.special.durationMs) / 3_600_000).toFixed(1)) })}</p> : null}
                 <div className="row">
                   <button type="button" className="btn small" disabled={level === 0} onClick={() => setEditing({ id: hero.id, form: 'career' })}>
                     {t(hero.school ? 'school.edit' : 'school.enroll')}
@@ -699,8 +704,8 @@ function FestivalLeft({ save }: { save: GameState }) {
 }
 
 // Hours of play until a child may go out (people age only while playing, Docs/generations.md).
-function hoursUntilGrown(save: GameState, age: number): number {
-  return Math.ceil(playUntilGrown(save, age) / 3_600_000)
+function hoursUntilGrown(save: GameState, hero: Hero): number {
+  return Math.ceil(playLeftToGrow(save, hero) / 3_600_000)
 }
 
 function parentNames(save: GameState, hero: Hero): string {
