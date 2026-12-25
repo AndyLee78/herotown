@@ -4116,23 +4116,29 @@ button.join-way { cursor: pointer; }
 /* However many chips, the answer buttons of a proposal stay clear of the quest button. */
 .proposal > .column { max-height: 32vh; overflow-y: auto; }
 /* The opening of a new village and the first guests (2026-12-26). */
-.prologue { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); color: #fff8e4; background: linear-gradient(rgb(28 20 34 / 88%), rgb(58 34 28 / 72%)); }
+.prologue { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 20px; padding: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); color: #fff8e4; background: linear-gradient(#2a2036, #3a2630); }
 .game:has(.prologue) :is(.hud, .dock, .corner-cards) { visibility: hidden; }
-.prologue-skip { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: #f3e3c4; font: inherit; cursor: pointer; text-decoration: underline; }
-.prologue-scene { display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 250px; max-width: 460px; }
-.prologue-scene p { margin: 0; font-size: 1.2rem; line-height: 1.65; text-align: center; text-wrap: balance; word-break: keep-all; animation: prologue-in 0.9s ease-out both; }
-.prologue-faces { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.prologue-faces > span { display: flex; align-items: center; gap: 10px; animation: prologue-in 0.8s ease-out both; }
-.prologue-faces i { font-style: normal; font-size: 1.8rem; color: var(--gold, #f4bd3a); }
-.prologue-faces .portrait, .prologue-faces .portrait-img { width: 84px; height: 84px; }
-.prologue-scene.faded .portrait { filter: grayscale(0.75) brightness(0.8); }
-.prologue-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.prologue-art { position: absolute; inset: 0; overflow: hidden; }
+.prologue-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
+.prologue-art .on img { opacity: 1; }
+.prologue-art :is(.on, .seen) img { animation: prologue-near 16s ease-out both; }
+.prologue-art::after { content: ''; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, rgb(20 14 24 / 80%) 45%, rgb(20 14 24 / 92%)); }
+.prologue-art > i { position: absolute; top: -4%; width: 9px; height: 7px; background: #c98a4a; animation: prologue-fall 12s linear infinite; }
+.prologue-art > i.blood { background: #ffd0dc; }
+.prologue-skip { position: absolute; z-index: 1; top: calc(14px + env(safe-area-inset-top)); right: 14px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 22px; background: rgb(20 14 24 / 55%); color: #fff8e4; font: inherit; cursor: pointer; }
+.prologue-scene { position: relative; max-width: 460px; }
+.prologue-scene p { margin: 0; font-size: 1.2rem; line-height: 1.65; text-align: center; text-wrap: balance; word-break: keep-all; text-shadow: 0 2px 6px rgb(0 0 0 / 80%); animation: prologue-in 0.9s ease-out both; }
+.prologue-foot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .prologue-foot .btn { min-width: 220px; min-height: 48px; }
 .prologue-dots { display: flex; gap: 8px; }
 .prologue-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 248 228 / 35%); }
 .prologue-dots i.on { background: var(--gold, #f4bd3a); }
 @keyframes prologue-in { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .prologue-scene p, .prologue-faces > span { animation: none; } }
+@keyframes prologue-near { to { transform: scale(1.07); } }
+@keyframes prologue-fall { to { transform: translate(60px, 108vh) rotate(540deg); } }
+/* A phone on its side: one wide line of words, and the picture moved up above it. */
+@media (orientation: landscape) and (max-height: 480px) { .prologue { gap: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); } .prologue-art img { object-position: 50% 100%; } .prologue-scene { max-width: 92vw; } .prologue-scene p { font-size: 1rem; line-height: 1.4; } .prologue-foot { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .prologue-scene p, .prologue-art :is(.on, .seen) img { animation: none; } .prologue-art img { transition: none; } .prologue-art > i { display: none; } }
 .guest-job { font-size: 0.95rem; }
 .guest-wanted { font-weight: 700; font-size: 0.9rem; color: #2f7a3a; }
 .guest-strong { font-size: 0.85rem; color: var(--wood-dark, #6b4a2b); }
