@@ -203,7 +203,7 @@
     "affinity": "Affinity",
     "mingle": "Seasonal affinity",
     "festival": "Festival multiplier",
-    "beyondTrips": "Trips bring heroes only up to affinity {{cap}} (friends). Past that, drinks here and the seasons do it.",
+    "beyondTrips": "Trips bring heroes only up to affinity {{cap}} (friends). Past that, drinks here and the seasons do it. Until the town has its first couple, the closest man and woman in a party keep growing closer on trips until one proposes.",
     "choose": "Choose {{min}}–{{max}} adult heroes.",
     "preview": "{{a}} and {{b}} · affinity {{before}} → {{after}}",
     "gather": "Host a round",
@@ -4110,6 +4110,8 @@
     "tag": "Worth doing",
     "growthTitle": "How to grow from this",
     "suggest": {
+      "firstCouple": "{{a}} and {{b}} are growing fond of each other. Send them out together and a proposal will follow (affinity {{value}}/{{need}}) → Battle",
+      "firstMatch": "No man and woman in town could marry yet. Take in a guest to see a first wedding → Inn",
       "enhance": "{{name}}’s gear can be enhanced to +{{level}} → “Enhance gear” at the smithy",
       "enhanceGear": "Some gear is not fully enhanced → raise it to +{{max}} at the smithy",
       "retireFull": "{{name}} is {{age}}, but all {{total}} lodge rooms are taken → upgrade the lodge",

@@ -3,6 +3,8 @@
   "affinityWinBonus": 4,
   "_tripCapComment": "Trips make comrades, not lovers (Docs/tavern.md 2026-12-08): a trip raises affinity only up to tripAffinityCap; past it the tavern, the seasons and a spring festival do the rest.",
   "tripAffinityCap": 40,
+  "_firstCoupleComment": "Until the village has its first marriage (2026-12-26): in each party the closest man and woman who may marry and have at least yearsLeft years left to bear children keep growing closer on trips past tripAffinityCap, at tripScale of a trip's affinity, and propose the next hour once at proposeAt. With only men or only women to marry, missingGender of the visitors are of the other gender.",
+  "firstCouple": { "tripScale": 0.5, "missingGender": 0.85, "yearsLeft": 5 },
   "affinityPerSeason": 1,
   "affinityPerHouseLevel": 0.5,
   "friendAt": 40,

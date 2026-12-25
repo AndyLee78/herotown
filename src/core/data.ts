@@ -314,6 +314,12 @@ if (!Number.isInteger(familyRules.childYearsPerYear) || familyRules.childYearsPe
 if (![familyRules.firstborn.yearsPerTurn, familyRules.firstborn.lessonsPerTurn].every((value) => Number.isInteger(value) && value >= 1)) {
   throw new Error('Firstborn rules must be whole numbers of one or more')
 }
+if (![familyRules.firstCouple.tripScale, familyRules.firstCouple.missingGender].every((value) => value > 0 && value <= 1)) {
+  throw new Error('family.json: firstCouple values must be above 0 and at most 1')
+}
+if (!Number.isInteger(familyRules.firstCouple.yearsLeft) || familyRules.firstCouple.yearsLeft < 0) {
+  throw new Error('family.json: firstCouple.yearsLeft must be a whole number of years')
+}
 if (familyRules.ageEveryMs <= 0 || !Number.isInteger(familyRules.childAgeTurns) || familyRules.childAgeTurns < 1) {
   throw new Error('Birthdays need a positive time of play and a whole number of turns for children')
 }

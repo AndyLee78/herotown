@@ -123,6 +123,43 @@ export function canCourt(a: Hero, b: Hero, now: number): boolean {
   )
 }
 
+// Whether anyone here has ever married or been born here.
+export function everWed(state: GameState): boolean {
+  return [...residents(state), ...state.graveyard, ...(state.departed ?? [])].some((person) => person.spouseId != null || person.parents != null)
+    || residents(state).some((hero) => hero.widowedAt != null)
+}
+
+const fertile = (hero: Hero) => hero.age >= familyRules.loverMinAge && hero.age <= (hero.gender === 'female' ? familyRules.maxMotherAge : familyRules.maxFatherAge) - familyRules.firstCouple.yearsLeft
+
+// The pair closest to being the village's first couple, among `ids` or the
+// whole roster: a man and a woman who may marry, with years left for children
+// (2026-12-26). None once anyone has married.
+export function firstPair(state: GameState, ids = state.roster.map((hero) => hero.id)): { a: string; b: string; affinity: number } | undefined {
+  if (everWed(state)) return undefined
+  const now = state.lastTickAt
+  const free = state.roster.filter((hero) => ids.includes(hero.id) && fertile(hero) && !state.proposals.some((entry) => entry.a === hero.id || entry.b === hero.id))
+  let best: { a: string; b: string; affinity: number; fit: number } | undefined
+  for (const man of free.filter((hero) => hero.gender === 'male')) {
+    for (const woman of free.filter((hero) => hero.gender === 'female')) {
+      const bond = bondFor(state.bonds ?? [], man.id, woman.id)
+      if ((bond?.cooldownUntil ?? 0) > now || !canCourt(man, woman, now)) continue
+      const affinity = bond?.affinity ?? 0
+      const fit = affinityScale(man, woman)
+      if (!best || affinity > best.affinity || (affinity === best.affinity && fit > best.fit)) best = { a: man.id, b: woman.id, affinity, fit }
+    }
+  }
+  return best && { a: best.a, b: best.b, affinity: best.affinity }
+}
+
+// The gender the village lacks for a first marriage: everyone who could marry
+// is a man, or everyone is a woman.
+export function missingGender(state: GameState): Hero['gender'] | undefined {
+  if (everWed(state)) return undefined
+  const free = state.roster.filter((hero) => hero.condition !== 'dead' && fertile(hero))
+  if (free.length < 2 || free.some((hero) => hero.gender !== free[0]!.gender)) return undefined
+  return free[0]!.gender === 'male' ? 'female' : 'male'
+}
+
 // Beds in use, counting babies on the way (an expecting retiree's baby too).
 export function bedsTaken(state: GameState): number {
   return state.roster.length + residents(state).filter((hero) => hero.expecting).length
@@ -238,6 +275,10 @@ export function femaleChance(state: GameState): number {
   if (adults.length === 0) {
     return 0.5
   }
+  const missing = missingGender(state)
+  if (missing) {
+    return missing === 'female' ? familyRules.firstCouple.missingGender : 1 - familyRules.firstCouple.missingGender
+  }
   const women = adults.filter((hero) => hero.gender === 'female').length / adults.length
   if (women > familyRules.visitorBalanceAt) {
     return 1 - familyRules.visitorBalanceChance
@@ -326,6 +367,12 @@ export function bondParty(state: GameState, ids: string[], victory: boolean): Ga
   const festive = festiveSeason(state)
   const amount = (familyRules.affinityPerTrip + (victory ? familyRules.affinityWinBonus : 0)) * (festive ? moraleRules.festival.bondBoost * festivalScale(state) : 1)
   let bonds = state.bonds ?? []
+  // Before the first marriage one pair in the party may go on past friendship.
+  // A poor fit does not slow them: the first wedding should not hang on luck.
+  const pairUp = firstPair(state, present)
+  if (pairUp && pairUp.affinity >= familyRules.tripAffinityCap) {
+    bonds = addAffinity(bonds, pairUp.a, pairUp.b, amount * familyRules.firstCouple.tripScale * Math.max(1, matchOf(state, pairUp.a, pairUp.b)))
+  }
   for (let i = 0; i < present.length; i += 1) {
     for (let j = i + 1; j < present.length; j += 1) {
       const a = present[i] as string
@@ -386,6 +433,7 @@ function growTogether(state: GameState): GameState {
 function raiseProposals(state: GameState, rng: Rng, now: number, events: FamilyEvents, chance: number): GameState {
   const proposals = [...state.proposals]
   const taken = new Set(proposals.flatMap((proposal) => [proposal.a, proposal.b]))
+  const firstWed = !everWed(state)
   const ordered = [...state.bonds].sort((x, y) => y.affinity - x.affinity || (x.a + x.b).localeCompare(y.a + y.b))
   for (const bond of ordered) {
     if (bond.affinity < familyRules.proposeAt || (bond.cooldownUntil ?? 0) > now || taken.has(bond.a) || taken.has(bond.b)) {
@@ -393,7 +441,8 @@ function raiseProposals(state: GameState, rng: Rng, now: number, events: FamilyE
     }
     const a = heroById(state, bond.a)
     const b = heroById(state, bond.b)
-    if (!a || !b || !canCourt(a, b, now) || rng.next() >= chance) {
+    // Nobody has married yet: the first pair ready asks without waiting on luck.
+    if (!a || !b || !canCourt(a, b, now) || (rng.next() >= chance && !firstWed)) {
       continue
     }
     proposals.push({ a: bond.a, b: bond.b, at: now })

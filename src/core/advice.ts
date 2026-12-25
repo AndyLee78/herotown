@@ -1,7 +1,7 @@
 import { deliverQuest, questGoal } from './quests'
 import { buildingStepOpen, isOpen, isTried } from './unlocks'
 import { startBrew } from './alchemy'
-import { classById, dungeons, lifeRules, retirementRules, smithRules } from './data'
+import { classById, dungeons, familyRules, lifeRules, retirementRules, smithRules } from './data'
 import { startDrill } from './drill'
 import { enhanceNeeds, fitNeeds, wornPower } from './smithFit'
 import { busyHeroIds, dungeonUnlocked, enhanceCostFor, gearLocked, retreatRoom, startBuild, startCraft, townLevelOf, type BuildingId, type GameState } from './game'
@@ -14,6 +14,7 @@ import { canDeploy, isChild } from './hero'
 import { lifeStages } from './lifeStage'
 import { lowMorale } from './morale'
 import { gatherLeft } from './tavern'
+import { firstPair, missingGender } from './family'
 import type { DungeonReport, GearGrade, Hero } from './types'
 import { villageRules } from './data'
 
@@ -157,6 +158,16 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
     if (room.used < room.total) out.push({ id: 'retire', screen: 'roster', heroId: elder.id, params })
     else if (room.total < 1 && buildingStepOpen(state, 'retreat')) out.push({ id: 'retireBuild', screen: 'town', params })
     else if (room.total > 0) out.push({ id: 'retireFull', screen: 'town', params: { ...params, total: room.total } })
+  }
+
+  // The way to a first marriage (2026-12-26): once two are friends, that trips
+  // together lead to a proposal; with only men or only women, the inn.
+  const pair = firstPair(state)
+  if (pair && pair.affinity >= familyRules.friendAt) {
+    const name = (id: string) => state.roster.find((hero) => hero.id === id)!.name
+    out.push({ id: 'firstCouple', screen: 'battle', params: { a: name(pair.a), b: name(pair.b), value: Math.floor(pair.affinity), need: familyRules.proposeAt } })
+  } else if (!pair && adults(state).length >= 3 && state.visitors.some((hero) => hero.gender === missingGender(state))) {
+    out.push({ id: 'firstMatch', screen: 'inn' })
   }
 
   // Rewards already earned (2026-12-12): players forgot the achievements were there.
