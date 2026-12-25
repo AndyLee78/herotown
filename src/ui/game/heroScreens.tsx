@@ -322,6 +322,26 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
   const refresh = innRefreshInfo(save, gameNow())
   const beds = housing(save).common
   const full = beds.used >= beds.total
+  // Until the first chapter is over a guest is a face, a job and two strengths;
+  // the full table is one tap away, and the choice is kept (2026-12-26).
+  const [detail, setDetail] = useState(() => {
+    try {
+      const kept = localStorage.getItem('herotown.innDetail')
+      if (kept) return kept === 'full'
+    } catch {
+      // Without storage the default stands.
+    }
+    return isTried(save, 'chapter')
+  })
+  const flipDetail = () => {
+    setDetail(!detail)
+    try {
+      localStorage.setItem('herotown.innDetail', detail ? 'simple' : 'full')
+    } catch {
+      // The choice then lasts until the window closes.
+    }
+  }
+  const adults = save.roster.filter((hero) => !isChild(hero))
   // The visitors come first; the inn's status is one line above them and the
   // tools for calling new guests sit below (2026-12-01).
   const tools = (
@@ -348,6 +368,7 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
         <Chip tone="info"><Clock size={13} aria-hidden="true" /> {t('inn.next', { time: waitLabel(save.nextVisitorAt - now) })}</Chip>
         <Chip tone={full ? 'bad' : undefined}>{t('inn.bedsShort', { taken: beds.used, beds: beds.total })}</Chip>
         <Chip>{t('interview.allowance', { free, total })}</Chip>
+        <button type="button" className="btn tiny" aria-pressed={detail} onClick={flipDetail}>{t(detail ? 'inn.simple' : 'inn.detail')}</button>
       </div>
       {full ? <p className="banner warn">{t('inn.fullHint')}</p> : null}
       {save.visitors.length === 0 ? <p className="empty">{t('hint.innEmpty')}</p> : null}
@@ -357,19 +378,21 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
           const deep = depth === 1 && save.buildings.inn >= scoutingRules.deepInnLevel
           const peak = depth >= 2 ? peakStats(hero) : null
           const prodigy = depth > 0 && hero.prodigy
+          const role = classById(hero.classId).role
+          const wanted = !isTried(save, 'chapter') && (role === 'tank' || role === 'healer') && !adults.some((entry) => classById(entry.classId).role === role)
+          const shown = detail ? STAT_KEYS : [...STAT_KEYS].sort((a, b) => hero.stats[b] - hero.stats[a]).slice(0, 2)
           return (
             <article key={hero.id} className="card hero-card">
               <div className="card-top">
                 <Portrait hero={hero} large />
                 <div>
                   <strong className="name">{hero.name}</strong>
-                  <Chip>{t('ui.level', { level: hero.level })}</Chip>
-                  <HeroXp hero={hero} />
+                  {detail ? <><Chip>{t('ui.level', { level: hero.level })}</Chip><HeroXp hero={hero} /></> : null}
                   <GiftBadge hero={hero} />
                   <TitleBadges hero={hero} />
                   <span className="chips">
                     <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
-                    <Chip>{t(`gender.${hero.gender}`)}</Chip>
+                    {detail ? <Chip>{t(`gender.${hero.gender}`)}</Chip> : hero.level > 1 ? <Chip>{t('ui.level', { level: hero.level })}</Chip> : null}
                     <AgeChip age={hero.age} />
                     {hero.prospect ? <Chip tone="good">{t('growth.prospect')}</Chip> : null}
                     {hero.story ? (
@@ -379,19 +402,23 @@ export function Inn({ save, onAction, busy = false, onWatch }: { save: GameState
                     ) : null}
                     {isOpen(save, 'morale') ? <Chip>{t(`personality.names.${personalityOf(hero)}`)}</Chip> : null}
                   </span>
-                  <span className="muted">{korean ? t('hint.inn', { name: josa(hero.name, '이') }) : t('hint.inn', { name: hero.name })}</span>
+                  {detail
+                    ? <span className="muted">{korean ? t('hint.inn', { name: josa(hero.name, '이') }) : t('hint.inn', { name: hero.name })}</span>
+                    : <span className="guest-job">{t(`inn.job.${role}`)}</span>}
+                  {wanted ? <span className="guest-wanted">{t(`inn.wanted.${role}`)}</span> : null}
                 </div>
               </div>
-              <span className="chips">
+              {detail || depth > 0 || hero.blood ? <span className="chips">
                 <Chip tone={depth > 0 ? 'good' : undefined}>{depth > 0 ? t(`potential.${potentialBand(hero.potential)}`) : t('interview.hiddenPotential')}</Chip>
                 {depth > 0 ? hero.traitIds.map((trait) => (
                   <Chip key={trait}>{t(`trait.${trait}`)}</Chip>
                 )) : <Chip>{t('interview.hiddenTraits')}</Chip>}
                 {hero.blood ? <BloodChips blood={hero.blood} noble /> : null}
                 {prodigy ? <span className="prodigy-chip"><Chip tone="warn"><Sparkles size={14} aria-hidden="true" /> {t('interview.prodigy')}</Chip></span> : null}
-              </span>
+              </span> : null}
+              {detail ? null : <strong className="guest-strong">{t('inn.strong')}</strong>}
               <dl className="stats">
-                {STAT_KEYS.map((key) => {
+                {shown.map((key) => {
                   const range = statRange(hero.stats[key], guildLevel(save.buildings.guild).appraisal)
                   return (
                     <div key={key}>

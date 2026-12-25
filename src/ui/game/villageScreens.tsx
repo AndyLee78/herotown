@@ -1777,6 +1777,20 @@ export function Settings({
             }}
           />
         </label>
+        <label className="field">
+          <span>{t('sound.music')} {sound.music}</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={sound.music}
+            onChange={(event) => {
+              const next = { ...sound, music: Number(event.target.value) }
+              setSound(next)
+              saveSoundPrefs(next)
+            }}
+          />
+        </label>
         <button
           type="button"
           className={sound.muted ? 'btn small gold' : 'btn small'}

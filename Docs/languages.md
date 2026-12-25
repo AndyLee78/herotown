@@ -5,7 +5,10 @@
 - 글: `src/locales/ko.json`, `en.json`, `ja.json`. 세 파일의 키가 같아야 한다(`locales.test.ts`). **문장을 더하거나 바꾸면 세 언어를 함께 고친다.**
 - 목록과 고르는 규칙: `src/ui/languages.ts`. 일본어는 고른 사람만 내려받는다(`src/ui/i18n.ts`).
 - 조사 처리(`josa`)는 한국어에만 쓴다.
-- 영웅 이름은 모든 언어에서 로마자다.
+- **영웅 이름**(2026-12-26부터 화면의 언어로 보인다): 세이브와 `src/core`에서는 언제나 로마자다. 화면에서만 `src/locales/names.ko.json`·`names.ja.json`으로 바꾼다.
+  - `App.tsx`의 `game`이 진짜 상태, `save`는 이름만 바꾼 화면용 사본이다(`src/ui/names.ts`의 `withLocalNames`). **저장, 클라우드, 내보내기, `reduce`에는 `game`만 쓴다.** `apply` 안에서 새 상태의 이름을 화면에 띄울 때는 `localNames`를 거친다.
+  - 플레이어가 지은 별명은 바꾸지 않는다. 표에 없는 이름은 로마자로 나온다.
+  - 가문은 이름으로 구별하므로 한 언어 안에서 두 이름의 표기가 같으면 안 된다. `names.json`에 이름을 더하면 두 표에도 더한다(`names.test.ts`가 둘 다 확인한다).
 
 ## 일본어
 

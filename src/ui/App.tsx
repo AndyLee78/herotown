@@ -88,7 +88,10 @@ import { MiniStrip, miniSupported, useMiniWindow } from './miniWindow'
 import { createPortal } from 'react-dom'
 import { buildingStepOpen, cardUnlock, isOpen, isTried, nextBuilding, unlockSteps } from '../core/unlocks'
 import { registerSW } from 'virtual:pwa-register'
+import { startMusic } from './music'
+import { localNames, nameTable, withLocalNames } from './names'
 import { isSoundName, play, unlockSound } from './sound'
+import { Prologue, prologueDue } from './game/prologue'
 
 const ExpeditionPanel = lazy(() => import('./ExpeditionPanel').then((mod) => ({ default: mod.ExpeditionPanel })))
 const VillageView = lazy(() => import('./VillageView').then((mod) => ({ default: mod.VillageView })))
@@ -166,7 +169,10 @@ function playing(): boolean {
 
 export function App() {
   const { t, i18n } = useTranslation()
-  const [save, setSave] = useState<GameState | null>(null)
+  // `game` is the real state; `save` is the same with names in the player's
+  // script, for the screen only. Store, send and reduce `game` (Docs/languages.md).
+  const [game, setSave] = useState<GameState | null>(null)
+  const save = useMemo(() => withLocalNames(game, nameTable(i18n.language)), [game, i18n.language])
   const saveRef = useRef<GameState | null>(null)
   // Cards for a new town level and for heroes who can learn a skill (2026-11-30).
   const [news, setNews] = useState<NewsItem[]>([])
@@ -179,13 +185,14 @@ export function App() {
     if (picking && rewardsLeft === 0) setPicking(false)
   }, [picking, rewardsLeft])
   const seen = useRef<{ level: number; points: Record<string, number>; ready: Record<string, boolean> } | null>(null)
-  saveRef.current = save
+  saveRef.current = game
   const [screen, setScreen] = useState<Screen | null>(null)
   const [hallView, setHallView] = useState<HallView>('legends')
   const [graveId, setGraveId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [battleView, setBattleView] = useState<BattleView>('dungeons')
   const [readingLore, setReadingLore] = useState(false)
+  const [prologueDone, setPrologueDone] = useState(false)
   // Idle mode (Docs/idle.md): after a few minutes without input, parties the
   // auto rules would send go out as trips to watch, again as soon as they are back.
   const [idleOn, setIdleOn] = useState(() => {
@@ -276,7 +283,10 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    const onPointer = () => unlockSound()
+    const onPointer = () => {
+      unlockSound()
+      startMusic()
+    }
     const onClick = (event: MouseEvent) => {
       const target = event.target
       if (!(target instanceof Element)) {
@@ -323,10 +333,10 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (save) {
-      void storeGame(save)
+    if (game) {
+      void storeGame(game)
     }
-  }, [save])
+  }, [game])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -445,17 +455,17 @@ export function App() {
     }
     if (action.type === 'sendOff' && next.retirees.length < current.retirees.length) {
       const gone = current.retirees.find((entry) => entry.hero.id === action.id)
-      if (gone) ceremonies.add({ kind: 'farewell', from: 'retiree', hero: gone.hero })
+      if (gone) ceremonies.add({ kind: 'farewell', from: 'retiree', hero: localNames(gone.hero) })
     }
     if ((action.type === 'dismiss' || action.type === 'retire') && next.roster.length < current.roster.length) {
       const gone = current.roster.find((hero) => hero.id === action.id)
       // The dead do not walk out.
-      if (gone && gone.condition !== 'dead') ceremonies.add({ kind: action.type === 'retire' ? 'retire' : 'farewell', from: 'roster', hero: gone })
+      if (gone && gone.condition !== 'dead') ceremonies.add({ kind: action.type === 'retire' ? 'retire' : 'farewell', from: 'roster', hero: localNames(gone) })
     }
     if (action.type === 'promoteHero') {
       const before = current.roster.find((hero) => hero.id === action.heroId)
       const after = next.roster.find((hero) => hero.id === action.heroId)
-      if (before && after?.promoted && !before.promoted) setPromotion({ before, after })
+      if (before && after?.promoted && !before.promoted) setPromotion({ before: localNames(before), after: localNames(after) })
     }
     if (townLevelOf(next).level > beforeLevel) {
       play('levelUp')
@@ -500,7 +510,7 @@ export function App() {
       }
     }
     if (action.type === 'acceptProposal') {
-      const pair = residents(next)
+      const pair = residents(localNames(next))
       const first = pair.find((hero) => hero.id === action.a)
       const second = pair.find((hero) => hero.id === action.b)
       if (first?.spouseId === action.b && second) {
@@ -510,7 +520,7 @@ export function App() {
       }
     }
     if (action.type === 'joinHouse' && !next.notice) {
-      const joined = next.roster.find((hero) => hero.id === action.heroId)
+      const joined = localNames(next).roster.find((hero) => hero.id === action.heroId)
       if (joined) pushToast(t('sonInLaw.joined', { man: joined.name, name: joined.family }))
     }
     return next
@@ -621,7 +631,7 @@ export function App() {
     return t(`chatter.${line.key}`, params)
   }, [t])
   // Cloud save (Docs/cloud-save.md): a save brought down from the cloud replaces this one.
-  const cloud = useCloudSync(save, useCallback((loaded: GameState) => {
+  const cloud = useCloudSync(game, useCallback((loaded: GameState) => {
     resetAchievementNews.current()
     setSave(loaded)
   }, []))
@@ -727,7 +737,8 @@ export function App() {
   const grieving = save.absence == null && confirm == null && !save.firstHero && passingNews(save).length > 0
   const welcoming = !grieving && save.absence == null && confirm == null && (save.comingOfAge ?? []).length > 0
   const newStep = cardUnlock(save, unlockLater)
-  const covered = screen != null || save.absence != null || confirm != null || welcoming || grieving
+  const opening = !prologueDone && save.absence == null && prologueDue(save)
+  const covered = opening || screen != null || save.absence != null || confirm != null || welcoming || grieving
   const away = new Set(save.expeditions.flatMap((expedition) => expedition.heroIds))
   if (save.scout) {
     away.add(save.scout.heroId)
@@ -951,7 +962,7 @@ export function App() {
       ) : screen === 'incident' ? (
         <IncidentScreen save={save} onClose={() => { play('close'); setScreen(null) }} onResolve={(choice) => {
           const next = apply({ type: 'resolveIncident', choice })
-          return next && !next.incident ? next.incidentLog.at(-1) : undefined
+          return next && !next.incident ? localNames(next.incidentLog.at(-1)) : undefined
         }} />
       ) : screen ? (
         <Window
@@ -1023,7 +1034,7 @@ export function App() {
               onLanguage={(lng) => {
                 void setLanguage(lng).then(() => localStorage.setItem('locale', lng)).catch(() => {})
               }}
-              onExport={() => downloadSave(exportSave(save))}
+              onExport={() => downloadSave(exportSave(game ?? save))}
               onImport={(text) => {
                 try {
                   const imported = importSave(text, gameNow())
@@ -1096,6 +1107,7 @@ export function App() {
           onClose={() => { play('close'); apply({ type: 'seenFirstHero' }) }}
         />
       ) : null}
+      {opening ? <Prologue save={save} onDone={(meet) => { setPrologueDone(true); if (meet) open('inn') }} /> : null}
       {readingLore ? <LoreArchive save={save} onClose={() => { play('close'); setReadingLore(false) }} /> : null}
       {(() => {
         // The village's story (Docs/lore.md), one beat at a time, once nothing else is open.

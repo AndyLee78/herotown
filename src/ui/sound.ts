@@ -32,7 +32,11 @@ const HIT_GAP_MS = 90
 
 // background: whether sounds play while the game is not the active window
 // (another tab or app, minimised). Off by default (2026-11-30).
-export type SoundPrefs = { volume: number; muted: boolean; background: boolean }
+// music: the background music's own volume (2026-12-26).
+export type SoundPrefs = { volume: number; music: number; muted: boolean; background: boolean }
+
+const DEFAULTS: SoundPrefs = { volume: 60, music: 40, muted: false, background: false }
+const level = (value: unknown, fallback: number) => Math.min(100, Math.max(0, typeof value === 'number' ? value : fallback))
 
 let audio: AudioContext | null = null
 let master: GainNode | null = null
@@ -50,24 +54,34 @@ export function loadSoundPrefs(): SoundPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      return { volume: 60, muted: false, background: false }
+      return DEFAULTS
     }
-    const parsed = JSON.parse(raw) as { volume?: unknown; muted?: unknown; background?: unknown }
-    const volume = typeof parsed.volume === 'number' ? parsed.volume : 60
-    return { volume: Math.min(100, Math.max(0, volume)), muted: parsed.muted === true, background: parsed.background === true }
+    const parsed = JSON.parse(raw) as { volume?: unknown; music?: unknown; muted?: unknown; background?: unknown }
+    return { volume: level(parsed.volume, DEFAULTS.volume), music: level(parsed.music, DEFAULTS.music), muted: parsed.muted === true, background: parsed.background === true }
   } catch {
-    return { volume: 60, muted: false, background: false }
+    return DEFAULTS
   }
 }
 
 export function saveSoundPrefs(prefs: SoundPrefs) {
-  const next = { volume: Math.min(100, Math.max(0, prefs.volume)), muted: prefs.muted, background: prefs.background }
+  const next: SoundPrefs = { ...prefs, volume: level(prefs.volume, DEFAULTS.volume), music: level(prefs.music, DEFAULTS.music) }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch {
     // Private mode can refuse storage. The in-memory gain still updates.
   }
   applyGain(next)
+  for (const heard of listeners) heard()
+}
+
+// Told when the settings change or the game goes to the background and back.
+const listeners = new Set<() => void>()
+export function onSoundChange(listener: () => void) {
+  listeners.add(listener)
+}
+
+export function audioContext(): AudioContext | null {
+  return ensure()
 }
 
 export function unlockSound() {
@@ -84,7 +98,7 @@ export function inBackground(): boolean {
 }
 
 // Whether a sound may play now, given the settings and where the game is.
-export function soundAllowed(prefs: SoundPrefs, background: boolean): boolean {
+export function soundAllowed(prefs: Omit<SoundPrefs, 'music'>, background: boolean): boolean {
   return !prefs.muted && prefs.volume > 0 && (prefs.background || !background)
 }
 
@@ -137,7 +151,10 @@ function applyGain(prefs: SoundPrefs) {
 }
 
 if (typeof window !== 'undefined') {
-  const follow = () => applyGain(loadSoundPrefs())
+  const follow = () => {
+    applyGain(loadSoundPrefs())
+    for (const heard of listeners) heard()
+  }
   window.addEventListener('blur', follow)
   window.addEventListener('focus', follow)
   document.addEventListener('visibilitychange', follow)

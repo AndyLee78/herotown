@@ -4,6 +4,7 @@ import en from '../locales/en.json'
 import ko from '../locales/ko.json'
 import { resolveParticles } from './josa'
 import { pickLanguage, type Language } from './languages'
+import { addNameTable } from './names'
 
 const lng = pickLanguage(localStorage.getItem('locale'), navigator.languages ?? [navigator.language])
 
@@ -29,7 +30,8 @@ void i18n.use(initReactI18next).use(particles).init({
 // Languages beyond the first two load when they are wanted.
 async function load(language: Language): Promise<void> {
   if (language !== 'ja' || i18n.hasResourceBundle('ja', 'translation')) return
-  const { default: ja } = await import('../locales/ja.json')
+  const [{ default: ja }, { default: names }] = await Promise.all([import('../locales/ja.json'), import('../locales/names.ja.json')])
+  addNameTable('ja', names)
   i18n.addResourceBundle('ja', 'translation', ja)
 }
 

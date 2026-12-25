@@ -2950,7 +2950,8 @@
     "background": "Sound in the background",
     "backgroundHint": "When off, no sound plays while the game is not the active window (another tab or app, or minimised).",
     "title": "Sound",
-    "volume": "Volume",
+    "volume": "Effects",
+    "music": "Music",
     "mute": "Mute",
     "unmute": "Unmute",
     "samples": "Sound samples",
@@ -3332,7 +3333,13 @@
     "achievements": "{{count}} achievements to claim",
     "incident": "1 village incident"
   },
-  "inn": {"next": "Next guests in {{time}} (6 AM)", "bedsShort": "Beds {{taken}}/{{beds}}", "tools": "Guests", "daily": "Today's visitors · new ones at 6 a.m. (in {{time}})", "refreshFree": "Call new visitors (free)", "refreshLeft": "today {{left}}/{{cap}}", "refreshAd": "Ad: call new visitors ({{left}}/{{cap}})", "refreshRule": "Free while the village is small, dearer as it grows; from 8 heroes only an ad, up to {{cap}} times a day. Everyone at the inn now leaves.", "fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
+  "prologue": {"once": "Long ago, a town of heroes stood in this valley.", "faded": "The heroes grew old, with no children to follow them. One by one the lights went out, and only a clearing was left.", "blood": "Every hero grows old, but blood lives on. This time, let us build a town that lasts for generations.", "next": "Next", "skip": "Skip", "go": "Meet your first guests"},
+  "inn": {
+    "simple": "Show less",
+    "detail": "Show all stats",
+    "strong": "Good at",
+    "job": {"tank": "Stands in front and takes the blows.", "dps": "Deals heavy damage.", "healer": "Heals wounded friends.", "support": "Makes friends stronger."},
+    "wanted": {"tank": "You have no one to hold the front yet!", "healer": "You have no one to heal yet!"},"next": "Next guests in {{time}} (6 AM)", "bedsShort": "Beds {{taken}}/{{beds}}", "tools": "Guests", "daily": "Today's visitors · new ones at 6 a.m. (in {{time}})", "refreshFree": "Call new visitors (free)", "refreshLeft": "today {{left}}/{{cap}}", "refreshAd": "Ad: call new visitors ({{left}}/{{cap}})", "refreshRule": "Free while the village is small, dearer as it grows; from 8 heroes only an ad, up to {{cap}} times a day. Everyone at the inn now leaves.", "fullHint": "The house is full. A retiring or dismissed hero can pass their experience on, making room for new talent.", "beds": "Beds at home {{taken}}/{{beds}} · room to hire {{free}} more"},
   "temple": {
     "intro": "Wounds heal in {{treat}}; a hero who died once comes back in {{revive}}.",
     "none": "Nobody needs care.",
