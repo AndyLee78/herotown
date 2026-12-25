@@ -110,6 +110,27 @@ export function canFound(state: GameState, hero: Hero): boolean {
   )
 }
 
+// The house a man may join through this wife (Docs/bloodline.md, 2026-12-25):
+// she is of a standing house, and he has no house of his own name.
+export function joinableHouse(state: GameState, man: Hero, wife: Hero): House | undefined {
+  if (man.gender !== 'male' || wife.gender !== 'female' || man.condition === 'dead') return undefined
+  const house = houseByName(state, wife.family)
+  return house && man.family !== house.name && houseByName(state, man.family ?? man.name) == null ? house : undefined
+}
+
+export function withHouse(man: Hero, house: House): Hero {
+  return { ...man, family: house.name, joined: man.family != null ? { from: man.family } : {} }
+}
+
+// A husband already wed joins his wife's house. Children born or on the way keep their name.
+export function joinHouse(state: GameState, heroId: string): GameState {
+  const man = state.roster.find((hero) => hero.id === heroId)
+  const wife = man?.spouseId ? state.roster.find((hero) => hero.id === man.spouseId) : undefined
+  const house = man && wife ? joinableHouse(state, man, wife) : undefined
+  if (!house) return { ...state, notice: 'missing' }
+  return { ...state, notice: null, roster: state.roster.map((hero) => (hero.id === heroId ? withHouse(hero, house) : hero)) }
+}
+
 export function freePlots(state: GameState): number[] {
   const taken = new Set((state.houses ?? []).map((house) => house.plot))
   return Array.from({ length: plotCount(state) }, (_, index) => index).filter((plot) => !taken.has(plot))
@@ -159,7 +180,7 @@ export function foundHouse(state: GameState, heroId: string, crest: Crest, blood
     gold: state.gold - houseRules.found.gold,
     // The founding couple take up the line at level 1; a wife keeps her own line if she has one.
     roster: state.roster.map((entry) => {
-      if (entry.id === hero.id) return { ...entry, family: name, blood: withMain(entry, bloodline) }
+      if (entry.id === hero.id) return { ...entry, family: name, joined: undefined, blood: withMain(entry, bloodline) }
       if (entry.id === hero.spouseId && !entry.blood?.main) return { ...entry, blood: withMain(entry, bloodline) }
       return entry
     }),

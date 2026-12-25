@@ -5,7 +5,7 @@ import { addPassings, passingOf } from './passing'
 import { classById, classList, dungeons, familyRules, giftRules, maxAge, moraleRules, names, timeRules, traits, personalityRules, legendsRules } from './data'
 import { genesFor, hashString, inheritGenes } from './genes'
 import { bloodRules, forecastBlood, inheritBlood, type Blood, type BloodForecast } from './blood'
-import { crestPotential, hasBed, houseByName, housing, libraryExtra, shrineScale, takeBed } from './houses'
+import { crestPotential, hasBed, houseByName, housing, joinableHouse, libraryExtra, shrineScale, takeBed, withHouse } from './houses'
 import { growthRules, POTENTIAL_MAX } from './growth'
 import { aptitudeFor, aptitudeOf, createHero, distinctNames, isChild, rollGift, roundAptitude, takenNames, withGiftPotentials } from './hero'
 import { cheer, mourn } from './morale'
@@ -557,11 +557,18 @@ export function bloodClassFor(blood: Blood | undefined, mother: Hero, father: He
   return undefined
 }
 
+// Whose line leads the child's blood: the father's, or the mother's when he
+// joined her house (Docs/bloodline.md, 2026-12-25). [leading, other].
+function lineParents(mother: Hero, father: Hero): [Hero, Hero] {
+  return father.joined && father.family != null && father.family === mother.family && mother.blood?.main ? [mother, father] : [father, mother]
+}
+
 export function makeChild(rng: Rng, id: string, mother: Hero, father: Hero, bonus = 0, bloodExtra = 0): Hero {
   const gender: Gender = rng.next() < 0.5 ? 'male' : 'female'
   const genius = rng.next() < familyRules.geniusChance
   let classId = rng.next() < 0.5 ? mother.classId : father.classId
-  const blood = inheritBlood(id, mother, father, isLegend(mother), bloodExtra)
+  const [line, other] = lineParents(mother, father)
+  const blood = inheritBlood(id, other, line, isLegend(other), bloodExtra)
   if (classById(classId).femaleOnly && gender === 'male') {
     classId = father.classId
   }
@@ -655,15 +662,19 @@ export function matchmake(state: GameState, a: string, b: string, now: number): 
 // What a couple's child could be: its blood and its potential range.
 export type ChildForecast = { blood: BloodForecast; potential: [number, number]; bloodClass?: { classId: ClassId; chance: number }; gifts: GiftForecast[] }
 
-export function forecastChild(state: GameState, a: Hero, b: Hero): ChildForecast {
+// `join`: as if he joins her house.
+export function forecastChild(state: GameState, a: Hero, b: Hero, join = false): ChildForecast {
   const mother = a.gender === 'female' ? a : b
-  const father = mother === a ? b : a
+  const man = mother === a ? b : a
+  const into = join ? joinableHouse(state, man, mother) : undefined
+  const father = into ? withHouse(man, into) : man
+  const [line, other] = lineParents(mother, father)
   const home = houseByName(state, father.family ?? father.name)
   const bonus = houseBonus(state, home, father)
   const base = Math.max(mother.potential, father.potential) * familyRules.potentialHigh + Math.min(mother.potential, father.potential) * (1 - familyRules.potentialHigh) + bonus
   const low = clamp(Math.round(base - familyRules.potentialSpread), 0, POTENTIAL_MAX)
   const high = clamp(Math.round(base + familyRules.potentialSpread), 0, POTENTIAL_MAX)
-  const blood = forecastBlood(mother, father, isLegend(mother), libraryExtra(home))
+  const blood = forecastBlood(other, line, isLegend(other), libraryExtra(home))
   // The bloodline class: the main line first (sure at level 2, else only if it rises), then the side line.
   const need = bloodRules.classLevel
   const mainOdds = blood.main ? (blood.main.level >= need ? 1 : blood.main.level + 1 >= need ? blood.raise : 0) : 0
@@ -717,7 +728,8 @@ export function fitPicks(state: GameState, now: number, count = 4): FitPick[] {
   return picks.sort((a, b) => rounds(a) - rounds(b) || a.manId.localeCompare(b.manId) || a.womanId.localeCompare(b.womanId)).slice(0, count)
 }
 
-export function acceptProposal(state: GameState, a: string, b: string, now: number): GameState {
+// `join`: the groom joins the bride's house, if he may.
+export function acceptProposal(state: GameState, a: string, b: string, now: number, join = false): GameState {
   const proposal = findProposal(state.proposals, a, b)
   if (!proposal) {
     return { ...state, notice: 'missing' }
@@ -731,9 +743,20 @@ export function acceptProposal(state: GameState, a: string, b: string, now: numb
   if (!first || !second || !canCourt(first, second, now)) {
     return { ...state, notice: 'missing', proposals: dropProposal(state.proposals, proposal) }
   }
+  const [bride, groom] = first.gender === 'female' ? [first, second] : [second, first]
+  const house = join ? joinableHouse(state, groom, bride) : undefined
+  if (join && !house) {
+    return { ...state, notice: 'missing' }
+  }
+  // A widower who had joined a house takes his old name back for a new marriage.
+  const named = (hero: Hero): Hero => {
+    if (hero.id !== groom.id) return hero
+    const own = hero.joined ? { ...hero, family: hero.joined.from, joined: undefined } : hero
+    return house ? withHouse(own, house) : own
+  }
   const wed = (hero: Hero): Hero =>
     hero.id === first.id || hero.id === second.id
-      ? chronicle(feel({ ...hero, spouseId: hero.id === first.id ? second.id : first.id, widowedAt: undefined }, 'joy', moraleRules.joy.marriage), 'married', now, { spouse: hero.id === first.id ? second.name : first.name })
+      ? chronicle(feel({ ...named(hero), spouseId: hero.id === first.id ? second.id : first.id, widowedAt: undefined }, 'joy', moraleRules.joy.marriage), 'married', now, { spouse: hero.id === first.id ? second.name : first.name })
       : hero
   return {
     ...state,

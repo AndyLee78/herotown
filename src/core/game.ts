@@ -47,7 +47,7 @@ import { BASE_CLASSES, openClasses, canDeploy, distinctNames, generateHero, isCh
 import { nobleBlood } from './blood'
 import { addPassings, heardPassings, passingOf, readPassings, type Passing } from './passing'
 import { acceptProposal, heardBirths, heardExpecting, matchmake, bondParty, declineProposal, deliverBirths, femaleChance, graveFor, nextAge, partyParts, passAway, readBonds, readProposals, recordGraveFriends, tidyFamily, turnSeason, familyHour, wageCount, type FamilyEvents, addAffinity } from './family'
-import { chooseAnnex, homeOf, houseRules, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, dissolveHouse, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
+import { chooseAnnex, homeOf, houseRules, joinHouse, perkOf, settleDistrict, shrineScale, type AnnexId, districtOpen, dissolveHouse, finishEstate, foundHouse, hasBed, readEstateWork, readHouses, startEstate, type Crest, type EstateWork, type House } from './houses'
 import { createRng } from './rng'
 import type { Rng } from './rng'
 import { markBuiltTried, noteFirstTry } from './firstTry'
@@ -592,7 +592,8 @@ export type GameAction =
   | { type: 'retire'; id: string }
   | { type: 'assignRetiree'; id: string; building: BuildingId | null; swap?: boolean }
   | { type: 'sendOff'; id: string }
-  | { type: 'acceptProposal'; a: string; b: string; now?: number }
+  | { type: 'acceptProposal'; a: string; b: string; now?: number; join?: boolean }
+  | { type: 'joinHouse'; heroId: string }
   | { type: 'matchmake'; a: string; b: string; now: number }
   | { type: 'seenAdults' }
   | { type: 'seenFirstHero' }
@@ -1412,7 +1413,10 @@ function apply(state: GameState, action: GameAction): GameState {
     return matchmake(state, action.a, action.b, action.now)
   }
   if (action.type === 'acceptProposal') {
-    return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt)
+    return acceptProposal(state, action.a, action.b, action.now ?? state.lastTickAt, action.join)
+  }
+  if (action.type === 'joinHouse') {
+    return joinHouse(state, action.heroId)
   }
   if (action.type === 'heardBirths') {
     return heardBirths(state)

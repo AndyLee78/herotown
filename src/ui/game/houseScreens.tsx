@@ -32,6 +32,7 @@ import {
   houseMembers,
   houseRules,
   houseStage,
+  joinableHouse,
   housing,
   housingFree,
   nextStageFame,
@@ -42,6 +43,7 @@ import {
   trialsOf,
   type AnnexId,
   type Blood,
+  type ChildForecast,
   type Crest,
   type GameAction,
   type GameState,
@@ -213,6 +215,7 @@ function HouseCard({ save, house, beds, busy, onAction, onSelectHero }: { save: 
           </button>
         </div>
       ) : <Chip tone="good">{t('houses.estateMax')}</Chip>}
+      <SonsInLaw save={save} house={house} onAction={onAction} />
       <Dissolve save={save} house={house} stage={stage} building={building} onAction={onAction} />
     </div>
   )
@@ -392,6 +395,7 @@ function MeetingWindow({ save, meeting, onAction, onAgain, onClose }: { save: Ga
   const [scene, setScene] = useState(true)
   // The bar starts where it was and fills once the result shows.
   const [filled, setFilled] = useState(false)
+  const [join, setJoin] = useState(false)
   const man = save.roster.find((hero) => hero.id === meeting.man)
   const woman = save.roster.find((hero) => hero.id === meeting.woman)
   const proposal = save.proposals.find((entry) => [entry.a, entry.b].includes(meeting.man) && [entry.a, entry.b].includes(meeting.woman))
@@ -431,17 +435,18 @@ function MeetingWindow({ save, meeting, onAction, onAgain, onClose }: { save: Ga
         <div className="column meeting-result" aria-live="polite">
           {pairOf(proposal || wed ? 'meeting-pair still love' : 'meeting-pair still')}
           <strong className="meeting-headline">{t(wed ? 'match.wed' : proposal ? 'match.proposed' : 'match.closer', names)}</strong>
-          {wed ? <p>{t(canFound(save, man) ? 'match.wedHouse' : 'match.wedNext')}</p> : (
+          {wed ? <p>{man.joined ? t('sonInLaw.joined', { man: man.name, name: man.family }) : t(canFound(save, man) ? 'match.wedHouse' : 'match.wedNext')}</p> : (
             <>
               <div className="line"><span>{t('match.affinity', { value: `${Math.round(meeting.affinity)} → ${Math.round(after)}` })}</span><Bar value={filled ? after : meeting.affinity} max={100} tone="good" /></div>
               {stage !== meeting.stage ? <span className="chips"><Chip tone="good">{t(`family.stage.${meeting.stage}`)} → {t(`family.stage.${stage}`)}</Chip></span> : null}
               <p className="muted">{proposal ? t(room ? 'match.askWed' : 'family.needHouse') : t('match.more', { count: Math.max(1, more) })}</p>
             </>
           )}
+          {proposal && !wed ? <JoinCompare save={save} man={man} woman={woman} join={join} onPick={setJoin} /> : null}
           <div className="actions">
             {proposal && !wed ? (
               <button type="button" className="btn gold" disabled={!room} onClick={() => {
-                const next = onAction({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now: gameNow() })
+                const next = onAction({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now: gameNow(), ...(join && joinableHouse(save, man, woman) ? { join } : {}) })
                 if (next && !next.notice) play('victory')
               }}>{t('match.accept')}</button>
             ) : null}
@@ -456,14 +461,88 @@ function MeetingWindow({ save, meeting, onAction, onAgain, onClose }: { save: Ga
   )
 }
 
+// What a couple's child may be, as chips.
+function ChildChips({ forecast }: { forecast: ChildForecast }) {
+  const { t } = useTranslation()
+  const { blood } = forecast
+  return (
+    <span className="chips">
+      <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>
+      {blood.main ? <Chip tone="info">{t('match.main', { line: t(`bloodline.${blood.main.id}.name`), level: blood.main.level, chance: percent(blood.raise) })}</Chip> : <Chip>{t('match.noMain')}</Chip>}
+      {blood.side ? <Chip>{t('match.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level, chance: percent(blood.sideChance) })}</Chip> : null}
+      {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: percent(forecast.bloodClass.chance) })}</Chip> : null}
+      {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
+      {forecast.gifts.map((entry) => <Chip key={entry.gift} tone="warn">{t('match.gift', { name: giftName(t, entry.gift, entry.stage), chance: percent(entry.chance) })}</Chip>)}
+    </span>
+  )
+}
+
+// Two ways to wed a daughter of a house (Docs/bloodline.md, 2026-12-25): he
+// joins her house and the child takes its line, or the child takes his. With
+// `onPick` it is a choice; without, it only compares. One plain forecast when
+// he may not join.
+export function JoinCompare({ save, man, woman, join = false, onPick }: { save: GameState; man: Hero; woman: Hero; join?: boolean; onPick?: (join: boolean) => void }) {
+  const { t } = useTranslation()
+  const house = joinableHouse(save, man, woman)
+  const plain = <ChildChips forecast={forecastChild(save, woman, man)} />
+  if (!house) return onPick ? null : plain
+  const ways = [
+    { join: false, title: t('sonInLaw.plain', { name: man.family ?? man.name }), chips: plain },
+    { join: true, title: t('sonInLaw.join', { name: house.name }), chips: <ChildChips forecast={forecastChild(save, woman, man, true)} /> },
+  ]
+  return (
+    <div className="column">
+      {onPick ? <p className="muted small">{t('sonInLaw.ask')}</p> : null}
+      {ways.map((way) => {
+        const body = <><strong>{way.title}</strong>{way.chips}</>
+        return onPick
+          ? <button key={way.title} type="button" className={way.join === join ? 'join-way selected' : 'join-way'} aria-pressed={way.join === join} onClick={() => onPick(way.join)}>{body}</button>
+          : <div key={way.title} className="join-way">{body}</div>
+      })}
+      {onPick ? null : <p className="muted small">{t('sonInLaw.note')}</p>}
+    </div>
+  )
+}
+
+// Couples wed before, whose husband may still join this house.
+function SonsInLaw({ save, house, onAction }: { save: GameState; house: House; onAction: (action: GameAction) => void }) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState<string | null>(null)
+  const couples = save.roster.flatMap((man) => {
+    const wife = man.spouseId ? save.roster.find((hero) => hero.id === man.spouseId) : undefined
+    return wife && joinableHouse(save, man, wife)?.id === house.id ? [{ man, wife }] : []
+  })
+  if (couples.length === 0) return null
+  return (
+    <div className="column">
+      <strong>{t('sonInLaw.title')}</strong>
+      {couples.map(({ man, wife }) => asking === man.id ? (
+        <div key={man.id} className="banner column">
+          <strong>{t('houses.couple', { name: man.name, wife: wife.name })}</strong>
+          <JoinCompare save={save} man={man} woman={wife} />
+          <p className="small">{t('sonInLaw.born')}</p>
+          <div className="actions">
+            <button type="button" className="btn small" onClick={() => setAsking(null)}>{t('dissolve.cancel')}</button>
+            <button type="button" className="btn small gold" onClick={() => { setAsking(null); onAction({ type: 'joinHouse', heroId: man.id }) }}>{t('sonInLaw.do')}</button>
+          </div>
+        </div>
+      ) : (
+        <div key={man.id} className="line">
+          <span>{t('houses.couple', { name: man.name, wife: wife.name })}</span>
+          {canHaveChild(save, man) ? null : <Chip tone="warn">{t('houses.noChild')}</Chip>}
+          <button type="button" className="btn small" onClick={() => setAsking(man.id)}>{t('sonInLaw.do')}</button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function MatchPreview({ save, man, woman, onMeet }: { save: GameState; man: Hero; woman: Hero; onMeet: () => void }) {
   const { t } = useTranslation()
   const now = gameNow()
   if (!canCourt(man, woman, now)) {
     return <p className="banner warn">{t('match.kin')}</p>
   }
-  const forecast = forecastChild(save, woman, man)
-  const { blood } = forecast
   const affinity = bondOf(save, man.id, woman.id)
   return (
     <div className="column">
@@ -471,14 +550,7 @@ function MatchPreview({ save, man, woman, onMeet }: { save: GameState; man: Hero
       <div className="line"><span className="muted">{man.name}</span><span className="chips"><GiftBadge hero={man} compact /><BloodChips blood={man.blood} /></span></div>
       <div className="line"><span className="muted">{woman.name}</span><span className="chips"><GiftBadge hero={woman} compact /><BloodChips blood={woman.blood} /></span></div>
       <p className="muted">{t('match.child')}</p>
-      <span className="chips">
-        <Chip>{t('match.potential', { low: forecast.potential[0], high: forecast.potential[1] })}</Chip>
-        {blood.main ? <Chip tone="info">{t('match.main', { line: t(`bloodline.${blood.main.id}.name`), level: blood.main.level, chance: percent(blood.raise) })}</Chip> : <Chip>{t('match.noMain')}</Chip>}
-        {blood.side ? <Chip>{t('match.side', { line: t(`bloodline.${blood.side.id}.name`), level: blood.side.level, chance: percent(blood.sideChance) })}</Chip> : null}
-        {forecast.bloodClass && forecast.bloodClass.chance > 0 ? <Chip tone="good">{t('match.bloodClass', { name: t(`class.${forecast.bloodClass.classId}`), chance: percent(forecast.bloodClass.chance) })}</Chip> : null}
-        {blood.combo && blood.comboChance > 0 ? <Chip tone="warn">{t('match.combo', { name: t(`blood.comboName.${blood.combo}`), chance: percent(blood.comboChance) })}</Chip> : null}
-        {forecast.gifts.map((entry) => <Chip key={entry.gift} tone="warn">{t('match.gift', { name: giftName(t, entry.gift, entry.stage), chance: percent(entry.chance) })}</Chip>)}
-      </span>
+      <JoinCompare save={save} man={man} woman={woman} />
       <button type="button" className="btn primary" disabled={save.gold < bloodRules.match.gold} onClick={onMeet}>
         {t('match.go', { gold: bloodRules.match.gold })}
       </button>

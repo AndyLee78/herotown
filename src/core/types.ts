@@ -452,6 +452,8 @@ export type Hero = TitleHistory & {
   grandparents?: string[]
   // Bloodlines: a main line from the father's house, a side line from the mother (Docs/bloodline.md 6.2).
   blood?: import('./blood').Blood
+  // A husband who joined his wife's house (Docs/bloodline.md, 2026-12-25), and the family name he had before.
+  joined?: { from?: string }
   spouseId?: string
   widowedAt?: number
   // A child on the way: decided at conception, born at dueAt.

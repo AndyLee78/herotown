@@ -72,6 +72,7 @@ export type HeroDraft = import('./types').TitleHistory & {
   family?: string
   parents?: [string, string]
   grandparents?: string[]
+  joined?: { from?: string }
   spouseId?: string
   widowedAt?: number
   // 'news': the player has not been told yet (2026-12-12).
@@ -272,6 +273,9 @@ function familyFields(draft: HeroDraft): Partial<Hero> {
   }
   if (Array.isArray(draft.grandparents) && draft.grandparents.length) {
     fields.grandparents = draft.grandparents.filter((id): id is string => typeof id === 'string')
+  }
+  if (draft.joined && typeof draft.joined === 'object') {
+    fields.joined = typeof draft.joined.from === 'string' ? { from: draft.joined.from } : {}
   }
   if (typeof draft.spouseId === 'string') {
     fields.spouseId = draft.spouseId

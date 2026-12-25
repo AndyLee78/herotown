@@ -967,6 +967,7 @@ function FamilyPanel({
           <span className="muted">{t('family.none')}</span>
         )}
       </p>
+      {hero.joined ? <p className="chips"><Chip tone="info">{t('sonInLaw.chip')}</Chip></p> : null}
       {showBlood ? <BloodChips blood={hero.blood} /> : null}
       <HeroHousePerks save={save} hero={hero} />
       {house ? (

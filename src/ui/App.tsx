@@ -10,6 +10,7 @@ import { guildRank,
   guideStatus,
   exportSave,
   housingFree,
+  joinableHouse,
   crestColor,
   canFoundFirst,
   districtOpen,
@@ -60,7 +61,7 @@ import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
 import { itemLabel, Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, HallScreen, House, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
-import { Houses } from './game/houseScreens'
+import { Houses, JoinCompare } from './game/houseScreens'
 import { loadGame, storeGame } from './storage'
 import { useCloudSync } from './cloud'
 import { pickLine } from './chatter'
@@ -504,7 +505,13 @@ export function App() {
       const second = pair.find((hero) => hero.id === action.b)
       if (first?.spouseId === action.b && second) {
         pushToast(t('family.married', { a: first.name, b: second.name }))
+        const joined = action.join ? [first, second].find((hero) => hero.joined) : undefined
+        if (joined) pushToast(t('sonInLaw.joined', { man: joined.name, name: joined.family }))
       }
+    }
+    if (action.type === 'joinHouse' && !next.notice) {
+      const joined = next.roster.find((hero) => hero.id === action.heroId)
+      if (joined) pushToast(t('sonInLaw.joined', { man: joined.name, name: joined.family }))
     }
     return next
   }
@@ -1388,6 +1395,8 @@ function ProposalCards({
   const { t } = useTranslation()
   const people = residents(save)
   const free = housingFree(save)
+  // Proposals whose groom is to join the bride's house (Docs/bloodline.md, 2026-12-25).
+  const [joining, setJoining] = useState<string[]>([])
   const open = (save.proposals ?? []).filter((proposal) => !later.includes(`${proposal.a}|${proposal.b}`))
   if (open.length === 0) {
     return null
@@ -1401,6 +1410,8 @@ function ProposalCards({
           return null
         }
         const key = `${proposal.a}|${proposal.b}`
+        const [bride, groom] = first.gender === 'female' ? [first, second] : [second, first]
+        const join = joining.includes(key) && joinableHouse(save, groom, bride) != null
         return (
           <aside key={key} className="proposal">
             <strong>{t('family.propose')}</strong>
@@ -1416,8 +1427,9 @@ function ProposalCards({
             </div>
             <p>{t('family.proposeText', { a: first.name, b: second.name })}</p>
             {free === 0 ? <p className="muted">{t('family.needHouse')}</p> : null}
+            <JoinCompare save={save} man={groom} woman={bride} join={join} onPick={(on) => setJoining((list) => (on ? [...list, key] : list.filter((entry) => entry !== key)))} />
             <div className="actions">
-              <button type="button" className="btn primary small" disabled={free === 0} onClick={() => onAction({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now: gameNow() })}>
+              <button type="button" className="btn primary small" disabled={free === 0} onClick={() => onAction({ type: 'acceptProposal', a: proposal.a, b: proposal.b, now: gameNow(), ...(join ? { join } : {}) })}>
                 {t('family.accept')}
               </button>
               <button type="button" className="btn small" onClick={() => onLater(key)}>
