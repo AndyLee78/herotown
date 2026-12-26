@@ -23,13 +23,15 @@ import { housing,
   busyHeroIds,
   blessing,
   adsRemaining,
-  ancestorsOf,
   canDeploy,
   deployAge,
   familyRules,
   isChild,
   familyLegends,
   familyOf,
+  generationRows,
+  pairCouples,
+  treeNodes,
   emotionScale,
   freeInterviews,
   guildLevel,
@@ -43,7 +45,6 @@ import { housing,
   potentialBand,
   personalityOf,
   peakStats,
-  residents,
   statRange,
   scoutingRules,
   topBonds,
@@ -59,6 +60,7 @@ import { housing,
   trinketOf,
   type BuildingId,
 } from '../../core'
+import { FamilyPictureButton } from './familyPicture'
 import { GiftBadge, SkillTree } from './identity'
 import { interviewCost } from '../../core/scouting'
 import { AgeChip, LifeStageCard } from './lifeStage'
@@ -72,7 +74,7 @@ import { bestPost, postAbility, postScale, postStats, shownBonus } from '../../c
 import { PostBoard, PostChoice } from './postCompare'
 import { promotionAdvised } from '../../core/advice'
 import { canPromote, growthRules, hireCost } from '../../core/growth'
-import { absentKin, type AbsentKin, type Departed } from '../../core/departed'
+import { absentKin, type AbsentKin } from '../../core/departed'
 import { sendOffNotes } from '../../core/sendOff'
 import { NICKNAME_MAX, type ChronicleEntry } from '../../core/chronicle'
 import { gameNow } from '../clock'
@@ -987,9 +989,12 @@ function FamilyPanel({
       <p className="line">
         <span className="muted">{t('family.house')}</span>
         {house ? (
-          <button type="button" className="btn tiny" onClick={() => onOpenTree(house)}>
-            {house}
-          </button>
+          <>
+            <button type="button" className="btn tiny" onClick={() => onOpenTree(house)}>
+              {house}
+            </button>
+            <FamilyPictureButton save={save} family={house} small />
+          </>
         ) : (
           <span className="muted">{t('family.none')}</span>
         )}
@@ -1060,16 +1065,6 @@ function FamilyLine({ label, people, absent = [], empty, onSelect }: { label: st
   )
 }
 
-type TreeNode = {
-  id: string
-  name: string
-  parents?: [string, string]
-  spouseId?: string
-  hero?: Hero
-  grave?: Grave
-  departed?: Departed
-}
-
 function FamilyTree({ save, house, onSelect, onClose }: { save: GameState; house: string; onSelect: (id: string) => void; onClose: () => void }) {
   const { t } = useTranslation()
   const members = treeNodes(save, house)
@@ -1077,6 +1072,7 @@ function FamilyTree({ save, house, onSelect, onClose }: { save: GameState; house
   return (
     <Window title={t('family.tree', { house })} onClose={onClose} small>
       {rows.length === 0 ? <p className="empty">{t('family.emptyTree')}</p> : null}
+      <div className="actions"><FamilyPictureButton save={save} family={house} /></div>
       {rows.map((row, index) => (
         <div key={row.map((node) => node.id).join('-')} className={index === 0 ? 'tree-row' : 'tree-row next'}>
           {pairCouples(row).map((group) => (
@@ -1103,54 +1099,6 @@ function FamilyTree({ save, house, onSelect, onClose }: { save: GameState; house
   )
 }
 
-function treeNodes(save: GameState, house: string): TreeNode[] {
-  const nodes = new Map<string, TreeNode>()
-  const addHero = (hero: Hero) => {
-    if (!nodes.has(hero.id)) {
-      nodes.set(hero.id, { id: hero.id, name: hero.name, parents: hero.parents, spouseId: hero.spouseId, hero })
-    }
-  }
-  const addGrave = (grave: Grave) => {
-    if (!nodes.has(grave.id)) {
-      nodes.set(grave.id, { id: grave.id, name: grave.name, parents: grave.parents, spouseId: grave.spouseId, grave })
-    }
-  }
-  const addDeparted = (departed: Departed) => {
-    if (!nodes.has(departed.id)) {
-      nodes.set(departed.id, { id: departed.id, name: departed.name, parents: departed.parents, spouseId: departed.spouseId, departed })
-    }
-  }
-  for (const hero of houseMembers(residents(save), house)) {
-    addHero(hero)
-  }
-  for (const hero of [...nodes.values()]) {
-    if (!hero.hero) {
-      continue
-    }
-    for (const ancestor of ancestorsOf(save, hero.hero.id)) {
-      if (ancestor.hero) {
-        addHero(ancestor.hero)
-      } else if (ancestor.grave) {
-        addGrave(ancestor.grave)
-      } else if (ancestor.departed) {
-        addDeparted(ancestor.departed)
-      }
-    }
-  }
-  for (const grave of save.graveyard) {
-    if (grave.spouseId && nodes.has(grave.spouseId)) {
-      addGrave(grave)
-    }
-  }
-  // Whoever left town keeps their place, with or without children (2026-12-23).
-  for (const departed of save.departed ?? []) {
-    if ((departed.family ?? departed.name) === house || (departed.spouseId && nodes.has(departed.spouseId))) {
-      addDeparted(departed)
-    }
-  }
-  return [...nodes.values()]
-}
-
 export function GraveFace({ grave }: { grave: Pick<Grave, 'id' | 'classId' | 'gender' | 'age' | 'genes'> }) {
   const src = useMemo(() => {
     const face = {
@@ -1167,56 +1115,6 @@ export function GraveFace({ grave }: { grave: Pick<Grave, 'id' | 'classId' | 'ge
       <img className="portrait-img" src={src} alt="" width={64} height={64} />
     </span>
   )
-}
-
-function houseMembers(all: Hero[], house: string): Hero[] {
-  const named = all.filter((hero) => hero.family === house || (hero.family == null && hero.name === house))
-  const ids = new Set(named.map((hero) => hero.id))
-  const spouses = all.filter((hero) => hero.spouseId != null && ids.has(hero.spouseId) && !ids.has(hero.id))
-  return [...named, ...spouses]
-}
-
-function generationRows(members: TreeNode[]): TreeNode[][] {
-  const ids = new Set(members.map((hero) => hero.id))
-  const rows: TreeNode[][] = []
-  const seen = new Set<string>()
-  let current = members.filter((hero) => !hero.parents?.some((parent) => ids.has(parent)))
-  while (current.length > 0) {
-    const row = current.filter((hero) => !seen.has(hero.id))
-    if (row.length === 0) {
-      break
-    }
-    for (const hero of row) {
-      seen.add(hero.id)
-    }
-    rows.push(row)
-    const parentIds = new Set(row.map((hero) => hero.id))
-    current = members.filter((hero) => hero.parents?.some((parent) => parentIds.has(parent)))
-  }
-  const left = members.filter((hero) => !seen.has(hero.id))
-  if (left.length > 0) {
-    rows.push(left)
-  }
-  return rows
-}
-
-function pairCouples(row: TreeNode[]): TreeNode[][] {
-  const placed = new Set<string>()
-  const groups: TreeNode[][] = []
-  for (const hero of row) {
-    if (placed.has(hero.id)) {
-      continue
-    }
-    const spouse = hero.spouseId ? row.find((other) => other.id === hero.spouseId) : undefined
-    placed.add(hero.id)
-    if (spouse && !placed.has(spouse.id)) {
-      placed.add(spouse.id)
-      groups.push([hero, spouse])
-    } else {
-      groups.push([hero])
-    }
-  }
-  return groups
 }
 
 // Who gets a retiree's piece of gear: a descendant, or the stash (Docs/tavern.md).

@@ -53,6 +53,7 @@ import type { BloodlineId, Hero } from '../../core/types'
 import type { TFunction } from 'i18next'
 import { gameNow } from '../clock'
 import { play } from '../sound'
+import { FamilyPictureButton } from './familyPicture'
 import { GiftBadge, giftName } from './identity'
 import type { ResourceKind } from './icons'
 import { Bar, Chip, CostList, Portrait, Res, Window, affordable, useNow, waitLabel } from './kit'
@@ -71,12 +72,15 @@ const GLYPHS: Record<string, string> = {
   tower: 'M8 6h2v2h1V6h2v2h1V6h2v4l-1 1v8H9v-8l-1-1z',
 }
 
+export const CREST_SHIELD = 'M3 3h18v8c0 5-4 9-9 10C7 20 3 16 3 11z'
+export const crestGlyph = (crest: Crest) => GLYPHS[crest.pattern] ?? GLYPHS.lion!
+
 export function CrestBadge({ crest, size = 40 }: { crest: Crest; size?: number }) {
   const color = crestColor(crest)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-hidden="true" className="crest-badge">
-      <path d="M3 3h18v8c0 5-4 9-9 10C7 20 3 16 3 11z" fill={color} stroke="rgba(0,0,0,.35)" strokeWidth="1" />
-      <path d={GLYPHS[crest.pattern] ?? GLYPHS.lion} fill="none" stroke="#fff7e0" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={CREST_SHIELD} fill={color} stroke="rgba(0,0,0,.35)" strokeWidth="1" />
+      <path d={crestGlyph(crest)} fill="none" stroke="#fff7e0" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   )
 }
@@ -191,6 +195,7 @@ function HouseCard({ save, house, beds, busy, onAction, onSelectHero }: { save: 
             {house.estate > 0 ? <Chip>{t('houses.beds', { used: beds.used, total: estateBeds(house) })}</Chip> : null}
           </span>
         </span>
+        <FamilyPictureButton save={save} family={house.name} />
       </div>
       <div className="line">
         <span>{t('houses.fame', { fame: fame.total })}</span>

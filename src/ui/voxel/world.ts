@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { BuildingId } from '../../core'
-import { bodyOf, defaultLayout, doorstepOf, estateRect, groundTaken, landRect, layoutRules, lodgeRect, rectOf, splitPorch, standingScenery, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot, type Scenery } from '../../core/layout'
+import { bodyOf, defaultLayout, doorstepOf, estateFootprint, estateRect, groundTaken, landRect, layoutRules, lodgeRect, rectOf, splitPorch, standingScenery, type Cell, type Decor, type Layout, type LodgeKind, type Rect, type Rot, type Scenery } from '../../core/layout'
 import { Builder } from './kit'
 import { mixHex, seeded } from './look'
 
@@ -1240,6 +1240,16 @@ export function buildFamilyDistrict(estates: EstateView[]): THREE.Group {
   const group = b.build()
   group.userData.district = true
   return group
+}
+
+// One estate by itself, for the family picture (2026-12-26).
+export function buildEstateModel(level: number, color: string): THREE.Group {
+  const b = new Builder()
+  const { w, d } = splitPorch({ x: 0, z: 0, ...estateFootprint(0) }, 0).body
+  const lot: Lot = { x: 0, z: 0, w: w - 0.6, d: d - 0.3 }
+  if (level > 0) drawEstate(b, lot, level, color)
+  else drawCamp(b, lot, color)
+  return b.build()
 }
 
 // A founded house with no estate yet: a tent and its banner.

@@ -69,3 +69,42 @@ export function shareSave(contents: string): void {
     await Share.share({ files: [uri] })
   })().catch(() => {})
 }
+
+// Whether a picture can go to other apps from here: always in the Android app,
+// and in browsers that pass files on (phones, mostly).
+export const canShareImage = inApp || (() => {
+  try {
+    return navigator.canShare?.({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] }) ?? false
+  } catch {
+    return false
+  }
+})()
+
+// False only when sharing broke; closing the sheet without a choice is fine.
+export async function shareImage(file: File): Promise<boolean> {
+  try {
+    if (!inApp) {
+      await navigator.share({ files: [file] })
+      return true
+    }
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
+    const data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(file)
+    })
+    const { uri } = await Filesystem.writeFile({ path: file.name, data, directory: Directory.Cache })
+    await Share.share({ files: [uri] })
+    return true
+  } catch (error) {
+    return error instanceof Error && (error.name === 'AbortError' || /cancel/i.test(error.message))
+  }
+}
+
+export function saveImage(url: string, name: string): void {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+}
