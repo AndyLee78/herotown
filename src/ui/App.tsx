@@ -703,6 +703,17 @@ export function App() {
       setGraveId(null)
     }
   }
+  // A retiree opened from the retreat goes back to their row there, not to the hero list (2026-12-27).
+  const fromRetreat = useRef<string | null>(null)
+  const selectHero = (id: string | null) => {
+    const back = id == null && fromRetreat.current === selectedId ? fromRetreat.current : null
+    if (id !== selectedId) fromRetreat.current = null
+    setSelectedId(id)
+    if (!back) return
+    open('retreat')
+    // After the screen has opened, or its own scroll reset wins.
+    window.setTimeout(() => document.getElementById(`retiree-${back}`)?.scrollIntoView({ block: 'center' }), 150)
+  }
   const openGraves = (id: string | null = null) => {
     open('legends')
     setHallView('graves')
@@ -1007,7 +1018,7 @@ export function App() {
           {screen === 'house' ? <House save={save} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'temple' ? <Temple save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}
           {screen === 'roster' ? (
-            <Roster save={save} selectedId={selectedId} onSelect={setSelectedId} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onGraves={() => openGraves()}
+            <Roster save={save} selectedId={selectedId} onSelect={selectHero} onAction={apply} busy={adBusy} onWatch={() => watchAd('temple')} onGraves={() => openGraves()}
               onParty={(presetId) => { apply({ type: 'preset', id: presetId }); setBattleView('dungeons'); openBattleTab('prep'); open('battle') }} />
           ) : null}
           {screen === 'battle' ? <BattleHub save={save} view={battleView} onAction={apply} onDepart={depart} onOpen={open} /> : null}
@@ -1019,7 +1030,7 @@ export function App() {
           {screen === 'guild' ? <Guild save={save} onAction={apply} /> : null}
           {screen === 'market' ? <Market save={save} onAction={apply} /> : null}
           {screen === 'tavern' ? <Tavern save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('tavern')} /> : null}
-          {screen === 'retreat' ? <Retreat save={save} onAction={apply} onSelect={(id) => { setSelectedId(id); open('roster') }} /> : null}
+          {screen === 'retreat' ? <Retreat save={save} onAction={apply} onSelect={(id) => { fromRetreat.current = id; setSelectedId(id); open('roster') }} /> : null}
           {screen === 'spring' ? <Spring save={save} onAction={apply} busy={adBusy} onWatch={() => watchAd('spring')} /> : null}
           {screen === 'legends' ? <HallScreen save={save} view={hallView} onView={(view) => { setHallView(view); setGraveId(null) }} graveId={graveId} onGrave={setGraveId} onHero={(id) => { setSelectedId(id); open('roster') }} onAction={apply} /> : null}
           {screen === 'houses' ? <Houses save={save} onAction={apply} onSelectHero={(id) => { setSelectedId(id); open('roster') }} /> : null}

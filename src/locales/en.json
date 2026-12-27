@@ -3144,6 +3144,8 @@
     "title": "Retired heroes",
     "hint": "Retirees stay in the village without wages. Each can run one building. The higher the stats the job asks for, the bigger the bonus (×{{low}} to ×{{high}}). People age only while you play: adults grow a year older every {{hours}} h of play and can retire from {{min}}.",
     "since": "Retired in year {{year}}",
+    "abilities": "See abilities",
+    "abilitiesOf": "See the abilities of {{name}}",
     "post": "Runs",
     "noPost": "Unassigned",
     "keeper": "Run by {{name}}",

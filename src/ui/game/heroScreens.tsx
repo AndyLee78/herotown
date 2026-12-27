@@ -1152,16 +1152,20 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
         {save.retirees.map((retiree) => {
           const hero = retiree.hero
           return (
-            <div key={hero.id} className="hero-row retiree">
+            <div key={hero.id} id={`retiree-${hero.id}`} className="hero-row retiree">
               <Portrait hero={hero} />
               <span className="hero-row-body">
-                <button type="button" className="btn tiny" onClick={() => onSelect(hero.id)}>{hero.name}</button>
+                <span className="retiree-top">
+                  <strong className="name">{hero.name}</strong>
+                  <button type="button" className="btn tiny" aria-label={t('retire.abilitiesOf', { name: hero.name })} onClick={() => onSelect(hero.id)}>{t('retire.abilities')}</button>
+                </span>
                 <span className="chips">
                   <Chip tone="info">{t(`class.${hero.classId}`)}</Chip>
                   <Chip>{t('hero.age', { age: hero.age })}</Chip>
                   <Chip>{t('ui.level', { level: hero.level })}</Chip>
                   <Chip>{t('retire.since', { year: retiree.retiredYear })}</Chip>
                 </span>
+                <RetireeStats hero={hero} job={retiree.building ?? bestPost(save, hero)} />
                 <PostChoice save={save} hero={hero} building={retiree.building} onAction={onAction} />
                 <PostFit save={save} hero={hero} building={retiree.building} />
                 <SendOff save={save} hero={hero} onAction={onAction} />
@@ -1171,6 +1175,19 @@ export function Retirees({ save, onAction, onSelect }: { save: GameState; onActi
         })}
       </div>}
     </>
+  )
+}
+
+// All six stats at a glance; the ones their job (or the best one for them) asks for stand out (2026-12-27).
+function RetireeStats({ hero, job }: { hero: Hero; job: BuildingId | null }) {
+  const { t } = useTranslation()
+  const asked = job ? postStats(job) : []
+  return (
+    <span className="retiree-stats">
+      {STAT_KEYS.map((key) => (
+        <span key={key} className={asked.includes(key) ? 'key' : undefined}>{t(`stat.${key}`)} <b>{hero.stats[key]}</b></span>
+      ))}
+    </span>
   )
 }
 

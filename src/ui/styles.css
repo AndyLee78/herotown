@@ -4095,6 +4095,12 @@ body:has(.meeting-scene) .proposal { visibility: hidden; }
 .keeper-bar .post-row { background: var(--paper); }
 .keeper-bar .post-row.own { background: #e3eefb; }
 .hero-row.retiree { align-items: flex-start; }
+.retiree-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.retiree-top .name { min-width: 0; overflow-wrap: anywhere; }
+.retiree-top .btn { flex: none; }
+.retiree-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 0.8rem; }
+.retiree-stats > span { padding: 3px 6px; background: var(--paper-2); border-radius: 8px; white-space: nowrap; }
+.retiree-stats > .key { background: #fff0c2; font-weight: 700; }
 
 /* The raid's prizes and its own gear, and what a raid trip came to (2026-12-25). */
 .raid-prizes, .raid-result, .raid-unique { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
