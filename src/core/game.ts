@@ -23,6 +23,7 @@ import { afterTrip, benchAtDeparture, feel } from './personality'
 import { festivalScale, gather, gatherLeft, spendCheer, withCheer, type Cheer, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
 import { retireeBonus } from './retiree'
+import { ageless, carveStaff, handStaff, readStaff, restMayors, staffWin, type Staff } from './staff'
 import { heardMayor, mayorHour, mayorOf, mayorRank, planMayor, readMayor, setMayor, type Mayor, type MayorDuty, type MayorTools } from './mayor'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
@@ -445,6 +446,7 @@ export type GameState = {
   posts?: { coach?: string; talent?: string }
   // Who runs the village while the player is away (Docs/mayor.md).
   mayor?: Mayor
+  staff?: Staff
   // This week's joint expedition and challenges (Docs/squad.md).
   squad?: Squad
   // The inn's day of the current visitors, and paid refreshes that day (Docs/growth.md).
@@ -583,6 +585,7 @@ export type GameAction =
   // idle: open, but nobody has touched it for a while (2026-12-27).
   | { type: 'catchUp'; now: number; live?: boolean; open?: boolean; idle?: boolean }
   | { type: 'setMayor'; heroId: string | null }
+  | { type: 'carveStaff' }
   | { type: 'planMayor'; budget?: number; duty?: MayorDuty; on?: boolean }
   | { type: 'heardMayor' }
   | { type: 'debugGold' }
@@ -1129,7 +1132,11 @@ function apply(state: GameState, action: GameAction): GameState {
     return advance(state, action.now, action.live === true, action.open === true, action.idle === true)
   }
   if (action.type === 'setMayor') {
-    return setMayor(state, action.heroId)
+    const seated = setMayor(state, action.heroId)
+    return seated.notice ? seated : handStaff(state, seated, state.lastTickAt)
+  }
+  if (action.type === 'carveStaff') {
+    return carveStaff(state)
   }
   if (action.type === 'planMayor') {
     return planMayor(state, action)
@@ -1547,6 +1554,7 @@ function advance(state: GameState, now: number, live = false, open = false, idle
     }
     // People grow older only while the game is open (2026-12-12, 2026-12-19).
     if (ageing) next = liveOn(next, piece, until, family, away)
+    next = restMayors(next, until, family)
     // Widow and unbond at the moment someone left, not when the catch-up ends.
     next = tidyFamily({ ...next, lastTickAt: until }, until)
     // Village incidents start once their step of the chain opens (Docs/unlock.md).
@@ -1917,6 +1925,7 @@ function growOlder(state: GameState, childrenOnly = false): GameState {
   // The village's first child grows faster still (2026-12-26).
   const first = firstborn(state)?.id
   const older = (hero: Hero) => (childrenOnly && !isChild(hero) ? hero : hero.id === first ? withAge(hero, firstbornAge(hero.age)) : isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
+  const frozen = ageless(state)
   let roster = state.roster.map(older)
   // A child who reaches deploy age joins the hero lists with a welcome.
   const grownUp = roster.filter((hero, index) => isChild(state.roster[index]!) && !isChild(hero)).map((hero) => hero.id)
@@ -1931,7 +1940,7 @@ function growOlder(state: GameState, childrenOnly = false): GameState {
     comingOfAge: [...(state.comingOfAge ?? []), ...grownUp],
     roster: cheer(roster, proud, moraleRules.joy.comingOfAge),
     visitors: state.visitors.map(older),
-    retirees: state.retirees.map((retiree) => ({ ...retiree, hero: older(retiree.hero) })),
+    retirees: state.retirees.map((retiree) => (frozen.has(retiree.hero.id) ? retiree : { ...retiree, hero: older(retiree.hero) })),
   }
 }
 
@@ -3178,7 +3187,7 @@ function settleExpedition(state: GameState, expedition: Expedition): GameState {
   const met = testsMet(report)
   const stars = earnedStars ? awardStars(quested.mastery, dungeonId, earnedStars) : null
   const next: GameState = {
-    ...quested,
+    ...staffWin(quested, dungeonId, report.victory),
     roster: met.length ? quested.roster.map((hero) => (expedition.heroIds.includes(hero.id) ? addTrials(hero, met) : hero)) : quested.roster,
     ...(stars?.fresh.length ? { mastery: stars.mastery, gold: quested.gold + stars.gold, fame: quested.fame + stars.fame } : {}),
   }
@@ -3804,6 +3813,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     codex: readCodex(record.codex),
     posts: retireeCoach(record),
     mayor: readMayor(record.mayor),
+    staff: readStaff(record.staff),
     tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
     unlocks: readUnlocks(record.unlocks),
     // Saves before 41 had no grid: their town stands where it always stood.

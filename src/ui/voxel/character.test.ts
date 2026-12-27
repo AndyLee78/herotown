@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import type { WeaponType } from '../../core/types'
 import { buildCharacter } from './character'
@@ -30,6 +31,13 @@ describe('gear models', () => {
       const rig = buildCharacter(look, { aura: 'legend', armor })
       expect(rig.group.children.length).toBeGreaterThan(0)
     }
+  })
+
+  it("puts the mayor's staff in hand instead of a weapon", () => {
+    const look = lookFor({ id: 'g-3', classId: 'warrior', gender: 'male', age: 70 })
+    const tall = (rig: { armR: THREE.Object3D }) => new THREE.Box3().setFromObject(rig.armR).max.y
+    const plain = buildCharacter(look, { aura: null, weapon: 'sword' })
+    expect(tall(buildCharacter(look, { aura: null, weapon: 'sword', uniqueWeapon: 'dragonbane', mayorStaff: true }))).toBeGreaterThan(tall(plain))
   })
 
   it('builds unique weapons, armours and a set glow', () => {

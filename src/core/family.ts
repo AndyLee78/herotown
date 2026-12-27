@@ -1,3 +1,4 @@
+import { ageless } from './staff'
 import type { Departed } from './departed'
 import { chronicle } from './chronicle'
 import { lifeStages, stageAt } from './lifeStage'
@@ -947,32 +948,37 @@ export function oldAgeChance(age: number): number {
 export function passAway(state: GameState, events: FamilyEvents, now = state.lastTickAt): GameState {
   const rng = createRng(state.seed + 9_100_019 + state.aging.turns * 7907)
   const away = awayIds(state)
-  const graves: Grave[] = []
+  // The mayor with the staff, and whoever laid it down, are spared (Docs/mayor.md).
+  const spared = ageless(state)
+  const gone = new Set<string>()
   const dies = (hero: Hero) => {
     const chance = oldAgeChance(hero.age)
     // A hero already fallen in battle waits for revival; old age does not take them.
-    if (chance <= 0 || hero.condition === 'dead' || away.has(hero.id) || rng.next() >= chance) {
+    if (chance <= 0 || spared.has(hero.id) || hero.condition === 'dead' || away.has(hero.id) || rng.next() >= chance) {
       return false
     }
-    graves.push(recordGraveFriends(state, graveFor(hero, 'oldAge', state.calendar.year), now))
-    events.deaths.push(hero.name)
     return true
   }
-  const roster = state.roster.filter((hero) => !dies(hero))
-  const retirees = state.retirees.filter((retiree) => !dies(retiree.hero))
-  if (graves.length === 0) {
-    return state
+  for (const hero of [...state.roster, ...state.retirees.map((retiree) => retiree.hero)]) {
+    if (dies(hero)) gone.add(hero.id)
   }
+  return gone.size ? bury(state, gone, events, now) : state
+}
+
+// These people pass away of old age now.
+export function bury(state: GameState, departed: Set<string>, events: FamilyEvents, now: number): GameState {
+  const roster = state.roster.filter((hero) => !departed.has(hero.id))
+  const retirees = state.retirees.filter((retiree) => !departed.has(retiree.hero.id))
   // What they leave behind goes to the stash as heirlooms (Docs/tavern.md).
-  const departed = new Set(graves.map((grave) => grave.id))
   const leaving = [...state.roster, ...state.retirees.map((retiree) => retiree.hero)].filter((hero) => departed.has(hero.id))
+  const graves = leaving.map((hero) => recordGraveFriends(state, graveFor(hero, 'oldAge', state.calendar.year), now))
+  events.deaths.push(...leaving.map((hero) => hero.name))
   const left = leaving.map((hero) => ({ hero, gear: bequeathed(state, hero, hero.gear) }))
   const heirlooms = left.flatMap(({ gear }) => gear)
   const passings = addPassings(state, left.map(({ hero, gear }) => passingOf(state, hero, now, gear)))
   // Leaving the roster also takes them out of saved parties.
-  const gone = new Set(graves.map((grave) => grave.id))
-  const presets = state.presets.map((preset) => ({ ...preset, slots: preset.slots.filter((slot) => !gone.has(slot.id)) }))
-  const auto = { ...state.auto, party: state.auto.party.filter((slot) => !gone.has(slot.id)) }
+  const presets = state.presets.map((preset) => ({ ...preset, slots: preset.slots.filter((slot) => !departed.has(slot.id)) }))
+  const auto = { ...state.auto, party: state.auto.party.filter((slot) => !departed.has(slot.id)) }
   // The family grieves at once (Docs/morale.md).
   return { ...state, roster: mourn(roster, graves, state.bonds), retirees, presets, auto, graveyard: [...state.graveyard, ...graves], stash: [...state.stash, ...heirlooms], passings }
 }

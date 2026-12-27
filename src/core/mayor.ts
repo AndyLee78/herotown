@@ -6,6 +6,7 @@ import { hireCost } from './growth'
 import { guildLevel } from './guild'
 import { homeOf, houseByName, housing } from './houses'
 import { createRng } from './rng'
+import { trustStaff } from './staff'
 import type { ClassId, Hero } from './types'
 
 // The mayor (Docs/mayor.md, 2026-12-27): a retiree who looks after the village
@@ -113,7 +114,7 @@ export function mayorHour(state: GameState, at: number, day: string, tools: Mayo
   const spent = Math.max(0, next.gold - done.state.gold)
   const report = mayor.report ?? { hired: [], wed: [], trained: [], spent: 0 }
   const keep = <T,>(list: T[]) => list.slice(-mayorRules.reportKeep)
-  return {
+  return trustStaff({
     ...done.state,
     notice: state.notice,
     mayor: {
@@ -129,7 +130,7 @@ export function mayorHour(state: GameState, at: number, day: string, tools: Mayo
         spent: report.spent + spent,
       },
     },
-  }
+  })
 }
 
 type Done = { state: GameState; hired?: string; wed?: [string, string]; trained?: string }

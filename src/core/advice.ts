@@ -13,11 +13,12 @@ import { canPromote, growthRules } from './growth'
 import { canDeploy, isChild } from './hero'
 import { lifeStages } from './lifeStage'
 import { mayorOf } from './mayor'
+import { carveStaff } from './staff'
 import { lowMorale } from './morale'
 import { gatherLeft } from './tavern'
 import { firstPair, missingGender } from './family'
 import type { DungeonReport, GearGrade, Hero } from './types'
-import { villageRules } from './data'
+import { mayorRules, villageRules } from './data'
 
 // What to do next (2026-12-02). New players kept sending parties out and
 // never found the smith, potions or training. These read the village and
@@ -163,6 +164,8 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
 
   // Someone could look after the village while the player is away (Docs/mayor.md).
   if (state.buildings.retreat > 0 && state.retirees.length > 0 && !mayorOf(state)) out.push({ id: 'mayor', screen: 'retreat' })
+  if (state.staff?.step === 2) out.push({ id: 'staffBranch', screen: 'battle', params: { dungeon: state.staff.dungeonId ?? mayorRules.staff.firstDungeon, wins: state.staff.wins, need: mayorRules.staff.wins } })
+  if (state.staff?.step === 3 && carveStaff(state).notice == null) out.push({ id: 'staff', screen: 'retreat' })
 
   // The way to a first marriage (2026-12-26): once two are friends, that trips
   // together lead to a proposal; with only men or only women, the inn.

@@ -18,5 +18,13 @@
   "budget": 1000,
   "_hire": "Adults young enough to serve are kept at a full party for every trip the guild can send, plus spare. bedsLeft stay free for babies. perDay is the same for every rank, so a better mayor picks better instead of taking everyone.",
   "hire": { "perDay": 2, "spare": 2, "serveUntil": 50, "maxAge": 39, "primeAge": 30, "agePenalty": 2, "neededBonus": 25, "bedsLeft": 2 },
-  "reportKeep": 30
+  "reportKeep": 30,
+  "_staff": "The mayor's staff: jobs done by mayors, wins by trips at the village's hardest beaten dungeon or higher, then the cost. A mayor of oldAgeFrom or more who lays it down passes away restMs (real time) later.",
+  "staff": {
+    "jobs": 10,
+    "wins": 3,
+    "firstDungeon": "hill_cave",
+    "cost": { "gold": 2000, "wood": 100, "stone": 0, "iron": 0, "herb": 40, "crystal": 30 },
+    "restMs": 259200000
+  }
 }

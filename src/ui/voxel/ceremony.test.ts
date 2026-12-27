@@ -82,6 +82,9 @@ describe('several at once', () => {
   it('groups by kind, retirements first', () => {
     const list = [parting('a', 'farewell'), parting('b', 'retire'), parting('c', 'farewell')]
     const first = nextParty(list)
+    // The last goodbye waits for the celebrations, and comes before those who leave.
+    expect(nextParty([parting('x', 'farewell'), parting('y', 'rest')]).party.map((entry) => entry.hero.id)).toEqual(['y'])
+    expect(nextParty([parting('y', 'rest'), parting('z', 'staff')]).party.map((entry) => entry.hero.id)).toEqual(['z'])
     expect(first.party.map((entry) => entry.hero.id)).toEqual(['b'])
     expect(nextParty(first.rest).party.map((entry) => entry.hero.id)).toEqual(['a', 'c'])
   })

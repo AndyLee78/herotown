@@ -48,6 +48,7 @@ function PassingCard({ entry, onStory }: { entry: PassingNews; onStory: () => vo
         </span>
       </div>
       <ul className="plain passing-facts">
+        {entry.rest ? <li><b>{t('passing.rest')}</b></li> : null}
         {entry.legend ? <li><b>{t('passing.legend')}</b></li> : null}
         {entry.vacant ? <li className="passing-post">{t('passing.post', { building: t(`building.${entry.post}`) })}</li> : null}
         {entry.coach ? <li className="passing-post">{t('passing.coach')}</li> : null}

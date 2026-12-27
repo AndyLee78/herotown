@@ -13,6 +13,8 @@ export type Passing = {
   post?: BuildingId
   coach?: boolean
   mayor?: boolean
+  // An old mayor who laid down the staff, as they were, for the farewell (Docs/mayor.md).
+  rest?: Hero
   legend?: boolean
   // What they left in the stash, by gear id.
   heirlooms?: string[]
@@ -50,7 +52,7 @@ export function readPassings(value: unknown): Passing[] | undefined {
   if (!Array.isArray(value)) return undefined
   const read = (value as Passing[])
     .filter((entry) => entry != null && typeof entry.id === 'string' && Number.isFinite(entry.at))
-    .map((entry) => ({ ...entry, heirlooms: Array.isArray(entry.heirlooms) ? entry.heirlooms.filter((id) => typeof id === 'string') : undefined }))
+    .map((entry) => ({ ...entry, rest: entry.rest?.id === entry.id && Array.isArray(entry.rest.gear) && typeof entry.rest.classId === 'string' ? entry.rest : undefined, heirlooms: Array.isArray(entry.heirlooms) ? entry.heirlooms.filter((id) => typeof id === 'string') : undefined }))
   return read.length ? read.slice(-PASSING_KEEP) : undefined
 }
 

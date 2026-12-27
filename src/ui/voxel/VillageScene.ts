@@ -79,6 +79,8 @@ import { buildEnemy } from './enemies'
 import {
   APPROACH,
   LINE_UP_SECONDS,
+  REST_RISE,
+  REST_SECONDS,
   RETIRE_SECONDS,
   ROAD_OUT,
   ROW_GAP,
@@ -93,9 +95,11 @@ import {
   honourCentre,
   honourSlot,
   lineSpots,
+  lowerStaff,
   onTrack,
   pickCrowd,
   ringSpots,
+  staffPose,
   wavePose,
   type CeremonyKind,
   type Spot,
@@ -140,6 +144,8 @@ export type VillageSceneProps = {
   bathIds?: string[]
   // Retired heroes stroll slowly, round the plaza or along the roads (2026-12-18).
   retirees: Hero[]
+  // The mayor who carries the staff (Docs/mayor.md).
+  staffId?: string | null
   partyIds: string[]
   selectedId: string | null
   buildings: Record<BuildingId, number>
@@ -648,7 +654,7 @@ export class VillageScene {
       ...props.visitors.map((hero) => ({ hero, kind: 'visitor' as const })),
       ...props.retirees.map((hero) => ({ hero, kind: 'retiree' as const })),
       ...(props.leaving ?? []),
-    ])
+    ], props.staffId ?? null)
     this.leavingIds.clear()
     for (const { hero } of props.leaving ?? []) this.leavingIds.add(hero.id)
     this.paces = new Map(living.map((hero) => [hero.id, PACE[hero.condition]]))
@@ -1028,9 +1034,18 @@ export class VillageScene {
     if (!ceremony) return
     ceremony.time += delta
     const { time, centre, view } = ceremony
-    if (time > LINE_UP_SECONDS + ceremony.bursts * 1.7 && ceremony.bursts < 4) {
+    const rest = ceremony.kind === 'rest'
+    if (rest) {
+      // No cheering: only lights going up with them.
+      if (time > REST_RISE + ceremony.bursts * 0.9 && ceremony.bursts < 3) {
+        // Nothing said hides them now.
+        for (const entry of [...this.speeches]) this.dropSpeech(entry)
+        this.burst(centre.x, 0.8 + ceremony.bursts * 0.6, centre.z, 'star')
+        ceremony.bursts += 1
+      }
+    } else if (time > LINE_UP_SECONDS + ceremony.bursts * 1.7 && ceremony.bursts < 4) {
       const side = ceremony.bursts % 2 ? 1.1 : -1.1
-      this.burst(centre.x + side, 1.5, centre.z - side * 0.4, view.kind === 'retire' && ceremony.bursts % 2 === 0 ? 'promote' : 'festival')
+      this.burst(centre.x + side, 1.5, centre.z - side * 0.4, !ceremony.track && ceremony.bursts % 2 === 0 ? 'promote' : 'festival')
       ceremony.bursts += 1
     }
     // Someone in the crowd first, then whoever is leaving or retiring.
@@ -1053,7 +1068,7 @@ export class VillageScene {
     }
     const track = ceremony.track
     if (!track) {
-      if (time > RETIRE_SECONDS) this.finishCeremony(true)
+      if (time > (rest ? REST_SECONDS : RETIRE_SECONDS)) this.finishCeremony(true)
       return
     }
     if (time < LINE_UP_SECONDS) return
@@ -1098,6 +1113,16 @@ export class VillageScene {
       const look = ceremony.track ? this.castSpot(ceremony, front) : ceremony.centre
       walker.root.rotation.y = turnToward(walker.root.rotation.y, Math.atan2(look.x - position.x, look.z - position.z), delta * 6)
       idlePose(rig, time, phase)
+      if (ceremony.kind === 'rest') {
+        // They wave while the old mayor does, then bow their heads.
+        const bowed = Math.max(0, Math.min(1, (ceremony.time - REST_RISE + 1.4) / 1.2))
+        if (bowed > 0) {
+          rig.head.userData.level ??= rig.head.rotation.x
+          rig.head.rotation.x = rig.head.userData.level + 0.5 * bowed
+        }
+        else if (role.style === 2 || phase > 6) wavePose(rig, time, phase)
+        return
+      }
       const leaving = ceremony.track != null && ceremony.waved >= WAVE_SECONDS
       if (role.style === 1) cheerPose(rig, time, phase)
       else if (role.style === 2 || (leaving && phase > 5)) wavePose(rig, time, phase)
@@ -1109,9 +1134,18 @@ export class VillageScene {
       // Wave, a bow of thanks, then wave again.
       walker.root.rotation.y = turnToward(walker.root.rotation.y, Math.PI / 4, delta * 6)
       idlePose(rig, time, phase)
+      if (ceremony.kind === 'staff') {
+        staffPose(rig, time, phase)
+        return
+      }
       const bow = ceremony.time - (LINE_UP_SECONDS + 2.2)
       if (bow > 0 && bow < 1.6) rig.group.rotation.x = Math.sin((bow / 1.6) * Math.PI) * 0.45
-      else if (ceremony.time > 0.8) wavePose(rig, time, phase)
+      else if (ceremony.time > 0.8 && !(ceremony.kind === 'rest' && ceremony.time > REST_RISE - 1)) wavePose(rig, time, phase)
+      if (ceremony.kind === 'rest') {
+        const risen = Math.max(0, Math.min(1, (ceremony.time - REST_RISE) / (REST_SECONDS - REST_RISE - 0.4)))
+        position.y = risen * risen * 2.4
+        walker.root.scale.setScalar(Math.max(0.01, 1 - risen * risen))
+      }
       return
     }
     const ease = Math.min(1, delta * 7)
@@ -1141,8 +1175,11 @@ export class VillageScene {
     }
     for (const walker of this.walkers.values()) {
       if (walker.state !== 'ceremony') continue
-      if (ceremony.cast.has(walker.id) && ceremony.track) {
-        // Out of town: gone until the page forgets them.
+      const { head } = walker.rig
+      lowerStaff(walker.rig)
+      if (head.userData.level != null) head.rotation.x = head.userData.level
+      if (ceremony.cast.has(walker.id) && (ceremony.track || ceremony.kind === 'rest')) {
+        // Out of town, or at rest: gone until the page forgets them.
         walker.state = 'gone'
         walker.root.visible = false
         continue
@@ -2034,13 +2071,13 @@ export class VillageScene {
     }
   }
 
-  private syncWalkers(entries: { hero: Hero; kind: Walker['kind'] }[]) {
+  private syncWalkers(entries: { hero: Hero; kind: Walker['kind'] }[], staffId: string | null) {
     const seen = new Set<string>()
     let changed = false
     for (const { hero, kind } of entries) {
       seen.add(hero.id)
       const look = lookFor(hero)
-      const style = gearStyleOf(hero.gear)
+      const style = { ...gearStyleOf(hero.gear), ...(hero.id === staffId ? { mayorStaff: true } : {}) }
       const key = `${lookKey(look)}|${gearStyleKey(style)}`
       const existing = this.walkers.get(hero.id)
       if (existing && existing.key === key && existing.kind === kind) {

@@ -75,6 +75,8 @@ export type GearStyle = {
   uniqueArmor?: UniqueArmorId
   // Soft set-coloured light when three pieces of one set are worn (5c).
   setGlow?: GearSetId
+  // The mayor's staff, in hand instead of a weapon (Docs/mayor.md).
+  mayorStaff?: boolean
 }
 
 export function gearStyleOf(gear: Pick<Gear, 'grade' | 'slot' | 'type' | 'unique'>[] | undefined | null): GearStyle {
@@ -119,7 +121,7 @@ export function gearStyleOf(gear: Pick<Gear, 'grade' | 'slot' | 'type' | 'unique
 }
 
 export function gearStyleKey(style: GearStyle): string {
-  return `${style.aura ?? ''}|${style.weapon ?? ''}|${style.armor ?? ''}|${style.uniqueWeapon ?? ''}|${style.uniqueArmor ?? ''}|${style.setGlow ?? ''}`
+  return `${style.aura ?? ''}|${style.weapon ?? ''}|${style.armor ?? ''}|${style.uniqueWeapon ?? ''}|${style.uniqueArmor ?? ''}|${style.setGlow ?? ''}${style.mayorStaff ? '|staff' : ''}`
 }
 
 // Appearance is drawn from the hero's genes (src/core/genes.ts). Heroes born

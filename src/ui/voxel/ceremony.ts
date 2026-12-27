@@ -2,10 +2,12 @@ import type { Rig } from './character'
 
 // Where everyone stands when a hero leaves town or retires (Docs/ceremony.md,
 // 2026-12-23). Leavers walk out of the south gate between two lines of
-// townsfolk; retirees are cheered on the square, then go to their lodge.
+// townsfolk; retirees are cheered on the square, then go to their lodge. A new
+// mayor's staff is shown there too, and an old mayor says goodbye there and
+// rises into the light (Docs/mayor.md, 2026-12-27).
 
 export type Spot = { x: number; z: number }
-export type CeremonyKind = 'farewell' | 'retire'
+export type CeremonyKind = 'farewell' | 'retire' | 'staff' | 'rest'
 
 // Farewell: people line up, the leavers walk out of the gate, turn and wave, then go.
 export const LINE_UP_SECONDS = 2.2
@@ -20,6 +22,9 @@ export const ROAD_OUT = 5
 export const ROW_GAP = 0.85
 // Retirement: the length of the cheering on the square.
 export const RETIRE_SECONDS = 7.5
+// The last goodbye: when they begin to rise, and how long it all takes.
+export const REST_RISE = 8.4
+export const REST_SECONDS = 12
 export const MAX_CROWD = 16
 
 // A path to walk along by distance; past either end it goes straight on.
@@ -95,7 +100,8 @@ const turned = (centre: Spot, toward: number, across: number): Spot => ({
 })
 
 // Retirees stand in front of the fountain facing the camera, five to a row.
-export const honourCentre = (park: Spot): Spot => turned(park, 2.45, 0)
+// A step aside: the corner lamp of the park stands straight in front (2026-12-27).
+export const honourCentre = (park: Spot): Spot => turned(park, 2.45, 1.1)
 
 export function honourSlot(index: number, count: number, centre: Spot): Spot {
   const row = Math.floor(index / 5)
@@ -147,4 +153,14 @@ export function cheerPose(rig: Rig, time: number, phase: number) {
 
 export function wavePose(rig: Rig, time: number, phase: number) {
   rig.armR.rotation.set(-2.7, 0, 0.35 + Math.sin(time * 8 + phase) * 0.35)
+}
+
+// The staff held up straight in the right hand, the left one waving.
+export function staffPose(rig: Rig, time: number, phase: number) {
+  rig.armL.rotation.set(-2.7, 0, -0.35 - Math.sin(time * 8 + phase) * 0.35)
+  rig.armR.position.y = (rig.armR.userData.level ??= rig.armR.position.y) + 0.08 + Math.sin(time * 3) * 0.05
+}
+
+export function lowerStaff(rig: Rig) {
+  if (rig.armR.userData.level != null) rig.armR.position.y = rig.armR.userData.level
 }

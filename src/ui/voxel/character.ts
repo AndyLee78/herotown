@@ -32,6 +32,7 @@ export type Weapon =
   | 'bow'
   | 'crossbow'
   | 'staff'
+  | 'mayor'
   | 'tome'
   | 'scepter'
   | 'mace'
@@ -125,7 +126,8 @@ export function outfitFor(classId: ClassId): Outfit {
 export function buildCharacter(look: Look, style: GearAura | GearStyle | null = null): Rig {
   const age = ageLook(look.age)
   const gear = asGearStyle(style)
-  const outfit = dressOutfit(OUTFITS[look.classId], gear)
+  const dressed = dressOutfit(OUTFITS[look.classId], gear)
+  const outfit: Outfit = gear.mayorStaff ? { ...dressed, weapon: 'mayor', uniqueWeapon: undefined, quiver: false } : dressed
   const rig = buildBody({
     outfit,
     skin: look.skin,
@@ -155,6 +157,7 @@ function asGearStyle(style: GearAura | GearStyle | null): GearStyle {
       ...(style.uniqueWeapon ? { uniqueWeapon: style.uniqueWeapon } : {}),
       ...(style.uniqueArmor ? { uniqueArmor: style.uniqueArmor } : {}),
       ...(style.setGlow ? { setGlow: style.setGlow } : {}),
+      ...(style.mayorStaff ? { mayorStaff: true } : {}),
     }
   }
   return { aura: null }
@@ -535,6 +538,18 @@ function drawWeapon(b: Builder, weapon: Weapon, aura: GearAura = null) {
       b.box(0.05, 1.0, 0.05, '#7a5236', 0, 0.28, 0)
         .box(0.18, 0.05, 0.05, '#7a5236', 0, 0.76, 0)
         .box(0.13, 0.13, 0.13, blade ?? '#7fe3ff', 0, 0.86, 0, { glow: true })
+    })
+  } else if (weapon === 'mayor') {
+    // A crooked living branch, taller than its keeper, with a crystal in the crook.
+    b.within(0, -0.27, 0.06, 0, 0, 0, () => {
+      b.box(0.06, 1.12, 0.06, '#8a6238', 0, 0.3, 0)
+        .box(0.09, 0.05, 0.09, '#e2b340', 0, 0.62, 0)
+        .box(0.06, 0.2, 0.06, '#8a6238', -0.09, 0.93, 0, { rz: 0.5 })
+        .box(0.2, 0.06, 0.06, '#8a6238', -0.02, 1.06, 0)
+        .box(0.06, 0.14, 0.06, '#8a6238', 0.1, 1.0, 0)
+        .box(0.12, 0.14, 0.12, '#ffe27a', 0, 0.92, 0, { glow: true })
+        .box(0.12, 0.04, 0.08, '#6fbf4a', -0.15, 1.05, 0, { rz: 0.4 })
+        .box(0.1, 0.04, 0.08, '#6fbf4a', 0.15, 0.9, 0, { rz: -0.4 })
     })
   } else if (weapon === 'tome') {
     b.within(0, -0.27, 0.04, 0.2, 0, 0, () => {

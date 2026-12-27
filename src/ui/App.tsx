@@ -76,6 +76,8 @@ import { CloudConflictWindow } from './game/cloudScreens'
 import { CasualtyAlert } from './game/casualtyAlert'
 import type { HallView } from './game/graveyard'
 import { PassingWindow } from './game/passingWindow'
+import { mayorOf } from '../core/mayor'
+import { staffMade } from '../core/staff'
 import { passingNews } from '../core/passing'
 import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
@@ -457,6 +459,12 @@ export function App() {
     if (action.type === 'build' && next.construction && !current.construction) {
       play('build')
     }
+    // The staff is shown to the village; an old mayor is seen off once the news is read (Docs/mayor.md).
+    const holder = mayorOf(next)
+    if (action.type === 'carveStaff' && holder && staffMade(next) && !staffMade(current)) ceremonies.add({ kind: 'staff', from: 'retiree', hero: localNames(holder) })
+    if (action.type === 'dismissPassings') {
+      for (const { rest } of current.passings ?? []) if (rest) ceremonies.add({ kind: 'rest', from: 'retiree', hero: localNames(rest) })
+    }
     if (action.type === 'sendOff' && next.retirees.length < current.retirees.length) {
       const gone = current.retirees.find((entry) => entry.hero.id === action.id)
       if (gone) ceremonies.add({ kind: 'farewell', from: 'retiree', hero: localNames(gone.hero) })
@@ -798,6 +806,7 @@ export function App() {
         drillIds={save.drills.map((drill) => drill.heroId)}
         bathIds={(save.baths ?? []).map((bath) => bath.heroId)}
         retirees={save.retirees.map((retiree) => retiree.hero)}
+        staffId={staffMade(save) ? mayorOf(save)?.id : null}
         visitors={save.visitors}
         partyIds={(save.presets.find((preset) => preset.id === save.presetId)?.slots ?? []).map((slot) => slot.id)}
         selectedId={selectedId}

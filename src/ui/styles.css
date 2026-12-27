@@ -4157,3 +4157,9 @@ button.join-way { cursor: pointer; }
 .mayor-who .field { flex: 1; min-width: 0; }
 .mayor-who select { min-width: 0; max-width: 100%; }
 .mayor-report { gap: 4px; }
+.mayor-staff { display: grid; gap: 6px; padding: 8px 10px; border: 2px solid var(--wood); border-radius: 10px; background: var(--paper-2); }
+.mayor-staff strong svg, .mayor-staff li svg, .mayor-tale svg { vertical-align: -3px; }
+.mayor-staff ol { margin: 0; padding-left: 1.3em; display: grid; gap: 3px; font-size: 0.92rem; }
+.mayor-staff li.now { font-weight: 700; }
+.mayor-staff li.done { color: #2f7a3a; }
+.mayor-resting { font-weight: 700; color: #6b4a7a; }

@@ -19,8 +19,9 @@ export function addParting(list: Parting[], parting: Parting): Parting[] {
 }
 
 // Retirements first, then everyone who leaves.
+const ORDER: CeremonyKind[] = ['retire', 'staff', 'rest', 'farewell']
 export function nextParty(list: Parting[]): { party: Parting[]; rest: Parting[] } {
-  const kind = list.some((entry) => entry.kind === 'retire') ? 'retire' : 'farewell'
+  const kind = ORDER.find((kind) => list.some((entry) => entry.kind === kind)) ?? 'farewell'
   return { party: list.filter((entry) => entry.kind === kind), rest: list.filter((entry) => entry.kind !== kind) }
 }
 
@@ -62,13 +63,14 @@ export function useCeremonies() {
   const showing = party?.view ?? null
   useEffect(() => {
     if (!showing) return
-    play(showing.kind === 'retire' ? 'complete' : 'depart')
+    play(showing.kind === 'retire' || showing.kind === 'staff' ? 'complete' : 'depart')
+    if (showing.kind === 'rest') return
     const timers = [1700, 4300].map((at) => window.setTimeout(() => play('applause'), at))
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [showing])
 
   const leaving = useMemo(
-    () => [...(party?.members ?? []), ...waiting].filter((entry) => entry.kind === 'farewell').map(({ hero, from }) => ({ hero, kind: from })),
+    () => [...(party?.members ?? []), ...waiting].filter((entry) => entry.kind === 'farewell' || entry.kind === 'rest').map(({ hero, from }) => ({ hero, kind: from })),
     [party, waiting],
   )
   return { add, end, waiting, showing, leaving, fresh, ready }

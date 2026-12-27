@@ -211,6 +211,12 @@ export const adRules = adsFile
 export const expeditionRules = expeditionFile
 export const retirementRules = retirementFile
 export const mayorRules = mayorFile
+
+// The tier of a dungeon on the normal ladder; 0 for special ones.
+export function ladderTier(id: string): number {
+  const dungeon = dungeons.find((entry) => entry.id === id)
+  return dungeon && !dungeon.special ? dungeon.tier : 0
+}
 export const familyRules = familyFile
 export const alchemyRules = alchemyFile as {
   potionsPerTrip: number
