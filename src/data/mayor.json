@@ -1,0 +1,22 @@
+{
+  "_comment": "The mayor (Docs/mayor.md, 2026-12-27): a retiree who keeps the village going while the player is away.",
+  "_away": "No tap, key or scroll for awayAfterMs, or the game closed, counts as away. Adults then grow at most awayAdultTurns older until the player is back; children grow on.",
+  "awayAfterMs": 1800000,
+  "awayAdultTurns": 2,
+  "stats": ["wil", "wis"],
+  "_ranks": "By the average of the two stats: below 27 rank 1, then a rank every 12 points. jobs: things done a day, one an hour at most. events: proposals and conceptions a day while out of sight. misjudge: how far off, in potential, a visitor may be read.",
+  "from": 15,
+  "to": 75,
+  "ranks": [
+    { "jobs": 2, "events": 1, "misjudge": 40 },
+    { "jobs": 3, "events": 1, "misjudge": 28 },
+    { "jobs": 4, "events": 2, "misjudge": 18 },
+    { "jobs": 5, "events": 2, "misjudge": 9 },
+    { "jobs": 6, "events": 3, "misjudge": 0 }
+  ],
+  "budgets": [300, 1000, 3000, 10000],
+  "budget": 1000,
+  "_hire": "Adults young enough to serve are kept at a full party for every trip the guild can send, plus spare. bedsLeft stay free for babies. perDay is the same for every rank, so a better mayor picks better instead of taking everyone.",
+  "hire": { "perDay": 2, "spare": 2, "serveUntil": 50, "maxAge": 39, "primeAge": 30, "agePenalty": 2, "neededBonus": 25, "bedsLeft": 2 },
+  "reportKeep": 30
+}

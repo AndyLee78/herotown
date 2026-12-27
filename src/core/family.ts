@@ -402,10 +402,11 @@ function hourly(chance: number, perSeason: number): number {
 // rolled at once when a season turned, so weddings and babies came a day's
 // worth at a time; now they come along one by one. They are there to be seen:
 // with the game open ('live') every hour rolls the full odds; away, the odds
-// are thin and only 'awayEvents' happen until the player is back.
-export function familyHour(state: GameState, at: number, events: FamilyEvents, live: boolean): GameState {
+// are thin and only 'awayEvents' happen until the player is back (a day, with
+// a mayor: Docs/mayor.md).
+export function familyHour(state: GameState, at: number, events: FamilyEvents, live: boolean, awayEvents = familyRules.awayEvents): GameState {
   const away = state.familyAway ?? 0
-  if (!live && away >= familyRules.awayEvents) {
+  if (!live && away >= awayEvents) {
     return state
   }
   const rng = familyRng(state)

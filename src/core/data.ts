@@ -26,6 +26,7 @@ import expeditionFile from '../data/expedition.json'
 import familyFile from '../data/family.json'
 import fountainFile from '../data/fountain.json'
 import retirementFile from '../data/retirement.json'
+import mayorFile from '../data/mayor.json'
 import monstersFile from '../data/monsters.json'
 import namesFile from '../data/names.json'
 import progressionFile from '../data/progression.json'
@@ -209,6 +210,7 @@ export const lootRules = lootFile
 export const adRules = adsFile
 export const expeditionRules = expeditionFile
 export const retirementRules = retirementFile
+export const mayorRules = mayorFile
 export const familyRules = familyFile
 export const alchemyRules = alchemyFile as {
   potionsPerTrip: number

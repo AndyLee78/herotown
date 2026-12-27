@@ -5,7 +5,7 @@ import { bequeathed } from './heirloom'
 
 // Sending a retiree away for good, to free a room (Docs/retreat.md, 2026-12-21).
 
-export type SendOffNote = 'legend' | 'expecting' | 'spouse' | 'child' | 'post' | 'coach'
+export type SendOffNote = 'legend' | 'expecting' | 'spouse' | 'child' | 'post' | 'coach' | 'mayor'
 
 const kept = (gear: { recipeId: string }) => gear.recipeId !== 'starter'
 
@@ -22,6 +22,7 @@ export function sendOffNotes(state: GameState, id: string): { notes: SendOffNote
   if (people.some((entry) => entry.parents?.includes(id))) notes.push('child')
   if (retiree.building) notes.push('post')
   if (state.posts?.coach === id) notes.push('coach')
+  if (state.mayor?.id === id) notes.push('mayor')
   return { notes, gear: hero.gear.filter(kept).length }
 }
 

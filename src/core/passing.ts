@@ -12,6 +12,7 @@ export type Passing = {
   retired?: boolean
   post?: BuildingId
   coach?: boolean
+  mayor?: boolean
   legend?: boolean
   // What they left in the stash, by gear id.
   heirlooms?: string[]
@@ -29,6 +30,7 @@ export function passingOf(state: GameState, hero: Hero, at: number, left: Gear[]
     ...(retiree ? { retired: true } : {}),
     ...(retiree?.building ? { post: retiree.building } : {}),
     ...(state.posts?.coach === hero.id ? { coach: true } : {}),
+    ...(state.mayor?.id === hero.id ? { mayor: true } : {}),
     ...(isLegend(hero) ? { legend: true } : {}),
     ...(left.length ? { heirlooms: left.map((gear) => gear.id) } : {}),
   }

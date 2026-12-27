@@ -4149,3 +4149,11 @@ button.join-way { cursor: pointer; }
 .family-picture-frame { display: grid; place-items: center; width: min(100%, 52dvh); aspect-ratio: 4 / 5; overflow: hidden; border: 4px solid var(--wood); border-radius: 14px; background: var(--paper-2); text-align: center; }
 .family-picture-frame img { display: block; width: 100%; height: 100%; }
 .family-picture .btn svg { vertical-align: -3px; }
+
+/* The mayor's seat (Docs/mayor.md). */
+.mayor-seat { gap: 8px; }
+.mayor-seat .section-title { display: flex; align-items: center; gap: 6px; margin: 0; }
+.mayor-who { display: flex; align-items: center; gap: 10px; }
+.mayor-who .field { flex: 1; min-width: 0; }
+.mayor-who select { min-width: 0; max-width: 100%; }
+.mayor-report { gap: 4px; }

@@ -160,6 +160,15 @@ export function runDrills(state: GameState, from: number, until: number, busy: (
   return next
 }
 
+// Heroes free to train who have fallen behind the party, the furthest first.
+export function trainable(state: GameState, away: Set<string>, reserved: Set<string>, target = partyLevel(state)): Hero[] {
+  return state.roster
+    .filter((hero) => !reserved.has(hero.id) && !away.has(hero.id) && !isChild(hero) && canDeploy(hero) && hero.condition !== 'injured' && hero.condition !== 'critical')
+    // A hero at the level cap gains nothing; gold went on them while others waited (G7).
+    .filter((hero) => target - hero.level >= automationRules.drillGap && !atLevelCap(hero) && hero.fatigue < lifeRules.fatigue.exhaustedAt)
+    .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id))
+}
+
 function fillDrills(state: GameState, at: number, busy: (state: GameState) => Set<string>, reservedFor: (state: GameState) => Set<string>): GameState {
   let next = state
   const target = partyLevel(state)
@@ -167,11 +176,7 @@ function fillDrills(state: GameState, at: number, busy: (state: GameState) => Se
   const reserved = reservedFor(state)
   while (next.drills.length < next.buildings.training) {
     const away = busy(next)
-    const pick = next.roster
-      .filter((hero) => !reserved.has(hero.id) && !away.has(hero.id) && !isChild(hero) && canDeploy(hero) && hero.condition !== 'injured' && hero.condition !== 'critical')
-      // A hero at the level cap gains nothing; gold went on them while others waited (G7).
-      .filter((hero) => target - hero.level >= automationRules.drillGap && !atLevelCap(hero) && hero.fatigue < lifeRules.fatigue.exhaustedAt && next.gold >= drillGold(hero))
-      .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id))[0]
+    const pick = trainable(next, away, reserved, target).find((hero) => next.gold >= drillGold(hero))
     if (!pick) {
       break
     }

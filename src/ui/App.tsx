@@ -49,6 +49,8 @@ import { BattleHub, BattleViewTabs, type BattleView } from './game/battleScreens
 import { AchievementsScreen, CodexScreen } from './game/codexScreens'
 import { AchievementPop, FirstAchievementCard, useAchievementNews } from './game/achievementNews'
 import { skillNewsShown } from '../core/advice'
+import { mayorRules } from '../core/data'
+import { MayorWindow } from './game/mayor'
 import { achievementProgress } from '../core/codex'
 import { useGameNotifications } from './notifications'
 import { applyWithVaultHistory, openSpecialOn } from './game/specialDungeons'
@@ -342,7 +344,7 @@ export function App() {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true, idle: Date.now() - lastInput.current >= mayorRules.awayAfterMs }) : current))
     }, timeRules.tickMs)
     return () => window.clearInterval(timer)
   }, [])
@@ -362,7 +364,7 @@ export function App() {
     }
     const due = Math.max(Math.min(...dueTimes), save.lastTickAt + 1)
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true, idle: Date.now() - lastInput.current >= mayorRules.awayAfterMs }) : current))
     }, Math.max(250, due - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save])
@@ -374,7 +376,7 @@ export function App() {
       return
     }
     const timer = window.setTimeout(() => {
-      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true }) : current))
+      setSave((current) => (current ? applyWithVaultHistory(current, { type: 'catchUp', now: gameNow(), live: playing(), open: true, idle: Date.now() - lastInput.current >= mayorRules.awayAfterMs }) : current))
     }, Math.max(250, next - gameNow() + 40))
     return () => window.clearTimeout(timer)
   }, [save?.expeditions])
@@ -780,7 +782,10 @@ export function App() {
   const screenBuilding = screen === 'town' ? undefined : (Object.keys(BUILDING_SCREEN) as BuildingId[]).find((id) => BUILDING_SCREEN[id] === screen)
 
   // A farewell or a retirement waits until nothing covers the village (Docs/ceremony.md).
-  const villageClear = screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !grieving && !save.absence && !save.firstHero
+  // The mayor's report waits for the player to come back to the screen (Docs/mayor.md).
+  const mayorNews = save.mayor?.report != null && save.absence == null && !grieving && !welcoming && !opening && confirm == null && !save.firstHero && !idle && !placing.active && promotion == null && screen == null
+    && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !loreDue(save) && !readingLore
+  const villageClear = !mayorNews && screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !grieving && !save.absence && !save.firstHero
     && !loreDue(save) && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !(picking && (save.rewardChoices ?? []).length > 0)
   ceremonies.ready.current = villageClear
 
@@ -1071,6 +1076,13 @@ export function App() {
           onGraves={(id) => { apply({ type: 'dismissPassings' }); openGraves(id) }}
           onRetreat={() => { apply({ type: 'dismissPassings' }); open('retreat') }}
           onClose={() => { play('close'); apply({ type: 'dismissPassings' }) }}
+        />
+      ) : null}
+      {mayorNews ? (
+        <MayorWindow
+          save={save}
+          onSeat={() => { apply({ type: 'heardMayor' }); open('retreat') }}
+          onClose={() => { play('close'); apply({ type: 'heardMayor' }) }}
         />
       ) : null}
       {(save.casualties ?? []).length > 0 && !grieving && save.absence == null && confirm == null && !save.firstHero ? (

@@ -6,6 +6,7 @@ import { isChild, retirementRules, retreatRoom, type GameAction, type GameState 
 import { isOpen, isTried } from '../../core/unlocks'
 import { Chip } from './kit'
 import { Retirees } from './heroScreens'
+import { MayorSeat } from './mayor'
 
 export function Retreat({ save, onAction, onSelect }: { save: GameState; onAction: (action: GameAction) => void; onSelect: (id: string) => void }) {
   const { t } = useTranslation()
@@ -25,6 +26,7 @@ export function Retreat({ save, onAction, onSelect }: { save: GameState; onActio
       </div>
       {room.total > 0 && room.used >= room.total ? <p className="muted small">{t('retreat.sendOff.full')}</p> : null}
       {room.used > room.total ? <p className="muted small">{t('retreat.over')}</p> : null}
+      {save.retirees.length > 0 ? <MayorSeat save={save} onAction={onAction} /> : null}
       {save.retirees.length > 0 ? <Retirees save={save} onAction={onAction} onSelect={onSelect} /> : <p className="muted">{t('retreat.empty')}</p>}
     </div>
   )

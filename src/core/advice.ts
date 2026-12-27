@@ -12,6 +12,7 @@ import { canLearn } from './skills'
 import { canPromote, growthRules } from './growth'
 import { canDeploy, isChild } from './hero'
 import { lifeStages } from './lifeStage'
+import { mayorOf } from './mayor'
 import { lowMorale } from './morale'
 import { gatherLeft } from './tavern'
 import { firstPair, missingGender } from './family'
@@ -24,7 +25,7 @@ import { villageRules } from './data'
 // the screen where it is done. Real actions are tried on a copy of the state,
 // so a suggestion is never something the game would refuse.
 
-export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn' | 'houses' | 'achievements'
+export type AdviceScreen = 'temple' | 'roster' | 'town' | 'smith' | 'alchemy' | 'training' | 'guild' | 'battle' | 'tavern' | 'inn' | 'houses' | 'achievements' | 'retreat'
 export type Suggestion = { id: string; screen: AdviceScreen; heroId?: string; params?: Record<string, string | number> }
 
 const GRADE_RANK: Record<GearGrade, number> = { common: 0, fine: 1, rare: 2, epic: 3, legend: 4 }
@@ -159,6 +160,9 @@ export function allSuggestions(state: GameState, now: number): Suggestion[] {
     else if (room.total < 1 && buildingStepOpen(state, 'retreat')) out.push({ id: 'retireBuild', screen: 'town', params })
     else if (room.total > 0) out.push({ id: 'retireFull', screen: 'town', params: { ...params, total: room.total } })
   }
+
+  // Someone could look after the village while the player is away (Docs/mayor.md).
+  if (state.buildings.retreat > 0 && state.retirees.length > 0 && !mayorOf(state)) out.push({ id: 'mayor', screen: 'retreat' })
 
   // The way to a first marriage (2026-12-26): once two are friends, that trips
   // together lead to a proposal; with only men or only women, the inn.

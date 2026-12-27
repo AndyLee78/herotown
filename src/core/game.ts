@@ -23,6 +23,7 @@ import { afterTrip, benchAtDeparture, feel } from './personality'
 import { festivalScale, gather, gatherLeft, spendCheer, withCheer, type Cheer, type TavernState } from './tavern'
 import { bequeath, bequeathed, comfortHeir, heirloomMods } from './heirloom'
 import { retireeBonus } from './retiree'
+import { heardMayor, mayorHour, mayorOf, mayorRank, planMayor, readMayor, setMayor, type Mayor, type MayorDuty, type MayorTools } from './mayor'
 import { blessing, enshrine, fitShrine, shrineMorale, unshrine, type Shrine } from './legends'
 import { abyssFloors, freshVault, settleSpecial, specialBlock, spendTrial, type Abyss, type Trials, type Vault, type VaultKey } from './trials'
 import { currentRaid, raidOutcome, raidVariant, rewardBonus, settleRaid, type Raid } from './raid'
@@ -37,7 +38,7 @@ import { letheDrop, resetSkills, readDrills, runDrills, startDrill, startLesson,
 import { buyIntel, finishScout, isNest, nestSeason, readScout, seasonKey, startScout, type ScoutJob } from './nest'
 import { enchantTime, finishEnchant, readMagicJob, splitTrinketOrder, startEnchant, trinketOrder, validTrinketOrder, type MagicJob } from './magic'
 import { POTION_IDS, brewTime, finishBrew, readAlchemyJob, readSupplies, returnSupplies, startBrew, takeSupplies, tripRoom, type AlchemyJob } from './alchemy'
-import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById, familyRules } from './data'
+import { adRules, giftRules, automationRules, potionById, trinketById, moraleRules, magicRules, nestRules, classById, classList, combatRules, dungeonById, dungeons, expeditionRules, lifeRules, progression, retirementRules, smithRules, timeRules, villageRules, specialDungeons, endgameRules, lootRules, monsterById, familyRules, mayorRules } from './data'
 import { passOn } from './mentor'
 import { claimReward, offerReward, readRewardChoices, type RewardChoice } from './rewards'
 import { canWield, forgeGear, gearMods, normalizeGear, orderId, ownIds, recipeById, rerollOption, salvageYield, splitOrder } from './gear'
@@ -432,7 +433,8 @@ export type GameState = {
   familyAway?: number
   // Play since the last round of birthdays, and how many rounds there were
   // (people age only while the player is at the game, 2026-12-12).
-  aging: { ms: number; turns: number }
+  // `away`: how many of them adults had since the player was last here.
+  aging: { ms: number; turns: number; away?: number }
   // Children who have just come of age, for the welcome notice (cleared by 'seenAdults').
   comingOfAge: string[]
   // The village's first hero, until the welcome is closed (2026-11-30).
@@ -441,6 +443,8 @@ export type GameState = {
   lore?: LoreBeat[]
   // Village posts held by seasoned heroes (Docs/growth.md).
   posts?: { coach?: string; talent?: string }
+  // Who runs the village while the player is away (Docs/mayor.md).
+  mayor?: Mayor
   // This week's joint expedition and challenges (Docs/squad.md).
   squad?: Squad
   // The inn's day of the current visitors, and paid refreshes that day (Docs/growth.md).
@@ -576,7 +580,11 @@ export type GameAction =
   | { type: 'dismissReturn'; tripId?: string }
   // live: the game is open and in view, so the guild's auto runs wait (2026-12-08).
   // open: the game is running, seen or not (2026-12-19).
-  | { type: 'catchUp'; now: number; live?: boolean; open?: boolean }
+  // idle: open, but nobody has touched it for a while (2026-12-27).
+  | { type: 'catchUp'; now: number; live?: boolean; open?: boolean; idle?: boolean }
+  | { type: 'setMayor'; heroId: string | null }
+  | { type: 'planMayor'; budget?: number; duty?: MayorDuty; on?: boolean }
+  | { type: 'heardMayor' }
   | { type: 'debugGold' }
   | { type: 'refreshVisitors' }
   | { type: 'innRefresh' }
@@ -1102,7 +1110,8 @@ function apply(state: GameState, action: GameAction): GameState {
   if (action.type === 'dismissAbsence') {
     // Trips that came home while away are in the absence report already,
     // and so is an invasion fought meanwhile (2026-12-18).
-    return { ...state, absence: null, returns: [], invasion: heardInvasion(state.invasion) }
+    // The mayor's report is part of it too (2026-12-27).
+    return { ...heardMayor(state), absence: null, returns: [], invasion: heardInvasion(state.invasion) }
   }
   if (action.type === 'heardInvasion') {
     return { ...state, invasion: heardInvasion(state.invasion) }
@@ -1117,7 +1126,16 @@ function apply(state: GameState, action: GameAction): GameState {
     return { ...state, casualties: [] }
   }
   if (action.type === 'catchUp') {
-    return advance(state, action.now, action.live === true, action.open === true)
+    return advance(state, action.now, action.live === true, action.open === true, action.idle === true)
+  }
+  if (action.type === 'setMayor') {
+    return setMayor(state, action.heroId)
+  }
+  if (action.type === 'planMayor') {
+    return planMayor(state, action)
+  }
+  if (action.type === 'heardMayor') {
+    return heardMayor(state)
   }
   if (action.type === 'debugGold') {
     return { ...state, notice: null, gold: state.gold + progression.debugGold }
@@ -1433,7 +1451,7 @@ function apply(state: GameState, action: GameAction): GameState {
   return freshState(state.seed, action.now)
 }
 
-function advance(state: GameState, now: number, live = false, open = false): GameState {
+function advance(state: GameState, now: number, live = false, open = false, idle = false): GameState {
   const rawElapsed = Math.max(0, now - state.lastTickAt)
   if (rawElapsed === 0) {
     return state
@@ -1444,6 +1462,9 @@ function advance(state: GameState, now: number, live = false, open = false): Gam
   // People age while the game runs, even when it is out of sight, as
   // long as its ticks keep coming; a long gap is time away (2026-12-19).
   const ageing = autoPaused || (open && rawElapsed <= timeRules.openGapMs)
+  // Nobody at the game: closed, a long gap, or open but untouched (2026-12-27).
+  // Adults then hardly age, and the mayor steps in (Docs/mayor.md).
+  const away = idle || !(live || open) || rawElapsed >= timeRules.reportAfterMs
   const capped = rawElapsed > timeRules.maxOfflineMs
   const elapsed = Math.min(rawElapsed, timeRules.maxOfflineMs)
   const effectiveNow = state.lastTickAt + elapsed
@@ -1459,6 +1480,7 @@ function advance(state: GameState, now: number, live = false, open = false): Gam
   const autoTally: AutoTally = { runs: 0, gold: 0, ...(rawElapsed >= timeRules.reportAfterMs ? { details: { dungeons: [], gear: [], injured: [] } } : {}) }
   // autoPaused is the player at the game: what happens now is seen.
   let next = autoPaused && state.familyAway ? { ...state, familyAway: 0 } : state
+  if (!away && next.aging.away) next = { ...next, aging: { ms: next.aging.ms, turns: next.aging.turns } }
   while (next.lastTickAt < effectiveNow) {
     const turnAt = next.lastTickAt + (timeRules.seasonMs - next.calendar.intoSeasonMs)
     // A finished building also ends a piece, so work before it runs at the
@@ -1519,10 +1541,12 @@ function advance(state: GameState, now: number, live = false, open = false): Gam
     // Proposals and conceptions, one couple at most each hour (2026-12-12).
     const hour = familyRules.eventEveryMs
     for (let at = from - before.intoSeasonMs + (Math.floor(before.intoSeasonMs / hour) + 1) * hour; at <= until; at += hour) {
-      next = familyHour(next, at, family, autoPaused)
+      const mayor = away ? mayorOf(next) : undefined
+      if (mayor) next = mayorHour(next, at, `${before.year}-${before.season}`, MAYOR_TOOLS)
+      next = familyHour(next, at, family, autoPaused, mayor && mayorRank(mayor).events)
     }
     // People grow older only while the game is open (2026-12-12, 2026-12-19).
-    if (ageing) next = liveOn(next, piece, until, family)
+    if (ageing) next = liveOn(next, piece, until, family, away)
     // Widow and unbond at the moment someone left, not when the catch-up ends.
     next = tidyFamily({ ...next, lastTickAt: until }, until)
     // Village incidents start once their step of the chain opens (Docs/unlock.md).
@@ -1549,7 +1573,8 @@ function advance(state: GameState, now: number, live = false, open = false): Gam
     season: next.calendar.season,
     // Income is the net change with wages added back, so it counts every
     // source (auto runs, guild quest) without listing them.
-    goldGained: next.gold - state.gold + wages.paid,
+    // What the mayor spent is told in their own report.
+    goldGained: next.gold - state.gold + wages.paid + (next.mayor?.report?.spent ?? 0) - (state.mayor?.report?.spent ?? 0),
     wagesPaid: wages.paid,
     injuries: [],
     completed,
@@ -1763,7 +1788,8 @@ function applyAdReward(state: GameState, placement: AdPlacement, now: number, he
     return {
       ...state,
       notice: null,
-      gold: state.gold + state.absence.goldGained,
+      // A loss is never doubled (2026-12-27).
+      gold: state.gold + Math.max(0, state.absence.goldGained),
       absence: { ...state.absence, adClaimed: true },
     }
   }
@@ -1870,23 +1896,27 @@ function moveCalendar(state: GameState, elapsed: number, wages: { paid: number }
 // Play that counts toward birthdays: each familyRules.ageEveryMs of it adults
 // grow a year older, pupils get a lesson, and the old may pass away; every
 // childAgeTurns-th time the children grow too (2026-12-12).
-export function liveOn(state: GameState, played: number, now: number, events: FamilyEvents): GameState {
+// With the player away adults stop after awayAdultTurns of them: a night left
+// open used to cost a hero five years or more (2026-12-27).
+export function liveOn(state: GameState, played: number, now: number, events: FamilyEvents, away = false): GameState {
   // Special lessons end before a birthday that falls in the same stretch.
   let next: GameState = runSpecials({ ...state, aging: { ...state.aging, ms: state.aging.ms + played } }, played)
   while (next.aging.ms >= familyRules.ageEveryMs) {
-    next = { ...next, aging: { ms: next.aging.ms - familyRules.ageEveryMs, turns: next.aging.turns + 1 } }
-    next = teachSeason(growOlder(next))
-    next = passAway(next, events, now)
+    const alone = next.aging.away ?? 0
+    const still = away && alone >= mayorRules.awayAdultTurns
+    next = { ...next, aging: { ms: next.aging.ms - familyRules.ageEveryMs, turns: next.aging.turns + 1, ...(away ? { away: still ? alone : alone + 1 } : {}) } }
+    next = teachSeason(growOlder(next, still))
+    if (!still) next = passAway(next, events, now)
   }
   return next
 }
 
-function growOlder(state: GameState): GameState {
+function growOlder(state: GameState, childrenOnly = false): GameState {
   const children = state.aging.turns % familyRules.childAgeTurns === 0
   // The very young grow every turn, so a baby reaches school age soon (2026-12-18).
   // The village's first child grows faster still (2026-12-26).
   const first = firstborn(state)?.id
-  const older = (hero: Hero) => (hero.id === first ? withAge(hero, firstbornAge(hero.age)) : isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
+  const older = (hero: Hero) => (childrenOnly && !isChild(hero) ? hero : hero.id === first ? withAge(hero, firstbornAge(hero.age)) : isChild(hero) && !children && hero.age >= familyRules.fastGrowUntil ? hero : withAge(hero, nextAge(hero.age)))
   let roster = state.roster.map(older)
   // A child who reaches deploy age joins the hero lists with a welcome.
   const grownUp = roster.filter((hero, index) => isChild(state.roster[index]!) && !isChild(hero)).map((hero) => hero.id)
@@ -3773,6 +3803,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     discoveredTitles: Array.isArray(record.discoveredTitles) ? [...new Set(record.discoveredTitles.filter(validTitle))] : [],
     codex: readCodex(record.codex),
     posts: retireeCoach(record),
+    mayor: readMayor(record.mayor),
     tried: Array.isArray(record.tried) ? [...new Set(record.tried.filter((id): id is string => typeof id === 'string'))] : [],
     unlocks: readUnlocks(record.unlocks),
     // Saves before 41 had no grid: their town stands where it always stood.
@@ -3824,6 +3855,7 @@ function normalize(record: Record<string, unknown>, now: number): GameState {
     aging: {
       ms: Math.min(familyRules.ageEveryMs, Math.max(0, numberOr((record.aging as Partial<GameState['aging']> | undefined)?.ms, 0))),
       turns: Math.max(0, Math.floor(numberOr((record.aging as Partial<GameState['aging']> | undefined)?.turns, 0))),
+      ...(numberOr((record.aging as Partial<GameState['aging']> | undefined)?.away, 0) > 0 ? { away: (record.aging as GameState['aging']).away } : {}),
     },
     comingOfAge: Array.isArray(record.comingOfAge) ? (record.comingOfAge as unknown[]).filter((id): id is string => typeof id === 'string') : [],
     fountain: readFountain(record.fountain, numberOr(record.lastTickAt, now)),
@@ -4231,6 +4263,13 @@ function readAutomation(value: unknown): Automation {
       magic: list(record.queues?.magic).filter(validTrinketOrder),
     },
   }
+}
+
+const MAYOR_TOOLS: MayorTools = {
+  hire: (state, id, at) => apply(state, { type: 'hire', id, now: at }),
+  busy: (state) => busyHeroIds(state),
+  reserved: (state) => drillReserved(state),
+  needed: (state) => neededClasses(state, []),
 }
 
 // Heroes auto training leaves alone: the selected party (for sending by

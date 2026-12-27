@@ -1,3 +1,4 @@
+import { MayorReportCard } from './mayor'
 import { KeeperBar } from './postCompare'
 import { LANGUAGES, type Language } from '../languages'
 import { inApp } from '../nativeApp'
@@ -1964,6 +1965,7 @@ export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameStat
       {(report.proposals ?? 0) > 0 ? <p>{t('absence.proposals', { count: report.proposals })}</p> : null}
       {(report.births ?? []).length > 0 ? <p>{t('absence.births', { names: (report.births ?? []).join(', ') })}</p> : null}
       {(report.deaths ?? []).length > 0 ? <p>{t('absence.deaths', { names: (report.deaths ?? []).join(', ') })}</p> : null}
+      <MayorReportCard save={save} />
       {/* An invasion fought while away (2026-12-18); closing the report marks it read. */}
       {save.invasion?.news && save.invasion.last ? <section className={save.invasion.last.won ? 'card column' : 'card column invasion-warning'}>
         <strong>{t('invasion.newsTitle')}</strong>
@@ -1977,7 +1979,7 @@ export function Absence({ save, busy, onWatch, onClose, onGo }: { save: GameStat
       </section> : null}
       {/* What the haul could go to (Docs/onboarding.md). */}
       {onGo ? <MissedChance save={save} now={gameNow()} onGo={onGo} /> : null}
-      {!hasIncidents && !save.invasion?.news && report.completed.length === 0 && report.visitors.length === 0 && crafted.length === 0 && (report.aged ?? []).length === 0 && (report.proposals ?? 0) === 0 && (report.births ?? []).length === 0 && (report.deaths ?? []).length === 0 && !report.autoRuns && !report.autoDetails?.gear.length && !report.autoDetails?.injured.length ? <p className="muted">{t('absence.quiet')}</p> : null}
+      {!hasIncidents && !save.mayor?.report && !save.invasion?.news && report.completed.length === 0 && report.visitors.length === 0 && crafted.length === 0 && (report.aged ?? []).length === 0 && (report.proposals ?? 0) === 0 && (report.births ?? []).length === 0 && (report.deaths ?? []).length === 0 && !report.autoRuns && !report.autoDetails?.gear.length && !report.autoDetails?.injured.length ? <p className="muted">{t('absence.quiet')}</p> : null}
       <div className="actions">
         {report.adClaimed ? null : (
           <button type="button" className="btn ad" disabled={busy} onClick={onWatch}>

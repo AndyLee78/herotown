@@ -11,7 +11,7 @@ import { Chip, Window, gearNameClass, itemLabel } from './kit'
 export function PassingWindow({ save, onGraves, onRetreat, onClose }: { save: GameState; onGraves: (id?: string) => void; onRetreat: () => void; onClose: () => void }) {
   const { t } = useTranslation()
   const news = passingNews(save)
-  const vacant = news.some((entry) => entry.vacant || entry.coach)
+  const vacant = news.some((entry) => entry.vacant || entry.coach || entry.mayor)
   return (
     <Window title={t('passing.title')} icon={<Flower2 size={22} color="#6b4a7a" aria-hidden="true" />} onClose={onClose} small>
       <div className="column">
@@ -51,6 +51,7 @@ function PassingCard({ entry, onStory }: { entry: PassingNews; onStory: () => vo
         {entry.legend ? <li><b>{t('passing.legend')}</b></li> : null}
         {entry.vacant ? <li className="passing-post">{t('passing.post', { building: t(`building.${entry.post}`) })}</li> : null}
         {entry.coach ? <li className="passing-post">{t('passing.coach')}</li> : null}
+        {entry.mayor ? <li className="passing-post">{t('passing.mayor')}</li> : null}
         {gear.length ? <li>{t('passing.heirlooms')} {gear.map((item, index) => <span key={item.id}>{index ? ', ' : ''}<span className={gearNameClass(item)}>{itemLabel(t, item, grave.classId)}</span></span>)}</li> : null}
         {family.length ? <li>{t('passing.family', { names: names(family) })}</li> : null}
         {friends.length ? <li>{t('passing.friends', { names: names(friends) })}</li> : null}
