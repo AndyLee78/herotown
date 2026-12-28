@@ -1,18 +1,27 @@
 <ko-KR>
-첫 버전입니다.
+정식 출시 버전입니다.
 • 빈터에 마을을 세우고 영웅을 키워 던전에 도전하세요
 • 영웅이 결혼해 아이를 낳고, 가문이 세대를 이어 갑니다
+• 은퇴한 영웅을 촌장으로 앉히면 자리를 비운 동안 마을을 돌봅니다
 • 게임을 닫아도 자동 출정이 최대 12시간까지 이어집니다
+
+테스트에 참여한 분의 마을은 그대로 이어집니다.
 </ko-KR>
 <en-US>
-Our first version.
+Our official launch.
 • Build a town, raise heroes and take on the dungeons
 • Heroes marry, have children and carry the family on
+• Seat a retired hero as mayor to look after the town while you are away
 • Automatic expeditions keep going for up to 12 hours while the game is closed
+
+If you joined the test, your town carries on as it was.
 </en-US>
 <ja-JP>
-最初のバージョンです。
+正式リリースです。
 • 更地に村を築き、英雄を育ててダンジョンに挑みましょう
 • 英雄が結婚して子を授かり、家門が世代を受け継ぎます
+• 引退した英雄を村長にすると、留守のあいだ村の面倒を見てくれます
 • ゲームを閉じていても、自動出発が最大12時間まで続きます
+
+テストに参加した方の村は、そのまま続きます。
 </ja-JP>
