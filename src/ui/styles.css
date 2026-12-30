@@ -4169,3 +4169,80 @@ button.join-way { cursor: pointer; }
 .mayor-staff li.now { font-weight: 700; }
 .mayor-staff li.done { color: #2f7a3a; }
 .mayor-resting { font-weight: 700; color: #6b4a7a; }
+
+/* A phone on its side, with a window open (2026-12-30): the window takes the
+   whole height, the top bar shrinks to the money in the title bar, and the
+   parts stand side by side, so far less has to be scrolled. Kept last, so it
+   wins over the wide-screen rules above. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .backdrop { padding-top: calc(6px + var(--safe-top)); }
+  .game:has(> .backdrop) .dock { top: calc(6px + var(--safe-top)); }
+  .game:has(> .backdrop) .hud { right: calc(52px + env(safe-area-inset-right, 0px)); top: calc(12px + var(--safe-top)); left: auto; max-width: 45vw; }
+  .game:has(> .backdrop) :is(.town-badge, .hud-tools) { display: none; }
+  /* A small window covers the title bar the money would sit in. */
+  body:has(.window.small) .hud { display: none; }
+  .window.small { width: min(760px, 100%); }
+  .window-body { padding: 8px 10px; }
+
+  /* The battle tabs of the foot move up beside the title. */
+  .window:has(> .window-foot) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .window:has(> .window-foot) > .window-head { grid-area: 1 / 1; }
+  .window:has(> .window-foot) > .window-body { grid-area: 2 / 1; }
+  .window-foot { grid-area: 1 / 1; place-self: center start; margin-left: 128px; padding: 0; background: none; border: 0; }
+  .foot-tabs button { flex: none; min-height: 32px; padding: 0 12px; white-space: nowrap; font-size: 0.82rem; border-radius: 10px; }
+  .game:has(.window-foot) .res-more-wrap { display: none; }
+  /* No room for the building timer and warnings there; the windows tell them. */
+  .game:has(> .backdrop) .hud :is(.timer, .alert) { display: none; }
+
+  .window .tabs button { min-height: 30px; padding: 0 12px; font-size: 0.86rem; }
+  .window .card { padding: 8px 10px; }
+  .banner { padding: 6px 10px; }
+
+  /* Lists and details scroll on their own, each as tall as the window. */
+  .window .split > .detail-pane { max-height: calc(100vh - 76px); }
+
+  /* The return report: the party two to a row, one line for name and level. */
+  .growth-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .growth-line { padding: 3px 8px; }
+  .growth-main { flex-flow: row wrap; align-items: baseline; column-gap: 6px; }
+  .growth-xp { flex-basis: 100%; }
+  .growth-xp .muted { font-size: 0.7rem; }
+  .growth-xp .bar.good { display: none; }
+  .growth-line { position: relative; }
+  .growth-line .growth-side { position: absolute; top: 4px; right: 8px; flex-direction: row; }
+  .unit-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .result-banner { padding: 6px 12px; }
+  /* A past battle: the way back beside the result, the replay beside the numbers. */
+  .window-body:has(> .back-link) { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(230px, 1fr); align-content: start; }
+  .window-body:has(> .back-link) > * { grid-column: 1 / -1; min-width: 0; }
+  .window-body > .back-link { grid-column: 1; align-self: center; }
+  .window-body > .back-link + .result-banner { grid-column: 2 / -1; }
+  .window-body:has(> .back-link) > :has(> .battle-view) { grid-column: 1 / 3; grid-row: span 2; }
+  .window-body:has(> .back-link):has(.battle-view) > :is(.section-title, .unit-table) { grid-column: 3; }
+  .window-body:has(> .back-link):has(.battle-view) > .unit-table { grid-template-columns: minmax(0, 1fr); align-self: start; }
+  .unit-line { padding: 4px 8px; gap: 2px; }
+  /* Departing: a low bar that hides less of the list under it. */
+  .depart-bar { bottom: -8px; padding: 8px 0 8px; }
+  .stamp-stage .btn.depart { min-height: 38px; }
+  .card.prep-head .grow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .prep-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+  .preset-list { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .preset { gap: 4px; padding: 6px 8px; }
+  .scout-report > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  /* What to press stays in view. */
+  .window.small > .window-body > .actions:last-child { position: sticky; bottom: -8px; z-index: 2; margin-bottom: -8px; padding: 6px 0 8px; background: var(--paper); }
+
+  /* A dungeon: about it on the left, its rewards and the button on the right. */
+  .board:not(.picking) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); grid-template-rows: auto 1fr; gap: 10px; align-items: start; }
+  .board:not(.picking) .board-list { display: none; }
+  .board:not(.picking) .board-detail { grid-area: 1 / 1 / 3 / 2; }
+  .board:not(.picking) .board-switch { display: inline-flex; grid-area: 1 / 2; min-height: 34px; }
+  .board:not(.picking) .board-side { display: flex; grid-area: 2 / 2; position: sticky; top: 0; max-height: calc(100vh - 182px); }
+  .board .dungeon-preview { height: 84px; min-height: 0; aspect-ratio: auto; }
+  .board .dungeon-preview img { height: 100%; object-fit: cover; }
+  .board-rewards { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .board-go { position: static; padding: 0; background: none; }
+  .board-go .btn.big { min-height: 40px; }
+}
+/* Three battle tabs and the money do not fit in a short title bar. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 780px) { .game:has(.window-foot) .hud { display: none; } }
