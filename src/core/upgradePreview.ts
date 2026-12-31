@@ -34,8 +34,6 @@ function facts(id: BuildingId, level: number): Record<string, number> {
       const rule = guildLevel(level)
       return { parties: expeditionSlots(level), autoParties: rule.autoParties, contracts: rule.contracts, appraisal: pct(rule.appraisal) }
     }
-    case 'smith':
-      return { enhance: pct(at(smithRules.successByLevel, level + 1)) }
     case 'fountain': {
       const rule = at(fountainRules.levels, level)
       return { wishEvery: minutes(rule.intervalMs), wishCap: rule.cap, wishGold: rule.gold, jackpot: pct(rule.jackpotChance), jackpotTimes: rule.jackpotMultiplier }

@@ -259,8 +259,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
       if (hero && !cast({ type: 'unequip', heroId: hero.id, slot, gearId: gear.id })) continue
       if (!cast({ type: 'enhance', gearId: gear.id, now })) continue
       const sample = enhancements.get(gear.id) ?? { recipe: gear.recipeId, initial: gear.enhance, best: gear.enhance, attempts: 0, spent: {}, expected: {}, planned: new Set<number>() }
-      const table = smithRules.successByLevel
-      const base = smithRules.lateEnhance.chance[gear.enhance - smithRules.enhanceMax] ?? table[Math.min(state.buildings.smith, table.length - 1)] ?? 0
+      const base = smithRules.enhanceChance[gear.enhance] ?? 0
       const chance = Math.min(1, base + retireeBonus(state, 'smith'))
       sample.attempts += 1
       for (const key of lateResources) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { endgameRules, smithRules, villageRules } from './data'
-import { freshState, migrate, promotionMaterials, reduce, townLevel, townLevelOf, type GameState } from './game'
+import { enhanceChance, freshState, migrate, promotionMaterials, reduce, townLevel, townLevelOf, type GameState } from './game'
 import { forgeGear, gearMods } from './gear'
 import { gearValue, updateMerchant } from './market'
 
@@ -130,8 +130,14 @@ describe('review c89e043 fixes', () => {
     expect(cancelled.materials).toEqual(busy.materials)
   })
 
-  it('keeps the enhance chance at smith levels 4 and 5', () => {
-    expect(smithRules.successByLevel[5]).toBeGreaterThanOrEqual(smithRules.successByLevel[3]!)
+  it('makes every enhancement harder than the last, from 70% to 10%, at any smith level', () => {
+    const piece = forgeGear(smithRules.recipes.find((recipe) => recipe.id === 'legend.blade')!, 'l')
+    const at = (enhance: number, smith = 1) => enhanceChance(town(0, { buildings: { ...freshState(5, now).buildings, smith } }), { ...piece, enhance })
+    const chances = Array.from({ length: smithRules.lateEnhance.max }, (_, enhance) => at(enhance))
+    expect(chances[0]).toBe(0.7)
+    expect(chances.at(-1)).toBe(0.1)
+    chances.slice(1).forEach((chance, index) => expect(chance).toBeLessThan(chances[index]!))
+    expect(at(0, 5)).toBe(0.7)
   })
 
   it('never sells heroic or legendary gear at the market', () => {

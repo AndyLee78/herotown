@@ -63,7 +63,7 @@ export function EnhanceCard({ save, onAction, onSpecial }: { save: GameState; on
           <li>{t('enhanceGuide.worn')}</li>
           <li>{t('enhanceGuide.fail')}</li>
           <li>{t('enhanceGuide.limit', { max: smithRules.enhanceMax, late: smithRules.lateEnhance.max })}</li>
-          <li>{t('enhanceGuide.chance', { max: smithRules.enhanceMax, next: smithRules.enhanceMax + 1 })}</li>
+          <li>{t('enhanceGuide.chance', { from: Math.round(smithRules.enhanceChance[0]! * 100), to: Math.round(smithRules.enhanceChance.at(-1)! * 100), late: smithRules.lateEnhance.max })}</li>
           <li>{t('enhanceGuide.late', { next: smithRules.enhanceMax + 1 })}</li>
         </ul>
       </details>

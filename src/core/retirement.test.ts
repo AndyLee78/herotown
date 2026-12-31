@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { familyRules, lifeRules, retirementRules, smithRules, timeRules, villageRules } from './data'
+import { familyRules, lifeRules, retirementRules, timeRules, villageRules } from './data'
 import { bestPost, betterKeeper, compareKeepers, comparePosts, postBonus, shownBonus } from './retiree'
 import { freshState, migrate, reduce, retireeBonus, retirementAdvised, retreatRoom, type GameState } from './game'
 import { withAge } from './hero'
@@ -159,7 +159,7 @@ describe('retirement', () => {
 
     expect(villageRules.buildings.some((b) => b.id === 'temple')).toBe(true)
     expect(lifeRules.treatMs * (1 - retirementRules.bonus.temple)).toBeLessThan(lifeRules.treatMs)
-    expect(retireeBonus(post('smith'), 'smith') + (smithRules.successByLevel[1] ?? 0)).toBeGreaterThan(smithRules.successByLevel[1] ?? 0)
+    expect(retireeBonus(post('smith'), 'smith')).toBeGreaterThan(0)
   })
 
   it('starts older saves with no retirees', () => {
