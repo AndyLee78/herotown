@@ -28,8 +28,8 @@ describe('upgrade preview', () => {
     expect(upgradePreview('magic', 2).unlocks.map((entry) => entry.id)).toContain('curseWard')
   })
 
-  it('promises no better enhancing from a higher smith (2026-12-31)', () => {
-    expect(upgradePreview('smith', 1).lines).toEqual([])
+  it('reads the smith table the way enhancing does', () => {
+    expect(upgradePreview('smith', 1).lines).toEqual([{ key: 'enhance', from: 70, to: 85 }])
   })
 
   it('has no lines for buildings that only give fame', () => {

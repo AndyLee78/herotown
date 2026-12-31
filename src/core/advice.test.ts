@@ -91,7 +91,7 @@ describe('suggestions', () => {
     const tried = reduce(at(1), { type: 'enhance', gearId: 'a', heroId: 'w', now })
     expect(tried.notice).toBeNull()
     expect([1, 2]).toContain(tried.roster[0]!.gear.find((item) => item.id === 'a')!.enhance)
-    expect(enhanceChance(at(1), at(1).roster[0]!.gear[0]!)).toBe(smithRules.enhanceChance[1])
+    expect(enhanceChance(at(1), at(1).roster[0]!.gear[0]!)).toBe(smithRules.enhanceChance[1]! + smithRules.smithBonus[2]!)
   })
 
   it('suggests the smith when it can make something better than what a party hero wears', () => {

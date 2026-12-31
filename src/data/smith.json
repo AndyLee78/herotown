@@ -4,8 +4,10 @@
   "enhanceBonus": 0.2,
   "optionPower": 3,
   "optionGuard": 3,
-  "_enhanceChance": "The chance of each level, +1 first, before the smith retiree's bonus (2026-12-31).",
+  "_enhanceChance": "The chance of each level, +1 first, before the bonuses of the smith's level and its retiree (2026-12-31).",
   "enhanceChance": [0.7, 0.63, 0.57, 0.5, 0.43, 0.37, 0.3, 0.23, 0.17, 0.1],
+  "_smithBonus": "What the smith's level (0 first) adds, up to +enhanceMax only.",
+  "smithBonus": [0, 0, 0.15, 0.25, 0.27, 0.29],
   "enhanceCost": {
     "gold": 20,
     "wood": 0,

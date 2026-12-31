@@ -3540,10 +3540,12 @@ export function enhanceLimit(gear: Gear): number {
   return (smithRules.lateEnhance.grades as string[]).includes(gear.grade) ? smithRules.lateEnhance.max : smithRules.enhanceMax
 }
 
-// The chance the next level takes: lower with each step, the same at every
-// smith level (Docs/smith.md, 2026-12-31). A retiree at the smith adds to it.
-export function enhanceChance(state: Pick<GameState, 'retirees'>, gear: Gear): number {
-  return Math.min(1, (smithRules.enhanceChance[gear.enhance] ?? 0) + retireeBonus(state, 'smith'))
+// The chance the next level takes: lower with each step (Docs/smith.md,
+// 2026-12-31). The smith's level adds to it up to +3, its retiree always.
+export function enhanceChance(state: Pick<GameState, 'retirees' | 'buildings'>, gear: Gear): number {
+  const bonus = smithRules.smithBonus
+  const skill = gear.enhance < smithRules.enhanceMax ? bonus[Math.min(state.buildings.smith, bonus.length - 1)] ?? 0 : 0
+  return Math.min(1, (smithRules.enhanceChance[gear.enhance] ?? 0) + skill + retireeBonus(state, 'smith'))
 }
 
 export function enhanceCostFor(gear: Gear): Cost {

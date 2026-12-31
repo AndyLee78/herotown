@@ -130,14 +130,17 @@ describe('review c89e043 fixes', () => {
     expect(cancelled.materials).toEqual(busy.materials)
   })
 
-  it('makes every enhancement harder than the last, from 70% to 10%, at any smith level', () => {
+  it('makes every enhancement harder than the last, from 70% to 10%, before the smith level helps up to +3', () => {
     const piece = forgeGear(smithRules.recipes.find((recipe) => recipe.id === 'legend.blade')!, 'l')
     const at = (enhance: number, smith = 1) => enhanceChance(town(0, { buildings: { ...freshState(5, now).buildings, smith } }), { ...piece, enhance })
     const chances = Array.from({ length: smithRules.lateEnhance.max }, (_, enhance) => at(enhance))
     expect(chances[0]).toBe(0.7)
     expect(chances.at(-1)).toBe(0.1)
-    chances.slice(1).forEach((chance, index) => expect(chance).toBeLessThan(chances[index]!))
-    expect(at(0, 5)).toBe(0.7)
+    for (const smith of [1, 2, 3, 4, 5]) {
+      for (let enhance = 1; enhance < chances.length; enhance += 1) expect(at(enhance, smith)).toBeLessThan(at(enhance - 1, smith))
+    }
+    expect([1, 2, 3, 4, 5].map((smith) => Math.round(at(0, smith) * 100))).toEqual([70, 85, 95, 97, 99])
+    expect(at(3, 5)).toBe(at(3))
   })
 
   it('never sells heroic or legendary gear at the market', () => {
