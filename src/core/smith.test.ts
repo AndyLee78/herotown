@@ -106,50 +106,44 @@ describe('the early smith', () => {
     expect(second.stash.map((item) => item.id)).toEqual(['cleric.weapon', 'cleric.weapon~2'])
   })
 
-  it('enhances worn gear on its hero, even away, and keeps track of it (2026-12-31)', () => {
+  it('enhances at once, worn or stored, and leaves the bench alone (2026-12-31)', () => {
     const blade = forgeGear(recipeById('iron.blade')!, 'b', 1, 'sword')
-    const base = smithy([{ ...hero('a', 'warrior'), gear: [blade] }, { ...hero('c', 'warrior'), gear: [{ ...blade }] }], { stash: [] })
-    // Find a seed whose first roll succeeds, and one whose first roll fails.
-    const run = (seed: number, change = (state: GameState) => state) => {
-      const started = reduce({ ...base, seed }, { type: 'enhance', gearId: 'b', heroId: 'a', now })
-      expect(started.notice).toBeNull()
-      expect(started.roster[0]!.gear).toEqual([blade])
-      expect(started.materials.iron).toBeLessThan(base.materials.iron)
-      const loaded = migrate(JSON.parse(JSON.stringify(change(started))), now)
-      return reduce(loaded, { type: 'catchUp', now: now + 5 * 60_000 + 1000 })
-    }
+    const making = { kind: 'craft' as const, recipeId: 'iron.mail', gear: null, finishAt: now + 1000 }
+    const base = smithy([{ ...hero('a', 'warrior'), gear: [blade] }, { ...hero('c', 'warrior'), gear: [{ ...blade }] }], { stash: [], smith: making })
     const seeds = Array.from({ length: 40 }, (_, index) => index + 1)
+    const run = (seed: number) => reduce({ ...base, seed }, { type: 'enhance', gearId: 'b', heroId: 'a', now })
     const good = seeds.find((seed) => run(seed).roster[0]!.gear[0]!.enhance === 1)!
     const bad = seeds.find((seed) => run(seed).roster[0]!.gear[0]!.enhance === 0)!
-    expect(good).toBeDefined()
-    expect(bad).toBeDefined()
-    const done = run(good)
-    expect(done.smith).toBeNull()
-    expect(done.stash).toEqual([])
-    // Another hero's piece with the same id is left alone.
-    expect(done.roster.find((entry) => entry.id === 'c')!.gear[0]!.enhance).toBe(0)
-    // Taken off meanwhile: it cannot be melted, and it comes out enhanced in storage.
-    const off = run(good, (state) => {
-      const bare = reduce(state, { type: 'unequip', heroId: 'a', slot: 'weapon' })
-      expect(reduce(bare, { type: 'salvage', gearId: 'b' }).notice).toBe('smithBusy')
-      return bare
-    })
-    expect(off.stash.map((item) => item.enhance)).toEqual([1])
-    // Gone meanwhile: the work just ends.
-    const gone = run(good, (state) => ({ ...state, roster: state.roster.map((entry) => ({ ...entry, gear: [] })) }))
-    expect(gone.smith).toBeNull()
-    expect(gone.stash).toEqual([])
-    // Away on a trip is fine; a piece the hero does not wear is not.
-    const away = { ...base, expeditions: [{ id: 't', heroIds: ['a'] }] } as unknown as GameState
-    expect(reduce(away, { type: 'enhance', gearId: 'b', heroId: 'a', now }).smith?.wornBy).toBe('a')
-    expect(reduce(base, { type: 'enhance', gearId: 'x', heroId: 'a', now }).smith).toBeNull()
+    for (const seed of [good, bad]) {
+      const done = run(seed)
+      expect(done.notice).toBeNull()
+      expect(done.smith).toEqual(making)
+      expect(done.materials.iron).toBe(base.materials.iron - smithRules.enhanceCost.iron)
+      expect(done.gold).toBe(base.gold - smithRules.enhanceCost.gold)
+      expect(done.craftNonce).toBe(base.craftNonce + 1)
+      // Another hero's piece with the same id is left alone.
+      expect(done.roster[1]!.gear[0]!.enhance).toBe(0)
+    }
+    const stored = reduce({ ...base, seed: good, stash: [{ ...blade, id: 's' }] }, { type: 'enhance', gearId: 's', now })
+    expect(stored.stash.map((item) => item.enhance)).toEqual([1])
+    // Away on a trip is fine; a piece the hero does not wear, or no iron, is not.
+    const away = { ...base, seed: good, expeditions: [{ id: 't', heroIds: ['a'] }] } as unknown as GameState
+    expect(reduce(away, { type: 'enhance', gearId: 'b', heroId: 'a', now }).roster[0]!.gear[0]!.enhance).toBe(1)
+    expect(reduce(base, { type: 'enhance', gearId: 'x', heroId: 'a', now }).craftNonce).toBe(base.craftNonce)
+    expect(reduce({ ...base, materials: { ...plenty, iron: 0 } }, { type: 'enhance', gearId: 'b', heroId: 'a', now }).notice).toBe('resources')
   })
 
-  it('enhances early gear in minutes and late steps still take half an hour', () => {
+  it('ends an enhancement an older save still had on the bench', () => {
     const blade = forgeGear(recipeById('iron.blade')!, 'b', 1, 'sword')
-    const state = smithy([], { stash: [blade] })
-    const job = reduce(state, { type: 'enhance', gearId: 'b', now })
-    expect(job.smith!.finishAt - now).toBe(5 * 60_000)
-    expect(smithRules.lateEnhance.ms).toBe(30 * 60_000)
+    const load = (state: GameState) => reduce(migrate(JSON.parse(JSON.stringify(state)), now), { type: 'catchUp', now: now + 1000 })
+    const job = { kind: 'enhance' as const, recipeId: blade.recipeId, gear: blade, finishAt: now + 9_000_000 }
+    const stored = load(smithy([], { stash: [], smith: job }))
+    expect(stored.smith).toBeNull()
+    expect(stored.stash.map((item) => item.id)).toEqual(['b'])
+    const worn = load(smithy([{ ...hero('a', 'warrior'), gear: [blade] }], { stash: [], smith: { ...job, wornBy: 'a' } }))
+    expect(worn.smith).toBeNull()
+    expect(worn.stash).toEqual([])
+    expect(worn.roster[0]!.gear).toHaveLength(1)
   })
+
 })

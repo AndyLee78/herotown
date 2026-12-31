@@ -16,8 +16,7 @@
     "gold": 20,
     "wood": 0,
     "stone": 0,
-    "iron": 3,
-    "ms": 300000
+    "iron": 3
   },
   "weaponTypes": [
     {
@@ -473,8 +472,7 @@
     "essencePerStep": 6,
     "abyssPerStep": 4,
     "bonePerStep": 40,
-    "crystalPerStep": 20,
-    "ms": 1800000
+    "crystalPerStep": 20
   },
   "optionValor": 8,
   "salvage": {

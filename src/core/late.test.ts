@@ -113,7 +113,7 @@ describe('late enhancement and options', () => {
     expect(enhanceCostFor(at5).flame).toBeGreaterThan(enhanceCostFor(at3).flame!)
     const state = town(10, { buildings: { ...freshState(5, now).buildings, smith: 5 }, stash: [at3] })
     const started = reduce(state, { type: 'enhance', gearId: 'l', now })
-    expect(started.smith?.kind).toBe('enhance')
+    expect(started.smith).toBeNull()
     expect(started.vault.flame).toBe(rich.flame - enhanceCostFor(at3).flame!)
     expect(migrate(JSON.parse(JSON.stringify({ ...state, stash: [{ ...legend, enhance: 9 }] })), now).stash[0]?.enhance).toBe(9)
   })

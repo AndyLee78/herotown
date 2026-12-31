@@ -1,5 +1,4 @@
 import { Clock, Hammer, Menu, MessageCircle, Moon, PictureInPicture2, X } from 'lucide-react'
-import type { Gear } from '../core/types'
 import { HudResources } from './game/hudResources'
 import { openBattleTab } from './game/battleTab'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -63,7 +62,7 @@ import { Retreat } from './game/retreatScreen'
 import { IncidentScreen } from './game/incidentScreen'
 import { Inn, Roster, Temple } from './game/heroScreens'
 import { UiIcon, TownLogo, type ResourceKind } from './game/icons'
-import { itemLabel, Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
+import { Bar, Portrait, Res, Window, needsWarning, useNow, waitLabel } from './game/kit'
 import { Absence, Alchemy, ComingOfAge, FirstHero, RewardPicker, ConfirmDepart, Festival, Guild, HallScreen, House, Magic, School, Settings, Smith, Town, Training, WishButton } from './game/villageScreens'
 import { Houses, JoinCompare } from './game/houseScreens'
 import { loadGame, storeGame } from './storage'
@@ -83,6 +82,7 @@ import { FestivalCard, festivalSummary } from './game/festivalCard'
 import { ChapterCard } from './game/chapterCard'
 import { QuickDepartCard } from './game/quickDepart'
 import { ReturnReport, pendingReturn } from './game/returnReport'
+import { EnhanceWindow, type EnhanceNews } from './game/enhanceScene'
 import { PromotionWindow, type PromotionNews } from './game/promotion'
 import { KeeperBar } from './game/postCompare'
 import { CeremonyCaption, PartingToast, useCeremonies } from './game/ceremony'
@@ -185,6 +185,8 @@ export function App() {
   const [picking, setPicking] = useState(false)
   // A hero just promoted: the scene and what it gave (2026-12-21).
   const [promotion, setPromotion] = useState<PromotionNews | null>(null)
+  // A piece just enhanced: the hammer scene and how it went (2026-12-31).
+  const [forging, setForging] = useState<EnhanceNews | null>(null)
   // The picker closes itself when the last reward is taken; so does the flag.
   const rewardsLeft = (save?.rewardChoices ?? []).length
   useEffect(() => {
@@ -408,27 +410,6 @@ export function App() {
     window.setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), 3500)
   }
 
-  // How an enhancement ended: it used to finish without a word (2026-12-21).
-  const enhancing = useRef<{ piece: Gear; wornBy?: string } | null>(null)
-  const enhanceJob = save?.smith?.kind === 'enhance' ? save.smith : null
-  useEffect(() => {
-    const was = enhancing.current
-    enhancing.current = enhanceJob?.gear ? { piece: enhanceJob.gear, wornBy: enhanceJob.wornBy } : null
-    if (!was || enhanceJob) return
-    const now = saveRef.current
-    // Worn gear stays on its hero, so there is nothing to put back on (2026-12-31).
-    const wearer = was.wornBy ? now?.roster.find((hero) => hero.id === was.wornBy) : undefined
-    const worn = wearer?.gear.find((item) => item.id === was.piece.id)
-    const piece = worn ?? now?.stash.find((item) => item.id === was.piece.id)
-    if (!piece) return
-    const up = piece.enhance > was.piece.enhance
-    const name = itemLabel(t, piece, wearer?.classId ?? 'warrior')
-    pushToast(worn && wearer
-      ? t(up ? 'enhanceGuide.successWorn' : 'enhanceGuide.failedWorn', { hero: wearer.nickname ?? wearer.name, name })
-      : t(up ? 'enhanceGuide.success' : 'enhanceGuide.failed', { name }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enhanceJob?.finishAt])
-
   const warnedInvasion = useRef<number | undefined>(undefined)
   const invasionWarning = save && warned(save, gameNow()) ? save.invasion?.nextAt : undefined
   useEffect(() => {
@@ -480,6 +461,12 @@ export function App() {
       const gone = current.roster.find((hero) => hero.id === action.id)
       // The dead do not walk out.
       if (gone && gone.condition !== 'dead') ceremonies.add({ kind: action.type === 'retire' ? 'retire' : 'farewell', from: 'roster', hero: localNames(gone) })
+    }
+    if (action.type === 'enhance' && next.craftNonce > current.craftNonce) {
+      const find = (state: GameState) => (action.heroId ? state.roster.find((hero) => hero.id === action.heroId)?.gear : state.stash)?.find((item) => item.id === action.gearId)
+      const before = find(current)
+      const after = find(next)
+      if (before && after) setForging({ before, after, heroId: action.heroId, turn: next.craftNonce })
     }
     if (action.type === 'promoteHero') {
       const before = current.roster.find((hero) => hero.id === action.heroId)
@@ -809,9 +796,9 @@ export function App() {
 
   // A farewell or a retirement waits until nothing covers the village (Docs/ceremony.md).
   // The mayor's report waits for the player to come back to the screen (Docs/mayor.md).
-  const mayorNews = save.mayor?.report != null && save.absence == null && !grieving && !welcoming && !opening && confirm == null && !save.firstHero && !idle && !placing.active && promotion == null && screen == null
+  const mayorNews = save.mayor?.report != null && save.absence == null && !grieving && !welcoming && !opening && confirm == null && !save.firstHero && !idle && !placing.active && promotion == null && forging == null && screen == null
     && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !loreDue(save) && !readingLore
-  const villageClear = !mayorNews && screen == null && confirm == null && promotion == null && !placing.active && !idle && !readingLore && !welcoming && !grieving && !save.absence && !save.firstHero
+  const villageClear = !mayorNews && screen == null && confirm == null && promotion == null && forging == null && !placing.active && !idle && !readingLore && !welcoming && !grieving && !save.absence && !save.firstHero
     && !loreDue(save) && (save.casualties ?? []).length === 0 && !pendingReturn(save) && !(picking && (save.rewardChoices ?? []).length > 0)
   ceremonies.ready.current = villageClear
 
@@ -1094,10 +1081,11 @@ export function App() {
           onClose={() => { play('close'); setPicking(false) }}
         />
       ) : null}
+      {forging ? <EnhanceWindow key={forging.turn} news={forging} save={save} onAction={apply} onClose={() => { play('close'); setForging(null) }} /> : null}
       {promotion ? <PromotionWindow news={promotion} onClose={() => { play('close'); setPromotion(null) }} /> : null}
       <CloudConflictWindow cloud={cloud} />
       {save.absence ? <Absence save={save} busy={adBusy} onWatch={() => watchAd('absence')} onClose={() => { play('close'); apply({ type: 'dismissAbsence' }) }} onGo={(next, heroId) => { apply({ type: 'dismissAbsence' }); goTo(next, heroId) }} /> : null}
-      {grieving && !placing.active && promotion == null ? (
+      {grieving && !placing.active && promotion == null && forging == null ? (
         <PassingWindow
           save={save}
           onGraves={(id) => { apply({ type: 'dismissPassings' }); openGraves(id) }}
@@ -1190,7 +1178,7 @@ export function App() {
           </div>
         ) : null}
         {/* Waits for the return report and other questions to be read first. */}
-        {save.absence == null && !grieving && confirm == null && promotion == null && !ceremonies.showing && screen !== 'achievements' ? (
+        {save.absence == null && !grieving && confirm == null && promotion == null && forging == null && !ceremonies.showing && screen !== 'achievements' ? (
           <AchievementPop entries={told} onClose={achievementNews.clear}
             onOpen={() => { achievementNews.clear(); open('achievements') }}
             onClaim={() => { achievementNews.clear(); told.forEach((entry) => apply({ type: 'claimAchievement', id: entry.id })) }} />

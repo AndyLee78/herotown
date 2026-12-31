@@ -67,9 +67,9 @@ function smithUpgrade(state: GameState, now: number): { hero: Hero; recipeId: st
   return best ? { hero: best.hero, recipeId: best.recipeId } : null
 }
 
-// Worn gear that can be enhanced now, with the smith idle.
+// Worn gear that can be enhanced now.
 function enhanceUpgrade(state: GameState) {
-  if (state.buildings.smith < 1 || state.smith || state.automation.queues.smith.length > 0) return null
+  if (state.buildings.smith < 1) return null
   return enhanceNeeds(state).find(({ item }) => {
     const cost = enhanceCostFor(item)
     return state.gold >= cost.gold && state.materials.iron >= cost.iron

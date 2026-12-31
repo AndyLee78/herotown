@@ -18,6 +18,9 @@ export const SOUND_NAMES = [
   'wish',
   'jackpot',
   'applause',
+  'strike',
+  'forgeUp',
+  'forgeFail',
 ] as const
 
 export type SoundName = (typeof SOUND_NAMES)[number]
@@ -240,6 +243,23 @@ function voice(context: AudioContext, output: GainNode, name: SoundName, start: 
         const at = Math.random() * 2.6
         noise(context, output, start + at, 0.035, 0.015 + Math.sin((at / 2.6) * Math.PI) * 0.045)
       }
+      break
+    case 'strike':
+      // A hammer on the anvil: a knock and a ringing overtone.
+      noise(context, output, start, 0.04, 0.14)
+      blip(context, output, start, 210, 0.09, 'square', 0.08, 120)
+      blip(context, output, start, 1870, 0.32, 'triangle', 0.1, 1820)
+      blip(context, output, start, 2790, 0.2, 'sine', 0.06)
+      break
+    case 'forgeUp':
+      blip(context, output, start, 659, 0.1, 'triangle', 0.16)
+      blip(context, output, start + 0.08, 880, 0.1, 'triangle', 0.16)
+      blip(context, output, start + 0.16, 1318, 0.4, 'triangle', 0.18)
+      blip(context, output, start + 0.16, 1976, 0.45, 'sine', 0.08)
+      break
+    case 'forgeFail':
+      noise(context, output, start, 0.45, 0.07)
+      blip(context, output, start, 300, 0.3, 'triangle', 0.13, 150)
       break
     default:
       break

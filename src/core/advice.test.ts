@@ -82,17 +82,16 @@ describe('suggestions', () => {
     }
     expect(enhanceNeeds(at(1)).map((need) => need.item.id)).toEqual(['a'])
     expect(allSuggestions(at(1), now).find((entry) => entry.id === 'enhance')).toMatchObject({ screen: 'smith', heroId: 'w', params: { level: 2 } })
-    // At the cheap limit, short of iron, or with the workbench taken: nothing to say.
+    // At the cheap limit or short of iron: nothing to say.
     expect(ids(at(3))).not.toContain('enhance')
     expect(ids(at(1, { materials: { ...base.materials, iron: 0 } }))).not.toContain('enhance')
     // Nor while the new-content card introduces it.
     expect(ids(at(1, { unlocks: { ...base.unlocks, enhance: { openedAt: now } } }))).not.toContain('enhance')
-    // The way it points at works: off, onto the bench, and stronger or unharmed after.
-    const off = reduce(at(1), { type: 'unequip', heroId: 'w', slot: 'weapon', gearId: 'a' })
-    const started = reduce(off, { type: 'enhance', gearId: 'a', now })
-    expect(started.smith?.kind).toBe('enhance')
-    expect(ids(started)).not.toContain('enhance')
-    expect(enhanceChance(off, off.stash.find((item) => item.id === 'a')!)).toBe(smithRules.successByLevel[2])
+    // The way it points at works: worn, at once, stronger or unharmed after.
+    const tried = reduce(at(1), { type: 'enhance', gearId: 'a', heroId: 'w', now })
+    expect(tried.notice).toBeNull()
+    expect([1, 2]).toContain(tried.roster[0]!.gear.find((item) => item.id === 'a')!.enhance)
+    expect(enhanceChance(at(1), at(1).roster[0]!.gear[0]!)).toBe(smithRules.successByLevel[2])
   })
 
   it('suggests the smith when it can make something better than what a party hero wears', () => {

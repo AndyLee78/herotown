@@ -241,7 +241,7 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
   }
 
   function lateEnhance() {
-    if (state.smith || state.buildings.smith < 1 || state.automation.queues.smith.length) return
+    if (state.buildings.smith < 1) return
     const busy = busyHeroIds(state)
     const items = [...state.stash.map((gear) => ({ gear, hero: undefined as Hero | undefined })),
       ...state.roster.filter((hero) => canDeploy(hero) && !busy.has(hero.id)).flatMap((hero) => hero.gear.map((gear) => ({ gear, hero })))]
@@ -270,6 +270,8 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         if (!sample.planned.has(gear.enhance) && chance > 0) sample.expected[key] = (sample.expected[key] ?? 0) + amount / chance
       }
       sample.planned.add(gear.enhance)
+      // Settled at once since 2026-12-31.
+      sample.best = Math.max(sample.best, state.stash.find(({ id }) => id === gear.id)?.enhance ?? 0)
       enhancements.set(gear.id, sample)
       return
     }
@@ -1051,9 +1053,6 @@ export function simulateVillage(seed: number, days: number, stopAtTown?: number,
         raidTiers.set(`${next.raid.week}:${tier}`, { tier, won: true })
       }
     }
-    const gear = state.smith?.kind === 'enhance' ? state.smith.gear : null
-    const sample = gear ? enhancements.get(gear.id) : undefined
-    if (sample && gear) sample.best = Math.max(sample.best, next.stash.find(({ id }) => id === gear.id)?.enhance ?? 0)
   }
   const layout = {
     arrangeAt: layoutStats.arrangeAt, pairsMoved: layoutStats.pairsMoved, pairs: activePairs(state).map((pair) => pair.effect), spent: layoutStats.spent, landAt: layoutStats.landAt,

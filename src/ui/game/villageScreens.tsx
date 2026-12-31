@@ -1498,7 +1498,7 @@ export function Smith({ save, onAction, onSpecial }: { save: GameState; onAction
       <p className="banner">
         <UiIcon name="smith" size={18} />
         {t('smith.level', { level: save.buildings.smith })} ·{' '}
-        {save.smith ? t(save.smith.kind === 'enhance' ? 'enhanceGuide.working' : 'smith.working', { name: recipeLabel(t, save.smith.recipeId, save.smith.gearType ?? save.smith.gear?.type), time: waitLabel(save.smith.finishAt - now) }) : t('smith.idle')}
+        {save.smith ? t('smith.working', { name: recipeLabel(t, save.smith.recipeId, save.smith.gearType ?? save.smith.gear?.type), time: waitLabel(save.smith.finishAt - now) }) : t('smith.idle')}
       </p>
       <WorkshopQueue save={save} building="smith" onAction={onAction} />
       <FitCard save={save} onAction={onAction} />

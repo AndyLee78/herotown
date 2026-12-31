@@ -195,9 +195,6 @@ export function sellGear(state: GameState, gearId: string): GameState {
   if (!gear || gearValue(gear, state) <= 0) {
     return { ...state, notice: 'missing' }
   }
-  if (state.smith?.kind === 'enhance' && state.smith.gear?.id === gearId) {
-    return { ...state, notice: 'smithBusy' }
-  }
   return { ...state, notice: null, gold: state.gold + gearValue(gear, state), stash: state.stash.filter((item) => item.id !== gearId) }
 }
 

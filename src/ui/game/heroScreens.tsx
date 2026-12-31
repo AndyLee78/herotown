@@ -763,8 +763,7 @@ function HeroDetail({
           const open = inRoster && picking?.heroId === hero.id && picking.slot === slot
           // Enhanced while worn (2026-12-31): the smith is asked right here.
           const canEnhance = inRoster && worn != null && isOpen(save, 'smith') && save.buildings.smith > 0 && worn.enhance < enhanceLimit(worn) && enhancedPower(worn) > piecePower(worn)
-          const working = canEnhance && save.smith?.kind === 'enhance' && save.smith.wornBy === hero.id && save.smith.gear?.id === worn.id
-          const enhancing = canEnhance && (working || (enhanceAt?.heroId === hero.id && enhanceAt.slot === slot))
+          const enhancing = canEnhance && enhanceAt?.heroId === hero.id && enhanceAt.slot === slot
           return (
             <div key={slot} className="gear-slot">
               <h4 className="gear-slot-title">{t(`label.slot.${slot}`)}</h4>
@@ -786,7 +785,7 @@ function HeroDetail({
                       {open ? t('action.close') : t(worn ? 'ui.swap' : 'ui.equip')}
                     </button>
                   ) : null}
-                  {canEnhance && !working ? (
+                  {canEnhance ? (
                     <button type="button" className="btn small" aria-expanded={enhancing} onClick={() => setEnhanceAt(enhancing ? null : { heroId: hero.id, slot })}>
                       {enhancing ? t('action.close') : t('ui.enhance')}
                     </button>
@@ -796,7 +795,7 @@ function HeroDetail({
                 </li>
               </ul>
               {enhancing ? <div className="gear-spares column">
-                {working ? null : <EnhanceInfo save={save} item={worn} />}
+                <EnhanceInfo save={save} item={worn} />
                 <EnhanceButton save={save} item={worn} heroId={hero.id} onAction={onAction} />
               </div> : null}
               {worn && retired && handing === worn.id ? <HandDown save={save} hero={hero} item={worn} onAction={onAction} /> : null}
