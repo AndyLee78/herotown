@@ -10,7 +10,7 @@ type LootReport = DungeonReport & { foundGear?: Gear[] }
 
 export function ownedGear(save: GameState) {
   return [...save.stash, ...save.roster.flatMap(({ gear }) => gear), ...save.retirees.flatMap(({ hero }) => hero.gear),
-    ...(save.shrine?.gear ?? []), ...(save.smith?.gear ? [save.smith.gear] : [])]
+    ...(save.shrine?.gear ?? []), ...(save.smith?.gear && !save.smith.wornBy ? [save.smith.gear] : [])]
 }
 
 export function attachReportLoot(before: GameState, next: GameState): GameState {

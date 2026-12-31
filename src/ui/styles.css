@@ -2719,6 +2719,8 @@ button.chip {
   color: var(--muted, inherit);
 }
 /* Spare gear in storage sits indented under its slot, so it never reads as a second slot. */
+/* Swap and enhance stay together at the right. */
+.gear-slot-buttons { display: flex; flex: none; gap: 6px; margin-left: auto; }
 .gear-spares {
   margin: 4px 0 0 14px;
   padding-left: 8px;

@@ -70,6 +70,8 @@ import { classById, progression } from '../../core/data'
 import { heroPower } from '../../core/dungeon'
 import { lowMorale, moraleOf } from '../../core/morale'
 import { enhanceLimit, innRefreshInfo } from '../../core/game'
+import { enhancedPower, piecePower } from '../../core/smithFit'
+import { EnhanceButton, EnhanceInfo } from './enhanceCard'
 import { bestPost, postAbility, postScale, postStats, shownBonus } from '../../core/retiree'
 import { PostBoard, PostChoice } from './postCompare'
 import { promotionAdvised } from '../../core/advice'
@@ -669,6 +671,7 @@ function HeroDetail({
   }, [])
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
   const spareTrinkets = save.stash.filter((item) => item.slot === 'trinket')
+  const [enhanceAt, setEnhanceAt] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null || hero.nursing != null
   const now = useNow(waiting)
@@ -758,6 +761,10 @@ function HeroDetail({
           const worn = hero.gear.find((item) => item.slot === slot)
           const spares = inRoster ? save.stash.filter((item) => item.slot === slot) : []
           const open = inRoster && picking?.heroId === hero.id && picking.slot === slot
+          // Enhanced while worn (2026-12-31): the smith is asked right here.
+          const canEnhance = inRoster && worn != null && isOpen(save, 'smith') && save.buildings.smith > 0 && worn.enhance < enhanceLimit(worn) && enhancedPower(worn) > piecePower(worn)
+          const working = canEnhance && save.smith?.kind === 'enhance' && save.smith.wornBy === hero.id && save.smith.gear?.id === worn.id
+          const enhancing = canEnhance && (working || (enhanceAt?.heroId === hero.id && enhanceAt.slot === slot))
           return (
             <div key={slot} className="gear-slot">
               <h4 className="gear-slot-title">{t(`label.slot.${slot}`)}</h4>
@@ -768,19 +775,30 @@ function HeroDetail({
                       <span className={gearNameClass(worn)}>{itemLabel(t, worn, hero.classId, heirloomBonus(save, hero, worn))}</span>
                       <GearOptions item={worn} />
                       {worn.options?.length ? <span className="muted">{t('gearDetail.takeOff')}</span> : null}
-                      {inRoster && save.buildings.smith > 0 && worn.enhance < enhanceLimit(worn) ? <span className="muted small">{t('enhanceGuide.heroHint', { current: worn.enhance, max: enhanceLimit(worn) })}</span> : null}
+                      {canEnhance ? <span className="muted small">{t('lateSmith.progress', { current: worn.enhance, max: enhanceLimit(worn) })}</span> : null}
                     </div>
                   ) : (
                     <span className="muted">{t(`hero.slotEmpty.${slot}`)}</span>
                   )}
+                  <span className="gear-slot-buttons">
                   {inRoster && (worn || spares.length > 0) ? (
                     <button type="button" className="btn small" aria-expanded={open} onClick={() => setPicking(open ? null : { heroId: hero.id, slot })}>
                       {open ? t('action.close') : t(worn ? 'ui.swap' : 'ui.equip')}
                     </button>
                   ) : null}
+                  {canEnhance && !working ? (
+                    <button type="button" className="btn small" aria-expanded={enhancing} onClick={() => setEnhanceAt(enhancing ? null : { heroId: hero.id, slot })}>
+                      {enhancing ? t('action.close') : t('ui.enhance')}
+                    </button>
+                  ) : null}
+                  </span>
                   {worn ? handButton(worn) : null}
                 </li>
               </ul>
+              {enhancing ? <div className="gear-spares column">
+                {working ? null : <EnhanceInfo save={save} item={worn} />}
+                <EnhanceButton save={save} item={worn} heroId={hero.id} onAction={onAction} />
+              </div> : null}
               {worn && retired && handing === worn.id ? <HandDown save={save} hero={hero} item={worn} onAction={onAction} /> : null}
               {open ? (
                 <div className="gear-spares">

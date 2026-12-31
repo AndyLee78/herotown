@@ -137,6 +137,9 @@ export type SmithJob = {
   gearType?: GearType
   // A craft made for a hero goes straight onto them if it suits (Docs/smith.md).
   forHeroId?: string
+  // Worn gear being enhanced stays on this hero; `gear` is then only how it
+  // was when the work began (Docs/smith.md, 2026-12-31).
+  wornBy?: string
   gear: Gear | null
   finishAt: number
 }
@@ -537,7 +540,7 @@ export type GameAction =
   | { type: 'craft'; recipeId: string; gearType?: GearType; forHeroId?: string; now: number }
   | { type: 'salvage'; gearId: string }
   | { type: 'idleDepart'; presetId: string; now: number }
-  | { type: 'enhance'; gearId: string; now: number }
+  | { type: 'enhance'; gearId: string; heroId?: string; now: number }
   | { type: 'equip'; heroId: string; gearId: string }
   | { type: 'unequip'; heroId: string; slot: GearSlot; gearId?: string }
   | { type: 'enchant'; trinketId: TrinketId; forHeroId?: string; now: number }
@@ -950,7 +953,7 @@ function apply(state: GameState, action: GameAction): GameState {
     return idleDepart(state, action.presetId, action.now)
   }
   if (action.type === 'enhance') {
-    return startEnhance(state, action.gearId, action.now)
+    return startEnhance(state, action.gearId, action.now, action.heroId)
   }
   if (action.type === 'equip') {
     return equipGear(state, action.heroId, action.gearId)
@@ -3514,6 +3517,12 @@ export function startCraft(state: GameState, order: string, now: number): GameSt
   }
 }
 
+// Worn when the work began and taken off since: it may not be sold or melted
+// before the smith is done with it.
+export function beingEnhanced(state: Pick<GameState, 'smith'>, gearId: string): boolean {
+  return state.smith?.kind === 'enhance' && state.smith.gear?.id === gearId
+}
+
 // Melts a stored piece down for iron and wood or stone (Docs/smith.md).
 function salvage(state: GameState, gearId: string): GameState {
   const item = state.stash.find((gear) => gear.id === gearId)
@@ -3522,6 +3531,9 @@ function salvage(state: GameState, gearId: string): GameState {
   }
   if (item.unique || item.heirloom) {
     return { ...state, notice: 'keepGear' }
+  }
+  if (beingEnhanced(state, gearId)) {
+    return { ...state, notice: 'smithBusy' }
   }
   const back = salvageYield(item)
   return {
@@ -3601,14 +3613,16 @@ function reroll(state: GameState, gearId: string, index: number): GameState {
   }
 }
 
-function startEnhance(state: GameState, gearId: string, now: number): GameState {
+// Worn gear is enhanced where it is, even while its hero is away: a trip under
+// way was settled when it left, so the new level counts from the next one.
+function startEnhance(state: GameState, gearId: string, now: number, heroId?: string): GameState {
   if (state.buildings.smith < 1) {
     return { ...state, notice: 'noSmith' }
   }
   if (state.smith) {
     return { ...state, notice: 'smithBusy' }
   }
-  const gear = state.stash.find((item) => item.id === gearId)
+  const gear = (heroId ? state.roster.find((hero) => hero.id === heroId)?.gear : state.stash)?.find((item) => item.id === gearId)
   // Trinkets have fixed effects (Docs/depth.md 3b): the smith cannot enhance them.
   if (!gear || gear.slot === 'trinket' || gear.enhance >= enhanceLimit(gear)) {
     return { ...state, notice: 'recipe' }
@@ -3619,9 +3633,29 @@ function startEnhance(state: GameState, gearId: string, now: number): GameState 
   }
   return {
     ...pay(state, cost),
-    stash: state.stash.filter((item) => item.id !== gearId),
-    smith: { kind: 'enhance', recipeId: gear.recipeId, gear, finishAt: now + enhanceCostFor(gear).ms },
+    stash: heroId ? state.stash : state.stash.filter((item) => item.id !== gearId),
+    smith: { kind: 'enhance', recipeId: gear.recipeId, gear, ...(heroId ? { wornBy: heroId } : {}), finishAt: now + enhanceCostFor(gear).ms },
   }
+}
+
+// One level up for the piece a hero wore when the work began: on them, or
+// wherever it went since (storage, the retreat, another hero).
+function raiseWorn(state: GameState, heroId: string, gearId: string): GameState {
+  let done = false
+  const raise = (gear: Gear[]) => done || !gear.some((item) => item.id === gearId) ? gear : gear.map((item) => {
+    if (done || item.id !== gearId) return item
+    done = true
+    return { ...item, enhance: Math.min(enhanceLimit(item), item.enhance + 1) }
+  })
+  const dress = (hero: Hero) => {
+    const gear = raise(hero.gear)
+    return gear === hero.gear ? hero : { ...hero, gear }
+  }
+  // The wearer first: plain starting gear can share an id between heroes.
+  const own = state.roster.map((hero) => (hero.id === heroId ? dress(hero) : hero))
+  const retirees = state.retirees.map((entry) => (entry.hero.id === heroId ? { ...entry, hero: dress(entry.hero) } : entry))
+  const stash = raise(state.stash)
+  return { ...state, roster: own.map(dress), retirees: retirees.map((entry) => ({ ...entry, hero: dress(entry.hero) })), stash }
 }
 
 function finishSmith(state: GameState, now: number, crafted: string[]): GameState {
@@ -3645,6 +3679,11 @@ function finishSmith(state: GameState, now: number, crafted: string[]): GameStat
     return { ...state, smith: null, craftNonce }
   }
   const success = rng.next() < enhanceChance(state, job.gear)
+  if (job.wornBy) {
+    const raised = success ? raiseWorn(state, job.wornBy, job.gear.id) : state
+    // A piece that is gone (lost in battle, given away) ends without a word.
+    return { ...raised, smith: null, craftNonce, notice: success ? state.notice : 'enhanceFail' }
+  }
   const gear = success ? { ...job.gear, enhance: job.gear.enhance + 1 } : job.gear
   return {
     ...state,

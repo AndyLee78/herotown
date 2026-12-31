@@ -3727,18 +3727,18 @@
     "title": "Enhance gear",
     "lead": "Each level adds {{percent}}% of the piece’s base attack and defense. A failure never harms the gear.",
     "how": "How enhancing works",
-    "worn": "Only gear in storage can be enhanced. Take worn gear off first, then put it back on when it is done.",
+    "worn": "Gear is enhanced while worn, even when its hero is away. They keep fighting with it, and the new level counts from the next trip.",
     "fail": "A failure uses up the materials only. The gear and its level stay.",
     "limit": "Common, fine and rare gear goes up to +{{max}}, heroic and legendary gear up to +{{late}}. Trinkets cannot be enhanced.",
     "chance": "Up to +{{max}}, a higher smithy level means better odds. From +{{next}} on, the odds drop with each level.",
     "late": "From +{{next}} on it also takes bone, mana crystal, abyss shards and essence (flame for weapons, frost for armor).",
     "busy": "You can enhance once the workbench is free.",
-    "wearAgain": "When it is done, put it back on from “Made to fit” or the hero screen. Until then the hero fights without it.",
-    "none": "Nothing to recommend now. Enhance gear in storage from the list below.",
+    "none": "Nothing to recommend now. Enhance other worn gear from the hero screen, and stored gear from the list below.",
     "working": "Enhancing {{name}} · {{time}}",
-    "heroHint": "Enhancement +{{current}}/+{{max}} · take it off, then enhance it at the smithy",
     "success": "Enhancement succeeded! {{name}} · put it back on from storage",
-    "failed": "Enhancement failed. {{name}} is unharmed and back in storage."
+    "failed": "Enhancement failed. {{name}} is unharmed and back in storage.",
+    "successWorn": "Enhancement succeeded! {{hero}} · {{name}}",
+    "failedWorn": "Enhancement failed. {{hero}}’s {{name}} is unharmed."
   },
   "smithFit": {
     "title": "Made to fit",

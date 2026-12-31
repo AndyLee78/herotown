@@ -409,18 +409,25 @@ export function App() {
   }
 
   // How an enhancement ended: it used to finish without a word (2026-12-21).
-  const enhancing = useRef<Gear | null>(null)
-  const enhanceJob = save?.smith?.kind === 'enhance' ? save.smith.gear ?? null : null
+  const enhancing = useRef<{ piece: Gear; wornBy?: string } | null>(null)
+  const enhanceJob = save?.smith?.kind === 'enhance' ? save.smith : null
   useEffect(() => {
     const was = enhancing.current
-    enhancing.current = enhanceJob
-    if (!was || enhanceJob?.id === was.id) return
-    const piece = saveRef.current?.stash.find((item) => item.id === was.id)
+    enhancing.current = enhanceJob?.gear ? { piece: enhanceJob.gear, wornBy: enhanceJob.wornBy } : null
+    if (!was || enhanceJob) return
+    const now = saveRef.current
+    // Worn gear stays on its hero, so there is nothing to put back on (2026-12-31).
+    const wearer = was.wornBy ? now?.roster.find((hero) => hero.id === was.wornBy) : undefined
+    const worn = wearer?.gear.find((item) => item.id === was.piece.id)
+    const piece = worn ?? now?.stash.find((item) => item.id === was.piece.id)
     if (!piece) return
-    const name = itemLabel(t, piece, 'warrior')
-    pushToast(t(piece.enhance > was.enhance ? 'enhanceGuide.success' : 'enhanceGuide.failed', { name }))
+    const up = piece.enhance > was.piece.enhance
+    const name = itemLabel(t, piece, wearer?.classId ?? 'warrior')
+    pushToast(worn && wearer
+      ? t(up ? 'enhanceGuide.successWorn' : 'enhanceGuide.failedWorn', { hero: wearer.nickname ?? wearer.name, name })
+      : t(up ? 'enhanceGuide.success' : 'enhanceGuide.failed', { name }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enhanceJob?.id])
+  }, [enhanceJob?.finishAt])
 
   const warnedInvasion = useRef<number | undefined>(undefined)
   const invasionWarning = save && warned(save, gameNow()) ? save.invasion?.nextAt : undefined
