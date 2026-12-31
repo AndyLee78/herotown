@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { busyHeroIds, canLearn, resetCost, resetCount, canLearnUltimate, forgetUltimateCost, lessonGold, lessonTime, ultimateLevel, ultimateRules, ultimatesOf, type UltimateDef, classById, giftEffect, giftRules, giftStageOf, combatRules, masteries, monsterById, personalityOf, personalityRules, skillPrerequisite, suitedBranches, trainingRules, type DungeonReport, type GameAction, type GameState, type Hero, type SkillEffect } from '../../core'
 import { gameNow } from '../clock'
-import { affordable, Chip, CostList, Res, useNow, waitLabel, Window } from './kit'
+import { affordable, Chip, CostList, Res, useNow, useSideways, waitLabel, Window } from './kit'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -97,6 +97,7 @@ export function SkillTree({ hero, save, editable, onAction }: { hero: Hero; save
     </li>
   }
   const ultimates = ultimatesOf(hero.classId)
+  const sideways = useSideways()
   const now = useNow(save.drills.some((drill) => drill.heroId === hero.id && drill.ultimate))
   // A branch's ultimate (Docs/ultimates.md): one a hero, at Lv30 with the branch finished.
   function ultimateRow(ult: UltimateDef) {
@@ -134,15 +135,31 @@ export function SkillTree({ hero, save, editable, onAction }: { hero: Hero; save
     <h3 className="section-title">{t('label.skills')} <Chip>{t('hero.points', { count: hero.skillPoints })}</Chip></h3>
     <p className="muted">{t('identity.picks', { levels: trainingRules.pickLevels.map((level) => `Lv${level}`).join(' · '), picks: trainingRules.pickLevels.length, total: klass.skills.length - 1 })}</p>
     <ul className="plain">{klass.skills.filter(({ branch }) => branch == null).map(row)}</ul>
-    <div className="skill-branches">{klass.branches.map((branch, index) => <article className="card column" key={branch.id}>
-      <strong>{t(`identity.branch.${branch.id}`)}</strong>
-      {suited.includes(branch.id) && <Chip tone="good">{t('identity.affinity', { percent: Math.round((personalityRules.affinityScale - 1) * 100) })}</Chip>}
-      <ul className="plain">{klass.skills.filter((skill) => skill.branch === index).map(row)}</ul>
-      <strong>{t(`identity.mastery.${branch.id}`)}</strong>
-      <span>{describe(branch.mastery, t)}</span>
-      <Chip tone={mastered.includes(branch.id) ? 'good' : undefined}>{t(mastered.includes(branch.id) ? 'identity.active' : 'identity.completeBranch')}</Chip>
-      {ultimates[index] ? ultimateRow(ultimates[index]!) : null}
-    </article>)}</div>
+    <div className="skill-branches">{klass.branches.map((branch, index) => {
+      const skills = klass.skills.filter((skill) => skill.branch === index)
+      const name = <strong>{t(`identity.branch.${branch.id}`)}</strong>
+      const suits = suited.includes(branch.id) ? <Chip tone="good">{t('identity.affinity', { percent: Math.round((personalityRules.affinityScale - 1) * 100) })}</Chip> : null
+      const body = <>
+        <ul className="plain">{skills.map(row)}</ul>
+        <strong>{t(`identity.mastery.${branch.id}`)}</strong>
+        <span>{describe(branch.mastery, t)}</span>
+        <Chip tone={mastered.includes(branch.id) ? 'good' : undefined}>{t(mastered.includes(branch.id) ? 'identity.active' : 'identity.completeBranch')}</Chip>
+        {ultimates[index] ? ultimateRow(ultimates[index]!) : null}
+      </>
+      if (!sideways) return <article className="card column" key={branch.id}>{name}{suits}{body}</article>
+      // On a sideways phone each branch folds to one line that tells how far
+      // it is and whether something can be learned now (2026-12-31).
+      const known = skills.filter((skill) => hero.learned.includes(skill.id)).length
+      const open = editable && hero.skillPoints > 0 && skills.some((skill) => !hero.learned.includes(skill.id) && canLearn(hero, skill.id))
+      return <details className="fold skill-branch" key={branch.id}>
+        <summary>{name}<span className="chips">
+          {suits}
+          {open ? <Chip tone="warn">{t('action.learn')}</Chip> : null}
+          <Chip tone={known === skills.length ? 'good' : undefined}>{t('hero.learned')} {known}/{skills.length}</Chip>
+        </span></summary>
+        <div className="column">{body}</div>
+      </details>
+    })}</div>
     {editable && save.buildings.training >= 1 ? <SkillReset hero={hero} save={save} onAction={onAction} /> : null}
   </section>
 }

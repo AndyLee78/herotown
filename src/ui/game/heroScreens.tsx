@@ -668,6 +668,7 @@ function HeroDetail({
     clearHeroTab()
   }, [])
   // Which gear slot has its storage picks open; tied to the hero so it closes on switching.
+  const spareTrinkets = save.stash.filter((item) => item.slot === 'trinket')
   const [picking, setPicking] = useState<{ heroId: string; slot: 'weapon' | 'armor' } | null>(null)
   const waiting = hero.treatAt != null || hero.resurrectAt != null || hero.recoverAt != null || hero.expecting != null || hero.nursing != null
   const now = useNow(waiting)
@@ -857,26 +858,28 @@ function HeroDetail({
               {retired && handing === item.id ? <li><HandDown save={save} hero={hero} item={item} onAction={onAction} /></li> : null}</Fragment>
             )
           })}
-          {inRoster
-            ? save.stash
-                .filter((item) => item.slot === 'trinket')
-                .map((item) => {
-                  const id = trinketOf(item)
-                  return (
-                    <li key={item.id} className="line trinket-line">
-                      <span>
-                        <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
-                        <GearOptions item={item} />
-                        {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
-                      </span>
-                      <button type="button" className="btn small" onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: item.id })}>
-                        {t('ui.equip')}
-                      </button>
-                    </li>
-                  )
-                })
-            : null}
         </ul>
+        {/* What the storage holds stays folded, like the other slots' spares (2026-12-31). */}
+        {inRoster && spareTrinkets.length > 0 ? <details className="fold trinket-spares">
+          <summary>{t('hero.spares', { count: spareTrinkets.length })}</summary>
+          <ul className="plain">
+            {spareTrinkets.map((item) => {
+              const id = trinketOf(item)
+              return (
+                <li key={item.id} className="line trinket-line">
+                  <span>
+                    <span className={gearNameClass(item)}>{itemLabel(t, item, hero.classId, heirloomBonus(save, hero, item))}</span>
+                    <GearOptions item={item} />
+                    {id ? <span className="muted">{t(`trinket.hint.${id}`)}</span> : null}
+                  </span>
+                  <button type="button" className="btn small" onClick={() => onAction({ type: 'equip', heroId: hero.id, gearId: item.id })}>
+                    {t('ui.equip')}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </details> : null}
       </> : null}
       {tab === 'growth' ? <>
         {isChild(hero) ? <p><SchoolInfo hero={hero} /></p> : null}

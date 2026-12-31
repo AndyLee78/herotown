@@ -3,7 +3,7 @@ import { strainChance } from '../../core/dungeon'
 import { atLevelCap } from '../../core/growth'
 import type { TFunction } from 'i18next'
 import { Award, Crown, Flower2, Gem, Hexagon, Shield, Ticket, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState, type ReactNode, useRef } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ESSENCES, classList, lifeRules, lowMorale, moraleOf, moraleRules, type GameState, type Gear, type Hero, type LogEntry, type VaultKey } from '../../core'
 import { gameNow, subscribeGameClock } from '../clock'
@@ -11,6 +11,16 @@ import { ResourceIcon, type ResourceKind } from './icons'
 import { splitOrder } from '../../core/gear'
 
 const HeroPortrait = lazy(() => import('../VillageView').then((mod) => ({ default: mod.HeroPortrait })))
+
+// A phone held sideways: little height, so long lists start folded (2026-12-31).
+// The same words as the stylesheet's own rule.
+const SIDEWAYS = '(orientation: landscape) and (max-height: 500px)'
+const watchSideways = (changed: () => void) => {
+  const query = window.matchMedia(SIDEWAYS)
+  query.addEventListener('change', changed)
+  return () => query.removeEventListener('change', changed)
+}
+export const useSideways = () => useSyncExternalStore(watchSideways, () => window.matchMedia(SIDEWAYS).matches)
 
 export function HeroXp({ hero, detailed = false }: { hero: Hero; detailed?: boolean }) {
   const { t } = useTranslation()
