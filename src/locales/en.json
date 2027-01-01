@@ -4001,6 +4001,11 @@
     "rumorLabel": "Rumour",
     "next": "What comes next is not yet known."
   },
+  "awake": {
+    "title": "Keep screen on",
+    "lead": "While the game is showing, the phone's screen won't turn off by itself. Uses more battery.",
+    "unsupported": "This browser does not support it."
+  },
   "idle": {
     "title": "Idle mode",
     "lead": "After 3 minutes without input, parties the auto rules would send set out as trips you can watch, and go again as soon as they are back. Rewards are as for auto runs (40% of repeat gold and materials, half the experience) and nobody dies. It rests while the game is closed.",

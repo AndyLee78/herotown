@@ -96,6 +96,7 @@ import { buildingStepOpen, cardUnlock, isOpen, isTried, nextBuilding, unlockStep
 import { registerSW } from 'virtual:pwa-register'
 import { startMusic } from './music'
 import { localNames, nameTable, withLocalNames } from './names'
+import { useKeepAwake } from './screenAwake'
 import { isSoundName, play, unlockSound } from './sound'
 import { Prologue, prologueDue } from './game/prologue'
 
@@ -227,6 +228,7 @@ export function App() {
       for (const name of events) window.removeEventListener(name, mark)
     }
   }, [])
+  const [awake, setAwake] = useKeepAwake()
   const notifications = useGameNotifications(save)
   const [fileNotice, setFileNotice] = useState<string | null>(null)
   const [adBusy, setAdBusy] = useState(false)
@@ -1036,6 +1038,8 @@ export function App() {
               cloud={cloud}
               chatter={chatterOn}
               idle={idleOn}
+              awake={awake}
+              onAwake={setAwake}
               onIdle={(on) => {
                 setIdleOn(on)
                 try {

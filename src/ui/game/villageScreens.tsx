@@ -2,6 +2,7 @@ import { MayorReportCard } from './mayor'
 import { KeeperBar } from './postCompare'
 import { LANGUAGES, type Language } from '../languages'
 import { inApp } from '../nativeApp'
+import { canKeepAwake } from '../screenAwake'
 import { openClasses, xpToNext } from '../../core/hero'
 import { guildHealable } from '../../core/game'
 import { GUILD_AIDS, aidBlock, aidLeft, guildPoints, guildRank, trainingLeftMs, type GuildAid } from '../../core/guildAid'
@@ -1719,6 +1720,8 @@ export function Settings({
   onChatter,
   idle,
   onIdle,
+  awake,
+  onAwake,
   onLanguage,
   onExport,
   onImport,
@@ -1734,6 +1737,8 @@ export function Settings({
   onChatter: (on: boolean) => void
   idle: boolean
   onIdle: (on: boolean) => void
+  awake: boolean
+  onAwake: (on: boolean) => void
   onLanguage: (lng: Language) => void
   onExport: () => void
   onImport: (text: string) => void
@@ -1764,6 +1769,14 @@ export function Settings({
         <button type="button" className={idle ? 'btn gold' : 'btn'} onClick={() => onIdle(true)}>{t('chatter.on')}</button>
         <button type="button" className={idle ? 'btn' : 'btn gold'} onClick={() => onIdle(false)}>{t('chatter.off')}</button>
       </div>
+      <h3 className="section-title">{t('awake.title')}</h3>
+      <p className="muted">{t(canKeepAwake ? 'awake.lead' : 'awake.unsupported')}</p>
+      {canKeepAwake ? (
+        <div className="row">
+          <button type="button" className={awake ? 'btn gold' : 'btn'} aria-pressed={awake} onClick={() => onAwake(true)}>{t('chatter.on')}</button>
+          <button type="button" className={awake ? 'btn' : 'btn gold'} aria-pressed={!awake} onClick={() => onAwake(false)}>{t('chatter.off')}</button>
+        </div>
+      ) : null}
       <h3 className="section-title">{t('cloud.title')}</h3>
       <CloudCard cloud={cloud} />
       <h3 className="section-title">{t('sound.title')}</h3>
