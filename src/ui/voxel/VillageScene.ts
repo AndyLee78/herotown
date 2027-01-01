@@ -3237,6 +3237,9 @@ export class VillageScene {
       if (cell) this.onPlace?.({ phase: 'tap', cell })
       return
     }
+    // A building (or its lot) under the finger comes first: heroes gather round
+    // the buildings and kept taking the tap (2027-01-01).
+    if (this.pickLotAt(event)) return
     // Small, moving heroes are hard to hit exactly, so pick the hero whose
     // body is nearest the tap within a finger-sized radius.
     const bounds = this.canvas.getBoundingClientRect()
@@ -3256,11 +3259,12 @@ export class VillageScene {
         bestDistance = distance
       }
     }
-    if (best) {
-      this.onPick(best.id)
-      return
-    }
-    // Otherwise a tap on a building (or its lot) opens that building.
+    if (best) this.onPick(best.id)
+  }
+
+  // Opens the building under the pointer; false when there is none.
+  private pickLotAt(event: PointerEvent): boolean {
+    const bounds = this.canvas.getBoundingClientRect()
     const pointer = new THREE.Vector2(
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
@@ -3272,11 +3276,11 @@ export class VillageScene {
       true,
     )[0]
     if (!hit) {
-      return
+      return false
     }
     if (this.district && hit.object.parent === this.district) {
       this.onPickLot?.('houses')
-      return
+      return true
     }
     for (const [id, view] of groups) {
       let object: THREE.Object3D | null = hit.object
@@ -3289,9 +3293,10 @@ export class VillageScene {
         } else {
           this.onPickLot?.(id)
         }
-        return
+        return true
       }
     }
+    return false
   }
 }
 
